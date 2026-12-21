@@ -267,7 +267,7 @@ Kontroller Linux'ta, temiz bir klonda CI adımları birebir tekrarlanarak yapıl
 - ✅ Gizli dosya kontrolü: `git ls-files | grep …` boş döndü
 - ✅ `lib/features/*/domain` içinde Flutter/Firebase import'u yok
 - ⚠️ **`flutter run` emulator'da doğrulanamadı.** Android Emulator 37.3.10 (API 36 imajı) bu makinede açılışta çöküyor: `qemu` SIGSEGV veriyor, hata `AdbVsockPipe::pollGuestAdbdThreadLoop` içinde. Donanım GPU, swiftshader, `-no-window`, `-feature -VirtioVsockPipe` ve API 35 imajıyla denendi; sonuç değişmedi. Sorun emulator'ın kendisinde, proje koduyla ilgisi yok.
-- ⏳ **iOS doğrulanmadı.** Linux'ta Xcode yok. iOS yapılandırmaları ilk kez CI'daki `ios` job'unda derlenecek.
+- ✅ **iOS:** Linux'ta Xcode olmadığı için iOS, CI'daki macOS job'unda derlendi. `flutter build ios --no-codesign` dev, staging ve prod flavor'larının üçünde de başarılı oldu (PR #2). Fiziksel cihazda henüz denenmedi.
 
 ## 8. Revizyon Geçmişi
 
