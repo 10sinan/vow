@@ -1,0 +1,76 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vow/app/app.dart';
+import 'package:vow/app/config/flavor.dart';
+
+/// Shared entry point for every flavor (`main_<flavor>.dart`).
+Future<void> bootstrap(Flavor flavor, FirebaseOptions firebaseOptions) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final config = AppConfig.forFlavor(flavor);
+
+  await Firebase.initializeApp(options: firebaseOptions);
+
+  if (config.useEmulator) {
+    await _connectToEmulators(config);
+  }
+
+  FirebaseFirestore.instance.settings = const Settings(
+    persistenceEnabled: true,
+  );
+
+  await _setUpCrashlytics(config);
+  await _activateAppCheck(config);
+
+  runApp(
+    ProviderScope(
+      overrides: [appConfigProvider.overrideWithValue(config)],
+      child: const VowApp(),
+    ),
+  );
+}
+
+Future<void> _connectToEmulators(AppConfig config) async {
+  final host =
+      config.emulatorHost ?? (Platform.isAndroid ? '10.0.2.2' : 'localhost');
+  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+  await FirebaseStorage.instance.useStorageEmulator(host, 9199);
+}
+
+Future<void> _setUpCrashlytics(AppConfig config) async {
+  final crashlytics = FirebaseCrashlytics.instance;
+  // Nothing is sent from emulator / debug sessions.
+  await crashlytics.setCrashlyticsCollectionEnabled(
+    !config.useEmulator && !kDebugMode,
+  );
+  FlutterError.onError = crashlytics.recordFlutterFatalError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    unawaited(crashlytics.recordError(error, stack, fatal: true));
+    return true;
+  };
+}
+
+Future<void> _activateAppCheck(AppConfig config) async {
+  // The emulators do not enforce App Check, and the demo project cannot issue
+  // tokens, so App Check is skipped entirely in emulator mode.
+  if (config.useEmulator) return;
+  final debug = config.flavor == Flavor.dev;
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: debug
+        ? const AndroidDebugProvider()
+        : const AndroidPlayIntegrityProvider(),
+    providerApple: debug
+        ? const AppleDebugProvider()
+        : const AppleAppAttestProvider(),
+  );
+}
