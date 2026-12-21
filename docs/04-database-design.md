@@ -1,0 +1,342 @@
+# 04 — Veritabanı Tasarımı (Cloud Firestore)
+
+## 1. Tasarım İlkeleri
+
+1. **Üst seviye koleksiyonlar:** Sorgu ve Security Rules sadeliği için tüm ana varlıklar üst seviye koleksiyondur. İlişkiler ID referanslarıyla kurulur.
+2. **Deterministik ID'ler:** Benzersizlik gerektiren kayıtlarda bileşik ID kullanılır (ör. bir oyuncu bir günde tek check-in → `{challengeId}_{userId}_{yyyyMMdd}`). Böylece kopya kayıt Rules seviyesinde engellenir.
+3. **Kontrollü denormalizasyon:** Liste ekranlarında okuma sayısını azaltmak için görünen ad, avatar, başlık gibi alanlar kopyalanır (`*Snapshot` alanları). Güncellemeleri Function'lar yayar.
+4. **Sunucu sahipli alanlar:** `score`, `currentStreak`, `status` (bazıları), sayaçlar yalnızca Cloud Functions (Admin SDK) tarafından yazılır.
+5. **Zaman:** Tüm zaman alanları `Timestamp` (UTC). Gün anahtarı (`dayKey`, `yyyyMMdd`) düellonun `timezone` alanına göre hesaplanır.
+6. **Ortak alanlar:** Her dokümanda `createdAt`, `updatedAt` (serverTimestamp) bulunur; tablolarda tekrar edilmemiştir.
+7. **Adlandırma:** Mantıksal ad PascalCase (doküman dili), Firestore yolu camelCase'dir.
+
+## 2. Koleksiyon Özeti
+
+| # | Mantıksal ad | Firestore yolu | Doküman ID | Yazan |
+|---|---|---|---|---|
+| 1 | Users | `users` | Auth `uid` | Kullanıcı (kısıtlı) + Function |
+| 2 | Roles | `roles` | `admin`, `moderator`, `player` | Yalnızca Admin |
+| 3 | Challenges | `challenges` | auto | Sahip + Function |
+| 4 | ChallengeCategories | `challengeCategories` | slug | Yalnızca Admin |
+| 5 | ChallengeParticipants | `challengeParticipants` | `{challengeId}_{userId}` | Function (+ kullanıcı kısıtlı) |
+| 6 | DailyCheckIns | `dailyCheckIns` | `{challengeId}_{userId}_{dayKey}` | Oyuncu + Function |
+| 7 | ProofMedia | `proofMedia` | auto | Oyuncu |
+| 8 | CheckInReviews | `checkInReviews` | auto | Hakem (append-only) |
+| 9 | Penalties | `penalties` | auto | Function + Hakem (durum) |
+| 10 | Streaks | `streaks` | `{scope}_{userId}[_{challengeId}]` | Yalnızca Function |
+| 11 | Badges | `badges` | slug | Yalnızca Admin |
+| 12 | UserBadges | `userBadges` | `{userId}_{badgeId}[_{challengeId}]` | Yalnızca Function |
+| 13 | Comments | `comments` | auto | Düello üyeleri |
+| 14 | Friendships | `friendships` | `{uidA}_{uidB}` (alfabetik) | İlgili kullanıcılar |
+| 15 | Notifications | `notifications` | auto | Yalnızca Function |
+| 16 | Reports *(ek)* | `reports` | auto | Kullanıcı (create), Admin |
+| 17 | ChallengeInvites *(ek)* | `challengeInvites` | auto | Sahip + Function |
+
+## 3. Koleksiyon Detayları
+
+### 3.1 Users — `users/{uid}`
+
+| Alan | Tip | Zorunlu | Açıklama |
+|---|---|---|---|
+| `uid` | string | ✓ | Auth UID |
+| `username` | string | ✓ | Benzersiz, küçük harf, 3–20 karakter |
+| `displayName` | string | ✓ | Görünen ad |
+| `email` | string | ✓ | Yalnızca sahibi ve admin okur (bkz. not) |
+| `photoUrl` | string? | | Avatar URL |
+| `bio` | string? | | Max 160 karakter |
+| `globalRole` | string | ✓ | `user` \| `admin` (claim'in aynası, Function yazar) |
+| `status` | string | ✓ | `active` \| `suspended` \| `banned` |
+| `timezone` | string | ✓ | IANA, ör. `Europe/Istanbul` |
+| `locale` | string | ✓ | `tr` \| `en` |
+| `fcmTokens` | array<string> | | Cihaz token'ları |
+| `notificationPrefs` | map | ✓ | `{ reminders: bool, reviews: bool, social: bool, penalties: bool }` |
+| `stats` | map | ✓ | `{ challengesJoined, challengesWon, totalApproved, totalScore }` — Function |
+| `lastActiveAt` | timestamp | | |
+
+> Not: Firestore alan bazlı okuma kısıtı desteklemediği için `email` ve `fcmTokens` gibi özel alanlar `users/{uid}/private/profile` alt dokümanına taşınabilir. **Karar:** MVP'de `users/{uid}/private/data` alt dokümanı kullanılır.
+
+Benzersiz kullanıcı adı için yardımcı koleksiyon: `usernames/{username} → { uid }` (transaction ile oluşturulur).
+
+### 3.2 Roles — `roles/{roleId}`
+
+Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünün kaynağı değil, dokümantasyon/yönetim ekranı içindir; gerçek kontrol Custom Claims + `challengeParticipants.role` üzerindendir.
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `id` | string | `admin` \| `moderator` \| `player` |
+| `scope` | string | `global` \| `challenge` |
+| `name` | map | `{ tr, en }` |
+| `description` | map | `{ tr, en }` |
+| `permissions` | array<string> | ör. `["checkin.review", "penalty.waive"]` |
+| `isSystem` | bool | Silinemez |
+
+### 3.3 Challenges — `challenges/{challengeId}`
+
+| Alan | Tip | Zorunlu | Açıklama |
+|---|---|---|---|
+| `title` | string | ✓ | 3–60 karakter |
+| `description` | string | | Max 500 |
+| `categoryId` | string | ✓ | → `challengeCategories` |
+| `rules` | string | ✓ | Kanıtın neyi göstermesi gerektiği |
+| `ownerId` | string | ✓ | → `users` |
+| `moderatorId` | string | ✓ | → `users` |
+| `moderatorAccepted` | bool | ✓ | Hakem daveti kabul edildi mi |
+| `allowModeratorAsPlayer` | bool | ✓ | Varsayılan `false` |
+| `status` | string | ✓ | `draft` \| `pending` \| `active` \| `completed` \| `cancelled` \| `frozen` |
+| `startDate` | timestamp | ✓ | Gün başlangıcı (düello TZ) |
+| `endDate` | timestamp | ✓ | |
+| `timezone` | string | ✓ | IANA |
+| `frequency` | map | ✓ | `{ type: "daily" \| "weekly", timesPerWeek?: int }` |
+| `checkInWindow` | map | ✓ | `{ startMinute: 300, endMinute: 1439 }` (gün içi dakika) |
+| `proofRequirements` | map | ✓ | `{ minPhotos: 1, maxPhotos: 3, noteRequired: false, cameraOnly: false }` |
+| `penaltyRule` | map | ✓ | `{ type: "points"\|"social"\|"both", points: 5, socialText?: string, escalation: bool }` |
+| `scoring` | map | ✓ | `{ approvedPoints: 10, streakBonusCap: 10, perfectBonus: 50 }` |
+| `maxParticipants` | int | ✓ | 2–20 |
+| `participantCount` | int | ✓ | Function |
+| `inviteCode` | string | ✓ | 6 hane, benzersiz |
+| `visibility` | string | ✓ | `private` (MVP) |
+| `winnerIds` | array<string> | | Düello bitince Function |
+| `categorySnapshot` | map | | `{ name, icon }` |
+
+### 3.4 ChallengeCategories — `challengeCategories/{slug}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `slug` | string | ör. `fitness`, `reading`, `early-rise` |
+| `name` | map | `{ tr, en }` |
+| `icon` | string | Material ikon adı veya Storage URL |
+| `color` | string | Hex |
+| `suggestedRules` | array<string> | Şablon kurallar |
+| `order` | int | Sıralama |
+| `isActive` | bool | |
+
+### 3.5 ChallengeParticipants — `challengeParticipants/{challengeId}_{userId}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `challengeId` | string | → `challenges` |
+| `userId` | string | → `users` |
+| `role` | string | `player` \| `moderator` |
+| `status` | string | `invited` \| `active` \| `left` \| `removed` |
+| `joinedAt` | timestamp | |
+| `score` | int | Function |
+| `currentStreak` | int | Function |
+| `longestStreak` | int | Function |
+| `approvedCount` | int | Function |
+| `rejectedCount` | int | Function |
+| `missedCount` | int | Function |
+| `penaltyCount` | int | Function |
+| `rank` | int? | Function (liderlik tablosu) |
+| `lastCheckInDayKey` | string? | |
+| `userSnapshot` | map | `{ username, displayName, photoUrl }` |
+
+İndeks: `challengeId ASC, role ASC, score DESC, longestStreak DESC` (liderlik tablosu), `userId ASC, status ASC` (kullanıcının düelloları).
+
+### 3.6 DailyCheckIns — `dailyCheckIns/{challengeId}_{userId}_{dayKey}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `challengeId` | string | |
+| `userId` | string | |
+| `dayKey` | string | `yyyyMMdd` (düello TZ) |
+| `note` | string? | Max 500 |
+| `mediaIds` | array<string> | → `proofMedia` (1–3) |
+| `status` | string | `submitted` \| `pending_review` \| `needs_more_proof` \| `approved` \| `auto_approved` \| `rejected` \| `appealed` \| `missed` |
+| `submittedAt` | timestamp | Sunucu zamanı |
+| `reviewDeadline` | timestamp | `submittedAt + 48s` |
+| `lastReviewId` | string? | → `checkInReviews` |
+| `appealUsed` | bool | |
+| `pointsAwarded` | int | Function |
+| `commentCount` | int | Function |
+| `reactions` | map<string,int> | `{ "🔥": 3 }` |
+| `userSnapshot` | map | |
+
+İndeks: `challengeId ASC, status ASC, submittedAt ASC` (hakem kuyruğu), `challengeId ASC, dayKey DESC` (akış).
+
+### 3.7 ProofMedia — `proofMedia/{mediaId}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `checkInId` | string | → `dailyCheckIns` (veya `penaltyId`) |
+| `challengeId` | string | Rules üyelik kontrolü için |
+| `ownerId` | string | |
+| `type` | string | `image` (MVP) |
+| `storagePath` | string | `proofs/{challengeId}/{userId}/{checkInId}/{mediaId}.jpg` |
+| `thumbnailPath` | string? | Function |
+| `width`, `height` | int | |
+| `sizeBytes` | int | ≤ 5 MB |
+| `capturedAt` | timestamp? | EXIF / cihaz |
+| `source` | string | `camera` \| `gallery` |
+| `purpose` | string | `checkin` \| `extra_proof` \| `penalty_proof` |
+
+### 3.8 CheckInReviews — `checkInReviews/{reviewId}` *(append-only)*
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `checkInId` | string | |
+| `challengeId` | string | |
+| `playerId` | string | Check-in sahibi |
+| `reviewerId` | string | Hakem UID veya `system` |
+| `decision` | string | `approve` \| `reject` \| `request_more_proof` \| `auto_approve` \| `appeal` \| `appeal_approve` \| `appeal_reject` |
+| `reason` | string? | Ret ve itirazda zorunlu (≥10 karakter) |
+| `previousStatus` | string | |
+| `newStatus` | string | |
+| `processed` | bool | Function işledi mi (idempotency) |
+
+### 3.9 Penalties — `penalties/{penaltyId}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `challengeId` | string | |
+| `userId` | string | Cezalı oyuncu |
+| `checkInId` | string | Kaynak check-in |
+| `reason` | string | `missed` \| `rejected` \| `escalation` |
+| `type` | string | `points` \| `social` \| `both` |
+| `points` | int | Düşülen puan |
+| `socialText` | string? | |
+| `status` | string | `pending` \| `proof_submitted` \| `completed` \| `waived` |
+| `proofMediaIds` | array<string> | Sosyal ceza kanıtı |
+| `resolvedBy` | string? | Hakem UID |
+| `resolvedAt` | timestamp? | |
+| `waiveReason` | string? | |
+
+### 3.10 Streaks — `streaks/{docId}`
+
+ID: global için `global_{userId}`, düello için `challenge_{userId}_{challengeId}`.
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `userId` | string | |
+| `scope` | string | `global` \| `challenge` |
+| `challengeId` | string? | scope=challenge ise |
+| `current` | int | |
+| `longest` | int | |
+| `lastDayKey` | string | Son onaylı gün |
+| `history` | array<map> | Son 30 gün `{ dayKey, result }` (takvim görünümü) |
+
+> `ChallengeParticipants.currentStreak/longestStreak` bu kaydın düello kapsamlı aynasıdır (liderlik sorgusu için).
+
+### 3.11 Badges — `badges/{slug}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `slug` | string | ör. `streak-7` |
+| `name` | map | `{ tr, en }` |
+| `description` | map | |
+| `iconUrl` | string | |
+| `criteria` | map | `{ type: "streak"\|"challenges_completed"\|"perfect_challenge"\|"wins"\|"moderated", threshold: int }` |
+| `tier` | string | `bronze` \| `silver` \| `gold` |
+| `isActive` | bool | |
+
+### 3.12 UserBadges — `userBadges/{userId}_{badgeId}[_{challengeId}]`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `userId` | string | |
+| `badgeId` | string | |
+| `challengeId` | string? | Düelloya bağlı rozetlerde |
+| `awardedAt` | timestamp | |
+| `badgeSnapshot` | map | `{ name, iconUrl, tier }` |
+
+### 3.13 Comments — `comments/{commentId}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `challengeId` | string | Rules üyelik kontrolü |
+| `checkInId` | string | |
+| `authorId` | string | |
+| `text` | string | 1–300 karakter |
+| `status` | string | `visible` \| `hidden` \| `deleted` |
+| `hiddenBy` | string? | |
+| `authorSnapshot` | map | |
+
+İndeks: `checkInId ASC, createdAt ASC`.
+
+### 3.14 Friendships — `friendships/{uidA}_{uidB}`
+
+ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek doküman.
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `userIds` | array<string> | `[uidA, uidB]` (`array-contains` sorgusu için) |
+| `requesterId` | string | |
+| `addresseeId` | string | |
+| `status` | string | `pending` \| `accepted` \| `declined` \| `blocked` |
+| `blockedBy` | string? | |
+| `respondedAt` | timestamp? | |
+
+### 3.15 Notifications — `notifications/{notificationId}`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `userId` | string | Alıcı |
+| `type` | string | `friend_request`, `challenge_invite`, `moderator_invite`, `challenge_started`, `challenge_ended`, `checkin_reminder`, `review_pending`, `checkin_approved`, `checkin_rejected`, `more_proof_requested`, `penalty_created`, `penalty_waived`, `comment`, `badge_awarded` |
+| `title` | string | Lokalize |
+| `body` | string | |
+| `data` | map | `{ challengeId?, checkInId?, route }` (deep link) |
+| `isRead` | bool | Alıcı günceller |
+| `sentPush` | bool | Function |
+
+İndeks: `userId ASC, createdAt DESC`, `userId ASC, isRead ASC`.
+
+### 3.16 Ek Koleksiyonlar
+
+- **Reports** — `reports/{id}`: `{ reporterId, targetType: "user"|"checkin"|"comment", targetId, challengeId?, reason, status: "open"|"resolved"|"dismissed", resolvedBy, action }`
+- **ChallengeInvites** — `challengeInvites/{id}`: `{ challengeId, inviterId, inviteeId, role: "player"|"moderator", status: "pending"|"accepted"|"declined"|"expired" }`
+- **Usernames** — `usernames/{username}`: `{ uid }`
+
+## 4. İlişki Diyagramı
+
+```
+                    ┌──────────────┐
+                    │    Roles     │ (referans)
+                    └──────────────┘
+┌────────────┐  1..*  ┌───────────────────────┐  *..1  ┌──────────────────────┐
+│   Users    │───────►│ ChallengeParticipants │◄───────│      Challenges      │
+└────────────┘        │ (role: player|mod)    │        └──────────┬───────────┘
+   │  │  │  │         └───────────────────────┘           *..1    │
+   │  │  │  │                                     ┌───────────────▼──────┐
+   │  │  │  │                                     │ ChallengeCategories  │
+   │  │  │  │                                     └──────────────────────┘
+   │  │  │  │   1..*  ┌───────────────┐ 1..*  ┌────────────┐
+   │  │  │  └────────►│ DailyCheckIns │──────►│ ProofMedia │
+   │  │  │            └──┬─────┬──────┘       └────────────┘
+   │  │  │          1..* │     │ 1..*
+   │  │  │   ┌───────────▼┐   ┌▼─────────┐   ┌────────────┐
+   │  │  │   │CheckInRevws│   │ Comments │   │ Penalties  │◄── DailyCheckIns (0..1)
+   │  │  │   └────────────┘   └──────────┘   └────────────┘
+   │  │  │
+   │  │  └──► Streaks (global + challenge)
+   │  └─────► UserBadges ◄──── Badges
+   └────────► Friendships (Users ⟷ Users)  ·  Notifications (1..*)
+```
+
+| İlişki | Kardinalite | Bağlantı alanı |
+|---|---|---|
+| Users ↔ Challenges | N:M | `challengeParticipants` |
+| Challenges → ChallengeCategories | N:1 | `categoryId` |
+| Challenges → Users (owner, moderator) | N:1 | `ownerId`, `moderatorId` |
+| DailyCheckIns → Challenges, Users | N:1 | `challengeId`, `userId` |
+| DailyCheckIns → ProofMedia | 1:N | `mediaIds` / `checkInId` |
+| DailyCheckIns → CheckInReviews | 1:N | `checkInId` |
+| DailyCheckIns → Penalties | 1:0..1 | `checkInId` |
+| DailyCheckIns → Comments | 1:N | `checkInId` |
+| Users → Streaks | 1:N | `userId` |
+| Users ↔ Badges | N:M | `userBadges` |
+| Users ↔ Users | N:M | `friendships` |
+| Users → Notifications | 1:N | `userId` |
+
+## 5. Kritik Akışlarda Yazma Sırası
+
+**Check-in yükleme (istemci):**
+1. Fotoğrafları Storage'a yükle → 2. `proofMedia` dokümanlarını oluştur → 3. `dailyCheckIns/{cid}_{uid}_{dayKey}` oluştur (`status: submitted`).
+4. `onCheckInCreate` Function: pencere doğrulama → `pending_review`, hakeme bildirim.
+
+**Hakem kararı:**
+1. Hakem `checkInReviews` dokümanı oluşturur (Rules: hakem mi, durum uygun mu).
+2. `onReviewCreate` Function (transaction): check-in durumu, `pointsAwarded`, `challengeParticipants` sayaçları, `streaks`, gerekirse `penalties`, `notifications`; `processed: true`.
+
+## 6. Veri Saklama ve Silme
+
+- Hesap silindiğinde: `users`, `private`, `friendships`, `notifications`, `userBadges`, Storage medyaları silinir; düello geçmişindeki kayıtlar `userSnapshot` → "Silinmiş kullanıcı" olarak anonimleştirilir.
+- `notifications` 90 gün sonra TTL politikası ile silinir.

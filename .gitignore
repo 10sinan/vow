@@ -1,0 +1,121 @@
+# =========================================================
+# Vow — .gitignore (Flutter / Dart / Android / iOS / IDE)
+# =========================================================
+
+# ---------- Flutter / Dart ----------
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata.bak
+pubspec_overrides.yaml
+*.g.dart.bak
+coverage/
+doc/api/
+
+# Code generation outputs that are rebuilt locally (uncomment if not committed)
+# *.g.dart
+# *.freezed.dart
+# *.mocks.dart
+
+# ---------- Android ----------
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/gradle/wrapper/gradle-wrapper.jar
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/key.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+.cxx/
+.externalNativeBuild/
+
+# ---------- iOS / macOS ----------
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/app.flx
+ios/Flutter/app.zip
+ios/Flutter/flutter_assets/
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+ios/ServiceDefinitions.json
+ios/build/
+**/xcuserdata/
+**/*.xcworkspace/xcuserdata/
+*.xcuserstate
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.pbxuser
+*.moved-aside
+DerivedData/
+*.ipa
+*.dSYM.zip
+macos/Flutter/ephemeral/
+macos/Pods/
+
+# ---------- Web / Desktop ----------
+web/.dart_tool/
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+
+# ---------- Firebase ----------
+# Platform config files contain project identifiers; keep them out of VCS
+# and distribute via secure channel / CI secrets.
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+pubsub-debug.log
+*.firebase-emulator-data/
+
+# ---------- Environment / Secrets ----------
+.env
+.env.*
+!.env.example
+*.pem
+service-account*.json
+
+# ---------- IDE ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Logs / Misc ----------
+*.log
+*.tmp
+*.lock.bak
+.history/

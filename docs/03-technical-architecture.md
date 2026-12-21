@@ -1,0 +1,184 @@
+# 03 — Teknik Mimari
+
+## 1. Genel Bakış
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                     Flutter Uygulaması                       │
+│  Presentation (Widgets, Screens, Controllers / Riverpod)     │
+│  Domain (Entities, Use Cases, Repository arayüzleri)         │
+│  Data (Repository impl., DTO/Model, Data Sources)            │
+└──────────────┬──────────────────┬─────────────────┬──────────┘
+               │                  │                 │
+        Firebase Auth     Cloud Firestore    Firebase Storage
+               │                  │                 │
+               └────────┬─────────┴────────┬────────┘
+                        │                  │
+              Cloud Functions (TS)   Firebase Cloud Messaging
+       (skor, streak, ceza, zamanlayıcılar,   (push bildirim)
+        rozet, custom claims, temizlik)
+```
+
+## 2. Teknoloji Yığını
+
+| Alan | Seçim | Gerekçe |
+|---|---|---|
+| Dil / SDK | Dart 3, Flutter (stable) | Tek kod tabanı ile iOS + Android |
+| State management | `flutter_riverpod` (+ `riverpod_generator`) | Test edilebilir, compile-time güvenli DI |
+| Navigasyon | `go_router` | Deklaratif rotalar, auth redirect, deep link |
+| Model | `freezed` + `json_serializable` | Immutable modeller, `copyWith`, union tipler |
+| Auth | `firebase_auth`, `google_sign_in`, `sign_in_with_apple` | Yönetilen kimlik doğrulama |
+| DB | `cloud_firestore` | Gerçek zamanlı akış, offline cache |
+| Medya | `firebase_storage`, `image_picker`, `flutter_image_compress` | Kanıt fotoğrafları |
+| Sunucu | Cloud Functions for Firebase (TypeScript, Node LTS) | Güvenilir hesaplama, zamanlanmış görevler |
+| Bildirim | `firebase_messaging`, `flutter_local_notifications` | Push + yerel hatırlatma |
+| Gözlem | `firebase_crashlytics`, `firebase_analytics` | Hata ve kullanım takibi |
+| Lokalizasyon | `flutter_localizations`, ARB / `intl` | TR + EN |
+| Test | `flutter_test`, `mocktail`, `fake_cloud_firestore`, Firebase Emulator Suite | Birim, widget, entegrasyon |
+| Lint | `very_good_analysis` veya `flutter_lints` (sıkı) | Kod tutarlılığı |
+
+## 3. Katmanlı Mimari (Feature-first Clean Architecture)
+
+### 3.1 Katmanlar ve Bağımlılık Kuralı
+
+```
+presentation ──► domain ◄── data
+```
+
+- **Domain** hiçbir Flutter/Firebase paketine bağımlı değildir (saf Dart).
+- **Data**, domain'deki repository arayüzlerini uygular; Firebase yalnızca bu katmanda kullanılır.
+- **Presentation**, yalnızca domain use case'leri / repository arayüzleri üzerinden veriye erişir.
+
+| Katman | İçerik | Sorumluluk |
+|---|---|---|
+| Presentation | `screens/`, `widgets/`, `controllers/` (Riverpod Notifier/AsyncNotifier) | UI, kullanıcı etkileşimi, UI state (loading/error/empty/data) |
+| Domain | `entities/`, `repositories/` (abstract), `usecases/`, `value_objects/` | İş kuralları, doğrulama |
+| Data | `models/` (DTO), `datasources/` (Firestore/Storage), `repositories/` (impl) | Serileştirme, ağ/DB erişimi, hata dönüştürme |
+
+### 3.2 Klasör Yapısı (Planlanan)
+
+```
+lib/
+├── main.dart
+├── app/
+│   ├── app.dart                 # MaterialApp.router
+│   ├── router/                  # go_router config, guards
+│   ├── theme/                   # renkler, tipografi, spacing
+│   └── l10n/                    # ARB dosyaları
+├── core/
+│   ├── errors/                  # Failure, AppException, mapper
+│   ├── result/                  # Result<T> / Either
+│   ├── utils/                   # tarih/zaman dilimi, validator
+│   ├── widgets/                 # AppLoading, AppErrorView, AppEmptyView ...
+│   └── firebase/                # provider'lar: auth, firestore, storage instance
+└── features/
+    ├── auth/
+    │   ├── data/  domain/  presentation/
+    ├── profile/
+    ├── friends/
+    ├── challenges/
+    ├── checkins/
+    ├── reviews/
+    ├── leaderboard/
+    ├── penalties/
+    ├── badges/
+    ├── comments/
+    ├── notifications/
+    └── admin/
+
+functions/                        # Cloud Functions (TypeScript)
+├── src/
+│   ├── triggers/                 # onCreate/onUpdate tetikleyicileri
+│   ├── scheduled/                # günlük missed/auto-approve/hatırlatma
+│   ├── callable/                 # joinByCode, setUserRole, appeal...
+│   └── domain/                   # scoring.ts, streak.ts, penalty.ts
+firestore.rules
+firestore.indexes.json
+storage.rules
+```
+
+## 4. Firebase Servisleri
+
+### 4.1 Firebase Authentication
+
+- Sağlayıcılar: E-posta/Şifre (e-posta doğrulama zorunlu), Google, Apple.
+- Global rol **Custom Claims** ile taşınır: `{ role: "admin" | "user" }` — yalnızca callable Function (`setUserRole`) ile atanır.
+- Düello bazlı roller (moderator/player) claim'de değil, Firestore'da `ChallengeParticipants` içinde tutulur.
+- `onCreate` (Auth trigger) → `users/{uid}` dokümanı ve varsayılan ayarlar oluşturulur.
+
+### 4.2 Cloud Firestore
+
+- Koleksiyon tasarımı: [`04-database-design.md`](04-database-design.md)
+- Offline persistence açık.
+- Sayaç ve skor alanları yalnızca Functions tarafından yazılır (Admin SDK).
+- Liste ekranlarında sayfalama: `limit` + `startAfterDocument` (sayfa boyutu 20).
+- Bileşik indeksler `firestore.indexes.json` içinde versiyonlanır.
+
+### 4.3 Firebase Storage
+
+Yol şeması:
+
+```
+proofs/{challengeId}/{userId}/{checkInId}/{mediaId}.jpg
+penalties/{challengeId}/{userId}/{penaltyId}/{mediaId}.jpg
+avatars/{userId}/avatar.jpg
+badges/{badgeId}.png               # yalnızca admin
+```
+
+- Max dosya boyutu: 5 MB, yalnızca `image/*`.
+- Proof medyasına yalnızca düello üyeleri erişebilir (Storage rules → Firestore `get()` ile üyelik kontrolü).
+- Function, yükleme sonrası küçük resim (thumbnail, 400px) üretir.
+
+### 4.4 Cloud Functions
+
+| Function | Tür | Görev |
+|---|---|---|
+| `onUserCreate` | Auth trigger | Kullanıcı dokümanı oluşturma |
+| `setUserRole` | Callable (admin) | Custom claim atama |
+| `joinChallengeByCode` | Callable | Davet koduyla güvenli katılım |
+| `onCheckInCreate` | Firestore trigger | Zaman penceresi doğrulama, hakeme bildirim |
+| `onReviewCreate` | Firestore trigger | Check-in durumu, puan, streak, ceza güncelleme |
+| `dailyChallengeTick` | Scheduled (saatlik) | Zaman dilimine göre `missed` üretme, `auto_approved`, durum geçişleri |
+| `sendCheckInReminders` | Scheduled (saatlik) | Hatırlatma bildirimi |
+| `onChallengeComplete` | Firestore trigger | Sonuçları kesinleştirme, rozet dağıtma |
+| `onNotificationCreate` | Firestore trigger | FCM push gönderimi |
+| `onUserDelete` | Auth trigger | KVKK veri temizliği |
+
+> Tüm skor/streak/ceza yazmaları **idempotent** olmalı ve **transaction** içinde yapılmalıdır (aynı review iki kez işlenmemeli).
+
+### 4.5 Firebase Cloud Messaging
+
+- Cihaz token'ları `users/{uid}.fcmTokens` (array) alanında tutulur, logout'ta silinir.
+- Bildirim içeriği önce `Notifications` koleksiyonuna yazılır; push gönderimi Function'dan yapılır.
+
+## 5. Hata Yönetimi
+
+- Data katmanı Firebase istisnalarını domain `Failure` tiplerine dönüştürür: `NetworkFailure`, `PermissionFailure`, `NotFoundFailure`, `ValidationFailure`, `UnknownFailure`.
+- Presentation katmanı `AsyncValue` ile Loading/Error/Data durumlarını yönetir.
+- Kullanıcıya gösterilen mesajlar lokalize edilir; teknik detay Crashlytics'e loglanır.
+
+## 6. Ortamlar
+
+| Ortam | Firebase projesi | Kullanım |
+|---|---|---|
+| `dev` | `vow-dev` | Geliştirme + Emulator Suite |
+| `staging` | `vow-staging` | Test / iç dağıtım |
+| `prod` | `vow-prod` | Mağaza sürümü |
+
+- Flavor'lar: `--flavor dev|staging|prod`, ayrı `firebase_options_*.dart`.
+- Gizli yapılandırma dosyaları VCS'e eklenmez (bkz. `.gitignore`).
+
+## 7. Test Stratejisi
+
+| Tür | Kapsam | Araç |
+|---|---|---|
+| Birim | Domain use case, skor/streak hesapları (Dart + TS) | `flutter_test`, `jest` |
+| Widget | Ekranların state'leri (loading/error/empty/data) | `flutter_test` |
+| Security Rules | Her rol için izin/ret senaryoları | `@firebase/rules-unit-testing` |
+| Entegrasyon | Auth → düello → check-in → review akışı | `integration_test` + Emulator |
+
+## 8. CI/CD (Planlanan)
+
+- GitHub Actions: `flutter analyze`, `flutter test`, Functions lint/test, Rules testleri.
+- `main` dalına merge → staging dağıtımı (Firebase App Distribution).
+- Etiket (`v*`) → prod mağaza derlemesi.
