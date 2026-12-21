@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "vow-dev",
+    "dev": "vow-dev",
+    "staging": "vow-staging",
+    "prod": "vow-prod",
+    "demo": "demo-vow"
+  }
+}
