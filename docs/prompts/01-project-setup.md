@@ -199,7 +199,7 @@ KURALLAR
 ```bash
 # Bağımlılıklar ve kod üretimi
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter gen-l10n
 
 # Statik kontroller ve testler
@@ -275,3 +275,4 @@ Kontroller Linux'ta, temiz bir klonda CI adımları birebir tekrarlanarak yapıl
 |---|---|
 | 2026-12-21 | İlk sürüm: proje kurulum prompt'u yazıldı |
 | 2026-12-21 | Prompt çalıştırıldı; sonuçlar ve sapmalar §7'ye işlendi |
+| 2026-12-21 | §6: `build_runner`'ın artık desteklemediği `--delete-conflicting-outputs` bayrağı kaldırıldı |

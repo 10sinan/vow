@@ -209,7 +209,7 @@ KURALLAR
 ```bash
 # Kod üretimi ve statik kontroller
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter gen-l10n
 dart format --set-exit-if-changed .
 flutter analyze

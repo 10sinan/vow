@@ -3,7 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
+    # Documentation-only changes (prompts, module docs, README) skip CI.
+    paths-ignore: ["**.md", "docs/**"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -25,7 +28,7 @@ jobs:
             cp lib/firebase_options.example.dart lib/firebase_options_$f.dart
           done
       - run: flutter pub get
-      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: dart run build_runner build
       - run: flutter gen-l10n
       - run: dart format --set-exit-if-changed .
       - run: flutter analyze
