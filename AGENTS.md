@@ -42,7 +42,7 @@ Vow, arkadaşların süreli alışkanlık düelloları kurup her gün fotoğrafl
 ## Doğrulama komutları
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter gen-l10n
 dart format --set-exit-if-changed .
 flutter analyze
