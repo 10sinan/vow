@@ -61,7 +61,7 @@ Alışkanlık edinmek yalnızken zordur. Vow, motivasyonu **sosyal taahhüt** ve
 | Mobil İstemci | **Flutter** (Dart 3), Material 3 |
 | State Management | Riverpod |
 | Navigasyon | go_router |
-| Kimlik Doğrulama | **Firebase Authentication** (E-posta/Şifre, Google, Apple) |
+| Kimlik Doğrulama | **Firebase Authentication** (E-posta/Şifre, Google) |
 | Veritabanı | **Cloud Firestore** |
 | Medya Depolama | **Firebase Storage** |
 | Sunucu Mantığı | Cloud Functions for Firebase (TypeScript) — skor, ceza, streak hesapları |

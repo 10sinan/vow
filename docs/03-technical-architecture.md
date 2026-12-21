@@ -27,7 +27,7 @@
 | State management | `flutter_riverpod` (+ `riverpod_generator`) | Test edilebilir, compile-time güvenli DI |
 | Navigasyon | `go_router` | Deklaratif rotalar, auth redirect, deep link |
 | Model | `freezed` + `json_serializable` | Immutable modeller, `copyWith`, union tipler |
-| Auth | `firebase_auth`, `google_sign_in`, `sign_in_with_apple` | Yönetilen kimlik doğrulama |
+| Auth | `firebase_auth`, `google_sign_in` | Yönetilen kimlik doğrulama (Apple MVP dışı, bkz. docs/06 §1) |
 | DB | `cloud_firestore` | Gerçek zamanlı akış, offline cache |
 | Medya | `firebase_storage`, `image_picker`, `flutter_image_compress` | Kanıt fotoğrafları |
 | Sunucu | Cloud Functions for Firebase (TypeScript, Node LTS) | Güvenilir hesaplama, zamanlanmış görevler |
@@ -106,7 +106,7 @@ firebase.json / .firebaserc       # emulator + proje alias'ları (dev, staging, 
 
 ### 4.1 Firebase Authentication
 
-- Sağlayıcılar: E-posta/Şifre (e-posta doğrulama zorunlu), Google, Apple.
+- Sağlayıcılar: E-posta/Şifre (e-posta doğrulama zorunlu), Google. Apple MVP dışı (docs/06 §1).
 - Global rol **Custom Claims** ile taşınır: `{ role: "admin" | "user" }` — yalnızca callable Function (`setUserRole`) ile atanır.
 - Düello bazlı roller (moderator/player) claim'de değil, Firestore'da `ChallengeParticipants` içinde tutulur.
 - `onCreate` (Auth trigger) → `users/{uid}` dokümanı ve varsayılan ayarlar oluşturulur.
@@ -139,6 +139,7 @@ badges/{badgeId}.png               # yalnızca admin
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger | Kullanıcı dokümanı oluşturma |
+| `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
 | `joinChallengeByCode` | Callable | Davet koduyla güvenli katılım |
 | `onCheckInCreate` | Firestore trigger | Zaman penceresi doğrulama, hakeme bildirim |

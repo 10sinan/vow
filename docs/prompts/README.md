@@ -8,12 +8,15 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 - ⏳ Prompt henüz yazılmadı
 - 📄 Önce modül dokümanı yazılmalı
 
+**Kapsam dışı (MVP):** Apple ile giriş. Ücretli Apple Developer hesabı gerektirir; iOS'ta yayın gündeme gelirse eklenir (docs/06 §1).
+
 | # | Prompt | Kapsam | Dayanak | Bağımlılık | Durum |
 |---|---|---|---|---|---|
 | 01 | [Proje kurulumu](01-project-setup.md) | Flutter + Firebase iskeleti, flavor'lar, core katmanı, CI | docs/03, docs/05 | — | ✅ |
-| 02 | [Auth](02-auth-implementation.md) | E-posta/şifre, Google, Apple girişi; e-posta doğrulama; şifre sıfırlama; `onUserCreate`; go_router guard'ları | modules/auth, docs/06, docs/02 §1 | 01 | ⏳ |
-| 03 | [Security Rules](03-database-rules.md) | Firestore + Storage kuralları, `@firebase/rules-unit-testing` testleri, CI'a rules job'u | docs/04, docs/06 §3–4 | 01, 02 | ⏳ |
-| 04 | Profil ve arkadaşlık | Profil kurulumu (S06), profil ekranları, kullanıcı arama, arkadaşlık istekleri | docs/02 §1–2, docs/04 | 02, 03 | 📄 `modules/profile-friends.md` |
+| 02 | [Auth (e-posta/şifre)](02-auth-implementation.md) | Kayıt, giriş, e-posta doğrulama, şifre sıfırlama, profil kurulumu (S06), çıkış, hesap silme; `onUserCreate`/`completeProfile`/`onUserDelete`; auth koleksiyonlarının kuralları; go_router guard'ları | modules/auth, docs/06, docs/02 §1 | 01 | 🟡 |
+| 02b | Google ile giriş | `google_sign_in`, hesap bağlama. Gerçek Firebase projesi + SHA-1 gerektirir (`flutterfire configure`) | modules/auth US-07, docs/06 §1 | 02 | ⏳ (Firebase projesi bekleniyor) |
+| 03 | [Security Rules](03-database-rules.md) | Kalan koleksiyonların Firestore + Storage kuralları ve testleri (auth koleksiyonları 02'de yazıldı) | docs/04, docs/06 §3–4 | 02 | ⏳ |
+| 04 | Profil ve arkadaşlık | Profil düzenleme, avatar yükleme, kullanıcı arama, arkadaşlık istekleri (profil kurulumu 02'de) | docs/02 §1–2, docs/04 | 02, 03 | 📄 `modules/profile-friends.md` |
 | 05 | Düellolar | Oluşturma sihirbazı (S09), listeler, detay, davet koduyla katılım (`joinChallengeByCode`), hakem atama | modules/challenges, docs/02 §3 | 04 | ⏳ |
 | 06 | Check-in ve hakem incelemesi | Kanıt yükleme (fotoğraf + not), inceleme kuyruğu, onay/ret/ek kanıt, itiraz | modules/checkins-review, docs/02 §4–5 | 05 | ⏳ |
 | 07 | Puan, streak, ceza, liderlik | Functions'ta skor/streak/ceza hesabı (idempotent), `dailyChallengeTick`, liderlik ve ceza ekranları | modules/leaderboard-penalties, docs/02 §6 | 06 | ⏳ |

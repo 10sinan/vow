@@ -26,7 +26,7 @@
 |---|---|---|---|---|
 | S01 | Splash | `/splash` | Hepsi | Auth durumu kontrolü, yönlendirme |
 | S02 | Onboarding | `/onboarding` | Misafir | 3 adımlı tanıtım (Düello kur → Kanıt yükle → Kazan) |
-| S03 | Giriş | `/login` | Misafir | E-posta/şifre, Google, Apple |
+| S03 | Giriş | `/login` | Misafir | E-posta/şifre, Google |
 | S04 | Kayıt | `/register` | Misafir | E-posta, şifre, şifre tekrar, KVKK onayı |
 | S05 | Şifremi Unuttum | `/forgot-password` | Misafir | Sıfırlama e-postası |
 | S06 | Profil Kurulumu | `/setup-profile` | Yeni kullanıcı | Kullanıcı adı, görünen ad, avatar, zaman dilimi |
@@ -79,12 +79,14 @@ Splash
 
 ### 4.2 Rota Koruma Kuralları (go_router redirect)
 
+Kurallar yukarıdan aşağıya sırayla değerlendirilir; ilk eşleşen uygulanır.
+
 | Koşul | Yönlendirme |
 |---|---|
 | Oturum yok ve korumalı rota | `/login?from=<rota>` |
 | E-posta doğrulanmamış | `/verify-email` |
-| Profil kurulumu eksik | `/setup-profile` |
 | `status == banned/suspended` | `/blocked` bilgi ekranı |
+| Profil kurulumu eksik | `/setup-profile` |
 | `/admin/**` ve admin değil | `/home` + snackbar |
 | `/check-ins/:id/review` ve hakem değil | Check-in detay ekranına |
 
