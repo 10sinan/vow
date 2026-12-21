@@ -61,7 +61,7 @@ Alışkanlık edinmek yalnızken zordur. Vow, motivasyonu **sosyal taahhüt** ve
 | Mobil İstemci | **Flutter** (Dart 3), Material 3 |
 | State Management | Riverpod |
 | Navigasyon | go_router |
-| Kimlik Doğrulama | **Firebase Authentication** (E-posta/Şifre, Google, Apple) |
+| Kimlik Doğrulama | **Firebase Authentication** (E-posta/Şifre, Google) |
 | Veritabanı | **Cloud Firestore** |
 | Medya Depolama | **Firebase Storage** |
 | Sunucu Mantığı | Cloud Functions for Firebase (TypeScript) — skor, ceza, streak hesapları |
@@ -76,9 +76,11 @@ Mimari ayrıntılar: [`docs/03-technical-architecture.md`](docs/03-technical-arc
 Bu proje **PDD — Prompt Driven Development** yaklaşımıyla geliştirilir:
 
 1. **Önce doküman:** Her özellik önce `docs/` altında gereksinim, veri modeli ve yetki kurallarıyla tanımlanır.
-2. **Sonra prompt:** Uygulama adımları `docs/prompts/` altında numaralı, tekrar üretilebilir prompt dosyaları olarak yazılır.
+2. **Sonra prompt:** Uygulama adımları `docs/prompts/` altında numaralı, tekrar üretilebilir prompt dosyaları olarak yazılır. Tüm adımların sırası [`docs/prompts/README.md`](docs/prompts/README.md) yol haritasındadır; her prompt'un ayrıntısı sırası gelince yazılır.
 3. **Sonra kod:** Kod, bu prompt'lar ve dokümanlar referans alınarak üretilir; doküman **tek doğruluk kaynağıdır (single source of truth)**.
 4. **Geri besleme:** Uygulama sırasında ortaya çıkan kararlar ilgili dokümana geri işlenir.
+
+Yapay zekâ ajanları için kalıcı kurallar (PDD akışı, kod kuralları, doğrulama komutları) [`AGENTS.md`](AGENTS.md) dosyasındadır; `CLAUDE.md` bu dosyayı içeri alır.
 
 ```
 Gereksinim (docs/0x-*.md) ──► Modül Spec (docs/modules/*.md) ──► Prompt (docs/prompts/*.md) ──► Kod + Test
@@ -103,6 +105,7 @@ docs/
 │   ├── leaderboard-penalties.md
 │   └── notifications.md
 └── prompts/                          # PDD prompt kayıtları
+    ├── README.md                     # yol haritası: tüm adımlar ve durumları
     ├── 01-project-setup.md
     ├── 02-auth-implementation.md
     └── 03-database-rules.md

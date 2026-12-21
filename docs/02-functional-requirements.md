@@ -9,7 +9,7 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 | ID | Gereksinim | Öncelik |
 |---|---|---|
 | FR-AUTH-01 | Kullanıcı e-posta/şifre ile kayıt olabilmeli ve e-postasını doğrulamalı | P0 |
-| FR-AUTH-02 | Kullanıcı Google ve Apple ile giriş yapabilmeli | P1 |
+| FR-AUTH-02 | Kullanıcı Google ile giriş yapabilmeli. Apple ile giriş MVP dışıdır: ücretli Apple Developer hesabı gerektirir, iOS'ta yayın gündeme gelirse eklenir. | P1 |
 | FR-AUTH-03 | Kullanıcı şifresini sıfırlayabilmeli | P0 |
 | FR-AUTH-04 | İlk girişte benzersiz kullanıcı adı (`username`), görünen ad ve avatar belirlenmeli | P0 |
 | FR-AUTH-05 | Kullanıcı profilini düzenleyebilmeli, hesabını ve verilerini silebilmeli | P0 |

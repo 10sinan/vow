@@ -1,0 +1,32 @@
+# Prompt Yol Haritası
+
+Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntılı metni **sırası gelince** yazılır, böylece önceki adımların sonuçlarını hesaba katar. Bu liste ise toplam işi ve sırayı baştan gösterir. Kurallar için [`AGENTS.md`](../../AGENTS.md).
+
+**Durum işaretleri:**
+- ✅ Tamamlandı
+- 🟡 Prompt yazıldı, çalıştırılmadı
+- ⏳ Prompt henüz yazılmadı
+- 📄 Önce modül dokümanı yazılmalı
+
+**Kapsam dışı (MVP):** Apple ile giriş. Ücretli Apple Developer hesabı gerektirir; iOS'ta yayın gündeme gelirse eklenir (docs/06 §1).
+
+| # | Prompt | Kapsam | Dayanak | Bağımlılık | Durum |
+|---|---|---|---|---|---|
+| 01 | [Proje kurulumu](01-project-setup.md) | Flutter + Firebase iskeleti, flavor'lar, core katmanı, CI | docs/03, docs/05 | — | ✅ |
+| 02 | [Auth (e-posta/şifre)](02-auth-implementation.md) | Kayıt, giriş, e-posta doğrulama, şifre sıfırlama, profil kurulumu (S06), çıkış, hesap silme; `onUserCreate`/`completeProfile`/`onUserDelete`; auth koleksiyonlarının kuralları; go_router guard'ları | modules/auth, docs/06, docs/02 §1 | 01 | 🟡 |
+| 02b | Google ile giriş | `google_sign_in`, hesap bağlama. Gerçek Firebase projesi + SHA-1 gerektirir (`flutterfire configure`) | modules/auth US-07, docs/06 §1 | 02 | ⏳ (Firebase projesi bekleniyor) |
+| 03 | [Security Rules](03-database-rules.md) | Kalan koleksiyonların Firestore + Storage kuralları ve testleri (auth koleksiyonları 02'de yazıldı) | docs/04, docs/06 §3–4 | 02 | ⏳ |
+| 04 | Profil ve arkadaşlık | Profil düzenleme, avatar yükleme, kullanıcı arama, arkadaşlık istekleri (profil kurulumu 02'de) | docs/02 §1–2, docs/04 | 02, 03 | 📄 `modules/profile-friends.md` |
+| 05 | Düellolar | Oluşturma sihirbazı (S09), listeler, detay, davet koduyla katılım (`joinChallengeByCode`), hakem atama | modules/challenges, docs/02 §3 | 04 | ⏳ |
+| 06 | Check-in ve hakem incelemesi | Kanıt yükleme (fotoğraf + not), inceleme kuyruğu, onay/ret/ek kanıt, itiraz | modules/checkins-review, docs/02 §4–5 | 05 | ⏳ |
+| 07 | Puan, streak, ceza, liderlik | Functions'ta skor/streak/ceza hesabı (idempotent), `dailyChallengeTick`, liderlik ve ceza ekranları | modules/leaderboard-penalties, docs/02 §6 | 06 | ⏳ |
+| 08 | Rozetler ve yorumlar | Rozet dağıtımı (`onChallengeComplete`), rozet vitrini, check-in yorumları | docs/02 §7–8 | 07 | 📄 `modules/badges-comments.md` |
+| 09 | Bildirimler | FCM token yönetimi, `onNotificationCreate`, uygulama içi bildirim listesi, hatırlatmalar | modules/notifications, docs/02 §9 | 06 | ⏳ |
+| 10 | Admin paneli | `setUserRole`, kategori/rozet CRUD, rapor kuyruğu, kullanıcı moderasyonu | docs/02 §10, docs/06 | 03, 08 | 📄 `modules/admin.md` |
+
+## Notlar
+
+- **Numaralar sabittir.** Yeni bir adım araya girerse alt numara alır (ör. `05a-...`), mevcut numaralar kaydırılmaz.
+- **Sıra değişebilir.** Bir prompt'un sonucu sırayı etkilerse (ör. 09 daha önce gerekirse) bu tablo ve ilgili prompt'un §2 bölümü güncellenir.
+- **📄 işaretli adımlar:** Prompt yazılmadan önce ilgili `docs/modules/*.md` dokümanı, mevcut modül dokümanlarıyla aynı şablonla (§1–8) yazılır.
+- Gerçek Firebase projelerinin açılması (`flutterfire configure`) ve mağaza yayını bu listenin dışındadır. İhtiyaç olduğunda ayrı bir prompt olarak eklenir.

@@ -5,7 +5,7 @@
 | Konu | Karar |
 |---|---|
 | Sağlayıcı | Firebase Authentication |
-| Yöntemler | E-posta/Şifre (doğrulama zorunlu), Google, Apple (iOS'ta zorunlu) |
+| Yöntemler | E-posta/Şifre (doğrulama zorunlu), Google. Apple MVP dışı: ücretli Apple Developer hesabı gerekir. App Store, Google girişi sunan iOS uygulamalarında Apple girişini zorunlu tutar; iOS yayınında eklenmelidir. |
 | Şifre politikası | Min 8 karakter, en az 1 harf + 1 rakam (Firebase password policy) |
 | Oturum | Firebase ID token (1 saat), otomatik yenileme |
 | Hesap oluşturma sonrası | `onUserCreate` → `users/{uid}`, `users/{uid}/private/data` |
@@ -159,7 +159,7 @@ service cloud.firestore {
 |---|---|---|---|---|
 | `users/{uid}` | signedIn | ❌ (Function) | sahibi; yalnızca `displayName, photoUrl, bio, timezone, locale, notificationPrefs` | ❌ (Function) |
 | `users/{uid}/private/data` | sahibi \| admin | ❌ | sahibi; `fcmTokens` | ❌ |
-| `usernames/{name}` | signedIn | sahibi, `uid == auth.uid`, doküman yoksa | ❌ | sahibi |
+| `usernames/{name}` | signedIn | ❌ (Function: `completeProfile`, bkz. modules/auth BR-04) | ❌ | ❌ (Function: `onUserDelete`) |
 | `roles/*` | signedIn | admin | admin | admin (`isSystem == false`) |
 | `challengeCategories/*` | signedIn | admin | admin | admin |
 | `badges/*` | signedIn | admin | admin | admin |
