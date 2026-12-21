@@ -1,0 +1,13 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Vow",
+  "@appTitle": { "description": "Application name." },
+  "retry": "Tekrar dene",
+  "@retry": { "description": "Retry button label in error views." },
+  "genericError": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+  "@genericError": { "description": "Fallback, human-friendly error message." },
+  "offlineBanner": "Çevrimdışısın",
+  "@offlineBanner": { "description": "Persistent banner shown while offline." },
+  "emptyDefaultTitle": "Burada henüz bir şey yok",
+  "@emptyDefaultTitle": { "description": "Fallback empty-state title; screens should pass a context-specific one." }
+}

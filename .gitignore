@@ -81,6 +81,10 @@ android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
 lib/firebase_options.dart
+lib/firebase_options_*.dart
+android/app/src/*/google-services.json
+ios/config/*/GoogleService-Info.plist
+ios/Runner/*/GoogleService-Info.plist
 .firebase/
 firebase-debug.log
 firestore-debug.log
@@ -119,6 +123,10 @@ desktop.ini
 *.tmp
 *.lock.bak
 .history/
+
+# ---------- Cloud Functions ----------
+functions/node_modules/
+functions/lib/
 
 # ---------- Claude Code ----------
 .claude/worktrees/

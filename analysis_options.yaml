@@ -1,0 +1,20 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "lib/app/l10n/gen/**"
+    - "functions/**"
+    - "build/**"
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    public_member_api_docs: false
+
+# riverpod_lint runs through Dart's native analyzer plugin system
+# (custom_lint is not compatible with the current Riverpod/freezed versions).
+plugins:
+  riverpod_lint: ^3.2.0

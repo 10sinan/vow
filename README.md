@@ -110,20 +110,79 @@ docs/
 
 ## Başlarken
 
-> Flutter projesi henüz oluşturulmadı. Kurulum adımları `docs/prompts/01-project-setup.md` ile tanımlanacaktır.
+### Ön koşullar
 
-Ön koşullar (planlanan):
+- Flutter SDK (stable, 3.50+) ve Dart 3.14+
+- JDK 21 Android derlemesi için (`flutter config --jdk-dir <jdk21-yolu>`), Java 25+ Firebase emülatörleri için
+- Android SDK + emülatör (Android Studio ya da `cmdline-tools`)
+- Node.js 22 (Cloud Functions ve Emulator Suite için)
+- VS Code + Flutter/Dart eklentileri (önerilir; `.vscode/extensions.json`)
+- iOS derlemesi için macOS + Xcode. Mac yoksa iOS, CI'daki macOS job'unda derlenir.
 
-- Flutter SDK (stable kanal) ve Dart 3
-- Firebase CLI ve FlutterFire CLI
-- Node.js LTS (Cloud Functions ve Emulator Suite için)
-- Android Studio / Xcode
+### 1. Firebase seçenek dosyaları
+
+`lib/firebase_options_{dev,staging,prod}.dart` dosyaları repoda **yoktur**.
+
+**Firebase projesi olmadan (emulator ile):** Şablonu kopyalaman yeterli. Şablon `demo-vow` proje kimliğini kullanır.
+
+```bash
+for f in dev staging prod; do cp lib/firebase_options.example.dart lib/firebase_options_$f.dart; done
+```
+
+**Gerçek Firebase projeleriyle:**
+
+```bash
+npm i -g firebase-tools && firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure --project=vow-dev --out=lib/firebase_options_dev.dart
+# staging ve prod için de aynı komutu çalıştır (vow-staging, vow-prod)
+```
+
+### 2. Bağımlılıklar ve kod üretimi
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
+```
+
+### 3. Emulator Suite
+
+Güncel `firebase-tools` emülatörleri **Java 25+** ister (Android derlemesi ise JDK 21 kullanır). Bu yüzden bu komutu JAVA_HOME JDK 21'i gösterirken çalıştırma.
+
+```bash
+(cd functions && npm ci && npm run build)
+npx firebase-tools emulators:start --project demo-vow   # Emulator UI: http://localhost:4000
+```
+
+### 4. Uygulamayı çalıştırma
+
+`dev` flavor'ı varsayılan olarak emülatörlere bağlanır. Android emülatöründe host olarak `10.0.2.2` kullanılır.
+
+```bash
+flutter run --flavor dev -t lib/main_dev.dart
+flutter run --flavor staging -t lib/main_staging.dart
+flutter run --flavor prod -t lib/main_prod.dart
+```
+
+VS Code'da aynı ayarlar Run & Debug menüsünde hazırdır (`.vscode/launch.json`) ve F5 ile çalışır.
+
+Ek seçenekler:
+- `--dart-define=USE_EMULATOR=false`: emülatörü kapatır.
+- `--dart-define=EMULATOR_HOST=192.168.x.x`: fiziksel cihazı ağdaki emülatöre bağlar. Bunun için `firebase.json`'daki host ayarı da `0.0.0.0` olmalı.
+
+### 5. Kontroller
+
+```bash
+dart format --set-exit-if-changed . && flutter analyze && flutter test
+(cd functions && npm run lint && npm run build && npm test)
+```
 
 ## Proje Durumu
 
 | Aşama | Durum |
 |---|---|
 | PDD dokümantasyon iskeleti | ✅ Tamamlandı |
-| Proje kurulumu (Flutter + Firebase) | ⏳ Planlandı |
+| Proje kurulumu (Flutter + Firebase) | ✅ Tamamlandı (Prompt 01) |
 | Auth modülü | ⏳ Planlandı |
 | Firestore Security Rules | ⏳ Planlandı |
