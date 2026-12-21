@@ -3,6 +3,12 @@
         android:label="${appName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- The Crashlytics Gradle plugin (which injects a build ID) is not applied
+             until `flutterfire configure` adds it; without this flag the Crashlytics
+             SDK throws at startup. Harmless once the plugin is present. -->
+        <meta-data
+            android:name="com.crashlytics.RequireBuildId"
+            android:value="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
