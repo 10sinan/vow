@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/firebase_failure_mapper.dart';

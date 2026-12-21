@@ -35,7 +35,7 @@
 | Gözlem | `firebase_crashlytics`, `firebase_analytics` | Hata ve kullanım takibi |
 | Lokalizasyon | `flutter_localizations`, ARB / `intl` | TR + EN |
 | Test | `flutter_test`, `mocktail`, `fake_cloud_firestore`, Firebase Emulator Suite | Birim, widget, entegrasyon |
-| Lint | `very_good_analysis` veya `flutter_lints` (sıkı) | Kod tutarlılığı |
+| Lint | `very_good_analysis` + `riverpod_lint` (analyzer plugin) | Kod tutarlılığı |
 
 ## 3. Katmanlı Mimari (Feature-first Clean Architecture)
 
@@ -55,16 +55,20 @@ presentation ──► domain ◄── data
 | Domain | `entities/`, `repositories/` (abstract), `usecases/`, `value_objects/` | İş kuralları, doğrulama |
 | Data | `models/` (DTO), `datasources/` (Firestore/Storage), `repositories/` (impl) | Serileştirme, ağ/DB erişimi, hata dönüştürme |
 
-### 3.2 Klasör Yapısı (Planlanan)
+### 3.2 Klasör Yapısı
 
 ```
 lib/
-├── main.dart
+├── main.dart                    # varsayılan giriş = dev flavor
+├── main_dev.dart / main_staging.dart / main_prod.dart
+├── bootstrap.dart               # Firebase init, emulator, Crashlytics, App Check
+├── firebase_options.example.dart# şablon; firebase_options_<flavor>.dart VCS dışı
 ├── app/
 │   ├── app.dart                 # MaterialApp.router
+│   ├── config/                  # Flavor, AppConfig
 │   ├── router/                  # go_router config, guards
 │   ├── theme/                   # renkler, tipografi, spacing
-│   └── l10n/                    # ARB dosyaları
+│   └── l10n/                    # ARB dosyaları (gen/ altına üretilir)
 ├── core/
 │   ├── errors/                  # Failure, AppException, mapper
 │   ├── result/                  # Result<T> / Either
@@ -95,6 +99,7 @@ functions/                        # Cloud Functions (TypeScript)
 firestore.rules
 firestore.indexes.json
 storage.rules
+firebase.json / .firebaserc       # emulator + proje alias'ları (dev, staging, prod, demo)
 ```
 
 ## 4. Firebase Servisleri
@@ -166,6 +171,7 @@ badges/{badgeId}.png               # yalnızca admin
 | `prod` | `vow-prod` | Mağaza sürümü |
 
 - Flavor'lar: `--flavor dev|staging|prod`, ayrı `firebase_options_*.dart`.
+- `dev` varsayılan olarak Emulator Suite'e bağlanır (`--dart-define=USE_EMULATOR=false` ile kapatılır); Firebase projesi olmadan `demo-vow` proje kimliğiyle çalışır.
 - Gizli yapılandırma dosyaları VCS'e eklenmez (bkz. `.gitignore`).
 
 ## 7. Test Stratejisi

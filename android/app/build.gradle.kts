@@ -32,16 +32,16 @@ android {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Vow Dev")
+            manifestPlaceholders["appName"] = "Vow Dev"
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "Vow Staging")
+            manifestPlaceholders["appName"] = "Vow Staging"
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Vow")
+            manifestPlaceholders["appName"] = "Vow"
         }
     }
 
