@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; CI doğrulaması bekleniyor |
+| Durum | ✅ Tamamlandı |
 | Tarih | 2026-12-22 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 01, 02 |
@@ -353,7 +353,7 @@ Kurallar yazıldıktan sonra üç ayrı inceleme (veri bütünlüğü saldırıl
 - ✅ Erişim sınırı: en ağır istek (5 yeni fotoğraflı ek kanıt) 9 doküman okuyor, sınır 10
 - ✅ `functions/`: `npm run test:emulator` 17/17 ve `npm run test:e2e` geçti
 - ✅ Kapsam: `lib/`, `functions/` ve `firestore.indexes.json` değişmedi; gizli dosya yok
-- ⏳ CI: PR'da doğrulanacak
+- ✅ **CI** (PR #9): Flutter, Android prod APK, iOS dev/staging/prod, Functions ve Rules job'larının hepsi geçti.
 
 ## 8. Revizyon Geçmişi
 
