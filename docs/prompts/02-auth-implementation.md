@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; emulator'da manuel uçtan uca test ve CI bekleniyor |
+| Durum | 🔵 Çalıştırıldı; CI geçti, emulator'da manuel uçtan uca test bekleniyor |
 | Tarih | 2026-12-21 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 01 |
@@ -273,7 +273,7 @@ grep -rlE "package:(flutter|firebase_|cloud_)" lib/features/*/domain || echo "do
 - ✅ `lib/features/*/domain` içinde Flutter/Firebase import'u yok
 - ✅ `flutter build apk --flavor dev -t lib/main_dev.dart --debug`: yeni plugin'lerle (`cloud_functions`, `flutter_timezone`, `shared_preferences`) derlendi
 - ⏳ **Manuel uçtan uca akış (§5 madde 1–10) doğrulanmadı.** Android emulator'da uygulamanın arayüzle denenmesi geliştiricinin masaüstü oturumunda yapılmalı (Prompt 01'deki `qemu` notu). Backend tarafı yukarıdaki otomatik E2E ile doğrulandı. Özellikle dikkat: **çıkış → tekrar giriş (adım 7→8)**. Çıkışta Firestore `terminate()` + `clearPersistence()` çağrılıyor; `cloud_firestore` 7.3.0 kaynağına göre Android ve iOS önbellekteki instance'ı atıp bir sonraki çağrıda Dart'taki ayarlarla (emulator host'u dahil) yenisini kuruyor, ama bu çalışma anında denenmedi.
-- ⏳ **CI** (Flutter, Android, iOS, Functions, Rules): PR açıldığında doğrulanacak.
+- ✅ **CI** (PR #7): Flutter, Android prod APK, iOS dev/staging/prod, Functions (birim + emulator + E2E) ve Rules job'larının hepsi geçti.
 
 **Prompt yazılırken alınan kararlar (2026-12-21):**
 - **Apple ile giriş MVP dışı.** Ücretli Apple Developer hesabı gerektiriyor. docs/02, 03, 05, 06 ve README güncellendi.

@@ -14,7 +14,7 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | # | Prompt | Kapsam | Dayanak | Bağımlılık | Durum |
 |---|---|---|---|---|---|
 | 01 | [Proje kurulumu](01-project-setup.md) | Flutter + Firebase iskeleti, flavor'lar, core katmanı, CI | docs/03, docs/05 | — | ✅ |
-| 02 | [Auth (e-posta/şifre)](02-auth-implementation.md) | Kayıt, giriş, e-posta doğrulama, şifre sıfırlama, profil kurulumu (S06), çıkış, hesap silme; `onUserCreate`/`completeProfile`/`onUserDelete`; auth koleksiyonlarının kuralları; go_router guard'ları | modules/auth, docs/06, docs/02 §1 | 01 | 🔵 (emulator'da manuel uçtan uca test ve CI bekleniyor) |
+| 02 | [Auth (e-posta/şifre)](02-auth-implementation.md) | Kayıt, giriş, e-posta doğrulama, şifre sıfırlama, profil kurulumu (S06), çıkış, hesap silme; `onUserCreate`/`completeProfile`/`onUserDelete`; auth koleksiyonlarının kuralları; go_router guard'ları | modules/auth, docs/06, docs/02 §1 | 01 | 🔵 (CI geçti; emulator'da manuel uçtan uca test bekleniyor) |
 | 02b | Google ile giriş | `google_sign_in`, hesap bağlama. Gerçek Firebase projesi + SHA-1 gerektirir (`flutterfire configure`) | modules/auth US-07, docs/06 §1 | 02 | ⏳ (Firebase projesi bekleniyor) |
 | 03 | [Security Rules](03-database-rules.md) | Kalan koleksiyonların Firestore + Storage kuralları ve testleri (auth koleksiyonları 02'de yazıldı) | docs/04, docs/06 §3–4 | 02 | ⏳ |
 | 04 | Profil ve arkadaşlık | Profil düzenleme, avatar yükleme, kullanıcı arama, arkadaşlık istekleri (profil kurulumu 02'de) | docs/02 §1–2, docs/04 | 02, 03 | 📄 `modules/profile-friends.md` |
