@@ -1,9 +1,67 @@
 rules_version = '2';
 
-// Deny-by-default placeholder.
-// TODO: Prompt 03 — real rules from docs/04 and docs/06.
+// Security Rules (docs/06 §3). Prompt 02 opens only the auth collections
+// (users, users/{uid}/private/data, usernames); every other path is still
+// denied until Prompt 03.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---- Helpers (docs/06 §3.2) -------------------------------------------
+    function signedIn()     { return request.auth != null; }
+    function uid()          { return request.auth.uid; }
+    function isAdmin()      { return signedIn() && request.auth.token.role == 'admin'; }
+    function isOwner(id)    { return signedIn() && uid() == id; }
+    function userDoc()      { return get(/databases/$(database)/documents/users/$(uid())); }
+    function isActiveUser() { return signedIn() && userDoc().data.status == 'active'; }
+
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function isNullOrString(v, max) { return v == null || (v is string && v.size() <= max); }
+
+    // ---- users/{uid} (docs/06 §3.3, modules/auth §5) ----------------------
+    // Created by onUserCreate, deleted by onUserDelete, username set only by
+    // completeProfile. The owner may edit a fixed set of profile fields.
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, delete: if false;
+      allow update: if isOwner(userId)
+        && isActiveUser()
+        && onlyChanges(['displayName', 'photoUrl', 'bio', 'timezone', 'locale', 'notificationPrefs'])
+        && validProfile(request.resource.data);
+
+      function validProfile(d) {
+        return d.displayName is string
+          && d.displayName.trim().size() >= 1 && d.displayName.size() <= 40
+          && isNullOrString(d.get('photoUrl', null), 2048)
+          && isNullOrString(d.get('bio', null), 160)
+          && d.timezone is string && d.timezone.size() >= 1 && d.timezone.size() <= 64
+          && d.locale in ['tr', 'en']
+          && d.notificationPrefs is map
+          && d.notificationPrefs.keys().hasOnly(['reminders', 'reviews', 'social', 'penalties'])
+          && d.notificationPrefs.values().hasOnly([true, false]);
+      }
+
+      // users/{uid}/private/data: e-mail and FCM tokens (docs/04 §3.1).
+      match /private/{docId} {
+        allow read: if docId == 'data' && (isOwner(userId) || isAdmin());
+        allow create, delete: if false;
+        allow update: if docId == 'data'
+          && isOwner(userId)
+          && onlyChanges(['fcmTokens'])
+          && request.resource.data.fcmTokens is list
+          && request.resource.data.fcmTokens.size() <= 10;
+      }
+    }
+
+    // ---- usernames/{name}: written only by Functions (BR-04) -------------
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---- Everything else: denied until Prompt 03 --------------------------
     match /{document=**} {
       allow read, write: if false;
     }
