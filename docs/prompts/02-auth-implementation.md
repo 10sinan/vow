@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; CI geçti, emulator'da manuel uçtan uca test bekleniyor |
+| Durum | ✅ Tamamlandı |
 | Tarih | 2026-12-21 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 01 |
@@ -272,7 +272,7 @@ grep -rlE "package:(flutter|firebase_|cloud_)" lib/features/*/domain || echo "do
 - ✅ Gizli dosya kontrolü: `git ls-files | grep …` boş döndü
 - ✅ `lib/features/*/domain` içinde Flutter/Firebase import'u yok
 - ✅ `flutter build apk --flavor dev -t lib/main_dev.dart --debug`: yeni plugin'lerle (`cloud_functions`, `flutter_timezone`, `shared_preferences`) derlendi
-- ⏳ **Manuel uçtan uca akış (§5 madde 1–10) doğrulanmadı.** Android emulator'da uygulamanın arayüzle denenmesi geliştiricinin masaüstü oturumunda yapılmalı (Prompt 01'deki `qemu` notu). Backend tarafı yukarıdaki otomatik E2E ile doğrulandı. Özellikle dikkat: **çıkış → tekrar giriş (adım 7→8)**. Çıkışta Firestore `terminate()` + `clearPersistence()` çağrılıyor; `cloud_firestore` 7.3.0 kaynağına göre Android ve iOS önbellekteki instance'ı atıp bir sonraki çağrıda Dart'taki ayarlarla (emulator host'u dahil) yenisini kuruyor, ama bu çalışma anında denenmedi.
+- ✅ **Manuel uçtan uca akış (§5 madde 1–10):** geliştirici tarafından Android emulator'da (Firebase emulator'larına bağlı `dev` flavor) denendi ve çalıştı (2026-12-22). Çıkış → tekrar giriş adımı da (Firestore `terminate()` + `clearPersistence()` sonrası) sorunsuz.
 - ✅ **CI** (PR #7): Flutter, Android prod APK, iOS dev/staging/prod, Functions (birim + emulator + E2E) ve Rules job'larının hepsi geçti.
 
 **Prompt yazılırken alınan kararlar (2026-12-21):**
@@ -287,4 +287,4 @@ grep -rlE "package:(flutter|firebase_|cloud_)" lib/features/*/domain || echo "do
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-21 | İlk sürüm: kapsam kararlarıyla birlikte yazıldı |
-| 2026-12-22 | Çalıştırıldı; §7 sonuçları işlendi |
+| 2026-12-22 | Çalıştırıldı; §7 sonuçları işlendi; manuel test ve CI sonrası tamamlandı |

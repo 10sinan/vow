@@ -198,6 +198,6 @@ Emulator kullanan komutlar Java 25+ ister.
 |---|---|
 | PDD dokümantasyon iskeleti | ✅ Tamamlandı |
 | Proje kurulumu (Flutter + Firebase) | ✅ Tamamlandı (Prompt 01) |
-| Auth modülü (e-posta/şifre) | 🔵 Uygulandı (Prompt 02); emulator'da manuel uçtan uca test bekleniyor |
+| Auth modülü (e-posta/şifre) | ✅ Tamamlandı (Prompt 02) |
 | Google ile giriş | ⏳ Firebase projesi bekleniyor (Prompt 02b) |
 | Firestore Security Rules | 🟡 Auth koleksiyonları yazıldı (Prompt 02); kalanlar Prompt 03 |

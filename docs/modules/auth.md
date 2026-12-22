@@ -192,7 +192,7 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
 - [x] **Functions (jest):** `username.ts` doğrulaması; `completeProfile` (emulator ile) başarılı, alınmış ad, doğrulanmamış e-posta ve ikinci çağrı durumları.
 - [x] **Security Rules (`@firebase/rules-unit-testing`):** `users`, `private/data`, `usernames` için sahibi / başkası / misafir senaryoları.
 - [x] **Backend uçtan uca (otomatik, emulator):** `functions/scripts/backend-e2e.mjs` (`npm run test:e2e`).
-- [ ] **Uçtan uca (manuel, emulator):** kayıt → doğrulama linki (emulator log'u) → profil kurulumu → home → çıkış → giriş → hesap silme.
+- [x] **Uçtan uca (manuel, emulator):** kayıt → doğrulama linki (emulator log'u) → profil kurulumu → home → çıkış → giriş → hesap silme.
 
 ## 13. Açık Sorular
 
