@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/app/router/app_routes.dart';
+import 'package:vow/app/router/app_shell.dart';
 import 'package:vow/app/router/auth_redirect.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/screens/blocked_screen.dart';
@@ -12,7 +13,13 @@ import 'package:vow/features/auth/presentation/screens/register_screen.dart';
 import 'package:vow/features/auth/presentation/screens/setup_profile_screen.dart';
 import 'package:vow/features/auth/presentation/screens/splash_screen.dart';
 import 'package:vow/features/auth/presentation/screens/verify_email_screen.dart';
+import 'package:vow/features/friends/presentation/screens/blocked_users_screen.dart';
+import 'package:vow/features/friends/presentation/screens/friends_screen.dart';
+import 'package:vow/features/friends/presentation/screens/user_profile_screen.dart';
+import 'package:vow/features/friends/presentation/screens/user_search_screen.dart';
 import 'package:vow/features/home/presentation/home_screen.dart';
+import 'package:vow/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:vow/features/profile/presentation/screens/profile_screen.dart';
 import 'package:vow/features/settings/presentation/settings_screen.dart';
 
 export 'package:vow/app/router/app_routes.dart';
@@ -62,10 +69,43 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.blocked,
         builder: (_, _) => const BlockedScreen(),
       ),
-      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          for (final (path, screen) in const [
+            (AppRoutes.home, HomeScreen()),
+            (AppRoutes.friends, FriendsScreen()),
+            (AppRoutes.profile, ProfileScreen()),
+          ])
+            StatefulShellBranch(
+              routes: [GoRoute(path: path, builder: (_, _) => screen)],
+            ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.userSearch,
+        builder: (_, _) => const UserSearchScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.userPattern,
+        redirect: (_, state) =>
+            state.pathParameters['uid'] == ref.read(activeUidProvider)
+            ? AppRoutes.profile
+            : null,
+        builder: (_, state) =>
+            UserProfileScreen(uid: state.pathParameters['uid']!),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
       GoRoute(
         path: AppRoutes.settings,
         builder: (_, _) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.blockedUsers,
+        builder: (_, _) => const BlockedUsersScreen(),
       ),
     ],
   );

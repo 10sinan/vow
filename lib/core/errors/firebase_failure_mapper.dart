@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
@@ -7,6 +9,7 @@ import 'package:vow/core/errors/failure.dart';
 /// [FirebaseAuthException] extends [FirebaseException], so both are covered.
 /// Use [mapFirebaseAuthFailure] for Auth calls to get [AuthFailure]s.
 Failure mapFirebaseFailure(Object error) {
+  if (error is TimeoutException) return const Failure.network();
   if (error is! FirebaseException) {
     return const Failure.unknown();
   }
@@ -17,6 +20,7 @@ Failure mapFirebaseFailure(Object error) {
     'unauthorized' => Failure.permission(message: message),
     'unavailable' ||
     'network-request-failed' ||
+    'retry-limit-exceeded' ||
     'deadline-exceeded' => Failure.network(message: message),
     'not-found' ||
     'object-not-found' ||
@@ -24,6 +28,7 @@ Failure mapFirebaseFailure(Object error) {
     'invalid-argument' ||
     'failed-precondition' ||
     'already-exists' => Failure.validation(message: message),
+    'canceled' => Failure.cancelled(message: message),
     _ => Failure.unknown(message: message),
   };
 }

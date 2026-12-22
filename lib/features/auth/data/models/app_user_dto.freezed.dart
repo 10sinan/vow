@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppUserDto {
 
- String get uid; String? get username; String get displayName; String get status; String get globalRole; String get timezone; String get locale;@TimestampConverter() DateTime? get createdAt;
+ String get uid; String? get username; String get displayName; String get status; String get globalRole; String get timezone; String get locale; String? get photoUrl; String? get bio; Map<String, dynamic> get notificationPrefs; Map<String, dynamic> get stats;@TimestampConverter() DateTime? get createdAt;
 /// Create a copy of AppUserDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AppUserDtoCopyWith<AppUserDto> get copyWith => _$AppUserDtoCopyWithImpl<AppUser
 @override
 bool operator ==(Object other) {
   final _this = this as AppUserDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppUserDto&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.globalRole, _this.globalRole) || other.globalRole == _this.globalRole)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppUserDto&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.globalRole, _this.globalRole) || other.globalRole == _this.globalRole)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.photoUrl, _this.photoUrl) || other.photoUrl == _this.photoUrl)&&(identical(other.bio, _this.bio) || other.bio == _this.bio)&&const DeepCollectionEquality().equals(other.notificationPrefs, _this.notificationPrefs)&&const DeepCollectionEquality().equals(other.stats, _this.stats)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AppUserDto;
-  return Object.hash(runtimeType,_this.uid,_this.username,_this.displayName,_this.status,_this.globalRole,_this.timezone,_this.locale,_this.createdAt);
+  return Object.hash(runtimeType,_this.uid,_this.username,_this.displayName,_this.status,_this.globalRole,_this.timezone,_this.locale,_this.photoUrl,_this.bio,const DeepCollectionEquality().hash(_this.notificationPrefs),const DeepCollectionEquality().hash(_this.stats),_this.createdAt);
 }
 
 @override
 String toString() {
   final _this = this as AppUserDto;
-  return 'AppUserDto(uid: ${_this.uid}, username: ${_this.username}, displayName: ${_this.displayName}, status: ${_this.status}, globalRole: ${_this.globalRole}, timezone: ${_this.timezone}, locale: ${_this.locale}, createdAt: ${_this.createdAt})';
+  return 'AppUserDto(uid: ${_this.uid}, username: ${_this.username}, displayName: ${_this.displayName}, status: ${_this.status}, globalRole: ${_this.globalRole}, timezone: ${_this.timezone}, locale: ${_this.locale}, photoUrl: ${_this.photoUrl}, bio: ${_this.bio}, notificationPrefs: ${_this.notificationPrefs}, stats: ${_this.stats}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AppUserDtoCopyWith<$Res>  {
   factory $AppUserDtoCopyWith(AppUserDto value, $Res Function(AppUserDto) _then) = _$AppUserDtoCopyWithImpl;
 @useResult
 $Res call({
- String uid, String? username, String displayName, String status, String globalRole, String timezone, String locale,@TimestampConverter() DateTime? createdAt
+ String uid, String? username, String displayName, String status, String globalRole, String timezone, String locale, String? photoUrl, String? bio, Map<String, dynamic> notificationPrefs, Map<String, dynamic> stats,@TimestampConverter() DateTime? createdAt
 });
 
 
@@ -71,7 +71,7 @@ class _$AppUserDtoCopyWithImpl<$Res>
 
 /// Create a copy of AppUserDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? createdAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? photoUrl = freezed,Object? bio = freezed,Object? notificationPrefs = null,Object? stats = null,Object? createdAt = freezed,}) {
   return _then(AppUserDto(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,11 @@ as String,status: null == status ? _self.status : status // ignore: cast_nullabl
 as String,globalRole: null == globalRole ? _self.globalRole : globalRole // ignore: cast_nullable_to_non_nullable
 as String,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
+as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
+as String?,notificationPrefs: null == notificationPrefs ? _self.notificationPrefs : notificationPrefs // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,stats: null == stats ? _self.stats : stats // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -166,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  String status,  String globalRole,  String timezone,  String locale, @TimestampConverter()  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  String status,  String globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  Map<String, dynamic> notificationPrefs,  Map<String, dynamic> stats, @TimestampConverter()  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppUserDto() when $default != null:
-return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.createdAt);case _:
+return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats,_that.createdAt);case _:
   return orElse();
 
 }
@@ -187,10 +191,10 @@ return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.gl
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  String status,  String globalRole,  String timezone,  String locale, @TimestampConverter()  DateTime? createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  String status,  String globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  Map<String, dynamic> notificationPrefs,  Map<String, dynamic> stats, @TimestampConverter()  DateTime? createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _AppUserDto():
-return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.createdAt);case _:
+return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +211,10 @@ return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.gl
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String? username,  String displayName,  String status,  String globalRole,  String timezone,  String locale, @TimestampConverter()  DateTime? createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String? username,  String displayName,  String status,  String globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  Map<String, dynamic> notificationPrefs,  Map<String, dynamic> stats, @TimestampConverter()  DateTime? createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AppUserDto() when $default != null:
-return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.createdAt);case _:
+return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats,_that.createdAt);case _:
   return null;
 
 }
@@ -222,7 +226,7 @@ return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.gl
 @JsonSerializable()
 
 class _AppUserDto extends AppUserDto {
-  const _AppUserDto({required this.uid, this.username, this.displayName = '', this.status = 'active', this.globalRole = 'user', this.timezone = 'Europe/Istanbul', this.locale = 'tr', @TimestampConverter() this.createdAt}): super._();
+  const _AppUserDto({required this.uid, this.username, this.displayName = '', this.status = 'active', this.globalRole = 'user', this.timezone = 'Europe/Istanbul', this.locale = 'tr', this.photoUrl, this.bio,  Map<String, dynamic> notificationPrefs = const <String, dynamic>{},  Map<String, dynamic> stats = const <String, dynamic>{}, @TimestampConverter() this.createdAt}): _notificationPrefs = notificationPrefs,_stats = stats,super._();
   factory _AppUserDto.fromJson(Map<String, dynamic> json) => _$AppUserDtoFromJson(json);
 
 @override final  String uid;
@@ -232,6 +236,22 @@ class _AppUserDto extends AppUserDto {
 @override@JsonKey() final  String globalRole;
 @override@JsonKey() final  String timezone;
 @override@JsonKey() final  String locale;
+@override final  String? photoUrl;
+@override final  String? bio;
+ final  Map<String, dynamic> _notificationPrefs;
+@override@JsonKey() Map<String, dynamic> get notificationPrefs {
+  if (_notificationPrefs is EqualUnmodifiableMapView) return _notificationPrefs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_notificationPrefs);
+}
+
+ final  Map<String, dynamic> _stats;
+@override@JsonKey() Map<String, dynamic> get stats {
+  if (_stats is EqualUnmodifiableMapView) return _stats;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_stats);
+}
+
 @override@TimestampConverter() final  DateTime? createdAt;
 
 /// Create a copy of AppUserDto
@@ -247,18 +267,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppUserDto&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.status, status) || other.status == status)&&(identical(other.globalRole, globalRole) || other.globalRole == globalRole)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppUserDto&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.status, status) || other.status == status)&&(identical(other.globalRole, globalRole) || other.globalRole == globalRole)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.bio, bio) || other.bio == bio)&&const DeepCollectionEquality().equals(other.notificationPrefs, _notificationPrefs)&&const DeepCollectionEquality().equals(other.stats, _stats)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,uid,username,displayName,status,globalRole,timezone,locale,createdAt);
+    return Object.hash(runtimeType,uid,username,displayName,status,globalRole,timezone,locale,photoUrl,bio,const DeepCollectionEquality().hash(_notificationPrefs),const DeepCollectionEquality().hash(_stats),createdAt);
 }
 
 @override
 String toString() {
-    return 'AppUserDto(uid: $uid, username: $username, displayName: $displayName, status: $status, globalRole: $globalRole, timezone: $timezone, locale: $locale, createdAt: $createdAt)';
+    return 'AppUserDto(uid: $uid, username: $username, displayName: $displayName, status: $status, globalRole: $globalRole, timezone: $timezone, locale: $locale, photoUrl: $photoUrl, bio: $bio, notificationPrefs: $notificationPrefs, stats: $stats, createdAt: $createdAt)';
 }
 
 
@@ -269,7 +289,7 @@ abstract mixin class _$AppUserDtoCopyWith<$Res> implements $AppUserDtoCopyWith<$
   factory _$AppUserDtoCopyWith(_AppUserDto value, $Res Function(_AppUserDto) _then) = __$AppUserDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String uid, String? username, String displayName, String status, String globalRole, String timezone, String locale,@TimestampConverter() DateTime? createdAt
+ String uid, String? username, String displayName, String status, String globalRole, String timezone, String locale, String? photoUrl, String? bio, Map<String, dynamic> notificationPrefs, Map<String, dynamic> stats,@TimestampConverter() DateTime? createdAt
 });
 
 
@@ -286,7 +306,7 @@ class __$AppUserDtoCopyWithImpl<$Res>
 
 /// Create a copy of AppUserDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? createdAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? photoUrl = freezed,Object? bio = freezed,Object? notificationPrefs = null,Object? stats = null,Object? createdAt = freezed,}) {
   return _then(_AppUserDto(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -295,7 +315,11 @@ as String,status: null == status ? _self.status : status // ignore: cast_nullabl
 as String,globalRole: null == globalRole ? _self.globalRole : globalRole // ignore: cast_nullable_to_non_nullable
 as String,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
+as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
+as String?,notificationPrefs: null == notificationPrefs ? _self._notificationPrefs : notificationPrefs // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,stats: null == stats ? _self._stats : stats // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

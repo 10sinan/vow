@@ -39,3 +39,23 @@ class OnboardingSeen extends _$OnboardingSeen {
     await ref.read(sharedPreferencesProvider).setBool(_key, true);
   }
 }
+
+/// The signed-in user once they may use the app: profile complete and not
+/// blocked. Everything that belongs to a user hangs off this (or [activeUid]),
+/// so it goes away on sign-out.
+@Riverpod(keepAlive: true)
+AppUser? activeUser(Ref ref) {
+  final uid = ref.watch(authStateProvider.select((s) => s.value?.uid));
+  // While the next account loads, `value` still holds the previous one.
+  final user = ref.watch(currentAppUserProvider).value;
+  final usable =
+      user != null &&
+      user.uid == uid &&
+      user.isProfileComplete &&
+      !user.status.isBlocked;
+  return usable ? user : null;
+}
+
+@Riverpod(keepAlive: true)
+String? activeUid(Ref ref) =>
+    ref.watch(activeUserProvider.select((user) => user?.uid));

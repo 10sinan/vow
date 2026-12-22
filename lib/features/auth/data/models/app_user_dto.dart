@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vow/core/firebase/timestamp_converter.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
+import 'package:vow/features/auth/domain/entities/notification_prefs.dart';
+import 'package:vow/features/auth/domain/entities/user_stats.dart';
 import 'package:vow/features/auth/domain/entities/user_status.dart';
 
 part 'app_user_dto.freezed.dart';
@@ -18,6 +20,10 @@ abstract class AppUserDto with _$AppUserDto {
     @Default('user') String globalRole,
     @Default('Europe/Istanbul') String timezone,
     @Default('tr') String locale,
+    String? photoUrl,
+    String? bio,
+    @Default(<String, dynamic>{}) Map<String, dynamic> notificationPrefs,
+    @Default(<String, dynamic>{}) Map<String, dynamic> stats,
     @TimestampConverter() DateTime? createdAt,
   }) = _AppUserDto;
 
@@ -33,5 +39,30 @@ abstract class AppUserDto with _$AppUserDto {
     globalRole: GlobalRole.parse(globalRole),
     timezone: timezone,
     locale: locale,
+    photoUrl: photoUrl,
+    bio: bio,
+    notificationPrefs: NotificationPrefs(
+      reminders: _pref('reminders'),
+      reviews: _pref('reviews'),
+      social: _pref('social'),
+      penalties: _pref('penalties'),
+    ),
+    stats: UserStats(
+      challengesJoined: _stat('challengesJoined'),
+      challengesWon: _stat('challengesWon'),
+      totalApproved: _stat('totalApproved'),
+      totalScore: _stat('totalScore'),
+    ),
   );
+
+  bool _pref(String key) => notificationPrefs[key] != false;
+  int _stat(String key) => (stats[key] as num?)?.toInt() ?? 0;
+
+  /// Firestore shape of [prefs]; the rules accept exactly these keys.
+  static Map<String, bool> prefsToJson(NotificationPrefs prefs) => {
+    'reminders': prefs.reminders,
+    'reviews': prefs.reviews,
+    'social': prefs.social,
+    'penalties': prefs.penalties,
+  };
 }

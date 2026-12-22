@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
+import 'package:vow/features/auth/domain/value_objects/display_name.dart';
 import 'package:vow/features/auth/domain/value_objects/password.dart';
 import 'package:vow/features/auth/domain/value_objects/username.dart';
 
@@ -36,13 +37,12 @@ abstract final class AuthValidators {
         UsernameError.invalidChars => l10n.validationUsernameChars,
       };
 
-  static const displayNameMax = 40;
-
-  static String? displayName(AppLocalizations l10n, String? value) {
-    final v = value?.trim() ?? '';
-    if (v.isEmpty) return l10n.validationRequired;
-    return v.length > displayNameMax ? l10n.validationDisplayNameLength : null;
-  }
+  static String? displayName(AppLocalizations l10n, String? value) =>
+      switch (DisplayName.validate(value ?? '')) {
+        null => null,
+        DisplayNameError.empty => l10n.validationRequired,
+        DisplayNameError.tooLong => l10n.validationDisplayNameLength,
+      };
 }
 
 /// Validates [fields] in order and focuses the first invalid one

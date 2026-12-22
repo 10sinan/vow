@@ -5,6 +5,9 @@ import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/auth/domain/value_objects/password.dart';
 import 'package:vow/features/auth/domain/value_objects/username.dart';
 import 'package:vow/features/auth/presentation/providers/action_state.dart';
+import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
+import 'package:vow/features/profile/data/profile_data_providers.dart';
+import 'package:vow/features/profile/domain/entities/profile_update.dart';
 
 part 'auth_controllers.g.dart';
 
@@ -91,8 +94,14 @@ class SetupProfileController extends _$SetupProfileController
     required Username username,
     required String displayName,
     required String timezone,
+    String? photoUrl,
+    void Function()? onPhotoFailed,
   }) => _run(() async {
+    // The guard leaves the screen (and disposes this controller) as soon as
+    // the profile is complete, so nothing below may use `ref` again.
     final analytics = ref.read(analyticsProvider);
+    final profiles = ref.read(profileRepositoryProvider);
+    final uid = ref.read(authStateProvider).value?.uid;
     final r = await ref
         .read(userRepositoryProvider)
         .completeProfile(
@@ -100,7 +109,17 @@ class SetupProfileController extends _$SetupProfileController
           displayName: displayName,
           timezone: timezone,
         );
-    if (r.isSuccess) await analytics.log('profile_completed');
+    if (!r.isSuccess) return r;
+    // The rules accept a photo only once the profile is complete (modules/
+    // profile-friends BR-03). Without it the setup still counts.
+    if (photoUrl != null && uid != null) {
+      final photo = await profiles.updateProfile(
+        uid,
+        ProfileUpdate(photoUrl: (value: photoUrl)),
+      );
+      if (!photo.isSuccess) onPhotoFailed?.call();
+    }
+    await analytics.log('profile_completed');
     return r;
   });
 }

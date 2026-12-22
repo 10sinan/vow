@@ -146,3 +146,96 @@ abstract class _$OnboardingSeen extends $Notifier<bool> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The signed-in user once they may use the app: profile complete and not
+/// blocked. Everything that belongs to a user hangs off this (or [activeUid]),
+/// so it goes away on sign-out.
+
+@ProviderFor(activeUser)
+final activeUserProvider = ActiveUserProvider._();
+
+/// The signed-in user once they may use the app: profile complete and not
+/// blocked. Everything that belongs to a user hangs off this (or [activeUid]),
+/// so it goes away on sign-out.
+
+final class ActiveUserProvider
+    extends $FunctionalProvider<AppUser?, AppUser?, AppUser?>
+    with $Provider<AppUser?> {
+  /// The signed-in user once they may use the app: profile complete and not
+  /// blocked. Everything that belongs to a user hangs off this (or [activeUid]),
+  /// so it goes away on sign-out.
+  ActiveUserProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeUserProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeUserHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppUser?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppUser? create(Ref ref) {
+    return activeUser(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppUser? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppUser?>(value),
+    );
+  }
+}
+
+String _$activeUserHash() => r'a76b7491e7ceec65a39c012e742fefb6ec107398';
+
+@ProviderFor(activeUid)
+final activeUidProvider = ActiveUidProvider._();
+
+final class ActiveUidProvider
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  ActiveUidProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeUidProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeUidHash();
+
+  @$internal
+  @override
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    return activeUid(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+}
+
+String _$activeUidHash() => r'1751c95d3b6d6b57ed74997b53de4dddb17ee988';

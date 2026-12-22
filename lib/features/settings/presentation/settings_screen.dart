@@ -1,14 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
+import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/features/auth/presentation/providers/auth_controllers.dart';
 import 'package:vow/features/auth/presentation/widgets/password_field.dart';
 import 'package:vow/features/auth/presentation/widgets/validators.dart';
+import 'package:vow/features/settings/presentation/widgets/settings_sections.dart';
 
-/// S22. Only the "Account" section exists for now (modules/auth §2.1); the
-/// rest arrives with Prompt 04.
+/// S22: notifications, appearance, privacy and the account (modules/auth §2.1,
+/// modules/profile-friends §8.3).
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
 
@@ -46,20 +49,19 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.xs,
-            ),
-            child: Text(
-              l10n.settingsAccountSection,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
+          SettingsHeader(l10n.settingsNotificationsSection),
+          const NotificationSettings(),
+          SettingsHeader(l10n.settingsAppearanceSection),
+          const AppearanceSettings(),
+          SettingsHeader(l10n.settingsPrivacySection),
+          ListTile(
+            key: const Key('settings-blocked'),
+            leading: const Icon(Icons.block_rounded),
+            title: Text(l10n.blockedUsers),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(AppRoutes.blockedUsers),
           ),
+          SettingsHeader(l10n.settingsAccountSection),
           ListTile(
             key: const Key('settings-sign-out'),
             leading: const Icon(Icons.logout_rounded),

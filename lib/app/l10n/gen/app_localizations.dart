@@ -422,12 +422,6 @@ abstract class AppLocalizations {
   /// **'Hesap bilgilerin yüklenemedi. Bağlantını kontrol edip tekrar dene.'**
   String get splashLoadFailed;
 
-  /// Settings icon tooltip on home.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ayarlar'**
-  String get homeSettingsTooltip;
-
   /// Settings screen title.
   ///
   /// In tr, this message translates to:
@@ -619,6 +613,570 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu işlem için yetkin yok.'**
   String get errorPermission;
+
+  /// BR-09: the record changed before the action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum değişti, liste güncellendi. Gerekirse tekrar dene.'**
+  String get errorConflict;
+
+  /// Camera/gallery permission denied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera veya fotoğraf izni verilmedi. Cihaz ayarlarından izin verebilirsin.'**
+  String get errorPhotoAccess;
+
+  /// Bottom navigation: home.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana Sayfa'**
+  String get navHome;
+
+  /// Bottom navigation: friends; also the screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlar'**
+  String get navFriends;
+
+  /// Bottom navigation: profile; also the screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil'**
+  String get navProfile;
+
+  /// Requests tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstekler'**
+  String get friendsRequestsTab;
+
+  /// Requests tab with the number of incoming requests.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstekler ({count})'**
+  String friendsRequestsTabCount(int count);
+
+  /// Accessibility label of the badge on the Friends tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} bekleyen istek'**
+  String pendingRequestsLabel(int count);
+
+  /// CTA and search tooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaş Bul'**
+  String get friendsFind;
+
+  /// Empty friends list (docs/05 §5.3).
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip arıyoruz!'**
+  String get friendsEmptyTitle;
+
+  /// Empty friends list body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlarını kullanıcı adlarıyla bul ve ekle.'**
+  String get friendsEmptyBody;
+
+  /// Empty requests tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen istek yok'**
+  String get requestsEmptyTitle;
+
+  /// Empty requests tab body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birine istek gönderdiğinde ya da sana istek geldiğinde burada görünür.'**
+  String get requestsEmptyBody;
+
+  /// Section header.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelen istekler'**
+  String get requestsIncoming;
+
+  /// Section header.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilen istekler'**
+  String get requestsOutgoing;
+
+  /// User search field hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı adı ara'**
+  String get searchHint;
+
+  /// Clear button tooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı temizle'**
+  String get searchClear;
+
+  /// Before typing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimi arıyorsun?'**
+  String get searchPromptTitle;
+
+  /// Before typing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı adının en az ilk 3 karakterini yaz.'**
+  String get searchPromptBody;
+
+  /// No results.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adla başlayan kimse yok'**
+  String get searchEmptyTitle;
+
+  /// No results body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazımı kontrol et ya da arkadaşından kullanıcı adını iste.'**
+  String get searchEmptyBody;
+
+  /// Friend action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaş ekle'**
+  String get friendAdd;
+
+  /// Friend action.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsteği geri çek'**
+  String get friendWithdraw;
+
+  /// Friend action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul et'**
+  String get friendAccept;
+
+  /// Friend action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get friendDecline;
+
+  /// Relation label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşsınız'**
+  String get friendAlready;
+
+  /// D5: the other side declined.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek gönderilemiyor'**
+  String get friendRequestUnavailable;
+
+  /// Friend action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlıktan çıkar'**
+  String get friendRemove;
+
+  /// Confirmation title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlıktan çıkarılsın mı?'**
+  String get friendRemoveTitle;
+
+  /// Confirmation body.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} arkadaş listenden çıkarılacak. İstersen sonra yeniden ekleyebilirsin.'**
+  String friendRemoveBody(String name);
+
+  /// Friend action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelle'**
+  String get userBlock;
+
+  /// Confirmation title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişi engellensin mi?'**
+  String get userBlockTitle;
+
+  /// Confirmation body.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} seni bulamayacak, sana istek veya davet gönderemeyecek. Arkadaşsanız arkadaşlığınız biter. Engellendiği söylenmez.'**
+  String userBlockBody(String name);
+
+  /// Friend action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli kaldır'**
+  String get userUnblock;
+
+  /// Report action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildir'**
+  String get userReport;
+
+  /// Report dialog title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcıyı bildir'**
+  String get userReportTitle;
+
+  /// Report dialog body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorunu kısaca anlat. Bildirdiğin kişiye haber verilmez.'**
+  String get userReportBody;
+
+  /// Report reason field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerekçe'**
+  String get userReportReason;
+
+  /// Report submit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get userReportSend;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimin alındı. Teşekkürler.'**
+  String get userReportSent;
+
+  /// Overflow menu tooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer işlemler'**
+  String get userMenu;
+
+  /// BR-10: deleted or suspended account in a list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanılamayan kullanıcı'**
+  String get userUnavailable;
+
+  /// Unknown, unavailable or blocking user.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı bulunamadı'**
+  String get userNotFound;
+
+  /// User not found body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu profil silinmiş ya da artık görüntülenemiyor olabilir.'**
+  String get userNotFoundBody;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek gönderildi.'**
+  String get friendSnackSent;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek geri çekildi.'**
+  String get friendSnackWithdrawn;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Artık arkadaşsınız!'**
+  String get friendSnackAccepted;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek reddedildi.'**
+  String get friendSnackDeclined;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlıktan çıkarıldı.'**
+  String get friendSnackRemoved;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı engellendi.'**
+  String get friendSnackBlocked;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engel kaldırıldı.'**
+  String get friendSnackUnblocked;
+
+  /// Accessibility label.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} profil fotoğrafı'**
+  String avatarOf(String name);
+
+  /// Profile statistic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katıldığı düello'**
+  String get statJoined;
+
+  /// Profile statistic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazandığı düello'**
+  String get statWon;
+
+  /// Profile statistic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylı kanıt'**
+  String get statApproved;
+
+  /// Profile statistic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam puan'**
+  String get statScore;
+
+  /// Button and screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili düzenle'**
+  String get profileEdit;
+
+  /// Link shown while the bio is empty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendinden bahset'**
+  String get profileBioEmpty;
+
+  /// Bio field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get bioLabel;
+
+  /// BR-01.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 160 karakter yazabilirsin.'**
+  String get validationBioLength;
+
+  /// Save button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get save;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilin güncellendi.'**
+  String get profileSaved;
+
+  /// Avatar button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ekle'**
+  String get photoAdd;
+
+  /// Avatar button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı değiştir'**
+  String get photoChange;
+
+  /// Avatar source.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek'**
+  String get photoCamera;
+
+  /// Avatar source.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç'**
+  String get photoGallery;
+
+  /// Avatar action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı kaldır'**
+  String get photoRemove;
+
+  /// Confirmation title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf kaldırılsın mı?'**
+  String get photoRemoveTitle;
+
+  /// Confirmation body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerine adının baş harfi görünecek.'**
+  String get photoRemoveBody;
+
+  /// Avatar progress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf hazırlanıyor…'**
+  String get photoPreparing;
+
+  /// Avatar progress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor: %{percent}'**
+  String photoUploading(int percent);
+
+  /// Avatar progress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydediliyor…'**
+  String get photoSaving;
+
+  /// Unreadable image.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya açılamadı. Başka bir fotoğraf seç.'**
+  String get photoInvalid;
+
+  /// BR-03 snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilin hazır, ama fotoğraf eklenemedi. Profil sekmesinden tekrar ekleyebilirsin.'**
+  String get setupPhotoFailed;
+
+  /// Settings section.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get settingsNotificationsSection;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatırlatmalar'**
+  String get prefReminders;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük kanıtını yüklemeyi unutma'**
+  String get prefRemindersBody;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem kararları'**
+  String get prefReviews;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay, ret ve inceleme istekleri'**
+  String get prefReviewsBody;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sosyal'**
+  String get prefSocial;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlık istekleri, davetler ve yorumlar'**
+  String get prefSocialBody;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cezalar'**
+  String get prefPenalties;
+
+  /// Notification preference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cezalar ve sonuçları'**
+  String get prefPenaltiesBody;
+
+  /// Settings section.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünüm ve dil'**
+  String get settingsAppearanceSection;
+
+  /// Theme setting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get themeLabel;
+
+  /// Theme option.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem'**
+  String get themeSystem;
+
+  /// Theme option.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get themeLight;
+
+  /// Theme option.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koyu'**
+  String get themeDark;
+
+  /// Language setting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get languageLabel;
+
+  /// Language option.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz dili'**
+  String get languageDevice;
+
+  /// Settings section.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik'**
+  String get settingsPrivacySection;
+
+  /// Blocked users screen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellenenler'**
+  String get blockedUsers;
+
+  /// Empty blocked list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellediğin kimse yok'**
+  String get blockedUsersEmptyTitle;
+
+  /// Empty blocked list body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birini engellersen buradan geri alabilirsin.'**
+  String get blockedUsersEmptyBody;
 }
 
 class _AppLocalizationsDelegate
