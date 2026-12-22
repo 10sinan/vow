@@ -1,5 +1,9 @@
 import { initializeApp } from "firebase-admin/app";
 
-// Functions are added in later prompts and exported from here
-// (src/triggers, src/scheduled, src/callable; pure logic in src/domain).
+// Pure logic lives in src/domain; triggers, callables and scheduled jobs
+// are exported here.
 initializeApp();
+
+export { completeProfile } from "./callable/completeProfile";
+export { onUserCreate } from "./triggers/onUserCreate";
+export { onUserDelete } from "./triggers/onUserDelete";

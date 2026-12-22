@@ -158,6 +158,12 @@ Güncel `firebase-tools` emülatörleri **Java 25+** ister (Android derlemesi is
 npx firebase-tools emulators:start --project demo-vow   # Emulator UI: http://localhost:4000
 ```
 
+**E-posta doğrulama linki:** Auth emülatörü gerçek e-posta göndermez. Linki emülatörün terminal çıktısında bulursun: `To verify the email address ..., follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail...` satırındaki linki bilgisayarın tarayıcısında aç. Kullanıcıları ve doğrulama durumlarını Emulator UI → **Authentication** sekmesinde (http://localhost:4000/auth) görebilirsin. Link aynı kodlarla `http://127.0.0.1:9099/emulator/v1/projects/demo-vow/oobCodes` adresinde de listelenir.
+
+Linki açtıktan sonra uygulamada **Doğruladım** butonuna bas. Şifre sıfırlama linki de aynı şekilde terminal çıktısına yazılır.
+
+Bir kullanıcıyı engelli durumuna almak için Emulator UI → **Firestore** → `users/{uid}` dokümanında `status` alanını `banned` ya da `suspended` yap; açık oturum hemen `/blocked` ekranına geçer.
+
 ### 4. Uygulamayı çalıştırma
 
 `dev` flavor'ı varsayılan olarak emülatörlere bağlanır. Android emülatöründe host olarak `10.0.2.2` kullanılır.
@@ -179,7 +185,12 @@ Ek seçenekler:
 ```bash
 dart format --set-exit-if-changed . && flutter analyze && flutter test
 (cd functions && npm run lint && npm run build && npm test)
+(cd functions && npm run test:emulator)   # completeProfile + auth trigger'ları (Firestore emulator)
+(cd functions && npm run test:e2e)        # kayıt → profil → silme, emülatörlerin tamamıyla
+(cd rules-tests && npm ci && npm run test:emulator)   # Security Rules
 ```
+
+Emulator kullanan komutlar Java 25+ ister.
 
 ## Proje Durumu
 
@@ -187,5 +198,6 @@ dart format --set-exit-if-changed . && flutter analyze && flutter test
 |---|---|
 | PDD dokümantasyon iskeleti | ✅ Tamamlandı |
 | Proje kurulumu (Flutter + Firebase) | ✅ Tamamlandı (Prompt 01) |
-| Auth modülü | ⏳ Planlandı |
-| Firestore Security Rules | ⏳ Planlandı |
+| Auth modülü (e-posta/şifre) | ✅ Tamamlandı (Prompt 02) |
+| Google ile giriş | ⏳ Firebase projesi bekleniyor (Prompt 02b) |
+| Firestore Security Rules | 🟡 Auth koleksiyonları yazıldı (Prompt 02); kalanlar Prompt 03 |

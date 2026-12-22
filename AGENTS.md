@@ -48,6 +48,8 @@ dart format --set-exit-if-changed .
 flutter analyze
 flutter test
 (cd functions && npm run lint && npm run build && npm test)
+(cd functions && npm run test:emulator && npm run test:e2e)   # Java 25+
+(cd rules-tests && npm ci && npm run test:emulator)          # Java 25+
 git ls-files | grep -E 'google-services|GoogleService-Info|firebase_options_' || echo temiz
 ```
 

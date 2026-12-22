@@ -1,50 +1,101 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:vow/app/l10n/gen/app_localizations.dart';
+import 'package:vow/app/router/app_routes.dart';
+import 'package:vow/app/router/auth_redirect.dart';
+import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
+import 'package:vow/features/auth/presentation/screens/blocked_screen.dart';
+import 'package:vow/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:vow/features/auth/presentation/screens/login_screen.dart';
+import 'package:vow/features/auth/presentation/screens/onboarding_screen.dart';
+import 'package:vow/features/auth/presentation/screens/register_screen.dart';
+import 'package:vow/features/auth/presentation/screens/setup_profile_screen.dart';
+import 'package:vow/features/auth/presentation/screens/splash_screen.dart';
+import 'package:vow/features/auth/presentation/screens/verify_email_screen.dart';
+import 'package:vow/features/home/presentation/home_screen.dart';
+import 'package:vow/features/settings/presentation/settings_screen.dart';
+
+export 'package:vow/app/router/app_routes.dart';
 
 part 'app_router.g.dart';
 
-abstract final class AppRoutes {
-  static const splash = '/splash';
-  static const home = '/home';
+@Riverpod(keepAlive: true)
+GoRouter appRouter(Ref ref) {
+  // Re-runs the guard whenever the session, the user document or the
+  // onboarding flag changes (modules/auth §8.3).
+  final refresh = _RefreshNotifier();
+  void notify(Object? _, Object? _) => refresh.ping();
+  ref
+    ..listen(authStateProvider, notify)
+    ..listen(currentAppUserProvider, notify)
+    ..listen(onboardingSeenProvider, notify);
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (_, state) =>
+        authRedirect(state: readAuthSnapshot(ref), location: state.uri),
+    routes: [
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (_, _) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (_, _) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (_, _) => const VerifyEmailScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.setupProfile,
+        builder: (_, _) => const SetupProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.blocked,
+        builder: (_, _) => const BlockedScreen(),
+      ),
+      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const SettingsScreen(),
+      ),
+    ],
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
 }
 
-@Riverpod(keepAlive: true)
-GoRouter appRouter(Ref ref) => GoRouter(
-  initialLocation: AppRoutes.splash,
-  redirect: _redirect,
-  routes: [
-    GoRoute(
-      path: AppRoutes.splash,
-      builder: (_, _) => const _PlaceholderScreen(key: Key('splash')),
-    ),
-    GoRoute(
-      path: AppRoutes.home,
-      builder: (_, _) => const _PlaceholderScreen(key: Key('home')),
-    ),
-  ],
-);
-
-// TODO(prompt-02): implement the docs/05 §4.2 guards (no session →
-// /login?from=, unverified e-mail → /verify-email, missing profile →
-// /setup-profile, banned/suspended → /blocked, /admin/** for admins only).
-String? _redirect(BuildContext context, GoRouterState state) => null;
-
-/// Temporary screen for the skeleton; replaced by real screens in later
-/// prompts.
-class _PlaceholderScreen extends StatelessWidget {
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(AppLocalizations.of(context).appTitle)),
-    body: Center(
-      child: Icon(
-        Icons.handshake_rounded,
-        size: 96,
-        color: Theme.of(context).colorScheme.primary,
-      ),
-    ),
+/// Reads the providers the guard depends on into an [AuthSnapshot].
+@visibleForTesting
+AuthSnapshot readAuthSnapshot(Ref ref) {
+  final auth = ref.read(authStateProvider);
+  final onboardingSeen = ref.read(onboardingSeenProvider);
+  if (!auth.hasValue) {
+    // Still loading, or errored (the splash shows the error).
+    return AuthSnapshot(isLoading: true, onboardingSeen: onboardingSeen);
+  }
+  final user = auth.value;
+  return AuthSnapshot(
+    isLoading: false,
+    authUser: user,
+    appUser: user != null && user.emailVerified
+        ? ref.read(currentAppUserProvider).value
+        : null,
+    onboardingSeen: onboardingSeen,
   );
+}
+
+class _RefreshNotifier extends ChangeNotifier {
+  void ping() => notifyListeners();
 }

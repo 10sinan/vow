@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/firebase_failure_mapper.dart';
 
@@ -48,6 +49,27 @@ void main() {
 
     test('non-Firebase error → UnknownFailure', () {
       expect(mapFirebaseFailure(StateError('x')), const Failure.unknown());
+    });
+  });
+
+  group('mapFirebaseAuthFailure', () {
+    test('refines auth codes into AuthFailure', () {
+      expect(
+        mapFirebaseAuthFailure(FirebaseAuthException(code: 'user-not-found')),
+        isA<AuthFailure>().having(
+          (f) => f.code,
+          'code',
+          AuthErrorCode.invalidCredentials,
+        ),
+      );
+    });
+
+    test('falls back to the generic mapping', () {
+      expect(
+        mapFirebaseAuthFailure(_fx('permission-denied')),
+        isA<PermissionFailure>(),
+      );
+      expect(mapFirebaseAuthFailure(StateError('x')), isA<UnknownFailure>());
     });
   });
 }

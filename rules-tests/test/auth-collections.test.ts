@@ -1,0 +1,186 @@
+/**
+ * Rules for the auth collections (docs/06 §3.3, modules/auth §5).
+ * Run: npm run test:emulator (or `npm test` with the emulator already up).
+ */
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import { deleteDoc, doc, getDoc, setDoc, setLogLevel, updateDoc } from "firebase/firestore";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+// Denied writes are expected; keep the gRPC warnings out of the output.
+setLogLevel("silent");
+
+let env: RulesTestEnvironment;
+
+const profile = (uid: string, overrides: Record<string, unknown> = {}) => ({
+  uid,
+  username: null,
+  displayName: "Ayşe",
+  photoUrl: null,
+  bio: null,
+  globalRole: "user",
+  status: "active",
+  timezone: "Europe/Istanbul",
+  locale: "tr",
+  notificationPrefs: { reminders: true, reviews: true, social: true, penalties: true },
+  stats: { challengesJoined: 0, challengesWon: 0, totalApproved: 0, totalScore: 0 },
+  ...overrides,
+});
+
+const alice = () => env.authenticatedContext("alice").firestore();
+const bob = () => env.authenticatedContext("bob").firestore();
+const admin = () => env.authenticatedContext("root", { role: "admin" }).firestore();
+const guest = () => env.unauthenticatedContext().firestore();
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-vow",
+    firestore: { rules: readFileSync(resolve(__dirname, "../../firestore.rules"), "utf8") },
+  });
+});
+
+afterAll(() => env.cleanup());
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, "users/alice"), profile("alice", { username: "alice" }));
+    await setDoc(doc(db, "users/alice/private/data"), { email: "a@x.co", fcmTokens: [] });
+    await setDoc(doc(db, "users/bob"), profile("bob"));
+    await setDoc(doc(db, "usernames/alice"), { uid: "alice" });
+    await setDoc(doc(db, "challenges/c1"), { title: "t" });
+  });
+});
+
+describe("users/{uid}", () => {
+  it("any signed-in user can read a profile", async () => {
+    await assertSucceeds(getDoc(doc(alice(), "users/alice")));
+    await assertSucceeds(getDoc(doc(bob(), "users/alice")));
+  });
+
+  it("guests cannot read", async () => {
+    await assertFails(getDoc(doc(guest(), "users/alice")));
+  });
+
+  it("nobody creates or deletes from the client", async () => {
+    await assertFails(setDoc(doc(env.authenticatedContext("carol").firestore(), "users/carol"), profile("carol")));
+    await assertFails(deleteDoc(doc(alice(), "users/alice")));
+    await assertFails(deleteDoc(doc(admin(), "users/alice")));
+  });
+
+  it("the owner may edit allowed profile fields", async () => {
+    await assertSucceeds(
+      updateDoc(doc(alice(), "users/alice"), {
+        displayName: "Alice",
+        bio: "hi",
+        timezone: "Europe/Berlin",
+        locale: "en",
+        notificationPrefs: { reminders: false, reviews: true, social: true, penalties: true },
+      }),
+    );
+  });
+
+  it("another user cannot edit the profile", async () => {
+    await assertFails(updateDoc(doc(bob(), "users/alice"), { displayName: "Hacked" }));
+  });
+
+  it.each([
+    ["username", { username: "renamed" }],
+    ["globalRole", { globalRole: "admin" }],
+    ["status", { status: "suspended" }],
+    ["stats", { stats: { totalScore: 999 } }],
+    ["unknown field", { extra: true }],
+  ])("the owner cannot write %s", async (_label, change) => {
+    await assertFails(updateDoc(doc(alice(), "users/alice"), change));
+  });
+
+  it("the owner cannot set the username before completeProfile", async () => {
+    await assertFails(updateDoc(doc(bob(), "users/bob"), { username: "bob" }));
+  });
+
+  it.each([
+    ["empty displayName", { displayName: " " }],
+    ["displayName > 40", { displayName: "x".repeat(41) }],
+    ["bio > 160", { bio: "x".repeat(161) }],
+    ["unsupported locale", { locale: "de" }],
+    ["unknown pref", { notificationPrefs: { spam: true } }],
+  ])("rejects invalid values: %s", async (_label, change) => {
+    await assertFails(updateDoc(doc(alice(), "users/alice"), change));
+  });
+
+  it("blocked users cannot write (docs/06 §3.1)", async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), "users/alice"), { status: "banned" }),
+    );
+    await assertFails(updateDoc(doc(alice(), "users/alice"), { displayName: "Still me" }));
+  });
+});
+
+describe("users/{uid}/private/data", () => {
+  it("the owner and admins can read", async () => {
+    await assertSucceeds(getDoc(doc(alice(), "users/alice/private/data")));
+    await assertSucceeds(getDoc(doc(admin(), "users/alice/private/data")));
+  });
+
+  it("other users and guests cannot read", async () => {
+    await assertFails(getDoc(doc(bob(), "users/alice/private/data")));
+    await assertFails(getDoc(doc(guest(), "users/alice/private/data")));
+  });
+
+  it("the owner may update fcmTokens only", async () => {
+    await assertSucceeds(updateDoc(doc(alice(), "users/alice/private/data"), { fcmTokens: ["t1"] }));
+    await assertFails(updateDoc(doc(alice(), "users/alice/private/data"), { email: "new@x.co" }));
+  });
+
+  it("blocked users cannot update their tokens (docs/06 §3.1)", async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), "users/alice"), { status: "suspended" }),
+    );
+    await assertFails(updateDoc(doc(alice(), "users/alice/private/data"), { fcmTokens: ["t1"] }));
+  });
+
+  it("caps the token list", async () => {
+    const tokens = Array.from({ length: 11 }, (_, i) => `t${i}`);
+    await assertFails(updateDoc(doc(alice(), "users/alice/private/data"), { fcmTokens: tokens }));
+  });
+
+  it("nobody else writes, creates or deletes it", async () => {
+    await assertFails(updateDoc(doc(bob(), "users/alice/private/data"), { fcmTokens: [] }));
+    await assertFails(setDoc(doc(bob(), "users/bob/private/data"), { email: "b@x.co", fcmTokens: [] }));
+    await assertFails(deleteDoc(doc(alice(), "users/alice/private/data")));
+  });
+
+  it("other private documents are not accessible", async () => {
+    await assertFails(getDoc(doc(alice(), "users/alice/private/other")));
+  });
+});
+
+describe("usernames/{name}", () => {
+  it("signed-in users can read (availability check)", async () => {
+    await assertSucceeds(getDoc(doc(bob(), "usernames/alice")));
+  });
+
+  it("guests cannot read", async () => {
+    await assertFails(getDoc(doc(guest(), "usernames/alice")));
+  });
+
+  it("only Functions write (BR-04)", async () => {
+    await assertFails(setDoc(doc(bob(), "usernames/bob"), { uid: "bob" }));
+    await assertFails(deleteDoc(doc(alice(), "usernames/alice")));
+    await assertFails(setDoc(doc(admin(), "usernames/x"), { uid: "root" }));
+  });
+});
+
+describe("everything else (until Prompt 03)", () => {
+  it("is denied", async () => {
+    await assertFails(getDoc(doc(alice(), "challenges/c1")));
+    await assertFails(setDoc(doc(alice(), "challenges/c2"), { title: "x" }));
+    await assertFails(getDoc(doc(admin(), "challenges/c1")));
+  });
+});

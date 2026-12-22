@@ -92,14 +92,15 @@ extension FailurePatterns on Failure {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( PermissionFailure value)?  permission,TResult Function( NotFoundFailure value)?  notFound,TResult Function( ValidationFailure value)?  validation,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( PermissionFailure value)?  permission,TResult Function( NotFoundFailure value)?  notFound,TResult Function( ValidationFailure value)?  validation,TResult Function( AuthFailure value)?  auth,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that);case PermissionFailure() when permission != null:
 return permission(_that);case NotFoundFailure() when notFound != null:
 return notFound(_that);case ValidationFailure() when validation != null:
-return validation(_that);case UnknownFailure() when unknown != null:
+return validation(_that);case AuthFailure() when auth != null:
+return auth(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return orElse();
 
@@ -118,14 +119,15 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( PermissionFailure value)  permission,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( ValidationFailure value)  validation,required TResult Function( UnknownFailure value)  unknown,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( PermissionFailure value)  permission,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( ValidationFailure value)  validation,required TResult Function( AuthFailure value)  auth,required TResult Function( UnknownFailure value)  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure():
 return network(_that);case PermissionFailure():
 return permission(_that);case NotFoundFailure():
 return notFound(_that);case ValidationFailure():
-return validation(_that);case UnknownFailure():
+return validation(_that);case AuthFailure():
+return auth(_that);case UnknownFailure():
 return unknown(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -140,14 +142,15 @@ return unknown(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( PermissionFailure value)?  permission,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( ValidationFailure value)?  validation,TResult? Function( UnknownFailure value)?  unknown,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( PermissionFailure value)?  permission,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( ValidationFailure value)?  validation,TResult? Function( AuthFailure value)?  auth,TResult? Function( UnknownFailure value)?  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that);case PermissionFailure() when permission != null:
 return permission(_that);case NotFoundFailure() when notFound != null:
 return notFound(_that);case ValidationFailure() when validation != null:
-return validation(_that);case UnknownFailure() when unknown != null:
+return validation(_that);case AuthFailure() when auth != null:
+return auth(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return null;
 
@@ -165,13 +168,14 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? message)?  permission,TResult Function( String? message)?  notFound,TResult Function( String? message)?  validation,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? message)?  permission,TResult Function( String? message)?  notFound,TResult Function( String? message)?  validation,TResult Function( AuthErrorCode code,  String? message)?  auth,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that.message);case PermissionFailure() when permission != null:
 return permission(_that.message);case NotFoundFailure() when notFound != null:
 return notFound(_that.message);case ValidationFailure() when validation != null:
-return validation(_that.message);case UnknownFailure() when unknown != null:
+return validation(_that.message);case AuthFailure() when auth != null:
+return auth(_that.code,_that.message);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return orElse();
 
@@ -190,13 +194,14 @@ return unknown(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? message)  permission,required TResult Function( String? message)  notFound,required TResult Function( String? message)  validation,required TResult Function( String? message)  unknown,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? message)  permission,required TResult Function( String? message)  notFound,required TResult Function( String? message)  validation,required TResult Function( AuthErrorCode code,  String? message)  auth,required TResult Function( String? message)  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure():
 return network(_that.message);case PermissionFailure():
 return permission(_that.message);case NotFoundFailure():
 return notFound(_that.message);case ValidationFailure():
-return validation(_that.message);case UnknownFailure():
+return validation(_that.message);case AuthFailure():
+return auth(_that.code,_that.message);case UnknownFailure():
 return unknown(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -211,13 +216,14 @@ return unknown(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? message)?  permission,TResult? Function( String? message)?  notFound,TResult? Function( String? message)?  validation,TResult? Function( String? message)?  unknown,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? message)?  permission,TResult? Function( String? message)?  notFound,TResult? Function( String? message)?  validation,TResult? Function( AuthErrorCode code,  String? message)?  auth,TResult? Function( String? message)?  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that.message);case PermissionFailure() when permission != null:
 return permission(_that.message);case NotFoundFailure() when notFound != null:
 return notFound(_that.message);case ValidationFailure() when validation != null:
-return validation(_that.message);case UnknownFailure() when unknown != null:
+return validation(_that.message);case AuthFailure() when auth != null:
+return auth(_that.code,_that.message);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return null;
 
@@ -491,6 +497,76 @@ class _$ValidationFailureCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
   return _then(ValidationFailure(
 message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthFailure implements Failure {
+  const AuthFailure(this.code, {this.message});
+  
+
+ final  AuthErrorCode code;
+@override final  String? message;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthFailureCopyWith<AuthFailure> get copyWith => _$AuthFailureCopyWithImpl<AuthFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthFailure&&(identical(other.code, code) || other.code == code)&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code,message);
+}
+
+@override
+String toString() {
+    return 'Failure.auth(code: $code, message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory $AuthFailureCopyWith(AuthFailure value, $Res Function(AuthFailure) _then) = _$AuthFailureCopyWithImpl;
+@override @useResult
+$Res call({
+ AuthErrorCode code, String? message
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthFailureCopyWithImpl<$Res>
+    implements $AuthFailureCopyWith<$Res> {
+  _$AuthFailureCopyWithImpl(this._self, this._then);
+
+  final AuthFailure _self;
+  final $Res Function(AuthFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? message = freezed,}) {
+  return _then(AuthFailure(
+null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as AuthErrorCode,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
