@@ -55,23 +55,30 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
     final choice = await showModalBottomSheet<_Choice>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (choice, icon, label) in [
-              (_Choice.camera, Icons.photo_camera_rounded, l10n.photoCamera),
-              (_Choice.gallery, Icons.photo_library_rounded, l10n.photoGallery),
-              if (canRemove)
-                (_Choice.remove, Icons.delete_rounded, l10n.photoRemove),
-            ])
-              ListTile(
-                key: Key('photo-${choice.name}'),
-                leading: Icon(icon),
-                title: Text(label),
-                onTap: () => Navigator.of(context).pop(choice),
-              ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (choice, icon, label) in [
+                (_Choice.camera, Icons.photo_camera_rounded, l10n.photoCamera),
+                (
+                  _Choice.gallery,
+                  Icons.photo_library_rounded,
+                  l10n.photoGallery,
+                ),
+                if (canRemove)
+                  (_Choice.remove, Icons.delete_rounded, l10n.photoRemove),
+              ])
+                ListTile(
+                  key: Key('photo-${choice.name}'),
+                  leading: Icon(icon),
+                  title: Text(label),
+                  onTap: () => Navigator.of(context).pop(choice),
+                ),
+            ],
+          ),
         ),
       ),
     );

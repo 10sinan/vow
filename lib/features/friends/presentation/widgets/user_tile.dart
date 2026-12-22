@@ -89,12 +89,47 @@ class LiveUserTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(userProfileProvider(uid));
-    if (profile.isLoading && !profile.hasValue) return const UserTileSkeleton();
+    if (!profile.hasValue) {
+      if (profile.isLoading) return const UserTileSkeleton();
+      return _FailedTile(
+        onRetry: () => ref.invalidate(userProfileProvider(uid)),
+      );
+    }
     final user = profile.value;
     return UserTile(
       user: user == null || user.status.isBlocked ? null : user,
       uid: uid,
       relation: relation,
+    );
+  }
+}
+
+/// Could not be loaded, which is not the same as [UserTile] without a user.
+class _FailedTile extends StatelessWidget {
+  const new({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      child: Row(
+        spacing: AppSpacing.sm,
+        children: [
+          const UserAvatar(name: ''),
+          Expanded(child: Text(l10n.userLoadFailed)),
+          IconButton(
+            tooltip: l10n.retry,
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: onRetry,
+          ),
+        ],
+      ),
     );
   }
 }

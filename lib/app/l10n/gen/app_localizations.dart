@@ -866,6 +866,12 @@ abstract class AppLocalizations {
   /// **'Kullanılamayan kullanıcı'**
   String get userUnavailable;
 
+  /// List row whose profile could not be loaded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı yüklenemedi'**
+  String get userLoadFailed;
+
   /// Unknown, unavailable or blocking user.
   ///
   /// In tr, this message translates to:

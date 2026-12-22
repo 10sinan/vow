@@ -436,6 +436,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get userUnavailable => 'Unavailable user';
 
   @override
+  String get userLoadFailed => 'Couldn\'t load this user';
+
+  @override
   String get userNotFound => 'User not found';
 
   @override

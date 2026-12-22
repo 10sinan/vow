@@ -1,16 +1,21 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/result/result.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/core/widgets/skeleton.dart';
 import 'package:vow/core/widgets/user_avatar.dart';
+import 'package:vow/features/auth/domain/entities/auth_user.dart';
 import 'package:vow/features/auth/domain/entities/user_stats.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/screens/setup_profile_screen.dart';
 import 'package:vow/features/profile/domain/services/avatar_picker.dart';
+import 'package:vow/features/profile/presentation/providers/avatar_controller.dart';
 import 'package:vow/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:vow/features/profile/presentation/screens/profile_screen.dart';
 
@@ -256,6 +261,58 @@ void main() {
       expect(fakes.profiles.uploads, hasLength(1));
     });
 
+    testWidgets('a recovered photo never reaches another account', (
+      tester,
+    ) async {
+      users.others['u9'] = () =>
+          Stream.value(appUser(uid: 'u9', username: 'zeki'));
+      fakes.picker.lost = onePixelPng;
+      final open = ValueNotifier(false);
+      addTearDown(open.dispose);
+      await pump(
+        tester,
+        Consumer(
+          builder: (_, ref, _) {
+            // The app itself listens from start-up on.
+            ref.listen(lostAvatarProvider, (_, _) {});
+            return ValueListenableBuilder(
+              valueListenable: open,
+              builder: (_, open, _) =>
+                  open ? const EditProfileScreen() : const SizedBox(),
+            );
+          },
+        ),
+      );
+      auth.emit(null);
+      await tester.pumpAndSettle();
+      auth.emit(
+        const AuthUser(uid: 'u9', email: 'z@b.co', emailVerified: true),
+      );
+      await tester.pumpAndSettle();
+      open.value = true;
+      await tester.pumpAndSettle();
+      expect(key('photo-change'), findsOne);
+      expect(fakes.profiles.uploads, isEmpty);
+    });
+
+    testWidgets('the photo menu fits in landscape with large text', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(640, 320)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      users.current = appUser(photoUrl: 'https://old');
+      await pump(tester, const EditProfileScreen());
+      await tester.scrollAndTap('photo-change');
+      await tester.ensureVisible(key('photo-remove'));
+      await tester.pumpAndSettle();
+      expect(key('photo-remove').hitTestable(), findsOne);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a photo that cannot be loaded falls back to the initial', (
       tester,
     ) async {
@@ -329,7 +386,9 @@ void main() {
     testWidgets('a taken username does not upload the photo again', (
       tester,
     ) async {
-      users.completeResult = const Err(Failure.network());
+      users.completeResult = const Err(
+        Failure.auth(AuthErrorCode.usernameTaken),
+      );
       await pump(tester, const SetupProfileScreen());
       await pick(tester);
       await fill(tester);
@@ -342,6 +401,52 @@ void main() {
       await tester.scrollAndTap('setup-submit');
       expect(fakes.profiles.uploads, hasLength(1));
       expect(fakes.profiles.updates, hasLength(1));
+    });
+
+    testWidgets('backing out, a failure or a cancel keeps the first photo', (
+      tester,
+    ) async {
+      await pump(tester, const SetupProfileScreen());
+      await pick(tester);
+      UserAvatar avatar() => tester.widget(find.byType(UserAvatar));
+      expect(avatar().photo, isNotNull);
+
+      for (final result in <Result<Uint8List?>>[
+        const Success(null),
+        const Err(Failure.photoAccess()),
+      ]) {
+        fakes.picker.result = result;
+        await pick(tester);
+        expect(avatar().photo, isNotNull);
+      }
+
+      fakes.picker.result = Success(onePixelPng);
+      fakes.profiles.autoUpload = false;
+      await pick(tester);
+      await tester.tap(key('photo-cancel'));
+      await tester.pumpAndSettle();
+      expect(avatar().photo, isNotNull);
+
+      await fill(tester);
+      await tester.scrollAndTap('setup-submit');
+      expect(fakes.profiles.updates.single.photoUrl, (
+        value: 'https://photo/1',
+      ));
+    });
+
+    testWidgets('a removed photo is deleted and not saved', (tester) async {
+      await pump(tester, const SetupProfileScreen());
+      await pick(tester);
+      await tester.tap(key('photo-change'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('photo-remove'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('confirm-action'));
+      await tester.pumpAndSettle();
+      expect(fakes.profiles.discarded, 1);
+      await fill(tester);
+      await tester.scrollAndTap('setup-submit');
+      expect(fakes.profiles.updates, isEmpty);
     });
 
     testWidgets('the setup counts even if the photo cannot be saved', (

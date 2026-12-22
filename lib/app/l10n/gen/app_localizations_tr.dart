@@ -432,6 +432,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get userUnavailable => 'Kullanılamayan kullanıcı';
 
   @override
+  String get userLoadFailed => 'Kullanıcı yüklenemedi';
+
+  @override
   String get userNotFound => 'Kullanıcı bulunamadı';
 
   @override

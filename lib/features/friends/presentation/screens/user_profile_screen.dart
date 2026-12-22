@@ -30,7 +30,12 @@ class UserProfileScreen extends ConsumerWidget {
     // Cached data stays on screen when a refresh fails (docs/05 L5).
     final error = profile.hasValue ? null : profile.error;
     final relationError = relation.hasValue ? null : relation.error;
-    if (error != null || relationError != null) {
+    // Both are needed: whether the profile may be shown depends on the
+    // relation (D3). While retrying, the old error is still there.
+    if ((profile.isLoading && !profile.hasValue) ||
+        (relation.isLoading && !relation.hasValue)) {
+      body = const ProfileSkeleton();
+    } else if (error != null || relationError != null) {
       body = AppErrorView(
         message: failureMessage(l10n, (error ?? relationError)!),
         onRetry: () {
@@ -39,10 +44,6 @@ class UserProfileScreen extends ConsumerWidget {
           ref.invalidate(userProfileProvider(uid));
         },
       );
-    } else if (!profile.hasValue || !relation.hasValue) {
-      // Both are needed: whether the profile may be shown depends on the
-      // relation (D3).
-      body = const ProfileSkeleton();
     } else if (user == null ||
         !user.isProfileComplete ||
         user.status.isBlocked ||

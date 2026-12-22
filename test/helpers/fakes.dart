@@ -360,6 +360,12 @@ class FakeProfileRepository implements ProfileRepository {
   /// Completes uploads by itself unless `false`.
   bool autoUpload = true;
 
+  /// Files deleted without touching the profile.
+  int discarded = 0;
+
+  @override
+  Future<void> discardAvatar(String uid) async => discarded++;
+
   @override
   Future<Result<void>> updateProfile(String uid, ProfileUpdate update) async {
     updates.add(update);

@@ -50,16 +50,19 @@ class ProfileRepositoryImpl implements ProfileRepository {
       uid,
       const ProfileUpdate(photoUrl: (value: null)),
     );
-    if (result.isSuccess) {
-      try {
-        await _avatars.delete(uid);
-      } on Object catch (e) {
-        // The photo is no longer shown anywhere. A leftover file is replaced
-        // by the next upload or removed with the account.
-        debugPrint('avatar file not deleted: $e');
-      }
-    }
+    if (result.isSuccess) await discardAvatar(uid);
     return result;
+  }
+
+  @override
+  Future<void> discardAvatar(String uid) async {
+    try {
+      await _avatars.delete(uid);
+    } on Object catch (e) {
+      // The photo is not shown anywhere. A leftover file is replaced by the
+      // next upload or removed with the account.
+      debugPrint('avatar file not deleted: $e');
+    }
   }
 }
 
@@ -69,7 +72,7 @@ class _FirebaseUpload implements AvatarUpload {
   }
 
   final UploadTask _task;
-  bool _cancelled = false;
+  bool _stored = false;
 
   @override
   late final Future<Result<String>> result;
@@ -77,6 +80,7 @@ class _FirebaseUpload implements AvatarUpload {
   Future<Result<String>> _finish(Future<String> Function() downloadUrl) async {
     try {
       await _task;
+      _stored = true;
       return Success(await downloadUrl());
     } on Object catch (e) {
       return Err(mapFirebaseFailure(e));
@@ -92,8 +96,8 @@ class _FirebaseUpload implements AvatarUpload {
 
   @override
   Future<void> cancel() async {
-    if (_cancelled) return;
-    _cancelled = true;
-    await _task.cancel();
+    // Not remembered: the plugin ignores a cancel that comes too early, and
+    // the user may have to tap again.
+    if (!_stored) await _task.cancel();
   }
 }

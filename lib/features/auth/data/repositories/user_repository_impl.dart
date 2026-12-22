@@ -17,8 +17,11 @@ class UserRepositoryImpl implements UserRepository {
   final ProfileFunctionsDataSource _functions;
 
   @override
-  Stream<AppUser?> watchUser(String uid) =>
-      _users.watchUser(uid).map((dto) => dto?.toDomain());
+  Stream<AppUser?> watchUser(String uid) => _users
+      .watchUser(uid)
+      .map((dto) => dto?.toDomain())
+      // ignore: only_throw_errors, the UI expects a Failure
+      .handleError((Object e) => throw mapFirebaseFailure(e));
 
   @override
   Future<Result<void>> completeProfile({

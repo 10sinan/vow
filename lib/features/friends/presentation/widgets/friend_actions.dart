@@ -8,60 +8,82 @@ import 'package:vow/features/friends/domain/entities/friend_relation.dart';
 import 'package:vow/features/friends/presentation/providers/friends_providers.dart';
 import 'package:vow/features/reports/presentation/widgets/report_dialog.dart';
 
-/// Asks for confirmation where needed, runs [action] and reports the outcome.
-Future<void> runFriendAction(
-  BuildContext context,
-  WidgetRef ref,
-  FriendAction action, {
-  required String uid,
-  required String name,
-}) async {
-  final l10n = AppLocalizations.of(context);
-  // The row may be gone by the time the action ends; the messenger is not.
-  final messenger = ScaffoldMessenger.of(context);
-  final question = switch (action) {
-    FriendAction.remove => (
-      l10n.friendRemoveTitle,
-      l10n.friendRemoveBody(name),
-      l10n.friendRemove,
-    ),
-    FriendAction.block => (
-      l10n.userBlockTitle,
-      l10n.userBlockBody(name),
-      l10n.userBlock,
-    ),
-    _ => null,
-  };
-  if (question case (final title, final body, final label)) {
-    final confirmed = await confirmDestructive(
-      context,
-      title: title,
-      body: body,
-      action: label,
-    );
-    if (!confirmed || !context.mounted) return;
+/// Runs friend actions for a widget that may disappear meanwhile.
+///
+/// Rows come and go with the live list, even while their menu or a dialog is
+/// open. What the user has confirmed must still happen, so everything needed is
+/// captured up front instead of being looked up through the row.
+class FriendActionRunner {
+  factory of(BuildContext context) => FriendActionRunner._(
+    AppLocalizations.of(context),
+    ScaffoldMessenger.of(context),
+    ProviderScope.containerOf(context, listen: false),
+    Navigator.of(context, rootNavigator: true),
+  );
+
+  const new _(this._l10n, this._messenger, this._container, this._navigator);
+
+  final AppLocalizations _l10n;
+  final ScaffoldMessengerState _messenger;
+  final ProviderContainer _container;
+  final NavigatorState _navigator;
+
+  /// Asks for confirmation where needed, runs [action], reports the outcome.
+  Future<void> run(
+    FriendAction action, {
+    required String uid,
+    required String name,
+  }) async {
+    final question = switch (action) {
+      FriendAction.remove => (
+        _l10n.friendRemoveTitle,
+        _l10n.friendRemoveBody(name),
+        _l10n.friendRemove,
+      ),
+      FriendAction.block => (
+        _l10n.userBlockTitle,
+        _l10n.userBlockBody(name),
+        _l10n.userBlock,
+      ),
+      _ => null,
+    };
+    if (question case (final title, final body, final label)) {
+      if (!_navigator.mounted) return;
+      final confirmed = await confirmDestructive(
+        _navigator.context,
+        title: title,
+        body: body,
+        action: label,
+      );
+      if (!confirmed) return;
+    }
+    // Read only now: without a listener it would not outlive the dialog.
+    final outcome = await _container
+        .read(friendActionControllerProvider(uid).notifier)
+        .perform(action);
+    final failure = outcome.failure;
+    if (!outcome.done && failure == null) return;
+    final message = failure != null
+        ? failureMessage(_l10n, failure)
+        : switch (action) {
+            FriendAction.add => _l10n.friendSnackSent,
+            FriendAction.withdraw => _l10n.friendSnackWithdrawn,
+            FriendAction.accept => _l10n.friendSnackAccepted,
+            FriendAction.decline => _l10n.friendSnackDeclined,
+            FriendAction.remove => _l10n.friendSnackRemoved,
+            FriendAction.block => _l10n.friendSnackBlocked,
+            FriendAction.unblock => _l10n.friendSnackUnblocked,
+          };
+    if (!_messenger.mounted) return;
+    _messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
-  // Read only now: without a listener it would not outlive the dialog.
-  final outcome = await ref
-      .read(friendActionControllerProvider(uid).notifier)
-      .perform(action);
-  final failure = outcome.failure;
-  if (!outcome.done && failure == null) return;
-  final message = failure != null
-      ? failureMessage(l10n, failure)
-      : switch (action) {
-          FriendAction.add => l10n.friendSnackSent,
-          FriendAction.withdraw => l10n.friendSnackWithdrawn,
-          FriendAction.accept => l10n.friendSnackAccepted,
-          FriendAction.decline => l10n.friendSnackDeclined,
-          FriendAction.remove => l10n.friendSnackRemoved,
-          FriendAction.block => l10n.friendSnackBlocked,
-          FriendAction.unblock => l10n.friendSnackUnblocked,
-        };
-  if (!messenger.mounted) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+
+  Future<void> report(String uid) async {
+    if (!_navigator.mounted) return;
+    await showReportUserDialog(_navigator.context, _messenger, uid);
+  }
 }
 
 /// The main button(s) for a relation (modules/profile-friends §6).
@@ -96,13 +118,9 @@ class FriendActionButtons extends ConsumerWidget {
             key: Key('friend-${action.name}-$uid'),
             onPressed: busy
                 ? null
-                : () => runFriendAction(
-                    context,
-                    ref,
-                    action,
-                    uid: uid,
-                    name: name,
-                  ),
+                : () =>
+                      FriendActionRunner.of(context)
+                          .run(action, uid: uid, name: name),
             child: Text(label),
           ),
       if (relation == FriendRelation.friends)
@@ -161,24 +179,26 @@ class FriendMenuButton extends ConsumerWidget {
     return PopupMenuButton<FriendAction?>(
       key: Key('friend-menu-$uid'),
       tooltip: l10n.userMenu,
-      itemBuilder: (_) => [
-        for (final (action, label) in [
-          (FriendAction.remove, l10n.friendRemove),
-          (FriendAction.block, l10n.userBlock),
-        ])
-          if (allowed.contains(action))
-            PopupMenuItem(
-              key: Key('menu-${action.name}'),
-              onTap: () =>
-                  runFriendAction(context, ref, action, uid: uid, name: name),
-              child: Text(label),
-            ),
-        PopupMenuItem(
-          key: const Key('menu-report'),
-          onTap: () => showReportUserDialog(context, uid),
-          child: Text(l10n.userReport),
-        ),
-      ],
+      itemBuilder: (_) {
+        final actions = FriendActionRunner.of(context);
+        return [
+          for (final (action, label) in [
+            (FriendAction.remove, l10n.friendRemove),
+            (FriendAction.block, l10n.userBlock),
+          ])
+            if (allowed.contains(action))
+              PopupMenuItem(
+                key: Key('menu-${action.name}'),
+                onTap: () => actions.run(action, uid: uid, name: name),
+                child: Text(label),
+              ),
+          PopupMenuItem(
+            key: const Key('menu-report'),
+            onTap: () => actions.report(uid),
+            child: Text(l10n.userReport),
+          ),
+        ];
+      },
     );
   }
 }

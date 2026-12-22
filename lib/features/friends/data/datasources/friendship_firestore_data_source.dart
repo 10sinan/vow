@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:vow/core/firebase/online_write.dart';
+import 'package:vow/core/firebase/server_confirmed.dart';
 import 'package:vow/features/friends/data/models/friendship_dto.dart';
 import 'package:vow/features/friends/domain/entities/friend_relation.dart';
 import 'package:vow/features/friends/domain/entities/friendship.dart';
@@ -20,10 +21,15 @@ class FriendshipFirestoreDataSource {
       _firestore.collection('friendships');
 
   /// The `userIds` filter is what lets the rules accept the query.
-  Stream<List<FriendshipDto>> watchAll(String uid) => _collection
-      .where('userIds', arrayContains: uid)
-      .snapshots()
-      .map((s) => [for (final d in s.docs) FriendshipDto.fromJson(d.data())]);
+  Stream<List<FriendshipDto>> watchAll(String uid) =>
+      serverConfirmed(
+        _collection
+            .where('userIds', arrayContains: uid)
+            .snapshots(includeMetadataChanges: true),
+        unconfirmed: (page) => page.docs.isEmpty && page.metadata.isFromCache,
+      ).map(
+        (page) => [for (final d in page.docs) FriendshipDto.fromJson(d.data())],
+      );
 
   Future<void> perform(FriendAction action, String me, String other) async {
     final cleared = await _run(action, me, other);

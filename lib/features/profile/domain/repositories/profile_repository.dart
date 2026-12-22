@@ -5,12 +5,15 @@ import 'package:vow/features/profile/domain/entities/profile_update.dart';
 
 /// A running avatar upload.
 abstract interface class AvatarUpload {
-  /// 0–1. Closes when the upload ends, successfully or not.
+  /// 0–1, and 1 once cancelling is no longer possible. Closes when the upload
+  /// ends, successfully or not.
   Stream<double> get progress;
 
   /// The download URL, or `Failure.cancelled` after [cancel].
   Future<Result<String>> get result;
 
+  /// Has no effect once the file is stored: it has then already replaced the
+  /// previous one, so stopping would leave the profile without a photo.
   Future<void> cancel();
 }
 
@@ -22,6 +25,9 @@ abstract interface class ProfileRepository {
   /// Uploads the JPEG only. The photo is not visible to anyone until its URL
   /// has been saved with [updateProfile] (BR-02).
   AvatarUpload uploadAvatar(String uid, Uint8List jpeg);
+
+  /// Deletes a file that was uploaded but never saved to the profile.
+  Future<void> discardAvatar(String uid);
 
   /// Clears `photoUrl`, then deletes the file (BR-02).
   Future<Result<void>> removeAvatar(String uid);

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/result/result.dart';
 import 'package:vow/features/auth/data/datasources/user_firestore_data_source.dart';
@@ -12,6 +13,8 @@ import 'package:vow/features/friends/domain/entities/friend_relation.dart';
 import 'package:vow/features/friends/domain/entities/friendship.dart';
 
 import '../../../helpers/fakes.dart';
+
+class _MockSource extends Mock implements FriendshipFirestoreDataSource;
 
 /// The fake database does not enforce the Security Rules, so these tests pin
 /// the exact set of fields that firestore.rules accepts.
@@ -132,6 +135,16 @@ void main() {
       expect(await stored(), isNull);
     });
   }
+
+  test('a write the rules deny after all is a conflict (BR-09)', () async {
+    final source = _MockSource();
+    when(() => source.perform(FriendAction.add, 'u1', 'u2')).thenThrow(
+      FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+    );
+    final result = await FriendshipRepositoryImpl(source)
+        .perform(FriendAction.add, me: 'u1', other: 'u2');
+    expect((result as Err<void>).failure, isA<ConflictFailure>());
+  });
 
   // BR-09: the record changed behind the user's back.
   for (final relation in FriendRelation.values) {

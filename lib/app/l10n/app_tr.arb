@@ -256,6 +256,8 @@
   "@userMenu": {"description": "Overflow menu tooltip."},
   "userUnavailable": "Kullanılamayan kullanıcı",
   "@userUnavailable": {"description": "BR-10: deleted or suspended account in a list."},
+  "userLoadFailed": "Kullanıcı yüklenemedi",
+  "@userLoadFailed": {"description": "List row whose profile could not be loaded."},
   "userNotFound": "Kullanıcı bulunamadı",
   "@userNotFound": {"description": "Unknown, unavailable or blocking user."},
   "userNotFoundBody": "Bu profil silinmiş ya da artık görüntülenemiyor olabilir.",

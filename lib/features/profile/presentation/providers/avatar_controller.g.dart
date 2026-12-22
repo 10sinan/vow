@@ -73,7 +73,7 @@ final class AvatarControllerProvider
   }
 }
 
-String _$avatarControllerHash() => r'5b57dff44b82c769490d9b96fee2b7a4e5707d33';
+String _$avatarControllerHash() => r'875415a17e01e403d422a2f0c0b195c6e365c30d';
 
 /// Picks and uploads the signed-in user's avatar (BR-02).
 ///
@@ -141,16 +141,25 @@ abstract class _$AvatarController extends $Notifier<AvatarState> {
 
 /// The photo Android handed over after killing the app while the camera was
 /// open. Fetched at start-up; the first avatar editor that opens takes it.
+///
+/// It belongs to whoever is signed in at start-up and is dropped as soon as
+/// that session ends.
 
 @ProviderFor(LostAvatar)
 final lostAvatarProvider = LostAvatarProvider._();
 
 /// The photo Android handed over after killing the app while the camera was
 /// open. Fetched at start-up; the first avatar editor that opens takes it.
+///
+/// It belongs to whoever is signed in at start-up and is dropped as soon as
+/// that session ends.
 final class LostAvatarProvider
     extends $AsyncNotifierProvider<LostAvatar, Uint8List?> {
   /// The photo Android handed over after killing the app while the camera was
   /// open. Fetched at start-up; the first avatar editor that opens takes it.
+  ///
+  /// It belongs to whoever is signed in at start-up and is dropped as soon as
+  /// that session ends.
   LostAvatarProvider._()
     : super(
         from: null,
@@ -170,10 +179,13 @@ final class LostAvatarProvider
   LostAvatar create() => LostAvatar();
 }
 
-String _$lostAvatarHash() => r'96aab20f1941bef1a57cde792eded7bf4eaadc4e';
+String _$lostAvatarHash() => r'a6b56a970ff338c1aba1b74a567ea0d8e934dc7a';
 
 /// The photo Android handed over after killing the app while the camera was
 /// open. Fetched at start-up; the first avatar editor that opens takes it.
+///
+/// It belongs to whoever is signed in at start-up and is dropped as soon as
+/// that session ends.
 
 abstract class _$LostAvatar extends $AsyncNotifier<Uint8List?> {
   FutureOr<Uint8List?> build();

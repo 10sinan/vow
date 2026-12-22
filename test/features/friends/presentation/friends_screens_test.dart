@@ -202,6 +202,73 @@ void main() {
       });
     }
 
+    testWidgets('a confirmed block happens even if the row went away', (
+      tester,
+    ) async {
+      final l10n = await trL10n();
+      fakes.friendships.records = [
+        friendshipFor(FriendRelation.incoming, 'u2')!,
+      ];
+      await pump(tester, const FriendsScreen());
+      await tester.tap(key('friends-requests-tab'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('friend-menu-u2'));
+      await tester.pumpAndSettle();
+      // The request is withdrawn while the menu is open ...
+      fakes.friendships.emit([]);
+      await tester.pumpAndSettle();
+      expect(key('friend-menu-u2'), findsNothing);
+      await tester.tap(key('menu-block'));
+      await tester.pumpAndSettle();
+      // ... and the list changes again while the dialog is.
+      fakes.friendships.emit([friendshipWith('u3')]);
+      await tester.pumpAndSettle();
+      await tester.tap(key('confirm-action'));
+      await tester.pumpAndSettle();
+      expect(fakes.friendships.calls.last, 'block:u1:u2');
+      expect(find.text(l10n.friendSnackBlocked), findsOne);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a friend that cannot be loaded is not called deleted', (
+      tester,
+    ) async {
+      final l10n = await trL10n();
+      users.others['u2'] = () => Stream.error(const Failure.network());
+      fakes.friendships.records = [friendshipWith('u2')];
+      await pump(tester, const FriendsScreen());
+      expect(find.text(l10n.userUnavailable), findsNothing);
+      expect(find.text(l10n.userLoadFailed), findsOne);
+      users.others['u2'] = () => Stream.value(_user('u2', 'Bora'));
+      await tester.tap(find.byTooltip(l10n.retry));
+      await tester.pumpAndSettle();
+      expect(find.text('Bora'), findsOne);
+    });
+
+    testWidgets('the block question can be read in full at 200%', (
+      tester,
+    ) async {
+      final l10n = await trL10n();
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      fakes.friendships.records = [friendshipWith('u2')];
+      await pump(tester, const FriendsScreen());
+      await tester.tap(key('friend-menu-u2'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('menu-block'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final body = find.text(l10n.userBlockBody('Bora'));
+      expect(
+        find.ancestor(of: body, matching: find.byType(SingleChildScrollView)),
+        findsOne,
+      );
+    });
+
     testWidgets('fits with text at 200% on a narrow phone', (tester) async {
       tester.view
         ..physicalSize = const Size(320, 640)
@@ -311,9 +378,17 @@ void main() {
 
     testWidgets('unknown and closed accounts', (tester) async {
       final l10n = await trL10n();
-      users.others['u2'] = () => Stream.value(null);
-      await pump(tester, const UserProfileScreen(uid: 'u2'));
-      expect(find.text(l10n.userNotFound), findsOne);
+      for (final user in [
+        null,
+        _user('u2', 'Bora', status: UserStatus.banned),
+        _user('u2', 'Bora', status: UserStatus.suspended),
+      ]) {
+        users.others['u2'] = () => Stream.value(user);
+        await pump(tester, const UserProfileScreen(uid: 'u2'));
+        expect(find.text(l10n.userNotFound), findsOne);
+        expect(find.text('Bora'), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('error with retry', (tester) async {
@@ -479,8 +554,16 @@ void main() {
       await type(tester, 'bora');
       await tester.pumpAndSettle();
       expect(find.text(l10n.errorNetwork), findsOne);
-      fakes.search.result = Success([_user('u2', 'Bora')]);
+      fakes.search
+        ..result = Success([_user('u2', 'Bora')])
+        ..pending = Completer();
       await tester.tap(find.text(l10n.retry));
+      // The retry is visible: no old error while it runs.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 301));
+      expect(find.text(l10n.errorNetwork), findsNothing);
+      expect(find.byType(Skeleton), findsWidgets);
+      fakes.search.pending!.complete();
       await tester.pumpAndSettle();
       expect(find.text('Bora'), findsOne);
     });

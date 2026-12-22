@@ -51,7 +51,11 @@ class NotificationPrefsController extends _$NotificationPrefsController {
   int _latest = 0;
 
   @override
-  NotificationPrefs? build() => null;
+  NotificationPrefs? build() {
+    // Another account starts from its own stored values.
+    ref.watch(activeUidProvider);
+    return null;
+  }
 
   /// Returns why saving failed, or `null`.
   Future<Failure?> change(
@@ -61,6 +65,8 @@ class NotificationPrefsController extends _$NotificationPrefsController {
     if (user == null) return null;
     final repository = ref.read(profileRepositoryProvider);
     final next = edit(state ?? user.notificationPrefs);
+    // Leaving the screen must not drop the choice or the order of writes.
+    final link = ref.keepAlive();
     final turn = ++_latest;
     state = next;
     // In order: each write holds the whole map, so an older one finishing last
@@ -76,6 +82,7 @@ class NotificationPrefsController extends _$NotificationPrefsController {
       success: (_) => null,
       failure: (f) => f,
     );
+    link.close();
     // A newer choice contains this one and decides the outcome itself.
     if (failure == null || turn != _latest) return null;
     if (ref.mounted) state = null;

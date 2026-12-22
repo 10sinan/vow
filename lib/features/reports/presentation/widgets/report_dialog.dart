@@ -4,18 +4,26 @@ import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/features/auth/presentation/widgets/submit_button.dart';
-import 'package:vow/features/auth/presentation/widgets/validators.dart';
 import 'package:vow/features/reports/domain/entities/report.dart';
 import 'package:vow/features/reports/presentation/providers/report_controller.dart';
 
 /// Asks for a reason and reports [uid] (FR-SOC-04).
-Future<void> showReportUserDialog(BuildContext context, String uid) async {
+///
+/// [messenger] shows the thank-you, as [context] may belong to the navigator.
+Future<void> showReportUserDialog(
+  BuildContext context,
+  ScaffoldMessengerState messenger,
+  String uid,
+) async {
+  final thanks = AppLocalizations.of(context).userReportSent;
   final sent = await showDialog<bool>(
     context: context,
     builder: (_) => _ReportDialog(uid: uid),
   );
-  if ((sent ?? false) && context.mounted) {
-    showSnack(context, AppLocalizations.of(context).userReportSent);
+  if ((sent ?? false) && messenger.mounted) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(thanks)));
   }
 }
 

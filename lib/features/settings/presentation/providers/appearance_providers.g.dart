@@ -176,7 +176,7 @@ String _$deviceLanguageHash() => r'239d7cba40926b3df1971c2947b6113ed0a54ff2';
 /// `users.locale` changes: two devices with different languages would keep
 /// overwriting each other. If the write fails, the next start repeats it.
 
-@ProviderFor(languageSync)
+@ProviderFor(LanguageSync)
 final languageSyncProvider = LanguageSyncProvider._();
 
 /// Tells the server which language to send notifications in (BR-11).
@@ -184,9 +184,7 @@ final languageSyncProvider = LanguageSyncProvider._();
 /// Runs when a session starts and when the language is changed here, not when
 /// `users.locale` changes: two devices with different languages would keep
 /// overwriting each other. If the write fails, the next start repeats it.
-
-final class LanguageSyncProvider extends $FunctionalProvider<void, void, void>
-    with $Provider<void> {
+final class LanguageSyncProvider extends $NotifierProvider<LanguageSync, void> {
   /// Tells the server which language to send notifications in (BR-11).
   ///
   /// Runs when a session starts and when the language is changed here, not when
@@ -208,13 +206,7 @@ final class LanguageSyncProvider extends $FunctionalProvider<void, void, void>
 
   @$internal
   @override
-  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  void create(Ref ref) {
-    return languageSync(ref);
-  }
+  LanguageSync create() => LanguageSync();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(void value) {
@@ -225,4 +217,28 @@ final class LanguageSyncProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$languageSyncHash() => r'2cd25729c6e19730abdb70bab5e9e6c3a826e962';
+String _$languageSyncHash() => r'bf282713f0774ae637b3270880c43beb854aecb6';
+
+/// Tells the server which language to send notifications in (BR-11).
+///
+/// Runs when a session starts and when the language is changed here, not when
+/// `users.locale` changes: two devices with different languages would keep
+/// overwriting each other. If the write fails, the next start repeats it.
+
+abstract class _$LanguageSync extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

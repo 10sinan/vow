@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -389,6 +391,26 @@ void main() {
         ..emit(appUser(locale: 'en'));
       await tester.pumpAndSettle();
       expect(fakes.profiles.updates, hasLength(1));
+    });
+
+    testWidgets('switching back quickly leaves the last language', (
+      tester,
+    ) async {
+      final (auth, users) = signedIn();
+      final fakes = Fakes();
+      await pumpVowApp(tester, auth: auth, users: users, fakes: fakes);
+      await openSettings(tester);
+      fakes.profiles.pending = Completer();
+      await tester.scrollAndTap('settings-language');
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+      await tester.scrollAndTap('settings-language');
+      await tester.tap(find.text('Türkçe'));
+      await tester.pumpAndSettle();
+      expect(fakes.profiles.updates, hasLength(1));
+      fakes.profiles.pending!.complete();
+      await tester.pumpAndSettle();
+      expect([for (final u in fakes.profiles.updates) u.locale], ['en', 'tr']);
     });
   });
 }

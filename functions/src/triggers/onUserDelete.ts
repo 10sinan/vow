@@ -44,8 +44,9 @@ export async function deleteFriendships(
   }
 }
 
-export async function deleteAvatar(bucket: Bucket, uid: string): Promise<void> {
-  await bucket.deleteFiles({ prefix: avatarPrefix(uid) });
+/** Takes a factory: without a configured bucket the lookup itself throws. */
+export async function deleteAvatar(bucket: () => Bucket, uid: string): Promise<void> {
+  await bucket().deleteFiles({ prefix: avatarPrefix(uid) });
 }
 
 /**
@@ -54,7 +55,7 @@ export async function deleteAvatar(bucket: Bucket, uid: string): Promise<void> {
  * new can appear while the rest is being removed. A failing step does not stop
  * the others, but the function still fails so that it shows up in the logs.
  */
-export async function deleteUserData(db: Firestore, bucket: Bucket, uid: string): Promise<void> {
+export async function deleteUserData(db: Firestore, bucket: () => Bucket, uid: string): Promise<void> {
   const errors: unknown[] = [];
   const attempt = (step: Promise<unknown>) =>
     step.catch((error: unknown) => {
@@ -72,5 +73,5 @@ export const onUserDelete = functionsV1
   .region(REGION)
   .auth.user()
   .onDelete(async (user) => {
-    await deleteUserData(getFirestore(), getStorage().bucket(), user.uid);
+    await deleteUserData(getFirestore(), () => getStorage().bucket(), user.uid);
   });

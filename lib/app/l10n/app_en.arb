@@ -128,6 +128,7 @@
   "userReportSent": "Thanks, we received your report.",
   "userMenu": "More actions",
   "userUnavailable": "Unavailable user",
+  "userLoadFailed": "Couldn't load this user",
   "userNotFound": "User not found",
   "userNotFoundBody": "This profile may have been deleted or is no longer available.",
   "friendSnackSent": "Request sent.",

@@ -89,4 +89,40 @@ void main() {
     expect(isOn(tester, 'reminders'), isFalse);
     expect(isOn(tester, 'reviews'), isFalse);
   });
+
+  testWidgets('leaving the screen neither loses nor reorders a choice', (
+    tester,
+  ) async {
+    fakes = Fakes();
+    final FakeAuthRepository auth;
+    (auth, users) = signedIn();
+    final open = ValueNotifier(true);
+    addTearDown(open.dispose);
+    await tester.pumpScreen(
+      ValueListenableBuilder(
+        valueListenable: open,
+        builder: (_, open, _) =>
+            open ? const SettingsScreen() : const SizedBox(),
+      ),
+      auth: auth,
+      users: users,
+      fakes: fakes,
+    );
+    await tester.pumpAndSettle();
+    fakes.profiles.pending = Completer();
+    await toggle(tester, 'reminders');
+    open.value = false;
+    await tester.pumpAndSettle();
+    open.value = true;
+    await tester.pumpAndSettle();
+    expect(isOn(tester, 'reminders'), isFalse);
+    await toggle(tester, 'social');
+    expect(fakes.profiles.updates, hasLength(1));
+    fakes.profiles.pending!.complete();
+    await tester.pumpAndSettle();
+    expect(
+      fakes.profiles.updates.last.notificationPrefs,
+      const NotificationPrefs(reminders: false, social: false),
+    );
+  });
 }

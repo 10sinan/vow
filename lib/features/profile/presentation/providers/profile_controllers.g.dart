@@ -109,7 +109,7 @@ final class NotificationPrefsControllerProvider
 }
 
 String _$notificationPrefsControllerHash() =>
-    r'260c9edaf421a4d7c8aee46419a8ac129147a501';
+    r'1f454d18b4a5e09e9b6f7e985b939749c26a5f6c';
 
 /// Notification switches. They flip at once and go back if saving fails.
 ///

@@ -34,6 +34,8 @@ class RelationListView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final users = ref.watch(usersByRelationProvider);
+    // Loading first: while retrying, the old error is still there.
+    if (users.isLoading && !users.hasValue) return const UserListSkeleton();
     if (users.hasError && !users.hasValue) {
       return AppErrorView(
         message: failureMessage(l10n, users.error!),
@@ -43,7 +45,6 @@ class RelationListView extends ConsumerWidget {
         },
       );
     }
-    if (!users.hasValue) return const UserListSkeleton();
     final rows = <Widget Function()>[];
     for (final (relation, header) in sections) {
       final ids = users.requireValue[relation] ?? const [];

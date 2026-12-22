@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:vow/core/firebase/online_write.dart';
+import 'package:vow/core/firebase/server_confirmed.dart';
 import 'package:vow/features/auth/data/models/app_user_dto.dart';
 
 /// `users` access. Creation, deletion and the username go through Cloud
@@ -10,10 +11,17 @@ class UserFirestoreDataSource {
   final FirebaseFirestore _firestore;
 
   Stream<AppUserDto?> watchUser(String uid) =>
-      _firestore.collection('users').doc(uid).snapshots().map((snap) {
+      serverConfirmed(
+        _firestore
+            .collection('users')
+            .doc(uid)
+            // Otherwise "missing" would not be repeated once the server agrees.
+            .snapshots(includeMetadataChanges: true),
+        unconfirmed: (snap) => !snap.exists && snap.metadata.isFromCache,
+      ).map((snap) {
         final data = snap.data();
         return data == null ? null : _dto(snap.id, data);
-      });
+      }).distinct();
 
   static AppUserDto _dto(String id, Map<String, dynamic> data) =>
       AppUserDto.fromJson({...data, 'uid': data['uid'] ?? id});

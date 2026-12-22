@@ -91,11 +91,15 @@ AsyncValue<List<AppUser>> userSearch(Ref ref, String prefix) {
   final me = ref.watch(activeUidProvider);
   final relations = ref.watch(usersByRelationProvider);
   final found = ref.watch(usersWithPrefixProvider(prefix));
+  // Loading first: while retrying, the old error is still there.
+  if ((found.isLoading && !found.hasValue) ||
+      (relations.isLoading && !relations.hasValue)) {
+    return const AsyncLoading();
+  }
   if (found.hasError) return found;
   if (relations.hasError && !relations.hasValue) {
     return AsyncError(relations.error!, relations.stackTrace!);
   }
-  if (!found.hasValue || !relations.hasValue) return const AsyncLoading();
   final hidden = {
     me,
     ...?relations.requireValue[FriendRelation.blockedByMe],

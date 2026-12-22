@@ -13,6 +13,7 @@ Future<bool> confirmDestructive(
     builder: (context) {
       final scheme = Theme.of(context).colorScheme;
       return AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(body),
         actions: [

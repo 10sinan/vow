@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/core/storage/preferences_provider.dart';
@@ -72,15 +70,35 @@ AppLanguage deviceLanguage(Ref ref) =>
 /// `users.locale` changes: two devices with different languages would keep
 /// overwriting each other. If the write fails, the next start repeats it.
 @Riverpod(keepAlive: true)
-void languageSync(Ref ref) {
-  final uid = ref.watch(activeUidProvider);
-  final chosen = ref.watch(languageSettingProvider);
-  if (uid == null) return;
-  final language = chosen?.name ?? ref.read(deviceLanguageProvider).name;
-  if (ref.read(activeUserProvider)?.locale == language) return;
-  unawaited(
-    ref
-        .read(profileRepositoryProvider)
-        .updateProfile(uid, ProfileUpdate(locale: language)),
-  );
+class LanguageSync extends _$LanguageSync {
+  Future<void> _queue = Future.value();
+
+  /// The user and the language last sent; `users.locale` lags behind it.
+  (String, String)? _sent;
+
+  @override
+  void build() {
+    final uid = ref.watch(activeUidProvider);
+    final chosen = ref.watch(languageSettingProvider);
+    if (uid == null) {
+      _sent = null;
+      return;
+    }
+    final language = chosen?.name ?? ref.read(deviceLanguageProvider).name;
+    final sent = _sent;
+    final current = sent != null && sent.$1 == uid
+        ? sent.$2
+        : ref.read(activeUserProvider)?.locale;
+    if (current == language) return;
+    final next = _sent = (uid, language);
+    final repository = ref.read(profileRepositoryProvider);
+    // In order, so that the latest choice is the one that stays.
+    _queue = _queue.then((_) async {
+      final result = await repository.updateProfile(
+        uid,
+        ProfileUpdate(locale: language),
+      );
+      if (!result.isSuccess && _sent == next) _sent = null;
+    });
+  }
 }

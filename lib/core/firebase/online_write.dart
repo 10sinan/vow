@@ -12,8 +12,10 @@ const onlineTimeout = Duration(seconds: 10);
 /// after the user gave up. Transactions need the server, so they fail instead
 /// (modules/profile-friends BR-08).
 ///
-/// The native transaction cannot be cancelled. After [timeout] the read may
-/// still come back, so nothing is written once the caller has seen a failure.
+/// The native transaction cannot be cancelled. If the read comes back after
+/// [timeout], nothing is written any more. Once the write has been handed over
+/// its real outcome is awaited (up to twice as long again), so that something
+/// reported as failed is not delivered after all.
 Future<T> onlineWrite<T>(
   FirebaseFirestore firestore, {
   required DocumentReference<Map<String, dynamic>> read,
@@ -25,17 +27,22 @@ Future<T> onlineWrite<T>(
   Duration timeout = onlineTimeout,
 }) {
   var expired = false;
-  return firestore
-      .runTransaction<T>((tx) async {
-        final current = await tx.get(read);
-        if (expired) throw TimeoutException('onlineWrite', timeout);
-        return write(tx, current);
-      }, timeout: timeout)
-      .timeout(
-        timeout,
-        onTimeout: () {
-          expired = true;
-          throw TimeoutException('onlineWrite', timeout);
-        },
-      );
+  var handedOver = false;
+  Never giveUp() {
+    expired = true;
+    throw TimeoutException('onlineWrite', timeout);
+  }
+
+  final outcome = firestore.runTransaction<T>((tx) async {
+    final current = await tx.get(read);
+    if (expired) giveUp();
+    final result = write(tx, current);
+    handedOver = true;
+    return result;
+  }, timeout: timeout * 3);
+  return outcome.timeout(
+    timeout,
+    onTimeout: () =>
+        handedOver ? outcome.timeout(timeout * 2, onTimeout: giveUp) : giveUp(),
+  );
 }

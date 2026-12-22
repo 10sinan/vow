@@ -170,7 +170,7 @@ describe("onUserDelete", () => {
   });
 
   it("is a no-op for an unknown user", async () => {
-    await expect(deleteUserData(db, bucket, "ghost")).resolves.toBeUndefined();
+    await expect(deleteUserData(db, () => bucket, "ghost")).resolves.toBeUndefined();
   });
 
   describe("friendships and avatar (modules/profile-friends BR-12)", () => {
@@ -193,13 +193,13 @@ describe("onUserDelete", () => {
       await friendship("u2", "u3");
       await Promise.all([upload("u1"), upload("u2"), upload("u12")]);
 
-      await deleteUserData(db, bucket, "u1");
+      await deleteUserData(db, () => bucket, "u1");
 
       expect(await ids()).toEqual(["u2_u3"]);
       expect((await db.doc("users/u1").get()).exists).toBe(false);
       expect(await Promise.all(["u1", "u2", "u12"].map(exists))).toEqual([false, true, true]);
       // Running again changes nothing.
-      await expect(deleteUserData(db, bucket, "u1")).resolves.toBeUndefined();
+      await expect(deleteUserData(db, () => bucket, "u1")).resolves.toBeUndefined();
       expect(await ids()).toEqual(["u2_u3"]);
     });
 
@@ -211,8 +211,10 @@ describe("onUserDelete", () => {
 
     it("a failing step does not stop the others but is reported", async () => {
       await friendship("u1", "u2");
-      const broken = { deleteFiles: () => Promise.reject(new Error("storage down")) } as unknown as typeof bucket;
-      await expect(deleteUserData(db, broken, "u1")).rejects.toThrow("storage down");
+      const broken = () => {
+        throw new Error("no bucket");
+      };
+      await expect(deleteUserData(db, broken, "u1")).rejects.toThrow("no bucket");
       expect(await ids()).toEqual([]);
       expect((await db.doc("users/u1").get()).exists).toBe(false);
     });

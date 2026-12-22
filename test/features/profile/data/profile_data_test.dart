@@ -35,11 +35,18 @@ class _FakeTask extends Fake implements UploadTask {
   final completer = Completer<TaskSnapshot>();
   final snapshots = StreamController<TaskSnapshot>();
 
+  /// What the plugin answers; `false` when it does not know the task yet.
+  bool cancellable = true;
+  int cancels = 0;
+
   @override
   Stream<TaskSnapshot> get snapshotEvents => snapshots.stream;
 
   @override
   Future<bool> cancel() async {
+    cancels++;
+    if (!cancellable) return false;
+    if (completer.isCompleted) return false;
     completer.completeError(
       FirebaseException(plugin: 'firebase_storage', code: 'canceled'),
     );
@@ -155,6 +162,37 @@ void main() {
       );
     });
 
+    test('a cancel that came too early can be repeated', () async {
+      final upload = repo.uploadAvatar('u1', jpeg);
+      task.cancellable = false;
+      await upload.cancel();
+      task.cancellable = true;
+      await upload.cancel();
+      expect(
+        (await upload.result as Err<String>).failure,
+        isA<CancelledFailure>(),
+      );
+    });
+
+    test('a stored file is not cancelled any more', () async {
+      final url = Completer<String>();
+      when(() => file.getDownloadURL()).thenAnswer((_) => url.future);
+      final upload = repo.uploadAvatar('u1', jpeg);
+      task.completer.complete(_MockSnapshot());
+      await pumpEventQueue();
+      await upload.cancel();
+      expect(task.cancels, 0);
+      url.complete('https://new');
+      expect((await upload.result as Success<String>).value, 'https://new');
+    });
+
+    test('discarding deletes the file and leaves the profile alone', () async {
+      when(() => file.delete()).thenAnswer((_) async {});
+      await repo.discardAvatar('u1');
+      verify(() => file.delete()).called(1);
+      expect((await user())['photoUrl'], 'old');
+    });
+
     test('removal clears the URL before deleting the file', () async {
       Object? urlAtDelete = 'not deleted';
       when(() => file.delete()).thenAnswer((_) async {
@@ -241,6 +279,16 @@ void main() {
       answer(() async => XFile.fromData(exifJpeg()));
       final result = await service.pick(AvatarSource.camera);
       expect((result as Success<Uint8List?>).value, isNotEmpty);
+    });
+
+    test('a photo from before Android killed the app', () async {
+      // Tests run as Android by default.
+      when(() => picker.retrieveLostData()).thenAnswer(
+        (_) async => LostDataResponse(file: XFile.fromData(exifJpeg())),
+      );
+      expect(await service.retrieveLost(), isNotEmpty);
+      when(() => picker.retrieveLostData()).thenThrow(StateError('x'));
+      expect(await service.retrieveLost(), isNull);
     });
 
     test('a denied permission is explained', () async {

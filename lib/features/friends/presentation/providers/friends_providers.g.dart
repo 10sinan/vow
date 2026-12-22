@@ -484,7 +484,7 @@ final class UserSearchProvider
   }
 }
 
-String _$userSearchHash() => r'ede60902c5cbe193a774bd0da47b6ca33e9fc5a2';
+String _$userSearchHash() => r'c603d3c7b4cf09f1b85428bd66c62119f0078948';
 
 /// Search results the user may see (BR-04). Waits for the friendships, so a
 /// blocked person never flashes up.
