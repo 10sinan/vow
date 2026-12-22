@@ -177,10 +177,13 @@ describe("usernames/{name}", () => {
   });
 });
 
-describe("everything else (until Prompt 03)", () => {
-  it("is denied", async () => {
-    await assertFails(getDoc(doc(alice(), "challenges/c1")));
-    await assertFails(setDoc(doc(alice(), "challenges/c2"), { title: "x" }));
-    await assertFails(getDoc(doc(admin(), "challenges/c1")));
+describe("undefined paths", () => {
+  it("are closed to everyone, admins included", async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "unknown/x"), { a: 1 }));
+    for (const db of [guest(), alice(), admin()]) {
+      await assertFails(getDoc(doc(db, "unknown/x")));
+      await assertFails(setDoc(doc(db, "unknown/y"), { a: 1 }));
+      await assertFails(deleteDoc(doc(db, "unknown/x")));
+    }
   });
 });

@@ -1,13 +1,13 @@
 {
   "name": "vow-rules-tests",
   "private": true,
-  "description": "Firestore Security Rules tests (run against the emulator)",
+  "description": "Firestore and Storage Security Rules tests (run against the emulator)",
   "engines": {
     "node": "22"
   },
   "scripts": {
     "test": "jest --runInBand",
-    "test:emulator": "npx --yes firebase-tools@16 emulators:exec --only firestore --project demo-vow \"npm test\""
+    "test:emulator": "npx --yes firebase-tools@16 emulators:exec --only firestore,storage --project demo-vow \"npm test\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
