@@ -152,11 +152,11 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 | `roles/*` | aktif kullanıcı | admin | admin; `isSystem` değişmez | admin (`isSystem == false`) |
 | `challengeCategories/*` | aktif kullanıcı | admin | admin | admin |
 | `badges/*` | aktif kullanıcı | admin | admin | admin |
-| `challenges/{cid}` | üye \| sahip \| atanmış hakem \| admin | `ownerId == uid`, `status == draft`, `moderatorAccepted == false`; sunucu alanları gönderilmez | sahip: draft/pending iken ayarlar ve `draft→pending`, `draft/pending→cancelled`; hakem değişirse `moderatorAccepted = false`. Admin: yalnızca `status` (`draft/pending/active/frozen→cancelled`, `active↔frozen`) | ❌ (iptal = status) |
+| `challenges/{cid}` | üye \| sahip \| atanmış hakem \| admin | `ownerId == uid`, `status == draft`, `moderatorAccepted == false`, hakemle arada engel yok; sunucu alanları gönderilmez | sahip: draft/pending iken ayarlar ve `draft→pending`, `draft/pending→cancelled`; hakem değişirse `moderatorAccepted = false`. Admin: yalnızca `status` (`draft/pending/active/frozen→cancelled`, `active↔frozen`) | ❌ (iptal = status) |
 | `challengeParticipants/{id}` | kendi kaydı \| aynı düellonun üyesi, sahibi, hakemi \| admin | ❌ (Function / callable) | kendisi: yalnızca `status: active→left`; hakem olamaz, düello `pending/active` | ❌ |
-| `challengeInvites/{id}` | davet eden \| davetli | düello sahibi, düello `draft/pending`; hakem daveti yalnızca `moderatorId`'ye | davetli: yalnızca `pending→accepted/declined`, düello `draft/pending` | düello sahibi |
+| `challengeInvites/{id}` | davet eden \| davetli | düello sahibi, düello `draft/pending`; hakem daveti yalnızca `moderatorId`'ye; aralarında engel yok | davetli: yalnızca `pending→accepted/declined`, düello `draft/pending`; değiştirilen eski hakem yalnızca reddedebilir | düello sahibi |
 | `dailyCheckIns/{cid_uid_day}` | `isMember(cid)` \| admin; kullanıcı kendi olmayan dokümanını `get` edebilir | §3.4 | sahibi, düello `active`: düzenleme ve ek kanıt (dipnot 8), itiraz (dipnot 11) | sahibi, dipnot 8'deki düzenleme koşullarıyla |
-| `proofMedia/{id}` | `isMember(challengeId)` \| admin | `ownerId == uid`, `isPlayer`, düello `active`, `storagePath` docs/03 §4.3 ile aynı; check-in yok ya da karara bağlanmamış (ek kanıtta `needs_more_proof`, ceza kanıtında ceza `pending`) | ❌ | sahibi; check-in yok ya da karara bağlanmamış, ceza kanıtında ceza `pending` |
+| `proofMedia/{id}` | `isMember(challengeId)` \| admin | `ownerId == uid`, `isPlayer`, düello `active`, `storagePath` docs/03 §4.3 ile aynı; check-in yok ya da karara bağlanmamış (ek kanıtta `needs_more_proof`, ceza kanıtında ceza `pending`) | ❌ | sahibi; check-in yok, ya da karara bağlanmamış ve fotoğraf artık `mediaIds` içinde değil; ceza kanıtında ceza `pending` |
 | `checkInReviews/{id}` | `isMember` \| admin | §3.5 | ❌ | ❌ |
 | `penalties/{id}` | `isMember` \| admin | ❌ (Function) | oyuncu: `proofMediaIds` (1–3), `pending→proof_submitted`; hakem/admin (kendi cezası değilse): `→ completed/waived`, `resolvedBy`, `resolvedAt`, `waiveReason` | ❌ |
 | `streaks/*` | aktif kullanıcı | ❌ | ❌ | ❌ |
@@ -201,12 +201,13 @@ allow update, delete: if false;
 | Yol | read | create | update (üzerine yazma) | delete |
 |---|---|---|---|---|
 | `avatars/{uid}/avatar.jpg` | aktif kullanıcı | sahibi, `image/*`, < 2 MB | sahibi, aynı koşullar | sahibi |
-| `proofs/{cid}/{uid}/{checkInId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, aktif oyuncu, `image/*`, < 5 MB | ❌ | sahibi; check-in yok ya da karara bağlanmamış |
+| `proofs/{cid}/{uid}/{checkInId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, aktif oyuncu, `image/*`, < 5 MB | ❌ | sahibi; check-in yok, ya da karara bağlanmamış ve fotoğraf artık `mediaIds` içinde değil |
 | `penalties/{cid}/{uid}/{penaltyId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, kendi `pending` sosyal cezası, `image/*`, < 5 MB | ❌ | sahibi; ceza `pending` |
 | `badges/{file}` | aktif kullanıcı | admin, `image/*`, < 2 MB | admin | admin |
 
 - Her satır ayrıca kullanıcının `active` olmasını ister. Üyelik ve durum bilgisi Firestore'dan okunur; değerlendirme başına en fazla 2 doküman okunabilir.
-- Kanıt dosyaları bir kez yazılır. Onaydan sonra fotoğrafın değiştirilmesi böylece engellenir.
+- Kanıt dosyaları bir kez yazılır. Kullanımdaki fotoğraf silinemez; istemci önce onu `mediaIds`'ten çıkarır ya da check-in'i siler. Böylece aynı yola sonradan başka bir fotoğraf konamaz.
+- Hiç yüklenmemiş bir dosyanın sonradan yüklenmesini Rules engelleyemez (2 doküman sınırı). Check-in Function'ları her `storagePath`'in var olduğunu doğrular (Prompt 06).
 - Bu sınır yüzünden düellonun `active` olması yükleme sırasında denetlenmez; `proofMedia` kuralı denetler. `proofMedia` kaydı olmayan dosya uygulamada gösterilmez.
 - Storage kurallarının Firestore'u okuyabilmesi için ilk deploy'da Firebase CLI'ın istediği IAM izni verilmelidir.
 

@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı, çalıştırılmadı (§2.3 kararları onay bekliyor) |
+| Durum | 🔵 Çalıştırıldı; CI doğrulaması ve §7'deki açık sorular bekleniyor |
 | Tarih | 2026-12-22 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 01, 02 |
@@ -44,7 +44,7 @@ Prompt 02'de açılmayan bütün koleksiyonların Firestore kurallarını ve Sto
 - **Erişim limitleri:** Kurallardaki `get()`/`exists()` çağrılarının istek başına üst sınırı vardır; Storage kurallarından Firestore'a erişimde sınır daha düşüktür. Yardımcı fonksiyonlar tasarlanmadan önce güncel sınırlar resmi dokümandan doğrulanır.
 - **Function'lar henüz yok:** Kurallar yalnızca istemciyi sınırlar. Function'ların yazacağı veriler testlerde `withSecurityRulesDisabled` ile hazırlanır.
 
-### 2.3 Onay bekleyen kararlar
+### 2.3 Kararlar (2026-12-22'de önerildiği gibi onaylandı)
 
 docs/04 ve docs/06 bu konularda eksik, çelişkili ya da güvenlik açığı bırakıyor. **Öneri** sütunu varsayılandır; prompt başlatılmadan önce onaylanır veya değiştirilir. Onaylanan karar, eski doküman metninin yerine geçer.
 
@@ -283,10 +283,78 @@ git ls-files | grep -E 'google-services|GoogleService-Info|firebase_options_' ||
 
 ## 7. Sonuç ve Notlar
 
-_Henüz çalıştırılmadı._
+Çalıştırma tarihi: 2026-12-22. Ortam: Node 22, Java 25, firebase-tools 16, Linux (Fedora). Dal: `feat/prompt-03-rules`.
+
+### Üretilen çıktı
+
+- **`firestore.rules`:** 16 yeni koleksiyonun kuralları. Auth koleksiyonlarının kuralları değişmedi.
+- **`storage.rules`:** `avatars`, `proofs`, `penalties`, `badges`.
+- **`rules-tests/`:** ortak test dünyası (`test/helpers/world.ts`), konu bazında 10 yeni test dosyası; `test:emulator` artık Firestore ve Storage emulator'larını başlatıyor.
+- **`docs/04`, `docs/06`:** K1–K17 kararları işlendi.
+
+### Bağımsız inceleme
+
+Kurallar yazıldıktan sonra üç ayrı inceleme (veri bütünlüğü saldırıları; okuma, sınırlar ve Storage; şartname ve mutasyon testi) ve bulguları çürütmeye çalışan bir doğrulama turu emulator üzerinde yapıldı. Onaylı kararlarla uyumlu olan şu açıklar kapatıldı, her birine test eklendi:
+
+- **Kullanımdaki kanıtın silinmesi:** Fotoğraf silinip aynı yola başkası yüklenebiliyordu; check-in kanıtsız da kalabiliyordu (K5 ve K10'u deliyordu). Artık fotoğraf önce `mediaIds`'ten çıkarılır ya da check-in silinir. Batch içinde "gönder ve sil" de kapalı (`getAfter`).
+- **Boş `newStatus`:** Hakem, tanımsız bir kararı `newStatus: ""` ile değiştirilemez kayda yazabiliyordu.
+- **Aynı fotoğrafın iki kez sayılması:** `"1"` ve `1` farklı ID sayılıyordu.
+- **Engellenen kullanıcı:** Düello daveti ve hakem ataması üzerinden engelleyene ulaşabiliyordu (FR-SOC-03).
+- **Eski hakem daveti:** Hakem değiştikten sonra eski davet kabul edilebiliyordu.
+- **Bozuk içerik türü:** `image/jpeg, text/html` gibi birleşik değerler kabul ediliyordu.
+- **Zayıf testler:** Yanlış sebepten geçen veya eksik olan testler düzeltildi (özellikle referans verisi güncellemeleri, engelli kullanıcı ve sunucu zamanı kontrolleri).
+
+### Prompt'tan sapmalar ve ek kararlar
+
+- **`challengeId` yalnızca harf ve rakam.** ID; bileşik ID'lerin, Storage yollarının ve kural desenlerinin parçası. Firestore'un otomatik ID'leri uyuyor.
+- **`isSystem` değiştirilemez.** Aksi halde admin önce `false` yapıp sistem rolünü silebilirdi.
+- **Engel yalnızca silinerek kalkar.** `blocked` kaydı başka duruma çevrilemez. Reddedilen istek sahibi de engelleyemez; "engelle, sil, yeniden iste" yolu K7'yi delerdi.
+- **`proofMedia` oluşturma** karara bağlanmış check-in için reddediliyor (K10); `cameraOnly` düelloda galeri fotoğrafı da reddediliyor (FR-CI-03).
+- **`maxParticipants`,** mevcut katılımcı sayısının altına indirilemez.
+- **Dokümanda olmayan üst sınırlar:** `penaltyRule.points` ≤ 100, `socialText` ≤ 200, rozet dosyası < 2 MB. docs/04 ve docs/06'ya işlendi.
+- **Storage'da düello durumu denetlenmiyor:** Bir değerlendirmede en fazla 2 Firestore dokümanı okunabiliyor. Bu iki hak kullanıcı durumuna ve üyeliğe ayrıldı; düellonun `active` olmasını `proofMedia` kuralı denetliyor.
+- **`env.clearStorage()` kullanılmadı.** Kütüphane yalnızca kök dizindeki dosyaları siliyor; testlerde özyinelemeli temizlik var.
+
+### Açık sorular (karar bekliyor)
+
+Dokümanla veya onaylı bir kararla çeliştiği için uygulanmadı:
+
+| # | Konu | Öneri |
+|---|---|---|
+| S1 | Hakem karar verdikten sonra, Function `lastReviewId`'yi yazana kadarki kısa sürede oyuncu check-in'i değiştirebiliyor veya silebiliyor. | İlk kararın doküman ID'si check-in ID'si olsun (docs/04: `auto`). Kural kararın varlığını doğrudan görür. |
+| S2 | K3, geçmiş bir günün check-in'ini de karar verilene kadar değiştirmeye izin veriyor. Oyuncu ertesi gün çekilen fotoğrafı dünün yerine koyabilir. | Düzenleme ve silme, check-in'in günü geçince kapansın. |
+| S3 | Düello `streaks` kayıtlarını üye olmayanlar da okuyabiliyor; özel bir düellonun oyuncuları ve günlük sonuçları görünüyor. | `scope: challenge` kayıtlarını yalnızca sahibi, üyeler ve admin okusun. |
+| S4 | Düello bittiğinde bekleyen sosyal cezanın kanıtı yüklenemiyor (FR-SC-03). | Ceza kanıtı `completed` düelloda da kaydedilebilsin. |
+| S5 | `image/*`, içinde betik bulunabilen SVG'yi de kapsıyor. | Kanıt ve avatarda yalnızca JPEG, rozette PNG/WebP/JPEG. |
+
+### Function'lara ve sonraki prompt'lara bırakılanlar
+
+- **Prompt 04 (arkadaşlık):** Hiç ilişkisi olmayan bir kullanıcı doğrudan engellenemiyor; FR-SOC-03'ün bunu kapsayıp kapsamadığına karar verilmeli.
+- **Prompt 05 (düellolar):**
+  - `inviteCode`, `participantCount` ve katılımcı kayıtlarını Function yazar. Hakem daveti kabul edilince `moderatorAccepted` güncellenir; kabul eden hâlâ `moderatorId` mi diye bakılır.
+  - `moderatorId == ownerId` ise kabulü Function verir. Sahip bunu istemciden yapamaz (K13).
+  - Kesin 3–90 gün hesabı ve `startDate`'in geçmişte olmaması.
+  - Davetli, katılmadan düelloyu okuyamıyor; önizleme için davet ID'sini kabul eden bir callable veya davette snapshot gerekir. Reddedilen davetin tekrar tekrar gönderilmesi de burada sınırlanır.
+- **Prompt 06 (check-in):**
+  - `onCheckInCreate`: kesin gün, düello tarih aralığı, `checkInWindow` ve her `storagePath`'te dosyanın gerçekten bulunması (düzenleme ve ek kanıtta da).
+  - Ek kanıttan sonra `pending_review`'a dönüş. Silinen check-in'in günü geçmişse `missed` üretilmesi.
+  - `onReviewCreate`: transaction içinde yalnızca `previousStatus` güncel durumla aynıysa uygular; check-in silinmiş veya değişmiş olabilir.
+- **Prompt 08 (yorumlar):** `reactions` yazma yöntemi (K17). Gizlenen ve silinen yorumların metni üyelere hâlâ açık; metni Function taşımalı ya da okuma `visible` ile sınırlanmalı.
+- **Sorgu yazan her prompt:** Üyelikle korunan koleksiyonlarda `challengeId ==` filtresi zorunlu (docs/06 §3.1). Bileşik indeksler `firestore.indexes.json`'a eklenir; emulator eksik indeksi bildirmez.
+- **Gerçek projeye ilk deploy:** Storage kurallarının Firestore'u okuması için Firebase CLI'ın istediği IAM izni verilmeli. Erişim sınırları emulator dışında denenmedi.
+
+### Doğrulama sonuçları
+
+- ✅ `rules-tests/`: `npx tsc --noEmit -p .` temiz; `npm run test:emulator` 588/588 geçti (11 dosya)
+- ✅ Mutasyon kontrolü: kurallardaki 45 koşul tek tek bozuldu, testler 45'ini de yakaladı
+- ✅ Erişim sınırı: en ağır istek (5 yeni fotoğraflı ek kanıt) 9 doküman okuyor, sınır 10
+- ✅ `functions/`: `npm run test:emulator` 17/17 ve `npm run test:e2e` geçti
+- ✅ Kapsam: `lib/`, `functions/` ve `firestore.indexes.json` değişmedi; gizli dosya yok
+- ⏳ CI: PR'da doğrulanacak
 
 ## 8. Revizyon Geçmişi
 
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-22 | İlk sürüm: kapsam ve onay bekleyen kararlarla (K1–K17) birlikte yazıldı |
+| 2026-12-22 | K1–K17 onaylandı, prompt çalıştırıldı; §7 sonuçları ve açık sorular (S1–S5) işlendi |
