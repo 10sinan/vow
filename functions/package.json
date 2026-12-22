@@ -13,7 +13,8 @@
     "test": "jest",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
-    "test:emulator": "npx --yes firebase-tools@16 emulators:exec --only firestore --project demo-vow \"jest -c jest.emulator.config.js\""
+    "test:emulator": "npx --yes firebase-tools@16 emulators:exec --only firestore --project demo-vow \"jest -c jest.emulator.config.js\"",
+    "test:e2e": "npm run build && npx --yes firebase-tools@16 emulators:exec --only auth,firestore,functions --project demo-vow \"node scripts/backend-e2e.mjs\""
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

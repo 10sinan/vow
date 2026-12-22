@@ -101,6 +101,8 @@ jobs:
           distribution: temurin
           java-version: "25"
       - run: npm run test:emulator
+      # Sign-up → completeProfile → delete through the real emulators.
+      - run: npm run test:e2e
 
   rules:
     name: Security Rules (emulator)

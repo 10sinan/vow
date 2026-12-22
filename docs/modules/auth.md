@@ -4,7 +4,7 @@
 |---|---|
 | Durum | ✅ Onaylandı (v1) |
 | Sahip | _TBD_ |
-| Son güncelleme | 2026-12-21 |
+| Son güncelleme | 2026-12-22 |
 | İlgili gereksinimler | FR-AUTH-01 … FR-AUTH-06 |
 | İlgili koleksiyonlar | `users`, `users/{uid}/private/data`, `usernames` |
 | İlgili ekranlar | S01–S06, S22 (yalnızca hesap bölümü), `/verify-email`, `/blocked` |
@@ -135,21 +135,27 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
   - `AuthRepository`: `authStateChanges`, `signUp`, `signIn`, `sendEmailVerification`, `reloadUser`, `sendPasswordReset`, `reauthenticate`, `signOut`, `deleteAccount`
   - `UserRepository`: `watchUser(uid)`, `completeProfile(...)`
 - **Sonuç tipi:** Repository metotları `Result<T>` döner; akışlar `Stream<T>`.
+- **Auth hataları:** `Result<T>` yalnızca core `Failure` taşıdığı ve `Failure` sealed olduğu için auth'a özel hatalar ayrı bir domain tipi yerine core'da `Failure.auth(AuthErrorCode)` olarak tutulur (`core/errors/auth_error_code.dart`: `invalidCredentials`, `invalidEmail`, `emailInUse`, `weakPassword`, `tooManyRequests`, `requiresRecentLogin`, `userDisabled`, `usernameTaken`, `emailNotVerified`, `profileAlreadyCompleted`). Ağ ve bilinmeyen hatalar mevcut `Failure.network` / `Failure.unknown` ile gelir. Kullanıcıya gösterilecek metin `core/errors/failure_message.dart` içinde seçilir.
 
 ### 8.2 Data (`lib/features/auth/data`)
 - **Data source'lar:** `FirebaseAuthDataSource` (FirebaseAuth), `UserFirestoreDataSource` (Firestore `users`), `ProfileFunctionsDataSource` (`cloud_functions` callable).
 - **DTO:** `AppUserDto` (freezed + json_serializable, Firestore `Timestamp` dönüştürücüleriyle).
-- **Hata dönüşümü:** `mapFirebaseFailure`, auth koduna özel `AuthFailure` ayrımlarıyla genişletilir (BR-10).
+- **Hata dönüşümü:** `mapFirebaseAuthFailure`, auth kodlarını `Failure.auth`'a çevirir; tanımadığı kodları `mapFirebaseFailure`'a bırakır (BR-10). `completeProfile` hataları `UserRepositoryImpl` içinde HttpsError kodu ve mesajına göre eşlenir (`already-exists` → `usernameTaken`, `failed-precondition` + `email-not-verified` / `profile-already-completed`).
+- **Oturum akışı:** `authStateChanges`, `FirebaseAuth.userChanges()` üzerine kuruludur ve `reloadUser()` sonucunu da yayar; çünkü `reload()` her platformda akışı tetiklemez. `reloadUser()` ID token'ı da yeniler, böylece `completeProfile` yeni `email_verified` claim'ini görür.
+- **Çıkış (BR-08):** `signOut` sonrası Firestore `terminate()` + `clearPersistence()` çağrılır; temizlik başarısız olursa çıkış yine başarılı sayılır.
 
 ### 8.3 Presentation (`lib/features/auth/presentation`)
 - **Provider'lar:** `authStateProvider` (stream), `currentAppUserProvider` (stream), `authRedirectProvider` (go_router `refreshListenable`), ekran başına `AsyncNotifier` controller'lar.
 - **Ekranlar:** Splash (S01), Onboarding (S02, 3 adım), Login (S03), Register (S04), ForgotPassword (S05), SetupProfile (S06), VerifyEmail, Blocked, Settings içinde "Hesap" bölümü (çıkış, hesabı sil).
+- **Route guard:** `app/router/auth_redirect.dart` içindeki saf `authRedirect(state, location)` fonksiyonu. Router, `authStateProvider`, `currentAppUserProvider` ve `onboardingSeenProvider` değiştikçe `refreshListenable` ile yeniden değerlendirilir. Doğrulanmış ama `users/{uid}` dokümanı henüz gelmemiş kullanıcı `/splash`'te bekler; gidilmek istenen rota `?from=` ile korunur. `from` yalnızca uygulama içi, giriş akışı dışındaki yollar için kabul edilir.
+- **Diğer:** Onboarding'in görüldüğü `shared_preferences`'ta (`onboarding_seen`) tutulur. Profil kurulumundaki varsayılan saat dilimi `flutter_timezone` ile cihazdan alınır; liste aranabilir bir alt sayfadan seçilir.
 
 ### 8.4 Cloud Functions (`functions/src`)
 - `triggers/onUserCreate.ts`: v1 `auth.user().onCreate`. v2'de Identity Platform gerektirmeyen bir karşılığı yok.
 - `triggers/onUserDelete.ts`: v1 `auth.user().onDelete`.
-- `callable/completeProfile.ts`: v2 `onCall`. Girdi doğrulaması, transaction ve `already-exists` hatası.
+- `callable/completeProfile.ts`: v2 `onCall`, `europe-west1`. Girdi doğrulaması (kullanıcı adı, görünen ad 1–40, geçerli IANA saat dilimi), transaction ve `already-exists` hatası. Engelli kullanıcı `permission-denied` alır. App Check emulator dışında zorunludur.
 - `domain/username.ts`: BR-03 doğrulaması (saf fonksiyon, jest ile test edilir).
+- `domain/profile.ts`: görünen ad / saat dilimi doğrulaması ve BR-05 varsayılanları.
 
 ## 9. UI State'leri
 
@@ -181,11 +187,12 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
 
 ## 12. Test Planı
 
-- [ ] **Birim:** `Username` ve `Password` doğrulaması; auth hata kodu → `Failure` eşlemesi; redirect fonksiyonu (tüm durum kombinasyonları); repository'ler (mocktail + `fake_cloud_firestore`).
-- [ ] **Widget:** Login, Register, ForgotPassword, SetupProfile, VerifyEmail ve Blocked ekranlarının loading, error ve data durumları.
-- [ ] **Functions (jest):** `username.ts` doğrulaması; `completeProfile` (emulator ile) başarılı, alınmış ad, doğrulanmamış e-posta ve ikinci çağrı durumları.
-- [ ] **Security Rules (`@firebase/rules-unit-testing`):** `users`, `private/data`, `usernames` için sahibi / başkası / misafir senaryoları.
-- [ ] **Uçtan uca (manuel, emulator):** kayıt → doğrulama linki (Emulator UI) → profil kurulumu → home → çıkış → giriş → hesap silme.
+- [x] **Birim:** `Username` ve `Password` doğrulaması; auth hata kodu → `Failure` eşlemesi; redirect fonksiyonu (tüm durum kombinasyonları); repository'ler (mocktail + `fake_cloud_firestore`).
+- [x] **Widget:** Login, Register, ForgotPassword, SetupProfile, VerifyEmail ve Blocked ekranlarının loading, error ve data durumları (ek olarak Splash ve Ayarlar > Hesap).
+- [x] **Functions (jest):** `username.ts` doğrulaması; `completeProfile` (emulator ile) başarılı, alınmış ad, doğrulanmamış e-posta ve ikinci çağrı durumları.
+- [x] **Security Rules (`@firebase/rules-unit-testing`):** `users`, `private/data`, `usernames` için sahibi / başkası / misafir senaryoları.
+- [x] **Backend uçtan uca (otomatik, emulator):** `functions/scripts/backend-e2e.mjs` (`npm run test:e2e`).
+- [ ] **Uçtan uca (manuel, emulator):** kayıt → doğrulama linki (emulator log'u) → profil kurulumu → home → çıkış → giriş → hesap silme.
 
 ## 13. Açık Sorular
 

@@ -136,9 +136,12 @@ badges/{badgeId}.png               # yalnızca admin
 
 ### 4.4 Cloud Functions
 
+Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölgeyi `core/firebase/firebase_providers.dart` içindeki `functionsRegion` sabitinden, Functions ise `functions/src/config.ts` içindeki `REGION` sabitinden alır; ikisi birlikte değiştirilir. Auth trigger'ları v1 API'siyle (`firebase-functions/v1`), diğerleri v2 ile yazılır. Callable'lar emulator dışında App Check zorlar (`enforceAppCheck`).
+
 | Function | Tür | Görev |
 |---|---|---|
-| `onUserCreate` | Auth trigger | Kullanıcı dokümanı oluşturma |
+| `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
+| `onUserDelete` | Auth trigger (v1) | `users/{uid}`, `private/data`, `usernames/{ad}` temizliği; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
 | `joinChallengeByCode` | Callable | Davet koduyla güvenli katılım |

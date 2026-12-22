@@ -1,0 +1,95 @@
+// Backend E2E against the emulators (npm run test:e2e): sign-up →
+// onUserCreate → verify link → completeProfile → taken name → delete →
+// onUserDelete. Talks to the emulators over REST only.
+const P = "demo-vow";
+const AUTH = "http://127.0.0.1:9099";
+const FS = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
+const FN = `http://127.0.0.1:5001/${P}/europe-west1`;
+const owner = { Authorization: "Bearer owner" };
+const log = (...a) => console.log("•", ...a);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failures = 0;
+const check = (cond, msg) => { console.log(cond ? "  ✓" : "  ✗", msg); if (!cond) failures++; };
+
+async function idt(path, body, headers = {}) {
+  const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/${path}?key=fake`, {
+    method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body),
+  });
+  return r.json();
+}
+async function doc(path) {
+  const r = await fetch(`${FS}/${path}`, { headers: owner });
+  return r.status === 200 ? r.json() : null;
+}
+async function waitFor(fn, label, ms = 15000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { const v = await fn(); if (v) return v; await sleep(250); }
+  throw new Error(`timeout: ${label}`);
+}
+async function call(name, idToken, data) {
+  const r = await fetch(`${FN}/${name}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
+    body: JSON.stringify({ data }),
+  });
+  return { status: r.status, body: await r.json() };
+}
+async function signUp(email) {
+  const s = await idt("accounts:signUp", { email, password: "secret123", returnSecureToken: true });
+  if (!s.localId) throw new Error(JSON.stringify(s));
+  return s;
+}
+async function verify(email, idToken) {
+  await idt("accounts:sendOobCode", { requestType: "VERIFY_EMAIL", idToken });
+  const codes = await (await fetch(`${AUTH}/emulator/v1/projects/${P}/oobCodes`)).json();
+  const link = codes.oobCodes.filter((c) => c.email === email && c.requestType === "VERIFY_EMAIL").pop().oobLink;
+  await fetch(link);
+  const s = await idt("accounts:signInWithPassword", { email, password: "secret123", returnSecureToken: true });
+  return s.idToken;
+}
+
+log("1) sign up a@x.co");
+const a = await signUp("a@x.co");
+const userDoc = await waitFor(() => doc(`users/${a.localId}`), "users doc");
+check(userDoc.fields.username.nullValue === null, "onUserCreate wrote users/{uid} with username null");
+check(userDoc.fields.status.stringValue === "active", "status active");
+const priv = await doc(`users/${a.localId}/private/data`);
+check(priv?.fields.email.stringValue === "a@x.co", "private/data holds the e-mail");
+
+log("2) completeProfile before verifying");
+let r = await call("completeProfile", a.idToken, { username: "ayse", displayName: "Ayşe", timezone: "Europe/Istanbul" });
+check(r.body.error?.status === "FAILED_PRECONDITION" && r.body.error?.message === "email-not-verified", `rejected: ${JSON.stringify(r.body.error)}`);
+
+log("3) open the verification link from the emulator, sign in again");
+const aToken = await verify("a@x.co", a.idToken);
+
+log("4) completeProfile");
+r = await call("completeProfile", aToken, { username: "Ayse", displayName: "Ayşe", timezone: "Europe/Istanbul" });
+check(r.status === 200 && r.body.result?.username === "ayse", `ok: ${JSON.stringify(r.body)}`);
+const done = await doc(`users/${a.localId}`);
+check(done.fields.username.stringValue === "ayse", "username stored");
+check((await doc("usernames/ayse"))?.fields.uid.stringValue === a.localId, "usernames/ayse claimed");
+
+log("5) second call is refused");
+r = await call("completeProfile", aToken, { username: "other", displayName: "x", timezone: "UTC" });
+check(r.body.error?.message === "profile-already-completed", JSON.stringify(r.body.error));
+
+log("6) another user picks the same name");
+const b = await signUp("b@x.co");
+await waitFor(() => doc(`users/${b.localId}`), "users doc b");
+const bToken = await verify("b@x.co", b.idToken);
+r = await call("completeProfile", bToken, { username: "ayse", displayName: "B", timezone: "UTC" });
+check(r.body.error?.status === "ALREADY_EXISTS", JSON.stringify(r.body.error));
+
+log("7) unauthenticated call");
+r = await call("completeProfile", null, { username: "zzz", displayName: "x", timezone: "UTC" });
+check(r.body.error?.status === "UNAUTHENTICATED", JSON.stringify(r.body.error));
+
+log("8) delete a@x.co → onUserDelete");
+await idt("accounts:delete", { idToken: aToken });
+await waitFor(async () => !(await doc(`users/${a.localId}`)), "users doc deleted");
+check(!(await doc(`users/${a.localId}/private/data`)), "private/data deleted");
+check(!(await doc("usernames/ayse")), "usernames/ayse released");
+
+console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");
+process.exit(failures ? 1 : 0);
