@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -10,8 +11,11 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vow/app/app.dart';
 import 'package:vow/app/config/flavor.dart';
+import 'package:vow/core/firebase/firebase_providers.dart';
+import 'package:vow/core/storage/preferences_provider.dart';
 
 /// Shared entry point for every flavor (`main_<flavor>.dart`).
 Future<void> bootstrap(Flavor flavor, FirebaseOptions firebaseOptions) async {
@@ -30,10 +34,14 @@ Future<void> bootstrap(Flavor flavor, FirebaseOptions firebaseOptions) async {
 
   await _setUpCrashlytics(config);
   await _activateAppCheck(config);
+  final preferences = await SharedPreferences.getInstance();
 
   runApp(
     ProviderScope(
-      overrides: [appConfigProvider.overrideWithValue(config)],
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        sharedPreferencesProvider.overrideWithValue(preferences),
+      ],
       child: const VowApp(),
     ),
   );
@@ -45,6 +53,8 @@ Future<void> _connectToEmulators(AppConfig config) async {
   await FirebaseAuth.instance.useAuthEmulator(host, 9099);
   FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
   await FirebaseStorage.instance.useStorageEmulator(host, 9199);
+  FirebaseFunctions.instanceFor(region: functionsRegion)
+      .useFunctionsEmulator(host, 5001);
 }
 
 Future<void> _setUpCrashlytics(AppConfig config) async {

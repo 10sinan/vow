@@ -1,10 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
 
 /// Maps a thrown error (usually a [FirebaseException]) to a domain [Failure].
 ///
 /// [FirebaseAuthException] extends [FirebaseException], so both are covered.
-/// Auth-specific codes are refined in Prompt 02.
+/// Use [mapFirebaseAuthFailure] for Auth calls to get [AuthFailure]s.
 Failure mapFirebaseFailure(Object error) {
   if (error is! FirebaseException) {
     return const Failure.unknown();
@@ -27,6 +28,27 @@ Failure mapFirebaseFailure(Object error) {
   };
 }
 
-/// Convenience for callers that only hold a [FirebaseAuthException].
-Failure mapFirebaseAuthFailure(FirebaseAuthException error) =>
-    mapFirebaseFailure(error);
+/// Maps a Firebase Auth error to a [Failure], refining auth codes into
+/// [AuthFailure] (modules/auth BR-10). Anything else falls back to
+/// [mapFirebaseFailure].
+Failure mapFirebaseAuthFailure(Object error) {
+  if (error is! FirebaseAuthException) return mapFirebaseFailure(error);
+  final code = switch (error.code) {
+    // BR-10: never reveal whether the account exists.
+    'wrong-password' ||
+    'user-not-found' ||
+    'invalid-credential' ||
+    'invalid-login-credentials' => AuthErrorCode.invalidCredentials,
+    'invalid-email' => AuthErrorCode.invalidEmail,
+    'email-already-in-use' => AuthErrorCode.emailInUse,
+    'weak-password' ||
+    'password-does-not-meet-requirements' => AuthErrorCode.weakPassword,
+    'too-many-requests' => AuthErrorCode.tooManyRequests,
+    'requires-recent-login' => AuthErrorCode.requiresRecentLogin,
+    'user-disabled' => AuthErrorCode.userDisabled,
+    _ => null,
+  };
+  return code == null
+      ? mapFirebaseFailure(error)
+      : Failure.auth(code, message: error.message);
+}
