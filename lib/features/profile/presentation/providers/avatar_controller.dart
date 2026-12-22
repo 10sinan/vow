@@ -5,7 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/core/analytics/analytics.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/result/result.dart';
-import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
+import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/profile/data/profile_data_providers.dart';
 import 'package:vow/features/profile/domain/entities/profile_update.dart';
 import 'package:vow/features/profile/domain/repositories/profile_repository.dart';
@@ -85,7 +85,7 @@ class AvatarController extends _$AvatarController {
   Future<void> remove() => _run(() async {
     if (!attach) return _set(const AvatarState());
     final uid = _uid;
-    if (uid == null) return;
+    if (uid == null) return _set(const AvatarState());
     final analytics = ref.read(analyticsProvider);
     final repository = ref.read(profileRepositoryProvider);
     _set(const AvatarState(phase: AvatarPhase.saving));
@@ -100,11 +100,12 @@ class AvatarController extends _$AvatarController {
     }
   });
 
-  String? get _uid => ref.read(authStateProvider).value?.uid;
+  /// Profile setup uses this too, before there is an `activeUid`.
+  String? get _uid => ref.read(authRepositoryProvider).currentUser?.uid;
 
   Future<void> _send(Uint8List photo) async {
     final uid = _uid;
-    if (uid == null) return;
+    if (uid == null) return _set(const AvatarState());
     final upload = _upload = ref
         .read(profileRepositoryProvider)
         .uploadAvatar(uid, photo);
@@ -135,7 +136,7 @@ class AvatarController extends _$AvatarController {
   Future<void> _save(Uint8List photo, String url) async {
     if (!attach) return _set(AvatarState(photo: photo, url: url));
     final uid = _uid;
-    if (uid == null) return;
+    if (uid == null) return _set(const AvatarState());
     final analytics = ref.read(analyticsProvider);
     _set(AvatarState(phase: AvatarPhase.saving, photo: photo, url: url));
     final result = await ref

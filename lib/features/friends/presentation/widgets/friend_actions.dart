@@ -19,7 +19,6 @@ Future<void> runFriendAction(
   final l10n = AppLocalizations.of(context);
   // The row may be gone by the time the action ends; the messenger is not.
   final messenger = ScaffoldMessenger.of(context);
-  final controller = ref.read(friendActionControllerProvider(uid).notifier);
   final question = switch (action) {
     FriendAction.remove => (
       l10n.friendRemoveTitle,
@@ -40,9 +39,12 @@ Future<void> runFriendAction(
       body: body,
       action: label,
     );
-    if (!confirmed) return;
+    if (!confirmed || !context.mounted) return;
   }
-  final outcome = await controller.perform(action);
+  // Read only now: without a listener it would not outlive the dialog.
+  final outcome = await ref
+      .read(friendActionControllerProvider(uid).notifier)
+      .perform(action);
   final failure = outcome.failure;
   if (!outcome.done && failure == null) return;
   final message = failure != null

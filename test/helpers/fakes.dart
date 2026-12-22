@@ -1,14 +1,27 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/result/result.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/domain/entities/auth_user.dart';
+import 'package:vow/features/auth/domain/entities/notification_prefs.dart';
+import 'package:vow/features/auth/domain/entities/user_stats.dart';
 import 'package:vow/features/auth/domain/entities/user_status.dart';
 import 'package:vow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:vow/features/auth/domain/repositories/user_repository.dart';
 import 'package:vow/features/auth/domain/value_objects/password.dart';
 import 'package:vow/features/auth/domain/value_objects/username.dart';
+import 'package:vow/features/friends/domain/entities/friend_relation.dart';
+import 'package:vow/features/friends/domain/entities/friendship.dart';
+import 'package:vow/features/friends/domain/repositories/friendship_repository.dart';
+import 'package:vow/features/friends/domain/repositories/user_search_repository.dart';
+import 'package:vow/features/profile/domain/entities/profile_update.dart';
+import 'package:vow/features/profile/domain/repositories/profile_repository.dart';
+import 'package:vow/features/profile/domain/services/avatar_picker.dart';
+import 'package:vow/features/reports/domain/entities/report.dart';
+import 'package:vow/features/reports/domain/repositories/report_repository.dart';
 
 const verifiedUser = AuthUser(uid: 'u1', email: 'a@b.co', emailVerified: true);
 const unverifiedUser = AuthUser(
@@ -21,14 +34,24 @@ AppUser appUser({
   String uid = 'u1',
   String? username = 'ayse',
   UserStatus status = UserStatus.active,
+  String displayName = 'Ayşe',
+  String? bio,
+  String? photoUrl,
+  String locale = 'tr',
+  NotificationPrefs prefs = const NotificationPrefs(),
+  UserStats stats = const UserStats(),
 }) => AppUser(
   uid: uid,
   username: username,
-  displayName: 'Ayşe',
+  displayName: displayName,
   status: status,
   globalRole: GlobalRole.user,
   timezone: 'Europe/Istanbul',
-  locale: 'tr',
+  locale: locale,
+  bio: bio,
+  photoUrl: photoUrl,
+  notificationPrefs: prefs,
+  stats: stats,
 );
 
 /// In-memory [AuthRepository]. Set the `*Result` fields to script outcomes;
@@ -144,6 +167,9 @@ class FakeAuthRepository implements AuthRepository {
 class FakeUserRepository implements UserRepository {
   final _controller = StreamController<AppUser?>.broadcast();
   AppUser? current;
+
+  /// Streams for users other than the signed-in `u1`.
+  final others = <String, Stream<AppUser?> Function()>{};
   Result<void> completeResult = const Success(null);
   Completer<void>? pending;
   final calls = <String>[];
@@ -155,6 +181,10 @@ class FakeUserRepository implements UserRepository {
 
   @override
   Stream<AppUser?> watchUser(String uid) async* {
+    if (uid != 'u1') {
+      yield* others[uid]?.call() ?? const Stream.empty();
+      return;
+    }
     if (current != null) yield current;
     yield* _controller.stream;
   }
@@ -174,3 +204,220 @@ class FakeUserRepository implements UserRepository {
 
 /// Shorthand for an error result.
 Err<T> failed<T>(Failure f) => Err<T>(f);
+
+/// The record between `u1` (the signed-in user) and [other].
+Friendship friendshipWith(
+  String other, {
+  FriendshipStatus status = FriendshipStatus.accepted,
+  bool iAsked = true,
+  String? blockedBy,
+  DateTime? updatedAt,
+}) => Friendship(
+  requesterId: iAsked ? 'u1' : other,
+  addresseeId: iAsked ? other : 'u1',
+  status: status,
+  blockedBy: blockedBy,
+  updatedAt: updatedAt,
+);
+
+/// The record that puts `u1` into [relation] with [other].
+Friendship? friendshipFor(FriendRelation relation, String other) =>
+    switch (relation) {
+      FriendRelation.none => null,
+      FriendRelation.outgoing => friendshipWith(
+        other,
+        status: FriendshipStatus.pending,
+      ),
+      FriendRelation.incoming => friendshipWith(
+        other,
+        status: FriendshipStatus.pending,
+        iAsked: false,
+      ),
+      FriendRelation.friends => friendshipWith(other),
+      FriendRelation.declinedByMe => friendshipWith(
+        other,
+        status: FriendshipStatus.declined,
+        iAsked: false,
+      ),
+      FriendRelation.declinedByThem => friendshipWith(
+        other,
+        status: FriendshipStatus.declined,
+      ),
+      FriendRelation.blockedByMe => friendshipWith(
+        other,
+        status: FriendshipStatus.blocked,
+        blockedBy: 'u1',
+      ),
+      FriendRelation.blockedByThem => friendshipWith(
+        other,
+        status: FriendshipStatus.blocked,
+        blockedBy: other,
+      ),
+    };
+
+class FakeFriendshipRepository implements FriendshipRepository {
+  new([this.records = const []]);
+
+  final _controllers = <String, StreamController<List<Friendship>>>{};
+
+  /// `null` keeps the stream loading.
+  List<Friendship>? records;
+  Failure? streamFailure;
+  Result<void> result = const Success(null);
+  Completer<void>? pending;
+  final calls = <String>[];
+
+  void emit(List<Friendship> next) {
+    records = next;
+    for (final c in _controllers.values) {
+      c.add(next);
+    }
+  }
+
+  /// UIDs whose stream is being listened to right now.
+  Set<String> get listening => {
+    for (final e in _controllers.entries)
+      if (e.value.hasListener) e.key,
+  };
+
+  @override
+  Stream<List<Friendship>> watchAll(String uid) {
+    calls.add('watch:$uid');
+    late final StreamController<List<Friendship>> controller;
+    controller = StreamController(
+      onListen: () {
+        final (failure, records) = (streamFailure, this.records);
+        if (failure != null) {
+          controller.addError(failure);
+        } else if (records != null) {
+          controller.add(records);
+        }
+      },
+    );
+    return (_controllers[uid] = controller).stream;
+  }
+
+  @override
+  Future<Result<void>> perform(
+    FriendAction action, {
+    required String me,
+    required String other,
+  }) async {
+    calls.add('${action.name}:$me:$other');
+    final p = pending;
+    if (p != null) await p.future;
+    return result;
+  }
+}
+
+class FakeUserSearchRepository implements UserSearchRepository {
+  Result<List<AppUser>> result = const Success([]);
+  Completer<void>? pending;
+  final queries = <String>[];
+
+  @override
+  Future<Result<List<AppUser>>> searchByUsername(String prefix) async {
+    queries.add(prefix);
+    final p = pending;
+    if (p != null) await p.future;
+    return result;
+  }
+}
+
+class FakeAvatarUpload implements AvatarUpload {
+  final progressController = StreamController<double>();
+  final completer = Completer<Result<String>>();
+  bool cancelled = false;
+
+  void finish(Result<String> r) {
+    completer.complete(r);
+    unawaited(progressController.close());
+  }
+
+  @override
+  Stream<double> get progress => progressController.stream;
+
+  @override
+  Future<Result<String>> get result => completer.future;
+
+  @override
+  Future<void> cancel() async {
+    cancelled = true;
+    finish(const Err(Failure.cancelled()));
+  }
+}
+
+class FakeProfileRepository implements ProfileRepository {
+  final updates = <ProfileUpdate>[];
+  final uploads = <FakeAvatarUpload>[];
+
+  /// Results for the next updates; success once used up.
+  final updateResults = <Result<void>>[];
+  Completer<void>? pending;
+  Result<void> removeResult = const Success(null);
+  int removed = 0;
+
+  /// Completes uploads by itself unless `false`.
+  bool autoUpload = true;
+
+  @override
+  Future<Result<void>> updateProfile(String uid, ProfileUpdate update) async {
+    updates.add(update);
+    final p = pending;
+    if (p != null) await p.future;
+    return updateResults.isEmpty
+        ? const Success(null)
+        : updateResults.removeAt(0);
+  }
+
+  @override
+  AvatarUpload uploadAvatar(String uid, Uint8List jpeg) {
+    final upload = FakeAvatarUpload();
+    uploads.add(upload);
+    if (autoUpload) upload.finish(Success('https://photo/${uploads.length}'));
+    return upload;
+  }
+
+  @override
+  Future<Result<void>> removeAvatar(String uid) async {
+    removed++;
+    return removeResult;
+  }
+}
+
+class FakeAvatarPicker implements AvatarPicker {
+  Result<Uint8List?> result = Success(onePixelPng);
+  Uint8List? lost;
+  final sources = <AvatarSource>[];
+
+  @override
+  Future<Result<Uint8List?>> pick(AvatarSource source) async {
+    sources.add(source);
+    return result;
+  }
+
+  @override
+  Future<Uint8List?> retrieveLost() async => lost;
+}
+
+class FakeReportRepository implements ReportRepository {
+  Result<void> result = const Success(null);
+  final reports = <(String, ReportTargetType, String, String)>[];
+
+  @override
+  Future<Result<void>> create({
+    required String reporterId,
+    required ReportTargetType targetType,
+    required String targetId,
+    required String reason,
+  }) async {
+    reports.add((reporterId, targetType, targetId, reason));
+    return result;
+  }
+}
+
+/// A valid 1×1 image, so that `Image.memory` can decode it.
+final Uint8List onePixelPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+  '60e6kgAAAABJRU5ErkJggg==',
+);

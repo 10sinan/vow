@@ -43,7 +43,13 @@ GoRouter appRouter(Ref ref) {
     redirect: (_, state) =>
         authRedirect(state: readAuthSnapshot(ref), location: state.uri),
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      // No transitions between splash and shell: the shell has a global key, so
+      // it must not come back while its old page is still animating out.
+      GoRoute(
+        path: AppRoutes.splash,
+        pageBuilder: (_, state) =>
+            NoTransitionPage(key: state.pageKey, child: const SplashScreen()),
+      ),
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingScreen(),
@@ -70,7 +76,10 @@ GoRouter appRouter(Ref ref) {
         builder: (_, _) => const BlockedScreen(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(shell: shell),
+        pageBuilder: (_, state, shell) => NoTransitionPage(
+          key: state.pageKey,
+          child: AppShell(shell: shell),
+        ),
         branches: [
           for (final (path, screen) in const [
             (AppRoutes.home, HomeScreen()),

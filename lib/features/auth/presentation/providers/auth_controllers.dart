@@ -5,7 +5,6 @@ import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/auth/domain/value_objects/password.dart';
 import 'package:vow/features/auth/domain/value_objects/username.dart';
 import 'package:vow/features/auth/presentation/providers/action_state.dart';
-import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/profile/data/profile_data_providers.dart';
 import 'package:vow/features/profile/domain/entities/profile_update.dart';
 
@@ -101,7 +100,7 @@ class SetupProfileController extends _$SetupProfileController
     // the profile is complete, so nothing below may use `ref` again.
     final analytics = ref.read(analyticsProvider);
     final profiles = ref.read(profileRepositoryProvider);
-    final uid = ref.read(authStateProvider).value?.uid;
+    final uid = ref.read(authRepositoryProvider).currentUser?.uid;
     final r = await ref
         .read(userRepositoryProvider)
         .completeProfile(

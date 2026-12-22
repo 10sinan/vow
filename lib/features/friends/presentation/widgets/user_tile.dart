@@ -57,10 +57,15 @@ class UserTile extends StatelessWidget {
                   if (relation != FriendRelation.friends)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                      child: FriendActionButtons(
-                        uid: uid,
-                        name: name,
-                        relation: relation,
+                      // A tap on a disabled button must not open the profile.
+                      child: GestureDetector(
+                        onTap: () {},
+                        excludeFromSemantics: true,
+                        child: FriendActionButtons(
+                          uid: uid,
+                          name: name,
+                          relation: relation,
+                        ),
                       ),
                     ),
                 ],
