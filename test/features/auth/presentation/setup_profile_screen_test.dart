@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
+import 'package:vow/core/result/result.dart';
 import 'package:vow/features/auth/presentation/screens/setup_profile_screen.dart';
 
 import '../../../helpers/fakes.dart';
@@ -76,5 +77,25 @@ void main() {
     await fill(tester, 'ayse', 'Ayşe');
     await submit(tester);
     expect(users.calls, ['complete:ayse:Ayşe:UTC']);
+  });
+
+  testWidgets('can pick another name after "taken"', (tester) async {
+    final l10n = await trL10n();
+    users.completeResult = failed(
+      const Failure.auth(AuthErrorCode.usernameTaken),
+    );
+    await tester.pumpScreen(const SetupProfileScreen(), users: users);
+    await tester.pumpAndSettle();
+    await fill(tester, 'ayse', 'Ayşe');
+    await submit(tester);
+    expect(find.text(l10n.errorUsernameTaken), findsOne);
+
+    users.completeResult = const Success(null);
+    await tester.enterText(find.byKey(const Key('setup-username')), 'ayse_2');
+    await tester.pumpAndSettle(); // let the error text fade out
+    expect(find.text(l10n.errorUsernameTaken), findsNothing);
+    await submit(tester);
+    expect(users.calls, hasLength(2));
+    expect(users.calls.last, startsWith('complete:ayse_2:'));
   });
 }

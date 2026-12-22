@@ -49,6 +49,7 @@ service cloud.firestore {
         allow create, delete: if false;
         allow update: if docId == 'data'
           && isOwner(userId)
+          && isActiveUser()
           && onlyChanges(['fcmTokens'])
           && request.resource.data.fcmTokens is list
           && request.resource.data.fcmTokens.size() <= 10;

@@ -19,13 +19,12 @@ class SettingsScreen extends ConsumerWidget {
       builder: (_) => const _ReauthDialog(),
     );
     if (reauthed != true || !context.mounted) return;
-    final deleted = await showDialog<bool>(
+    // On success the dialog reports it itself: the route guard replaces this
+    // screen as soon as the account is gone.
+    await showDialog<bool>(
       context: context,
       builder: (_) => const _ConfirmDeleteDialog(),
     );
-    if (deleted == true && context.mounted) {
-      showSnack(context, AppLocalizations.of(context).deleteAccountDone);
-    }
   }
 
   @override
@@ -97,17 +96,19 @@ class _ReauthDialog extends ConsumerStatefulWidget {
 class _ReauthDialogState extends ConsumerState<_ReauthDialog> {
   final _form = GlobalKey<FormState>();
   final _password = TextEditingController();
-  String? _error;
+  final _focus = FocusNode();
+  final _error = ServerFieldError();
 
   @override
   void dispose() {
     _password.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    _error.clear();
     if (!(_form.currentState?.validate() ?? false)) return;
-    setState(() => _error = null);
     final notifier = ref.read(accountControllerProvider.notifier);
     final ok = await notifier.reauthenticate(_password.text);
     if (!mounted) return;
@@ -116,8 +117,10 @@ class _ReauthDialogState extends ConsumerState<_ReauthDialog> {
     } else if (ref.read(accountControllerProvider) case AsyncError(
       :final error,
     )) {
-      setState(
-        () => _error = failureMessage(AppLocalizations.of(context), error),
+      _error.show(
+        _form,
+        failureMessage(AppLocalizations.of(context), error),
+        _focus,
       );
     }
   }
@@ -143,8 +146,9 @@ class _ReauthDialogState extends ConsumerState<_ReauthDialog> {
               enabled: !loading,
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submit(),
-              forceErrorText: _error,
-              validator: (v) => AuthValidators.required(l10n, v),
+              focusNode: _focus,
+              onChanged: (_) => _error.onEdited(_form),
+              validator: _error.wrap((v) => AuthValidators.required(l10n, v)),
             ),
           ],
         ),
@@ -178,15 +182,23 @@ class _ConfirmDeleteDialogState extends ConsumerState<_ConfirmDeleteDialog> {
 
   Future<void> _delete() async {
     setState(() => _error = null);
+    // Deleting signs the user out, so the route guard may replace Settings
+    // and close this dialog before the call returns. Capture the root
+    // messenger now; it outlives both.
+    final messenger = ScaffoldMessenger.of(context);
+    final doneText = AppLocalizations.of(context).deleteAccountDone;
     final ok = await ref
         .read(accountControllerProvider.notifier)
         .deleteAccount();
-    if (!mounted) return;
     if (ok) {
-      Navigator.of(context).pop(true);
-    } else if (ref.read(accountControllerProvider) case AsyncError(
-      :final error,
-    )) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(doneText)));
+      if (mounted) Navigator.of(context).pop(true);
+      return;
+    }
+    if (!mounted) return;
+    if (ref.read(accountControllerProvider) case AsyncError(:final error)) {
       setState(
         () => _error = failureMessage(AppLocalizations.of(context), error),
       );

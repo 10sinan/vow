@@ -86,9 +86,11 @@ class FakeAuthRepository implements AuthRepository {
     required Password password,
   }) async {
     calls.add('signUp:$email');
-    await _wait();
+    // Like the SDK: the new session is emitted before the call returns (the
+    // verification e-mail is still being sent).
     final r = signUpResult ?? const Success(unverifiedUser);
     if (r case Success(:final value)) emit(value);
+    await _wait();
     return r;
   }
 
@@ -132,8 +134,9 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Result<void>> deleteAccount() async {
     calls.add('delete');
-    await _wait();
+    // Worst case for the UI: the sign-out is observed before the call returns.
     if (deleteResult.isSuccess) emit(null);
+    await _wait();
     return deleteResult;
   }
 }

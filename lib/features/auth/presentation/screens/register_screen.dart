@@ -35,9 +35,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   var _consent = false;
   var _submitted = false;
 
-  /// Server-side errors shown under the matching field (E3).
-  String? _emailError;
-  String? _passwordError;
+  final _emailError = ServerFieldError();
+  final _passwordError = ServerFieldError();
 
   @override
   void dispose() {
@@ -62,11 +61,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    setState(() {
-      _submitted = true;
-      _emailError = null;
-      _passwordError = null;
-    });
+    _emailError.clear();
+    _passwordError.clear();
+    setState(() => _submitted = true);
     final valid = validateAndFocus(_form, [
       (_emailFocus, () => AuthValidators.email(l10n, _email.text)),
       (_passwordFocus, () => AuthValidators.newPassword(l10n, _password.text)),
@@ -96,11 +93,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           case AuthFailure(
             code: AuthErrorCode.emailInUse || AuthErrorCode.invalidEmail,
           ):
-            setState(() => _emailError = failureMessage(l10n, error));
-            _emailFocus.requestFocus();
+            _emailError.show(_form, failureMessage(l10n, error), _emailFocus);
           case AuthFailure(code: AuthErrorCode.weakPassword):
-            setState(() => _passwordError = failureMessage(l10n, error));
-            _passwordFocus.requestFocus();
+            _passwordError.show(
+              _form,
+              failureMessage(l10n, error),
+              _passwordFocus,
+            );
           default:
             showSnack(context, failureMessage(l10n, error));
         }
@@ -128,12 +127,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   autocorrect: false,
                   autofillHints: const [AutofillHints.email],
                   textInputAction: TextInputAction.next,
-                  forceErrorText: _emailError,
-                  onChanged: (_) {
-                    if (_emailError != null) setState(() => _emailError = null);
-                  },
+                  onChanged: (_) => _emailError.onEdited(_form),
                   decoration: InputDecoration(labelText: l10n.emailLabel),
-                  validator: (v) => AuthValidators.email(l10n, v),
+                  validator: _emailError.wrap(
+                    (v) => AuthValidators.email(l10n, v),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PasswordField(
@@ -143,8 +141,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   enabled: !loading,
                   label: l10n.passwordLabel,
                   autofillHints: const [AutofillHints.newPassword],
-                  forceErrorText: _passwordError,
-                  validator: (v) => AuthValidators.newPassword(l10n, v),
+                  onChanged: (_) => _passwordError.onEdited(_form),
+                  validator: _passwordError.wrap(
+                    (v) => AuthValidators.newPassword(l10n, v),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PasswordField(

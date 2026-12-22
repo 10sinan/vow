@@ -63,6 +63,35 @@ bool validateAndFocus(
   return valid;
 }
 
+/// A server-side error shown under one form field (docs/05 E3).
+///
+/// Used through the field's validator instead of `forceErrorText`, which
+/// would keep `FormState.validate()` failing until the widget rebuilds.
+class ServerFieldError {
+  String? _message;
+
+  /// Wraps a local validator so the server error takes precedence.
+  FormFieldValidator<String> wrap(FormFieldValidator<String> local) =>
+      (v) => _message ?? local(v);
+
+  void clear() => _message = null;
+
+  /// Sets the error and re-validates [form] so it shows immediately.
+  void show(GlobalKey<FormState> form, String message, FocusNode focus) {
+    _message = message;
+    form.currentState?.validate();
+    focus.requestFocus();
+  }
+
+  /// For `onChanged`: drops a stale server error once the user edits the
+  /// field, and re-validates so it disappears.
+  void onEdited(GlobalKey<FormState> form) {
+    if (_message == null) return;
+    _message = null;
+    form.currentState?.validate();
+  }
+}
+
 /// Shows a floating snackbar (docs/05 E2).
 void showSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)

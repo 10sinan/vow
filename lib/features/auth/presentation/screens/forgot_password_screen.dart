@@ -26,7 +26,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _email = TextEditingController();
   final _emailFocus = FocusNode();
   var _sent = false;
-  String? _emailError;
+  final _emailError = ServerFieldError();
 
   @override
   void dispose() {
@@ -37,7 +37,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    setState(() => _emailError = null);
+    _emailError.clear();
     final valid = validateAndFocus(_form, [
       (_emailFocus, () => AuthValidators.email(l10n, _email.text)),
     ]);
@@ -54,8 +54,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     ref.listen(forgotPasswordControllerProvider, (_, next) {
       if (next case AsyncError(:final error)) {
         if (error case AuthFailure(code: AuthErrorCode.invalidEmail)) {
-          setState(() => _emailError = l10n.validationEmailInvalid);
-          _emailFocus.requestFocus();
+          _emailError.show(_form, l10n.validationEmailInvalid, _emailFocus);
         } else {
           showSnack(context, failureMessage(l10n, error));
         }
@@ -103,10 +102,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             autocorrect: false,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.done,
-            forceErrorText: _emailError,
+            onChanged: (_) => _emailError.onEdited(_form),
             onFieldSubmitted: (_) => _submit(),
             decoration: InputDecoration(labelText: l10n.emailLabel),
-            validator: (v) => AuthValidators.email(l10n, v),
+            validator: _emailError.wrap((v) => AuthValidators.email(l10n, v)),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

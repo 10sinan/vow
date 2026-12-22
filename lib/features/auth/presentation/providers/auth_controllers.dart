@@ -19,12 +19,13 @@ class LoginController extends _$LoginController with _ActionRunner {
 
   Future<bool> submit({required String email, required String password}) =>
       _run(() async {
+        // Read before awaiting: the router may leave the screen (and dispose
+        // this controller) as soon as the auth state changes.
+        final analytics = ref.read(analyticsProvider);
         final r = await ref
             .read(authRepositoryProvider)
             .signIn(email: email, password: password);
-        if (r.isSuccess) {
-          await ref.read(analyticsProvider).log('login', {'method': 'email'});
-        }
+        if (r.isSuccess) await analytics.log('login', {'method': 'email'});
         return r;
       });
 }
@@ -36,12 +37,11 @@ class RegisterController extends _$RegisterController with _ActionRunner {
 
   Future<bool> submit({required String email, required Password password}) =>
       _run(() async {
+        final analytics = ref.read(analyticsProvider);
         final r = await ref
             .read(authRepositoryProvider)
             .signUp(email: email, password: password);
-        if (r.isSuccess) {
-          await ref.read(analyticsProvider).log('sign_up', {'method': 'email'});
-        }
+        if (r.isSuccess) await analytics.log('sign_up', {'method': 'email'});
         return r;
       });
 }
@@ -92,6 +92,7 @@ class SetupProfileController extends _$SetupProfileController
     required String displayName,
     required String timezone,
   }) => _run(() async {
+    final analytics = ref.read(analyticsProvider);
     final r = await ref
         .read(userRepositoryProvider)
         .completeProfile(
@@ -99,9 +100,7 @@ class SetupProfileController extends _$SetupProfileController
           displayName: displayName,
           timezone: timezone,
         );
-    if (r.isSuccess) {
-      await ref.read(analyticsProvider).log('profile_completed');
-    }
+    if (r.isSuccess) await analytics.log('profile_completed');
     return r;
   });
 }
@@ -118,8 +117,9 @@ class AccountController extends _$AccountController with _ActionRunner {
       _run(() => ref.read(authRepositoryProvider).reauthenticate(password));
 
   Future<bool> deleteAccount() => _run(() async {
+    final analytics = ref.read(analyticsProvider);
     final r = await ref.read(authRepositoryProvider).deleteAccount();
-    if (r.isSuccess) await ref.read(analyticsProvider).log('account_deleted');
+    if (r.isSuccess) await analytics.log('account_deleted');
     return r;
   });
 }

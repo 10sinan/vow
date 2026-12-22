@@ -96,4 +96,20 @@ void main() {
     await submit(tester);
     expect(find.text(l10n.errorTooManyRequests), findsOne);
   });
+
+  testWidgets('can resubmit after a server-side field error', (tester) async {
+    final l10n = await trL10n();
+    auth.signUpResult = failed(const Failure.auth(AuthErrorCode.emailInUse));
+    await tester.pumpScreen(const RegisterScreen(), auth: auth);
+    await fill(tester);
+    await submit(tester);
+    expect(find.text(l10n.errorEmailInUse), findsOne);
+
+    auth.signUpResult = null;
+    await tester.enterText(_input('register-email'), 'new@b.co');
+    await tester.pump();
+    expect(find.text(l10n.errorEmailInUse), findsNothing);
+    await submit(tester);
+    expect(auth.calls, ['signUp:a@b.co', 'signUp:new@b.co']);
+  });
 }

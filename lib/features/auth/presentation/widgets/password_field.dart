@@ -8,7 +8,7 @@ class PasswordField extends StatefulWidget {
     required this.label,
     this.focusNode,
     this.validator,
-    this.forceErrorText,
+    this.onChanged,
     this.textInputAction = TextInputAction.next,
     this.onFieldSubmitted,
     this.enabled = true,
@@ -21,8 +21,7 @@ class PasswordField extends StatefulWidget {
   final FocusNode? focusNode;
   final FormFieldValidator<String>? validator;
 
-  /// Server-side error shown under the field (docs/05 E3).
-  final String? forceErrorText;
+  final ValueChanged<String>? onChanged;
   final TextInputAction textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
   final bool enabled;
@@ -49,7 +48,7 @@ class _PasswordFieldState extends State<PasswordField> {
       textInputAction: widget.textInputAction,
       onFieldSubmitted: widget.onFieldSubmitted,
       validator: widget.validator,
-      forceErrorText: widget.forceErrorText,
+      onChanged: widget.onChanged,
       decoration: InputDecoration(
         labelText: widget.label,
         suffixIcon: IconButton(

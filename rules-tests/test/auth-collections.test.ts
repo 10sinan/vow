@@ -138,6 +138,13 @@ describe("users/{uid}/private/data", () => {
     await assertFails(updateDoc(doc(alice(), "users/alice/private/data"), { email: "new@x.co" }));
   });
 
+  it("blocked users cannot update their tokens (docs/06 §3.1)", async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), "users/alice"), { status: "suspended" }),
+    );
+    await assertFails(updateDoc(doc(alice(), "users/alice/private/data"), { fcmTokens: ["t1"] }));
+  });
+
   it("caps the token list", async () => {
     const tokens = Array.from({ length: 11 }, (_, i) => `t${i}`);
     await assertFails(updateDoc(doc(alice(), "users/alice/private/data"), { fcmTokens: tokens }));

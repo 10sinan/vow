@@ -41,7 +41,7 @@ final class LoginControllerProvider
   }
 }
 
-String _$loginControllerHash() => r'e1ca0315dd33cd6ad626bd5e1afc000f41f73fd7';
+String _$loginControllerHash() => r'205b16e974907fb0a63ffa62e60b3b163a7c2a92';
 
 abstract class _$LoginController extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -94,7 +94,7 @@ final class RegisterControllerProvider
 }
 
 String _$registerControllerHash() =>
-    r'7077a4c13fe07d97ac9b71bdcad3f7d86e774198';
+    r'de77aeacb001074f36d3721fea72a0bb98e24971';
 
 abstract class _$RegisterController extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -253,7 +253,7 @@ final class SetupProfileControllerProvider
 }
 
 String _$setupProfileControllerHash() =>
-    r'0979e420361b28b523b496c9661679313db8e45f';
+    r'18b65631187b5ea2967572136360cc7e59755ff7';
 
 abstract class _$SetupProfileController extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -305,7 +305,7 @@ final class AccountControllerProvider
   }
 }
 
-String _$accountControllerHash() => r'53e0b6142707bff7c46fdf6871b4ab5a03e8c189';
+String _$accountControllerHash() => r'96aa84d3fc24a49abde00f9881e1ca1153a5e20d';
 
 abstract class _$AccountController extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

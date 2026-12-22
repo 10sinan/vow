@@ -146,4 +146,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('login-email')), findsOne);
   });
+
+  testWidgets('deleting the account from Settings ends on /login', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(initial: verifiedUser);
+    final users = FakeUserRepository()..current = appUser();
+    await pumpVowApp(
+      tester,
+      auth: auth,
+      users: users,
+      prefs: {'onboarding_seen': true},
+    );
+    await tester.tap(find.byKey(const Key('home-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-delete-account')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('reauth-password')),
+        matching: find.byType(EditableText),
+      ),
+      'secret123',
+    );
+    await tester.tap(find.byKey(const Key('reauth-continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(auth.calls, ['reauth', 'delete']);
+    expect(find.byKey(const Key('login-email')), findsOne);
+    expect(find.byKey(const Key('settings')), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SnackBar), findsOne);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('registering lands on /verify-email', (tester) async {
+    final auth = FakeAuthRepository();
+    await pumpVowApp(tester, auth: auth, prefs: {'onboarding_seen': true});
+    await tester.tap(find.byType(TextButton).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('register-email')), 'a@b.co');
+    for (final key in ['register-password', 'register-confirm']) {
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byType(EditableText),
+        ),
+        'secret123',
+      );
+    }
+    await tester.tap(find.byKey(const Key('register-consent')));
+    await tester.ensureVisible(find.byKey(const Key('register-submit')));
+    await tester.tap(find.byKey(const Key('register-submit')));
+    await tester.pumpAndSettle();
+
+    expect(auth.calls, ['signUp:a@b.co']);
+    expect(find.byKey(const Key('verify-confirm')), findsOne);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -30,7 +30,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
   final _usernameFocus = FocusNode();
   final _displayNameFocus = FocusNode();
   String? _timezone;
-  String? _usernameError;
+  final _usernameError = ServerFieldError();
 
   @override
   void dispose() {
@@ -54,7 +54,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    setState(() => _usernameError = null);
+    _usernameError.clear();
     final valid = validateAndFocus(_form, [
       (_usernameFocus, () => AuthValidators.username(l10n, _username.text)),
       (
@@ -83,8 +83,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
     ref.listen(setupProfileControllerProvider, (_, next) {
       if (next case AsyncError(:final error)) {
         if (error case AuthFailure(code: AuthErrorCode.usernameTaken)) {
-          setState(() => _usernameError = l10n.errorUsernameTaken);
-          _usernameFocus.requestFocus();
+          _usernameError.show(_form, l10n.errorUsernameTaken, _usernameFocus);
         } else {
           showSnack(context, failureMessage(l10n, error));
         }
@@ -112,18 +111,15 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
                 enableSuggestions: false,
                 maxLength: Username.maxLength,
                 textInputAction: TextInputAction.next,
-                forceErrorText: _usernameError,
-                onChanged: (_) {
-                  if (_usernameError != null) {
-                    setState(() => _usernameError = null);
-                  }
-                },
+                onChanged: (_) => _usernameError.onEdited(_form),
                 decoration: InputDecoration(
                   labelText: l10n.usernameLabel,
                   helperText: l10n.usernameHelper,
                   prefixText: '@',
                 ),
-                validator: (v) => AuthValidators.username(l10n, v),
+                validator: _usernameError.wrap(
+                  (v) => AuthValidators.username(l10n, v),
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
