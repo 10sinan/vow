@@ -16,7 +16,7 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | 01 | [Proje kurulumu](01-project-setup.md) | Flutter + Firebase iskeleti, flavor'lar, core katmanı, CI | docs/03, docs/05 | — | ✅ |
 | 02 | [Auth (e-posta/şifre)](02-auth-implementation.md) | Kayıt, giriş, e-posta doğrulama, şifre sıfırlama, profil kurulumu (S06), çıkış, hesap silme; `onUserCreate`/`completeProfile`/`onUserDelete`; auth koleksiyonlarının kuralları; go_router guard'ları | modules/auth, docs/06, docs/02 §1 | 01 | ✅ |
 | 02b | Google ile giriş | `google_sign_in`, hesap bağlama. Gerçek Firebase projesi + SHA-1 gerektirir (`flutterfire configure`) | modules/auth US-07, docs/06 §1 | 02 | ⏳ (Firebase projesi bekleniyor) |
-| 03 | [Security Rules](03-database-rules.md) | Kalan koleksiyonların Firestore + Storage kuralları ve testleri (auth koleksiyonları 02'de yazıldı) | docs/04, docs/06 §3–4 | 02 | ⏳ |
+| 03 | [Security Rules](03-database-rules.md) | Kalan koleksiyonların Firestore + Storage kuralları ve testleri (auth koleksiyonları 02'de yazıldı) | docs/04, docs/06 §3–4 | 02 | ✅ |
 | 04 | Profil ve arkadaşlık | Profil düzenleme, avatar yükleme, kullanıcı arama, arkadaşlık istekleri (profil kurulumu 02'de) | docs/02 §1–2, docs/04 | 02, 03 | 📄 `modules/profile-friends.md` |
 | 05 | Düellolar | Oluşturma sihirbazı (S09), listeler, detay, davet koduyla katılım (`joinChallengeByCode`), hakem atama | modules/challenges, docs/02 §3 | 04 | ⏳ |
 | 06 | Check-in ve hakem incelemesi | Kanıt yükleme (fotoğraf + not), inceleme kuyruğu, onay/ret/ek kanıt, itiraz | modules/checkins-review, docs/02 §4–5 | 05 | ⏳ |

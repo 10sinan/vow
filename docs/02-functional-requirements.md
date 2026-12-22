@@ -69,7 +69,7 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 | FR-CI-03 | Fotoğraf kamera veya galeriden seçilebilir; düello ayarında "yalnızca kamera" zorunlu kılınabilir | P1 |
 | FR-CI-04 | Fotoğraflar yüklenmeden önce sıkıştırılır (max 1920px, ~%80 JPEG) | P0 |
 | FR-CI-05 | Check-in yalnızca tanımlı zaman penceresi içinde oluşturulabilir (sunucu zamanı esas) | P0 |
-| FR-CI-06 | Hakem incelemesi başlamadan önce oyuncu check-in'i düzenleyebilir/silebilir | P1 |
+| FR-CI-06 | Hakem karar vermeden ve check-in'in günü geçmeden oyuncu check-in'i düzenleyebilir/silebilir | P1 |
 | FR-CI-07 | Hakem "ek kanıt" isterse oyuncu 12 saat içinde ek medya yükleyebilir | P1 |
 | FR-CI-08 | Günlük hatırlatma bildirimi gönderilir (pencere bitmeden 2 saat önce) | P0 |
 | FR-CI-09 | Yüklenme anındaki zaman damgası ve (izin verildiyse) konum meta verisi saklanır | P2 |

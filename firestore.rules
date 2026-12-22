@@ -1,8 +1,11 @@
 rules_version = '2';
 
-// Security Rules (docs/06 §3). Prompt 02 opens only the auth collections
-// (users, users/{uid}/private/data, usernames); every other path is still
-// denied until Prompt 03.
+// Security Rules (docs/06 §3). Deny by default: a path without a match block
+// below is closed to everyone, admins included. "K<n>" refers to the decisions
+// in docs/prompts/03-database-rules.md §2.3.
+//
+// Limits to keep in mind (docs/06 §3.1): 10 document lookups per single
+// request, 1000 evaluated expressions, 7 arguments per function.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -19,6 +22,80 @@ service cloud.firestore {
     }
 
     function isNullOrString(v, max) { return v == null || (v is string && v.size() <= max); }
+
+    // ---- Helpers: documents and challenge roles ---------------------------
+    function userExists(id) { return exists(/databases/$(database)/documents/users/$(id)); }
+    function challenge(cid) { return get(/databases/$(database)/documents/challenges/$(cid)); }
+    function participant(cid) {
+      return get(/databases/$(database)/documents/challengeParticipants/$(cid + '_' + uid()));
+    }
+    function checkInPath(id) { return /databases/$(database)/documents/dailyCheckIns/$(id); }
+    function penalty(id)     { return get(/databases/$(database)/documents/penalties/$(id)); }
+    function review(id)      { return get(/databases/$(database)/documents/checkInReviews/$(id)); }
+
+    // A missing participant document makes the lookup fail, i.e. "not a member".
+    function isMember(cid) { return signedIn() && participant(cid).data.status == 'active'; }
+    function isPlayer(cid) { return isMember(cid) && participant(cid).data.role == 'player'; }
+    // Moderator power comes from the challenge, not from the participant role,
+    // so a moderator who also plays (role == 'player') keeps it (K6).
+    function isModerator(cid)      { return signedIn() && challenge(cid).data.moderatorId == uid(); }
+    function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerId == uid(); }
+    function challengeIsActive(cid) { return challenge(cid).data.status == 'active'; }
+
+    // ---- Helpers: value checks --------------------------------------------
+    function incoming() { return request.resource.data; }
+
+    // Exactly the required fields, plus any of the optional ones.
+    function hasFields(required, optional) {
+      return incoming().keys().hasAll(required)
+        && incoming().keys().hasOnly(required.concat(optional));
+    }
+    function isText(v, min, max) {
+      return v is string && v.trim().size() >= min && v.size() <= max;
+    }
+    function isIntBetween(v, min, max) { return v is int && v >= min && v <= max; }
+    function isLocalized(m, max) {
+      return m is map
+        && m.keys().hasOnly(['tr', 'en']) && m.keys().hasAll(['tr', 'en'])
+        && isText(m.tr, 1, max) && isText(m.en, 1, max);
+    }
+
+    // Server timestamps only (docs/06 §3.1 rule 6, K15).
+    function stampedCreate() {
+      return incoming().createdAt == request.time && incoming().updatedAt == request.time;
+    }
+    function stampedUpdate() {
+      return incoming().updatedAt == request.time
+        && incoming().get('createdAt', null) == resource.data.get('createdAt', null);
+    }
+
+    // Denormalized author data must match the caller's own profile (K14).
+    function isOwnSnapshot(snap) {
+      return snap == {
+        'username': userDoc().data.username,
+        'displayName': userDoc().data.displayName,
+        'photoUrl': userDoc().data.get('photoUrl', null)
+      };
+    }
+
+    // Someone who blocked the caller (or was blocked by them) cannot be reached
+    // through invites or moderator assignments either (FR-SOC-03).
+    function friendshipPath(other) {
+      return /databases/$(database)/documents/friendships/$(
+        uid() < other ? uid() + '_' + other : other + '_' + uid());
+    }
+    function notBlockedWith(other) {
+      return !exists(friendshipPath(other)) || get(friendshipPath(other)).data.status != 'blocked';
+    }
+
+    // No decision has been made yet (K3). The first review shares the
+    // check-in's ID, so a decision counts at once, before the Function has
+    // copied it to lastReviewId (S1).
+    function isUnreviewed(id, checkIn) {
+      return checkIn.status in ['submitted', 'pending_review']
+        && checkIn.get('lastReviewId', null) == null
+        && !exists(/databases/$(database)/documents/checkInReviews/$(id));
+    }
 
     // ---- users/{uid} (docs/06 §3.3, modules/auth §5) ----------------------
     // Created by onUserCreate, deleted by onUserDelete, username set only by
@@ -62,7 +139,691 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ---- Everything else: denied until Prompt 03 --------------------------
+    // ---- Reference data: everyone reads, admins maintain ------------------
+    match /roles/{roleId} {
+      allow read: if isActiveUser();
+      allow create: if isAdmin() && isActiveUser() && validRole() && stampedCreate();
+      // isSystem is fixed, otherwise clearing it would make the role deletable.
+      allow update: if isAdmin() && isActiveUser() && validRole() && stampedUpdate()
+        && incoming().isSystem == resource.data.isSystem;
+      allow delete: if isAdmin() && isActiveUser() && resource.data.isSystem == false;
+
+      function validRole() {
+        return hasFields(['id', 'scope', 'name', 'description', 'permissions', 'isSystem',
+                          'createdAt', 'updatedAt'], [])
+          && incoming().id == roleId
+          && incoming().scope in ['global', 'challenge']
+          && isLocalized(incoming().name, 60)
+          && isLocalized(incoming().description, 500)
+          && incoming().permissions is list && incoming().permissions.size() <= 50
+          && incoming().isSystem is bool;
+      }
+    }
+
+    match /challengeCategories/{slug} {
+      allow read: if isActiveUser();
+      allow create: if isAdmin() && isActiveUser() && validCategory() && stampedCreate();
+      allow update: if isAdmin() && isActiveUser() && validCategory() && stampedUpdate();
+      allow delete: if isAdmin() && isActiveUser();
+
+      function validCategory() {
+        return hasFields(['slug', 'name', 'icon', 'color', 'suggestedRules', 'order', 'isActive',
+                          'createdAt', 'updatedAt'], [])
+          && incoming().slug == slug
+          && isLocalized(incoming().name, 60)
+          && isText(incoming().icon, 1, 2048)
+          && incoming().color is string && incoming().color.matches('^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$')
+          && incoming().suggestedRules is list && incoming().suggestedRules.size() <= 20
+          && incoming().order is int
+          && incoming().isActive is bool;
+      }
+    }
+
+    match /badges/{slug} {
+      allow read: if isActiveUser();
+      allow create: if isAdmin() && isActiveUser() && validBadge() && stampedCreate();
+      allow update: if isAdmin() && isActiveUser() && validBadge() && stampedUpdate();
+      allow delete: if isAdmin() && isActiveUser();
+
+      function validBadge() {
+        return hasFields(['slug', 'name', 'description', 'iconUrl', 'criteria', 'tier', 'isActive',
+                          'createdAt', 'updatedAt'], [])
+          && incoming().slug == slug
+          && isLocalized(incoming().name, 60)
+          && isLocalized(incoming().description, 500)
+          && isText(incoming().iconUrl, 1, 2048)
+          && incoming().criteria is map
+          && incoming().criteria.keys().hasOnly(['type', 'threshold'])
+          && incoming().criteria.type in
+               ['streak', 'challenges_completed', 'perfect_challenge', 'wins', 'moderated']
+          && isIntBetween(incoming().criteria.threshold, 1, 100000)
+          && incoming().tier in ['bronze', 'silver', 'gold']
+          && incoming().isActive is bool;
+      }
+    }
+
+    // ---- challenges/{cid} (docs/02 §3) ------------------------------------
+    // inviteCode, participantCount and winnerIds are written by Functions (K13).
+    match /challenges/{challengeId} {
+      // The owner and the assigned moderator read it before they have a
+      // participant document (K11).
+      allow read: if isActiveUser()
+        && (resource.data.ownerId == uid()
+            || resource.data.moderatorId == uid()
+            || isAdmin()
+            || isMember(challengeId));
+
+      allow create: if isActiveUser()
+        && hasFields(['title', 'categoryId', 'rules', 'ownerId', 'moderatorId', 'moderatorAccepted',
+                      'allowModeratorAsPlayer', 'status', 'startDate', 'endDate', 'timezone',
+                      'frequency', 'checkInWindow', 'proofRequirements', 'penaltyRule', 'scoring',
+                      'maxParticipants', 'visibility', 'createdAt', 'updatedAt'],
+                     ['description', 'categorySnapshot'])
+        // The ID is part of other IDs, paths and patterns: no '_' or symbols.
+        && challengeId.matches('^[A-Za-z0-9]{1,64}$')
+        && stampedCreate()
+        && incoming().ownerId == uid()
+        && incoming().status == 'draft'
+        && incoming().visibility == 'private'
+        && incoming().scoring == {'approvedPoints': 10, 'streakBonusCap': 10, 'perfectBonus': 50}
+        && incoming().moderatorAccepted == false
+        && canModerate(incoming().moderatorId)
+        && validCategoryRef()
+        && validSettings();
+
+      allow update: if isActiveUser() && stampedUpdate()
+        && (ownerEdit() || (isAdmin() && adminStatusChange()));
+
+      // Cancelling is a status change.
+      allow delete: if false;
+
+      function ownerEdit() {
+        return resource.data.ownerId == uid()
+          && resource.data.status in ['draft', 'pending']
+          && onlyChanges(['title', 'description', 'categoryId', 'categorySnapshot', 'rules',
+                          'moderatorId', 'moderatorAccepted', 'allowModeratorAsPlayer', 'status',
+                          'startDate', 'endDate', 'timezone', 'frequency', 'checkInWindow',
+                          'proofRequirements', 'penaltyRule', 'maxParticipants', 'updatedAt'])
+          && ownerStatusChange(resource.data.status, incoming().status)
+          && moderatorChange()
+          && (!incoming().diff(resource.data).affectedKeys().hasAny(['categoryId', 'categorySnapshot'])
+              || validCategoryRef())
+          && incoming().maxParticipants >= resource.data.get('participantCount', 0)
+          && validSettings();
+      }
+
+      // Only Functions start or complete a challenge.
+      function ownerStatusChange(from, to) {
+        return from == to
+          || (from == 'draft' && to in ['pending', 'cancelled'])
+          || (from == 'pending' && to == 'cancelled');
+      }
+
+      function adminStatusChange() {
+        let from = resource.data.status;
+        let to = incoming().status;
+        return onlyChanges(['status', 'updatedAt'])
+          && ((from in ['draft', 'pending', 'active', 'frozen'] && to == 'cancelled')
+              || (from == 'active' && to == 'frozen')
+              || (from == 'frozen' && to == 'active'));
+      }
+
+      // A new moderator has not accepted yet; the owner never accepts for them.
+      function moderatorChange() {
+        return incoming().moderatorId == resource.data.moderatorId
+          ? incoming().moderatorAccepted == resource.data.moderatorAccepted
+          : (incoming().moderatorAccepted == false
+             && canModerate(incoming().moderatorId));
+      }
+      function canModerate(id) { return id is string && userExists(id) && notBlockedWith(id); }
+
+      function validCategoryRef() {
+        let category = get(/databases/$(database)/documents/challengeCategories/$(incoming().categoryId)).data;
+        return category.isActive == true
+          && (!('categorySnapshot' in incoming())
+              || incoming().categorySnapshot == {'name': category.name, 'icon': category.icon});
+      }
+
+      function validSettings() {
+        let d = incoming();
+        return isText(d.title, 3, 60)
+          && isNullOrString(d.get('description', null), 500)
+          && isText(d.rules, 1, 1000)
+          && d.allowModeratorAsPlayer is bool
+          && isText(d.timezone, 1, 64)
+          && isIntBetween(d.maxParticipants, 2, 20)
+          && validDates(d.startDate, d.endDate)
+          && validFrequency(d.frequency)
+          && validWindow(d.checkInWindow)
+          && validProofRequirements(d.proofRequirements)
+          && validPenaltyRule(d.penaltyRule);
+      }
+
+      // Coarse bound; one spare hour for daylight saving. The exact 3-90 day
+      // count needs the challenge time zone (Prompt 05).
+      function validDates(start, end) {
+        return start is timestamp && end is timestamp
+          && end > start
+          && end <= start + duration.value(90 * 24 + 1, 'h');
+      }
+
+      function validFrequency(f) {
+        return f is map
+          && ((f.type == 'daily' && f.keys().hasOnly(['type']))
+              || (f.type == 'weekly' && f.keys().hasOnly(['type', 'timesPerWeek'])
+                  && isIntBetween(f.timesPerWeek, 1, 7)));
+      }
+
+      function validWindow(w) {
+        return w is map && w.keys().hasOnly(['startMinute', 'endMinute'])
+          && isIntBetween(w.startMinute, 0, 1439)
+          && isIntBetween(w.endMinute, 0, 1439)
+          && w.startMinute < w.endMinute;
+      }
+
+      function validProofRequirements(p) {
+        return p is map
+          && p.keys().hasOnly(['minPhotos', 'maxPhotos', 'noteRequired', 'cameraOnly'])
+          && isIntBetween(p.minPhotos, 1, 3)
+          && isIntBetween(p.maxPhotos, p.minPhotos, 3)
+          && p.noteRequired is bool
+          && p.cameraOnly is bool;
+      }
+
+      function validPenaltyRule(p) {
+        return p is map
+          && p.keys().hasOnly(['type', 'points', 'socialText', 'escalation'])
+          && p.type in ['points', 'social', 'both']
+          && isIntBetween(p.points, 0, 100)
+          && p.escalation is bool
+          && (p.type == 'points'
+              ? isNullOrString(p.get('socialText', null), 200)
+              : isText(p.socialText, 1, 200));
+      }
+    }
+
+    // ---- challengeParticipants/{cid}_{uid} --------------------------------
+    // Created by Functions; scores and counters are never client-writable.
+    match /challengeParticipants/{participantId} {
+      // The first condition makes the "my challenges" query provable (K12).
+      allow read: if isActiveUser()
+        && (resource.data.userId == uid()
+            || isAdmin()
+            || isMember(resource.data.challengeId)
+            || isChallengeOwner(resource.data.challengeId)
+            || isModerator(resource.data.challengeId));
+
+      // Leaving (FR-CH-11). Moderators cannot leave, even if they also play.
+      allow update: if isActiveUser() && stampedUpdate()
+        && resource.data.userId == uid()
+        && onlyChanges(['status', 'updatedAt'])
+        && resource.data.role == 'player'
+        && resource.data.status == 'active' && incoming().status == 'left'
+        && challenge(resource.data.challengeId).data.status in ['pending', 'active']
+        && !isModerator(resource.data.challengeId);
+
+      allow create, delete: if false;
+    }
+
+    // ---- challengeInvites/{id} --------------------------------------------
+    match /challengeInvites/{inviteId} {
+      allow read: if isActiveUser()
+        && (resource.data.inviterId == uid() || resource.data.inviteeId == uid());
+
+      allow create: if isActiveUser()
+        && hasFields(['challengeId', 'inviterId', 'inviteeId', 'role', 'status',
+                      'createdAt', 'updatedAt'], [])
+        && stampedCreate()
+        && incoming().inviterId == uid()
+        && isChallengeOwner(incoming().challengeId)
+        && beforeStart(incoming().challengeId)
+        && incoming().inviteeId is string
+        && incoming().inviteeId != uid()
+        && userExists(incoming().inviteeId)
+        && notBlockedWith(incoming().inviteeId)
+        && incoming().status == 'pending'
+        && (incoming().role == 'player'
+            || (incoming().role == 'moderator'
+                && incoming().inviteeId == moderatorAfter(incoming().challengeId)));
+
+      allow update: if isActiveUser() && stampedUpdate()
+        && resource.data.inviteeId == uid()
+        && onlyChanges(['status', 'updatedAt'])
+        && resource.data.status == 'pending'
+        // A moderator who was replaced in the meantime can only decline.
+        && (incoming().status == 'declined'
+            || (incoming().status == 'accepted'
+                && (resource.data.role != 'moderator' || isModerator(resource.data.challengeId))))
+        && beforeStart(resource.data.challengeId);
+
+      allow delete: if isActiveUser() && isChallengeOwner(resource.data.challengeId);
+
+      // getAfter: the moderator may be changed in the same batch.
+      function moderatorAfter(cid) {
+        return getAfter(/databases/$(database)/documents/challenges/$(cid)).data.moderatorId;
+      }
+      function beforeStart(cid) { return challenge(cid).data.status in ['draft', 'pending']; }
+    }
+
+    // ---- dailyCheckIns/{cid}_{uid}_{dayKey} (docs/02 §4, §5.2) ------------
+    // The deterministic ID is what limits a player to one check-in per day.
+    match /dailyCheckIns/{checkInId} {
+      // "Did I check in today?" must not fail while the document is missing.
+      allow get: if isActiveUser() && resource == null
+        && checkInId.matches('^.+_' + uid() + '_[0-9]{8}$');
+      allow read: if isActiveUser()
+        && (isAdmin() || isMember(resource.data.challengeId));
+
+      allow create: if isActiveUser()
+        && hasFields(['challengeId', 'userId', 'dayKey', 'mediaIds', 'status', 'submittedAt',
+                      'createdAt', 'updatedAt', 'userSnapshot'], ['note'])
+        && stampedCreate()
+        && incoming().submittedAt == request.time
+        && incoming().userId == uid()
+        && checkInId == incoming().challengeId + '_' + uid() + '_' + incoming().dayKey
+        && couldBeToday(incoming().dayKey)
+        && incoming().status == 'submitted'
+        && canPlay(incoming().challengeId)
+        && isOwnSnapshot(incoming().userSnapshot)
+        && validContent();
+
+      allow update: if isActiveUser() && stampedUpdate()
+        && resource.data.userId == uid()
+        && canPlay(resource.data.challengeId)
+        && (isEdit() || isExtraProof() || isAppeal());
+
+      allow delete: if isActiveUser()
+        && resource.data.userId == uid()
+        && canPlay(resource.data.challengeId)
+        && isStillOpen();
+
+      // Undecided, and its day is not over (S2). The day is as coarse as in
+      // couldBeToday; the exact cut-off belongs to Functions.
+      function isStillOpen() {
+        return couldBeToday(resource.data.dayKey) && isUnreviewed(checkInId, resource.data);
+      }
+
+      function canPlay(cid) { return isPlayer(cid) && challengeIsActive(cid); }
+
+      // Rules have no time zone support, so accept any day that is "today"
+      // somewhere between UTC-12 and UTC+14. onCheckInCreate does the exact
+      // day and window check (K1, Prompt 06).
+      function couldBeToday(dayKey) {
+        let day = timestamp.date(int(dayKey[0:4]), int(dayKey[4:6]), int(dayKey[6:8]));
+        return dayKey.matches('^[0-9]{8}$')
+          && day.month() == int(dayKey[4:6]) && day.day() == int(dayKey[6:8])
+          && request.time >= day - duration.value(14, 'h')
+          && request.time < day + duration.value(36, 'h');
+      }
+
+      function validContent() {
+        let required = challenge(incoming().challengeId).data.proofRequirements;
+        let ids = incoming().mediaIds;
+        return isNullOrString(incoming().get('note', null), 500)
+          && (!required.noteRequired || isText(incoming().note, 1, 500))
+          && ids is list
+          && ids.size() >= required.minPhotos && ids.size() <= required.maxPhotos
+          && ids.toSet().size() == ids.size()
+          && mediaAt(ids, 0, 'checkin') && mediaAt(ids, 1, 'checkin') && mediaAt(ids, 2, 'checkin');
+      }
+
+      // True when there is no item at this index, or it is the caller's own
+      // photo, uploaded for this very check-in.
+      function mediaAt(ids, index, purpose) {
+        return ids.size() <= index || (ids[index] is string && isOwnMedia(ids[index], purpose));
+      }
+      function isOwnMedia(id, purpose) {
+        let media = get(/databases/$(database)/documents/proofMedia/$(id)).data;
+        return media.ownerId == uid()
+          && media.checkInId == checkInId
+          && media.purpose == purpose;
+      }
+
+      function isEdit() {
+        return isStillOpen()
+          && onlyChanges(['note', 'mediaIds', 'updatedAt'])
+          && validContent();
+      }
+
+      // Append-only and at most 6 photos in total (K5), within 12 hours
+      // (FR-CI-07). The Function moves the check-in back to review.
+      function isExtraProof() {
+        let before = resource.data.mediaIds;
+        let after = incoming().mediaIds;
+        return resource.data.status == 'needs_more_proof'
+          && onlyChanges(['mediaIds', 'updatedAt'])
+          && after is list
+          && after.size() > before.size() && after.size() <= 6
+          && after[0:before.size()] == before
+          && after.toSet().size() == after.size()
+          && newMediaAt(before, after, 1) && newMediaAt(before, after, 2)
+          && newMediaAt(before, after, 3) && newMediaAt(before, after, 4)
+          && newMediaAt(before, after, 5)
+          && withinLastReview(12);
+      }
+      function newMediaAt(before, after, index) {
+        return index < before.size() || mediaAt(after, index, 'extra_proof');
+      }
+
+      // One appeal, with a reason (K4), within 24 hours (FR-RV-05).
+      function isAppeal() {
+        return resource.data.status == 'rejected' && incoming().status == 'appealed'
+          && onlyChanges(['status', 'appealUsed', 'appealReason', 'updatedAt'])
+          && resource.data.get('appealUsed', false) == false
+          && incoming().appealUsed == true
+          && isText(incoming().appealReason, 10, 500)
+          && withinLastReview(24);
+      }
+
+      function withinLastReview(hours) {
+        return request.time
+          <= review(resource.data.lastReviewId).data.createdAt + duration.value(hours, 'h');
+      }
+    }
+
+    // ---- proofMedia/{id}: immutable metadata of an uploaded photo ---------
+    match /proofMedia/{mediaId} {
+      allow read: if isActiveUser()
+        && (isAdmin() || isMember(resource.data.challengeId));
+
+      allow create: if isActiveUser()
+        && stampedCreate()
+        && incoming().ownerId == uid()
+        && isPlayer(incoming().challengeId)
+        && incoming().type == 'image'
+        && isIntBetween(incoming().sizeBytes, 1, 5 * 1024 * 1024)
+        && isIntBetween(incoming().width, 1, 20000)
+        && isIntBetween(incoming().height, 1, 20000)
+        && (incoming().get('capturedAt', null) == null || incoming().capturedAt is timestamp)
+        && incoming().source in ['camera', 'gallery']
+        && (incoming().purpose == 'penalty_proof' ? validPenaltyProof() : validCheckInProof());
+
+      allow update: if false;
+
+      allow delete: if isActiveUser()
+        && resource.data.ownerId == uid()
+        && (resource.data.purpose == 'penalty_proof'
+            ? penaltyAfter(resource.data.penaltyId).data.status == 'pending'
+            : (missingOrUnreviewed(resource.data.checkInId)
+               && notReferencedAfter(resource.data.checkInId)));
+
+      // The photo is registered before its check-in exists (docs/04 §5), so a
+      // missing check-in is fine. A decided one takes no more photos (K10).
+      function validCheckInProof() {
+        let d = incoming();
+        return hasFields(mediaFields('checkInId'), ['capturedAt'])
+          && challengeIsActive(d.challengeId)
+          && d.checkInId.matches('^' + d.challengeId + '_' + uid() + '_[0-9]{8}$')
+          && d.storagePath == 'proofs/' + d.challengeId + '/' + uid() + '/' + d.checkInId + '/' + mediaId + '.jpg'
+          && (!challenge(d.challengeId).data.proofRequirements.cameraOnly || d.source == 'camera')
+          && ((d.purpose == 'checkin' && missingOrUnreviewed(d.checkInId))
+              || (d.purpose == 'extra_proof'
+                  && get(checkInPath(d.checkInId)).data.status == 'needs_more_proof'));
+      }
+
+      // A penalty may outlive the challenge (S4, FR-SC-03).
+      function validPenaltyProof() {
+        let d = incoming();
+        let target = penalty(d.penaltyId).data;
+        return hasFields(mediaFields('penaltyId'), ['capturedAt'])
+          && challenge(d.challengeId).data.status in ['active', 'completed']
+          && target.userId == uid()
+          && target.challengeId == d.challengeId
+          && target.type in ['social', 'both']
+          && target.status == 'pending'
+          && d.storagePath == 'penalties/' + d.challengeId + '/' + uid() + '/' + d.penaltyId + '/' + mediaId + '.jpg';
+      }
+
+      function mediaFields(target) {
+        return ['challengeId', 'ownerId', 'type', 'storagePath', 'width', 'height', 'sizeBytes',
+                'source', 'purpose', 'createdAt', 'updatedAt', target];
+      }
+
+      // The *After lookups see the whole batch, so evidence cannot be submitted
+      // and deleted at once. A photo in use must first be dropped from the
+      // check-in, which keeps minPhotos and K5 meaningful.
+      function penaltyAfter(id) {
+        return getAfter(/databases/$(database)/documents/penalties/$(id));
+      }
+      function notReferencedAfter(id) {
+        return !existsAfter(checkInPath(id)) || !(mediaId in getAfter(checkInPath(id)).data.mediaIds);
+      }
+
+      function missingOrUnreviewed(id) {
+        return !exists(checkInPath(id)) || isUnreviewed(id, get(checkInPath(id)).data);
+      }
+    }
+
+    // ---- checkInReviews/{id}: append-only decision log (FR-RV-08) ---------
+    match /checkInReviews/{reviewId} {
+      allow read: if isActiveUser()
+        && (isAdmin() || isMember(resource.data.challengeId));
+
+      allow create: if isActiveUser()
+        && hasFields(['checkInId', 'challengeId', 'playerId', 'reviewerId', 'decision',
+                      'previousStatus', 'newStatus', 'processed', 'createdAt', 'updatedAt'],
+                     ['reason'])
+        && stampedCreate()
+        && incoming().reviewerId == uid()
+        && isModerator(incoming().challengeId)
+        && challengeIsActive(incoming().challengeId)
+        && incoming().processed == false
+        && matchesCheckIn(get(checkInPath(incoming().checkInId)).data)
+        && hasExpectedId(get(checkInPath(incoming().checkInId)).data)
+        && validDecision();
+
+      // Nobody rewrites history, admins included.
+      allow update, delete: if false;
+
+      // challengeId and playerId come from the real check-in; otherwise a
+      // moderator could review their own one under another name (K8, FR-RV-07).
+      function matchesCheckIn(checkIn) {
+        return checkIn.challengeId == incoming().challengeId
+          && checkIn.userId == incoming().playerId
+          && checkIn.userId != uid()
+          && checkIn.status == incoming().previousStatus;
+      }
+
+      // The first decision takes the check-in's ID, which also makes it unique;
+      // later ones (extra proof, appeal) use automatic IDs (S1).
+      function hasExpectedId(checkIn) {
+        return checkIn.get('lastReviewId', null) != null || reviewId == incoming().checkInId;
+      }
+
+      function validDecision() {
+        let decision = incoming().decision;
+        // Unknown decisions map to '', which must never match.
+        return incoming().newStatus != ''
+          && ((incoming().previousStatus == 'pending_review'
+                  && {'approve': 'approved', 'reject': 'rejected',
+                      'request_more_proof': 'needs_more_proof'}.get(decision, '') == incoming().newStatus)
+                || (incoming().previousStatus == 'appealed'
+                  && {'appeal_approve': 'approved',
+                      'appeal_reject': 'rejected'}.get(decision, '') == incoming().newStatus))
+          && (decision in ['reject', 'appeal_reject']
+              ? isText(incoming().reason, 10, 500)
+              : isNullOrString(incoming().get('reason', null), 500));
+      }
+    }
+
+    // ---- penalties/{id}: created by Functions -----------------------------
+    match /penalties/{penaltyId} {
+      allow read: if isActiveUser()
+        && (isAdmin() || isMember(resource.data.challengeId));
+      allow create, delete: if false;
+      allow update: if isActiveUser() && stampedUpdate() && (isProof() || isResolution());
+
+      function isProof() {
+        let ids = incoming().proofMediaIds;
+        return resource.data.userId == uid()
+          && isPlayer(resource.data.challengeId)
+          && resource.data.type in ['social', 'both']
+          && resource.data.status == 'pending' && incoming().status == 'proof_submitted'
+          && onlyChanges(['status', 'proofMediaIds', 'updatedAt'])
+          && ids is list && ids.size() >= 1 && ids.size() <= 3
+          && ids.toSet().size() == ids.size()
+          && proofAt(ids, 0) && proofAt(ids, 1) && proofAt(ids, 2);
+      }
+      function proofAt(ids, index) {
+        return ids.size() <= index || (ids[index] is string && isOwnProof(ids[index]));
+      }
+      function isOwnProof(id) {
+        let media = get(/databases/$(database)/documents/proofMedia/$(id)).data;
+        return media.ownerId == uid()
+          && media.penaltyId == penaltyId
+          && media.purpose == 'penalty_proof';
+      }
+
+      // Nobody settles their own penalty (K6).
+      function isResolution() {
+        return resource.data.userId != uid()
+          && (isAdmin() || isModerator(resource.data.challengeId))
+          && resource.data.status in ['pending', 'proof_submitted']
+          && incoming().resolvedBy == uid()
+          && incoming().resolvedAt == request.time
+          && ((incoming().status == 'completed'
+                && onlyChanges(['status', 'resolvedBy', 'resolvedAt', 'updatedAt']))
+              || (incoming().status == 'waived'
+                && onlyChanges(['status', 'resolvedBy', 'resolvedAt', 'waiveReason', 'updatedAt'])
+                && isText(incoming().waiveReason, 10, 500)));
+      }
+    }
+
+    // ---- streaks, userBadges: written only by Functions -------------------
+    match /streaks/{streakId} {
+      // Global streaks are public; those of a challenge belong to it (S3).
+      allow read: if isActiveUser()
+        && (resource.data.scope == 'global'
+            || resource.data.userId == uid()
+            || isAdmin()
+            || isMember(resource.data.challengeId));
+      allow write: if false;
+    }
+    match /userBadges/{userBadgeId} {
+      allow read: if isActiveUser();
+      allow write: if false;
+    }
+
+    // ---- comments/{id} (docs/02 §7) ---------------------------------------
+    match /comments/{commentId} {
+      allow read: if isActiveUser()
+        && (isAdmin() || isMember(resource.data.challengeId));
+
+      allow create: if isActiveUser()
+        && hasFields(['challengeId', 'checkInId', 'authorId', 'text', 'status', 'authorSnapshot',
+                      'createdAt', 'updatedAt'], [])
+        && stampedCreate()
+        && incoming().authorId == uid()
+        && (isAdmin() || isMember(incoming().challengeId))
+        && get(checkInPath(incoming().checkInId)).data.challengeId == incoming().challengeId
+        && isText(incoming().text, 1, 300)
+        && incoming().status == 'visible'
+        && isOwnSnapshot(incoming().authorSnapshot);
+
+      allow update: if isActiveUser() && stampedUpdate()
+        && resource.data.status == 'visible'
+        && (isRemoval() || isHiding());
+
+      allow delete: if false;
+
+      function isRemoval() {
+        return resource.data.authorId == uid()
+          && incoming().status == 'deleted'
+          && onlyChanges(['status', 'updatedAt']);
+      }
+      function isHiding() {
+        return incoming().status == 'hidden'
+          && incoming().hiddenBy == uid()
+          && onlyChanges(['status', 'hiddenBy', 'updatedAt'])
+          && (isAdmin() || isModerator(resource.data.challengeId));
+      }
+    }
+
+    // ---- friendships/{uidA}_{uidB}, sorted (docs/04 §3.14) ----------------
+    match /friendships/{friendshipId} {
+      // "Are we friends?" must not fail while the document is missing.
+      allow get: if isActiveUser() && resource == null
+        && (friendshipId.matches('^' + uid() + '_.+$') || friendshipId.matches('^.+_' + uid() + '$'));
+      allow read: if isActiveUser() && uid() in resource.data.userIds;
+
+      allow create: if isActiveUser()
+        && hasFields(['userIds', 'requesterId', 'addresseeId', 'status', 'createdAt', 'updatedAt'], [])
+        && stampedCreate()
+        && incoming().status == 'pending'
+        && incoming().requesterId == uid()
+        && incoming().addresseeId is string
+        && incoming().addresseeId != uid()
+        && incoming().userIds == (uid() < incoming().addresseeId
+             ? [uid(), incoming().addresseeId]
+             : [incoming().addresseeId, uid()])
+        && friendshipId == incoming().userIds[0] + '_' + incoming().userIds[1]
+        && userExists(incoming().addresseeId);
+
+      allow update: if isActiveUser() && stampedUpdate() && (isResponse() || isBlock());
+
+      // Unblocking is a delete by the blocker (K9). A declined request can only
+      // be cleared by the person who declined it (K7).
+      allow delete: if isActiveUser() && uid() in resource.data.userIds
+        && (resource.data.status in ['pending', 'accepted']
+            || (resource.data.status == 'declined' && resource.data.addresseeId == uid())
+            || (resource.data.status == 'blocked' && resource.data.blockedBy == uid()));
+
+      function isResponse() {
+        return resource.data.addresseeId == uid()
+          && resource.data.status == 'pending'
+          && incoming().status in ['accepted', 'declined']
+          && incoming().respondedAt == request.time
+          && onlyChanges(['status', 'respondedAt', 'updatedAt']);
+      }
+
+      // A declined requester may not block: block + delete + create would get
+      // around K7.
+      function isBlock() {
+        return uid() in resource.data.userIds
+          && (resource.data.status in ['pending', 'accepted']
+              || (resource.data.status == 'declined' && resource.data.addresseeId == uid()))
+          && incoming().status == 'blocked'
+          && incoming().blockedBy == uid()
+          && onlyChanges(['status', 'blockedBy', 'updatedAt']);
+      }
+    }
+
+    // ---- notifications/{id}: created by Functions -------------------------
+    match /notifications/{notificationId} {
+      allow read, delete: if isActiveUser() && resource.data.userId == uid();
+      allow create: if false;
+      allow update: if isActiveUser() && stampedUpdate()
+        && resource.data.userId == uid()
+        && onlyChanges(['isRead', 'updatedAt'])
+        && incoming().isRead is bool;
+    }
+
+    // ---- reports/{id}: anyone files, admins resolve -----------------------
+    match /reports/{reportId} {
+      allow read: if isAdmin() && isActiveUser();
+
+      allow create: if isActiveUser()
+        && hasFields(['reporterId', 'targetType', 'targetId', 'reason', 'status',
+                      'createdAt', 'updatedAt'], ['challengeId'])
+        && stampedCreate()
+        && incoming().reporterId == uid()
+        && incoming().targetType in ['user', 'checkin', 'comment']
+        && isText(incoming().targetId, 1, 200)
+        && isNullOrString(incoming().get('challengeId', null), 200)
+        && isText(incoming().reason, 1, 500)
+        && incoming().status == 'open';
+
+      allow update: if isAdmin() && isActiveUser() && stampedUpdate()
+        && onlyChanges(['status', 'resolvedBy', 'action', 'updatedAt'])
+        && resource.data.status == 'open'
+        && incoming().status in ['resolved', 'dismissed']
+        && incoming().resolvedBy == uid()
+        && isNullOrString(incoming().get('action', null), 500);
+
+      allow delete: if false;
+    }
+
+    // ---- Everything else is denied ----------------------------------------
     match /{document=**} {
       allow read, write: if false;
     }

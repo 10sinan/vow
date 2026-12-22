@@ -1,9 +1,96 @@
 rules_version = '2';
 
-// Deny-by-default placeholder.
-// TODO: Prompt 03 — real rules (docs/03 §4.3).
+// Storage rules (docs/06 §4, paths in docs/03 §4.3).
+//
+// One evaluation may access at most two Firestore documents, so every rule
+// below spends one on the caller's status and one on the thing that matters
+// most. What does not fit is left to the proofMedia rules (a file without that
+// document is never shown) and to Functions, which must verify that each
+// registered file exists when the check-in is written (Prompt 06).
 service firebase.storage {
   match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function uid()      { return request.auth.uid; }
+    function isAdmin()  { return signedIn() && request.auth.token.role == 'admin'; }
+    function isActiveUser() {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/users/$(uid())).data.status == 'active';
+    }
+    function participant(cid) {
+      return firestore.get(/databases/(default)/documents/challengeParticipants/$(cid + '_' + uid())).data;
+    }
+    function isMember(cid) { return participant(cid).status == 'active'; }
+    function isPlayer(cid) { return isMember(cid) && participant(cid).role == 'player'; }
+
+    // Exact types: image/* would let in SVG, which can carry scripts (S5).
+    function isJpeg(maxMegabytes) { return isFile(['image/jpeg'], maxMegabytes); }
+    function isFile(types, maxMegabytes) {
+      return request.resource.contentType in types
+        && request.resource.size < maxMegabytes * 1024 * 1024;
+    }
+    function isPhotoName(file) { return file.matches('^[A-Za-z0-9_-]+[.]jpg$'); }
+
+    match /avatars/{userId}/avatar.jpg {
+      allow get: if isActiveUser();
+      allow create, update: if signedIn() && uid() == userId && isActiveUser() && isJpeg(2);
+      allow delete: if signedIn() && uid() == userId && isActiveUser();
+    }
+
+    // Evidence is write-once (K10): `resource == null` rejects overwriting,
+    // whichever operation the service classifies it as.
+    match /proofs/{challengeId}/{userId}/{checkInId}/{file} {
+      allow read: if isActiveUser() && (isAdmin() || isMember(challengeId));
+      allow create: if signedIn() && uid() == userId
+        && resource == null
+        && checkInId.matches('^' + challengeId + '_' + userId + '_[0-9]{8}$')
+        && isPhotoName(file)
+        && isJpeg(5)
+        && isActiveUser() && isPlayer(challengeId);
+      allow update: if false;
+      allow delete: if signedIn() && uid() == userId
+        && isActiveUser() && isUnusedEvidence();
+
+      function checkInPath(id) { return /databases/(default)/documents/dailyCheckIns/$(id); }
+      // No check-in, or an undecided one that no longer lists the photo.
+      // Deleting a photo in use would free its path for another image.
+      function isUnusedEvidence() {
+        return !firestore.exists(checkInPath(checkInId))
+          || isUnusedIn(firestore.get(checkInPath(checkInId)).data);
+      }
+      function isUnusedIn(checkIn) {
+        return checkIn.status in ['submitted', 'pending_review']
+          && checkIn.get('lastReviewId', null) == null
+          && !(file.split('[.]')[0] in checkIn.mediaIds);
+      }
+    }
+
+    match /penalties/{challengeId}/{userId}/{penaltyId}/{file} {
+      allow read: if isActiveUser() && (isAdmin() || isMember(challengeId));
+      allow create: if signedIn() && uid() == userId
+        && resource == null
+        && isPhotoName(file)
+        && isJpeg(5)
+        && isActiveUser() && isOwnPendingPenalty();
+      allow update: if false;
+      allow delete: if signedIn() && uid() == userId
+        && isActiveUser() && isOwnPendingPenalty();
+
+      function isOwnPendingPenalty() {
+        let penalty = firestore.get(/databases/(default)/documents/penalties/$(penaltyId)).data;
+        return penalty.userId == uid()
+          && penalty.challengeId == challengeId
+          && penalty.type in ['social', 'both']
+          && penalty.status == 'pending';
+      }
+    }
+
+    match /badges/{file} {
+      allow read: if isActiveUser();
+      allow create, update: if isAdmin() && isActiveUser()
+        && isFile(['image/png', 'image/webp', 'image/jpeg'], 2);
+      allow delete: if isAdmin() && isActiveUser();
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

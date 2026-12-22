@@ -7,7 +7,7 @@
 3. **Kontrollü denormalizasyon:** Liste ekranlarında okuma sayısını azaltmak için görünen ad, avatar, başlık gibi alanlar kopyalanır (`*Snapshot` alanları). Güncellemeleri Function'lar yayar.
 4. **Sunucu sahipli alanlar:** `score`, `currentStreak`, `status` (bazıları), sayaçlar yalnızca Cloud Functions (Admin SDK) tarafından yazılır.
 5. **Zaman:** Tüm zaman alanları `Timestamp` (UTC). Gün anahtarı (`dayKey`, `yyyyMMdd`) düellonun `timezone` alanına göre hesaplanır.
-6. **Ortak alanlar:** Her dokümanda `createdAt`, `updatedAt` (serverTimestamp) bulunur; tablolarda tekrar edilmemiştir.
+6. **Ortak alanlar:** Her dokümanda `createdAt`, `updatedAt` (serverTimestamp) bulunur; tablolarda tekrar edilmemiştir. İstemci güncellemeleri `updatedAt`'i de yazar (`users` hariç, bkz. docs/06 §3.1).
 7. **Adlandırma:** Mantıksal ad PascalCase (doküman dili), Firestore yolu camelCase'dir.
 
 ## 2. Koleksiyon Özeti
@@ -21,7 +21,7 @@
 | 5 | ChallengeParticipants | `challengeParticipants` | `{challengeId}_{userId}` | Function (+ kullanıcı kısıtlı) |
 | 6 | DailyCheckIns | `dailyCheckIns` | `{challengeId}_{userId}_{dayKey}` | Oyuncu + Function |
 | 7 | ProofMedia | `proofMedia` | auto | Oyuncu |
-| 8 | CheckInReviews | `checkInReviews` | auto | Hakem (append-only) |
+| 8 | CheckInReviews | `checkInReviews` | ilk karar: `{checkInId}`; sonrakiler auto | Hakem (append-only) |
 | 9 | Penalties | `penalties` | auto | Function + Hakem (durum) |
 | 10 | Streaks | `streaks` | `{scope}_{userId}[_{challengeId}]` | Yalnızca Function |
 | 11 | Badges | `badges` | slug | Yalnızca Admin |
@@ -92,11 +92,15 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `penaltyRule` | map | ✓ | `{ type: "points"\|"social"\|"both", points: 5, socialText?: string, escalation: bool }` |
 | `scoring` | map | ✓ | `{ approvedPoints: 10, streakBonusCap: 10, perfectBonus: 50 }` |
 | `maxParticipants` | int | ✓ | 2–20 |
-| `participantCount` | int | ✓ | Function |
-| `inviteCode` | string | ✓ | 6 hane, benzersiz |
+| `participantCount` | int | ✓ | Function; istemci oluştururken göndermez |
+| `inviteCode` | string | ✓ | 6 hane, benzersiz. Function üretir; istemci göndermez |
 | `visibility` | string | ✓ | `private` (MVP) |
 | `winnerIds` | array<string> | | Düello bitince Function |
 | `categorySnapshot` | map | | `{ name, icon }` |
+
+> **ID:** Yalnızca harf ve rakam (Firestore otomatik ID'si). ID; bileşik ID'lerin, Storage yollarının ve kural desenlerinin parçasıdır.
+>
+> **`penaltyRule` sınırları:** `points` 0–100, `socialText` 1–200 karakter (`social` ve `both` için zorunlu). `rules` en fazla 1000 karakterdir. `scoring` sabittir (docs/02 §6.1).
 
 ### 3.4 ChallengeCategories — `challengeCategories/{slug}`
 
@@ -116,7 +120,7 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 |---|---|---|
 | `challengeId` | string | → `challenges` |
 | `userId` | string | → `users` |
-| `role` | string | `player` \| `moderator` |
+| `role` | string | `player` \| `moderator`. Aynı zamanda oynayan hakemde `player`; hakemlik yetkisi `challenges.moderatorId`'den gelir |
 | `status` | string | `invited` \| `active` \| `left` \| `removed` |
 | `joinedAt` | timestamp | |
 | `score` | int | Function |
@@ -140,15 +144,16 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `userId` | string | |
 | `dayKey` | string | `yyyyMMdd` (düello TZ) |
 | `note` | string? | Max 500 |
-| `mediaIds` | array<string> | → `proofMedia` (1–3) |
+| `mediaIds` | array<string> | → `proofMedia` (1–3; ek kanıtla birlikte en fazla 6) |
 | `status` | string | `submitted` \| `pending_review` \| `needs_more_proof` \| `approved` \| `auto_approved` \| `rejected` \| `appealed` \| `missed` |
 | `submittedAt` | timestamp | Sunucu zamanı |
 | `reviewDeadline` | timestamp | `submittedAt + 48s` |
 | `lastReviewId` | string? | → `checkInReviews` |
 | `appealUsed` | bool | |
+| `appealReason` | string? | İtiraz gerekçesi, 10–500 karakter |
 | `pointsAwarded` | int | Function |
 | `commentCount` | int | Function |
-| `reactions` | map<string,int> | `{ "🔥": 3 }` |
+| `reactions` | map<string,int> | `{ "🔥": 3 }`. İstemciye kapalı; yazma yöntemi Prompt 08'de belirlenir |
 | `userSnapshot` | map | |
 
 İndeks: `challengeId ASC, status ASC, submittedAt ASC` (hakem kuyruğu), `challengeId ASC, dayKey DESC` (akış).
@@ -157,7 +162,8 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 
 | Alan | Tip | Açıklama |
 |---|---|---|
-| `checkInId` | string | → `dailyCheckIns` (veya `penaltyId`) |
+| `checkInId` | string? | → `dailyCheckIns`; `purpose` `checkin` veya `extra_proof` ise |
+| `penaltyId` | string? | → `penalties`; `purpose == penalty_proof` ise `checkInId` yerine |
 | `challengeId` | string | Rules üyelik kontrolü için |
 | `ownerId` | string | |
 | `type` | string | `image` (MVP) |
@@ -170,6 +176,8 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `purpose` | string | `checkin` \| `extra_proof` \| `penalty_proof` |
 
 ### 3.8 CheckInReviews — `checkInReviews/{reviewId}` *(append-only)*
+
+Bir check-in'in ilk kararı check-in ile aynı ID'yi alır (otomatik onay dahil). Böylece karar verilir verilmez check-in kilitlenir ve ikinci bir ilk karar yazılamaz. Ek kanıt ve itiraz sonrası kararlar otomatik ID kullanır.
 
 | Alan | Tip | Açıklama |
 |---|---|---|
@@ -214,6 +222,8 @@ ID: global için `global_{userId}`, düello için `challenge_{userId}_{challenge
 | `lastDayKey` | string | Son onaylı gün |
 | `history` | array<map> | Son 30 gün `{ dayKey, result }` (takvim görünümü) |
 
+> **Okuma:** `scope: global` kayıtları tüm aktif kullanıcılara açıktır. `scope: challenge` kayıtlarını yalnızca sahibi, düello üyeleri ve admin okur; profil sorguları `scope == global` filtresi içerir.
+
 > `ChallengeParticipants.currentStreak/longestStreak` bu kaydın düello kapsamlı aynasıdır (liderlik sorgusu için).
 
 ### 3.11 Badges — `badges/{slug}`
@@ -250,7 +260,7 @@ ID: global için `global_{userId}`, düello için `challenge_{userId}_{challenge
 | `hiddenBy` | string? | |
 | `authorSnapshot` | map | |
 
-İndeks: `checkInId ASC, createdAt ASC`.
+İndeks: `challengeId ASC, checkInId ASC, createdAt ASC` (`challengeId` filtresini Rules ister, docs/06 §3.1).
 
 ### 3.14 Friendships — `friendships/{uidA}_{uidB}`
 
@@ -262,7 +272,7 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 | `requesterId` | string | |
 | `addresseeId` | string | |
 | `status` | string | `pending` \| `accepted` \| `declined` \| `blocked` |
-| `blockedBy` | string? | |
+| `blockedBy` | string? | Engeli yalnızca bu kullanıcı, dokümanı silerek kaldırır |
 | `respondedAt` | timestamp? | |
 
 ### 3.15 Notifications — `notifications/{notificationId}`
