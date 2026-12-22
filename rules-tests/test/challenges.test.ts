@@ -1,7 +1,7 @@
 /** challenges (docs/02 §3, docs/06 §2.2 "Düello"). */
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
-import { as, challengeInput, Data, daysFromNow, omit, patch, stamps, touch, useWorld } from "./helpers/world";
+import { as, challengeInput, Data, daysFromNow, hoursFromNow, omit, patch, seed, stamps, touch, useWorld } from "./helpers/world";
 
 useWorld();
 
@@ -55,6 +55,23 @@ describe("create", () => {
     );
   });
 
+  it.each([
+    ["title of 3", { title: "abc" }],
+    ["title of 60", { title: "x".repeat(60) }],
+    ["description of 500", { description: "x".repeat(500) }],
+    ["rules of 1000", { rules: "x".repeat(1000) }],
+    ["2 participants", { maxParticipants: 2 }],
+    ["20 participants", { maxParticipants: 20 }],
+    ["90 days", { startDate: hoursFromNow(24), endDate: hoursFromNow(24 + 90 * 24) }],
+    ["once a week", { frequency: { type: "weekly", timesPerWeek: 1 } }],
+    ["7 times a week", { frequency: { type: "weekly", timesPerWeek: 7 } }],
+    ["the whole day", { checkInWindow: { startMinute: 0, endMinute: 1439 } }],
+    ["exactly 3 photos", { proofRequirements: { minPhotos: 3, maxPhotos: 3, noteRequired: true, cameraOnly: true } }],
+    ["a social penalty", { penaltyRule: { type: "social", points: 0, socialText: "Buy coffee", escalation: false } }],
+  ] as [string, Data][])("accepts %s", async (_label, change) => {
+    await assertSucceeds(create("olivia", input(change)));
+  });
+
   it("guests, banned users and non-owners cannot create", async () => {
     await assertFails(create(null, input()));
     await assertFails(create("bora", input({ ownerId: "bora" })));
@@ -91,6 +108,15 @@ describe("create", () => {
     ["zero photos", { proofRequirements: { minPhotos: 0, maxPhotos: 3, noteRequired: false, cameraOnly: false } }],
     ["four photos", { proofRequirements: { minPhotos: 1, maxPhotos: 4, noteRequired: false, cameraOnly: false } }],
     ["social penalty without text", { penaltyRule: { type: "social", points: 0, escalation: false } }],
+    ["both penalty without text", { penaltyRule: { type: "both", points: 5, escalation: false } }],
+    ["penalty above 100", { penaltyRule: { type: "points", points: 101, escalation: false } }],
+    ["zero-length challenge", { startDate: daysFromNow(5), endDate: daysFromNow(5) }],
+    ["0 times per week", { frequency: { type: "weekly", timesPerWeek: 0 } }],
+    ["negative window start", { checkInWindow: { startMinute: -1, endMinute: 300 } }],
+    ["empty window", { checkInWindow: { startMinute: 300, endMinute: 300 } }],
+    ["max below min photos", { proofRequirements: { minPhotos: 3, maxPhotos: 2, noteRequired: false, cameraOnly: false } }],
+    ["non-boolean allowModeratorAsPlayer", { allowModeratorAsPlayer: "yes" }],
+    ["empty timezone", { timezone: "" }],
     ["negative penalty", { penaltyRule: { type: "points", points: -5, escalation: false } }],
     ["unknown field", { extra: true }],
   ] as [string, Data][])("rejects %s", async (_label, change) => {
@@ -105,6 +131,7 @@ describe("create", () => {
   it("rejects missing fields, client clocks and IDs with separators", async () => {
     await assertFails(create("olivia", omit(input(), "scoring")));
     await assertFails(create("olivia", { ...input(), createdAt: new Date(0) }));
+    await assertFails(create("olivia", { ...input(), updatedAt: new Date(0) }));
     await assertFails(create("olivia", input(), "a_b"));
   });
 });
@@ -133,6 +160,8 @@ describe("owner update", () => {
 
   it.each([
     ["c2", "active"],
+    ["c2", "completed"],
+    ["c2", "frozen"],
     ["c3", "active"],
     ["c3", "completed"],
     ["c3", "frozen"],
@@ -146,6 +175,23 @@ describe("owner update", () => {
     await assertSucceeds(update("olivia", "c3", { status: "cancelled" }));
   });
 
+  it("cannot switch to a retired category", async () => {
+    await seed("challengeCategories/old", { name: { tr: "E", en: "O" }, icon: "x", isActive: false });
+    const change = { categoryId: "old", categorySnapshot: { name: { tr: "E", en: "O" }, icon: "x" } };
+    await assertFails(update("olivia", "c3", change));
+    await patch("challengeCategories/old", { isActive: true });
+    await assertSucceeds(update("olivia", "c3", change));
+  });
+
+  it("FR-SOC-03: somebody with a block between them cannot be made moderator", async () => {
+    await seed("friendships/bob_olivia", { userIds: ["bob", "olivia"], status: "blocked", blockedBy: "bob" });
+    await assertFails(update("olivia", "c3", { moderatorId: "bob" }));
+    await assertFails(create("olivia", { ...challengeInput({ moderatorId: "bob" }), ...stamps() }));
+    await patch("friendships/bob_olivia", { status: "accepted" });
+    await assertSucceeds(update("olivia", "c3", { moderatorId: "bob" }));
+    await assertSucceeds(create("olivia", { ...challengeInput({ moderatorId: "bob" }), ...stamps() }));
+  });
+
   it("K13: a new moderator resets the acceptance; the owner cannot accept", async () => {
     await assertFails(update("olivia", "c3", { moderatorAccepted: true }));
     await patch("challenges/c3", { moderatorAccepted: true });
@@ -156,6 +202,7 @@ describe("owner update", () => {
 
   it.each([
     ["ownerId", { ownerId: "zed" }],
+    ["visibility", { visibility: "public" }],
     ["inviteCode", { inviteCode: "000000" }],
     ["participantCount", { participantCount: 1 }],
     ["winnerIds", { winnerIds: ["olivia"] }],
@@ -188,6 +235,8 @@ describe("admin update", () => {
   });
 
   it.each([
+    ["draft", "frozen"],
+    ["pending", "frozen"],
     ["pending", "active"],
     ["active", "completed"],
     ["completed", "active"],
@@ -196,6 +245,10 @@ describe("admin update", () => {
   ])("cannot move %s to %s", async (from, to) => {
     await patch("challenges/c1", { status: from });
     await assertFails(update("root", "c1", { status: to }));
+  });
+
+  it("K15: needs updatedAt", async () => {
+    await assertFails(updateDoc(doc(as("root"), "challenges/c1"), { status: "frozen" }));
   });
 
   it("changes nothing but the status; banned admins and members change nothing", async () => {

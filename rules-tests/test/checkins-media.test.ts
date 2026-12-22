@@ -12,6 +12,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import {
   as,
@@ -145,9 +146,14 @@ describe("dailyCheckIns create", () => {
     ["four photos", { mediaIds: ["m1", "m2", "m3", "m4"] }],
     ["the same photo twice", { mediaIds: ["m1", "m1"] }],
     ["an unknown photo", { mediaIds: ["ghost"] }],
-    ["one bad photo among good ones", { mediaIds: ["m1", "m2", "ghost"] }],
+    ["an unknown photo at position 1", { mediaIds: ["ghost", "m1", "m2"] }],
+    ["an unknown photo at position 2", { mediaIds: ["m1", "ghost", "m2"] }],
+    ["an unknown photo at position 3", { mediaIds: ["m1", "m2", "ghost"] }],
+    ["another player's userId under one's own ID", { userId: "bob" }],
+    ["client createdAt", { createdAt: new Date(0) }],
     ["a long note", { note: "x".repeat(501) }],
     ["K14: a forged snapshot", { userSnapshot: snapshotOf("bob") }],
+    ["K14: a forged photo only", { userSnapshot: { ...snapshotOf("alice"), photoUrl: "https://evil" } }],
   ] as [string, Data][])("rejects %s", async (_label, change) => {
     await assertFails(create("alice", input(change)));
   });
@@ -162,6 +168,18 @@ describe("dailyCheckIns create", () => {
     await assertFails(create("alice", input()));
   });
 
+  it("K14: a snapshot with the real profile photo is fine", async () => {
+    await patch("users/alice", { photoUrl: "https://me" });
+    await assertFails(create("alice", input()));
+    await assertSucceeds(create("alice", input({ userSnapshot: { ...snapshotOf("alice"), photoUrl: "https://me" } })));
+  });
+
+  it("one photo does not count twice as a string and a number", async () => {
+    await seedMedia("1");
+    await assertFails(create("alice", input({ mediaIds: ["1", 1] })));
+    await assertSucceeds(create("alice", input({ mediaIds: ["1"] })));
+  });
+
   it("honours the challenge's proof requirements", async () => {
     await patch("challenges/c1", {
       proofRequirements: { minPhotos: 2, maxPhotos: 2, noteRequired: true, cameraOnly: false },
@@ -174,8 +192,8 @@ describe("dailyCheckIns create", () => {
   });
 
   it.each([
-    ["three days ago", dayKey(-3)],
-    ["in three days", dayKey(3)],
+    ["two days ago", dayKey(-2)],
+    ["in two days", dayKey(2)],
     ["month 13", "20261301"],
     ["February 30", "20260230"],
     ["garbage", "today"],
@@ -290,9 +308,17 @@ describe("dailyCheckIns extra proof (K5, FR-CI-07)", () => {
     ["a reordered list", ["b", "a", "c", "x1"]],
     ["nothing new", base],
     ["a duplicate", [...base, "a"]],
+    ["a duplicate new photo", [...base, "x1", "x1"]],
     ["an unknown photo", [...base, "ghost"]],
     ["an unknown photo in the middle", [...base, "x1", "ghost", "x2"]],
   ])("rejects %s", async (_label, ids) => {
+    await assertFails(add("alice", ids));
+  });
+
+  it.each([1, 2, 3, 4, 5])("checks the photo at index %i", async (index) => {
+    await patch(PATH, { mediaIds: ["a"] });
+    const ids = ["a", "x1", "x2", "x3", "x4", "x5"];
+    ids[index] = "ghost";
     await assertFails(add("alice", ids));
   });
 
@@ -344,7 +370,7 @@ describe("dailyCheckIns appeal (K4, FR-RV-05)", () => {
   });
 
   it.each([
-    ["a short reason", { appealReason: "unfair" }],
+    ["a 9-character reason", { appealReason: "x".repeat(9) }],
     ["a blank reason", { appealReason: " ".repeat(20) }],
     ["a long reason", { appealReason: "x".repeat(501) }],
     ["appealUsed left open", { appealUsed: false }],
@@ -399,6 +425,12 @@ describe("proofMedia", () => {
     ["too many bytes", { sizeBytes: 5 * 1024 * 1024 + 1 }],
     ["zero bytes", { sizeBytes: 0 }],
     ["zero width", { width: 0 }],
+    ["zero height", { height: 0 }],
+    ["client createdAt", { createdAt: new Date(0) }],
+    [
+      "another player's check-in with a matching path",
+      { checkInId: checkInId("bob"), storagePath: `proofs/c1/alice/${checkInId("bob")}/n1.jpg` },
+    ],
     ["video", { type: "video" }],
     ["an unknown source", { source: "web" }],
     ["an unknown purpose", { purpose: "avatar" }],
@@ -427,6 +459,8 @@ describe("proofMedia", () => {
     await seed(PATH, checkInDoc("alice", { status: "approved", lastReviewId: "r1" }));
     await assertFails(create("alice", input()));
     await assertFails(create("alice", input({ purpose: "extra_proof" })));
+    await patch(PATH, { status: "pending_review", lastReviewId: null });
+    await assertFails(create("alice", input({ purpose: "extra_proof" })));
     await patch(PATH, { status: "needs_more_proof" });
     await assertFails(create("alice", input()));
     await assertSucceeds(create("alice", input({ purpose: "extra_proof" })));
@@ -437,6 +471,57 @@ describe("proofMedia", () => {
     for (const uid of ["alice", "mert", "root"]) {
       await assertFails(updateDoc(doc(as(uid), "proofMedia/m1"), { source: "gallery", ...touch() }));
     }
+  });
+
+  describe("K5, K10: evidence in use", () => {
+    const batch = () => {
+      const db = as("alice");
+      return { db, b: writeBatch(db) };
+    };
+    const checkIn = (): Data => ({
+      challengeId: "c1",
+      userId: "alice",
+      dayKey: dayKey(),
+      mediaIds: ["m1"],
+      status: "submitted",
+      submittedAt: serverTimestamp(),
+      userSnapshot: snapshotOf("alice"),
+      ...stamps(),
+    });
+    beforeEach(async () => {
+      await seedMedia("m1");
+      await seedMedia("m2");
+    });
+
+    it("cannot be deleted until the check-in drops it", async () => {
+      await seed(PATH, checkInDoc("alice", { mediaIds: ["m1"] }));
+      await assertFails(deleteDoc(doc(as("alice"), "proofMedia/m1")));
+      await assertSucceeds(updateDoc(doc(as("alice"), PATH), { mediaIds: ["m2"], ...touch() }));
+      await assertSucceeds(deleteDoc(doc(as("alice"), "proofMedia/m1")));
+    });
+
+    it("cannot be submitted and deleted in one batch", async () => {
+      const { db, b } = batch();
+      await assertFails(b.set(doc(db, PATH), checkIn()).delete(doc(db, "proofMedia/m1")).commit());
+      await assertSucceeds(setDoc(doc(db, PATH), checkIn()));
+    });
+
+    it("dropping it, or the whole check-in, together with the photo works in one batch", async () => {
+      await seed(PATH, checkInDoc("alice", { mediaIds: ["m1"] }));
+      const first = batch();
+      await assertSucceeds(
+        first.b
+          .update(doc(first.db, PATH), { mediaIds: ["m2"], ...touch() })
+          .delete(doc(first.db, "proofMedia/m1"))
+          .commit(),
+      );
+      for (const id of ["m1", "m3"]) await seedMedia(id);
+      await patch(PATH, { mediaIds: ["m1", "m2", "m3"] });
+      const second = batch();
+      second.b.delete(doc(second.db, PATH));
+      for (const id of ["m1", "m2", "m3"]) second.b.delete(doc(second.db, `proofMedia/${id}`));
+      await assertSucceeds(second.b.commit());
+    });
   });
 
   it("K10: the owner deletes it while the check-in is missing or undecided", async () => {

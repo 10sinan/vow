@@ -39,11 +39,14 @@ describe("avatars", () => {
     await assertFails(upload("bob", PATH));
     await assertFails(deleteObject(at("bob", PATH)));
     await assertFails(upload("bora", "avatars/bora/avatar.jpg"));
+    await place("avatars/bora/avatar.jpg");
+    await assertFails(deleteObject(at("bora", "avatars/bora/avatar.jpg")));
   });
 
   it("limits size, type and name", async () => {
     await assertFails(upload("alice", PATH, 2 * MB));
     await assertFails(upload("alice", PATH, 10, "application/pdf"));
+    await assertFails(upload("alice", PATH, 10, "image/jpeg, text/html"));
     await assertFails(upload("alice", "avatars/alice/other.jpg"));
   });
 });
@@ -100,6 +103,15 @@ describe("proofs", () => {
     await assertFails(deleteObject(at("alice", PATH)));
   });
 
+  it("K10: a photo in use cannot be deleted, so its path is never reused", async () => {
+    await place(PATH);
+    await seed(`dailyCheckIns/${ID}`, checkInDoc("alice", { mediaIds: ["m1"] }));
+    await assertFails(deleteObject(at("alice", PATH)));
+    await assertFails(upload("alice", PATH, 20));
+    await patch(`dailyCheckIns/${ID}`, { mediaIds: ["m2"] });
+    await assertSucceeds(deleteObject(at("alice", PATH)));
+  });
+
   it("an abandoned upload without a check-in can be deleted", async () => {
     await place(PATH);
     await assertSucceeds(deleteObject(at("alice", PATH)));
@@ -138,8 +150,14 @@ describe("penalties", () => {
     await assertFails(upload("alice", "penalties/c1/alice/ghost/m1.jpg"));
     await assertFails(upload("alice", PATH, 10, "video/mp4"));
     await assertFails(upload("alice", PATH, 5 * MB));
-    await patch("users/alice", { status: "banned" });
+    await assertFails(upload("alice", "penalties/c1/alice/p1/m1.exe"));
+    await patch("penalties/p1", { type: "points" });
     await assertFails(upload("alice", PATH));
+    await patch("penalties/p1", { type: "both" });
+    await place(PATH);
+    await patch("users/alice", { status: "banned" });
+    await assertFails(deleteObject(at("alice", PATH)));
+    await assertFails(upload("alice", "penalties/c1/alice/p1/m2.jpg"));
   });
 
   it("members and admins read it", async () => {
@@ -162,6 +180,7 @@ describe("badges", () => {
       await assertFails(deleteObject(at(uid, PATH)));
     }
     await assertFails(upload("root", PATH, 10, "text/html"));
+    await assertFails(upload("root", PATH, 2 * MB, "image/png"));
     await assertSucceeds(deleteObject(at("root", PATH)));
   });
 });

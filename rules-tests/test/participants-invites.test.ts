@@ -1,6 +1,6 @@
 /** challengeParticipants, challengeInvites (docs/06 §3.3). */
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { as, Data, participantDoc, patch, seed, stamps, touch, useWorld } from "./helpers/world";
 
 useWorld();
@@ -61,10 +61,24 @@ describe("challengeParticipants", () => {
     await assertFails(update("alice", "c1_alice", { status: "left" }));
   });
 
+  it.each(["invited", "removed", "left"])("%s is not a state to leave from", async (status) => {
+    await patch("challengeParticipants/c1_alice", { status });
+    await assertFails(update("alice", "c1_alice", { status: "left" }));
+  });
+
+  it("nobody leaves a frozen challenge, or without updatedAt (K15)", async () => {
+    await assertFails(updateDoc(doc(as("alice"), "challengeParticipants/c1_alice"), { status: "left" }));
+    await patch("challenges/c1", { status: "frozen" });
+    await assertFails(update("alice", "c1_alice", { status: "left" }));
+  });
+
   it("moderators cannot leave, even as player-moderators (K6)", async () => {
     await assertFails(update("mert", "c1_mert", { status: "left" }));
     await patch("challengeParticipants/c1_mert", { role: "player" });
     await assertFails(update("mert", "c1_mert", { status: "left" }));
+    // A moderator record counts even if the challenge names someone else.
+    await patch("challengeParticipants/c1_bob", { role: "moderator" });
+    await assertFails(update("bob", "c1_bob", { status: "left" }));
   });
 
   it.each([
@@ -130,6 +144,44 @@ describe("challengeInvites", () => {
     ["an unknown field", { extra: 1 }],
   ] as [string, Data][])("the owner cannot create: %s", async (_label, change) => {
     await assertFails(create("olivia", invite(change)));
+  });
+
+  it("needs server timestamps (K15)", async () => {
+    const ref = doc(as("olivia"), "challengeInvites/i1");
+    await assertFails(setDoc(ref, { ...invite(), ...stamps(), createdAt: new Date(0) }));
+    await seed("challengeInvites/i1", invite());
+    await assertFails(updateDoc(doc(as("zed"), "challengeInvites/i1"), { status: "accepted" }));
+  });
+
+  it("FR-SOC-03: a block between them stops invites, whoever blocked", async () => {
+    const block = { userIds: ["olivia", "zed"], status: "blocked" };
+    for (const blockedBy of ["olivia", "zed"]) {
+      await seed("friendships/olivia_zed", { ...block, blockedBy });
+      await assertFails(create("olivia", invite()));
+    }
+    await patch("friendships/olivia_zed", { status: "accepted" });
+    await assertSucceeds(create("olivia", invite()));
+  });
+
+  it("a replaced moderator can decline the old invite but not accept it", async () => {
+    await seed("challengeInvites/i1", invite({ role: "moderator", inviteeId: "mert" }));
+    await patch("challenges/c3", { moderatorId: "bob" });
+    await assertFails(respond("mert", { status: "accepted" }));
+    await assertSucceeds(respond("mert", { status: "declined" }));
+    await seed("challengeInvites/i1", invite({ role: "moderator", inviteeId: "bob" }));
+    await assertSucceeds(respond("bob", { status: "accepted" }));
+  });
+
+  it("switching the moderator and inviting in one batch counts the new one", async () => {
+    const batch = (inviteeId: string) => {
+      const db = as("olivia");
+      return writeBatch(db)
+        .update(doc(db, "challenges/c3"), { moderatorId: "bob", ...touch() })
+        .set(doc(db, "challengeInvites/i1"), { ...invite({ role: "moderator", inviteeId }), ...stamps() })
+        .commit();
+    };
+    await assertFails(batch("mert"));
+    await assertSucceeds(batch("bob"));
   });
 
   it("non-owners cannot invite", async () => {

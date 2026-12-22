@@ -11,6 +11,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { as, Data, mediaDoc, omit, patch, penaltyDoc, seed, stamps, touch, useWorld } from "./helpers/world";
 
@@ -81,11 +82,34 @@ describe("penalties", () => {
       ["no photos", { proofMediaIds: [] }],
       ["four photos", { proofMediaIds: ["a", "b", "c", "d"] }],
       ["duplicates", { proofMediaIds: ["a", "a"] }],
-      ["an unknown photo", { proofMediaIds: ["a", "ghost"] }],
+      ["an unknown photo at position 1", { proofMediaIds: ["ghost", "a", "b"] }],
+      ["an unknown photo at position 2", { proofMediaIds: ["a", "ghost", "b"] }],
+      ["an unknown photo at position 3", { proofMediaIds: ["a", "b", "ghost"] }],
+      ["K15: a client clock", { updatedAt: new Date(0) }],
       ["self-completion", { status: "completed" }],
       ["fewer points", { points: 0 }],
     ] as [string, Data][])("rejects %s", async (_label, change) => {
-      await assertFails(update("alice", { ...submit, ...change }));
+      await assertFails(updateDoc(doc(as("alice"), "penalties/p1"), { ...submit, ...touch(), ...change }));
+    });
+
+    it("one photo does not count twice as a string and a number", async () => {
+      await seed("proofMedia/7", proof("7"));
+      await assertFails(update("alice", { ...submit, proofMediaIds: ["7", 7] }));
+    });
+
+    it("not after leaving the challenge", async () => {
+      await patch("challengeParticipants/c1_alice", { status: "left" });
+      await assertFails(update("alice", submit));
+    });
+
+    it("cannot be submitted and deleted in one batch", async () => {
+      const db = as("alice");
+      await assertFails(
+        writeBatch(db)
+          .update(doc(db, "penalties/p1"), { ...submit, proofMediaIds: ["a"], ...touch() })
+          .delete(doc(db, "proofMedia/a"))
+          .commit(),
+      );
     });
 
     it("rejects photos of another penalty or player", async () => {
@@ -124,7 +148,8 @@ describe("penalties", () => {
 
     it.each([
       ["a missing waive reason", resolve("mert", "waived")],
-      ["a short waive reason", resolve("mert", "waived", { waiveReason: "ok" })],
+      ["a short waive reason", resolve("mert", "waived", { waiveReason: "x".repeat(9) })],
+      ["a long waive reason", resolve("mert", "waived", { waiveReason: "x".repeat(501) })],
       ["a reason on completion", resolve("mert", "completed", { waiveReason })],
       ["a forged resolver", resolve("olivia", "completed")],
       ["a client clock", { ...resolve("mert", "completed"), resolvedAt: new Date(0) }],
@@ -156,6 +181,9 @@ describe("penalty proof photos", () => {
     await assertFails(create("bob", proof("n1", { ownerId: "bob", storagePath: "penalties/c1/bob/p1/n1.jpg" })));
     await assertFails(create("alice", proof("n1", { storagePath: "penalties/c1/alice/p2/n1.jpg" })));
     await assertFails(create("alice", proof("n1", { checkInId: "x" })));
+    // alice plays in both challenges; the penalty belongs to c1.
+    await patch("challengeParticipants/cx_alice", { role: "player" });
+    await assertFails(create("alice", proof("n1", { challengeId: "cx", storagePath: "penalties/cx/alice/p1/n1.jpg" })));
     await patch("penalties/p1", { status: "completed" });
     await assertFails(create("alice", proof("n1")));
     await patch("penalties/p1", { status: "pending", type: "points" });

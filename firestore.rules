@@ -78,6 +78,16 @@ service cloud.firestore {
       };
     }
 
+    // Someone who blocked the caller (or was blocked by them) cannot be reached
+    // through invites or moderator assignments either (FR-SOC-03).
+    function friendshipPath(other) {
+      return /databases/$(database)/documents/friendships/$(
+        uid() < other ? uid() + '_' + other : other + '_' + uid());
+    }
+    function notBlockedWith(other) {
+      return !exists(friendshipPath(other)) || get(friendshipPath(other)).data.status != 'blocked';
+    }
+
     // Editable/deletable by the player: no decision has been made yet (K3).
     function isUnreviewed(checkIn) {
       return checkIn.status in ['submitted', 'pending_review']
@@ -214,7 +224,7 @@ service cloud.firestore {
         && incoming().visibility == 'private'
         && incoming().scoring == {'approvedPoints': 10, 'streakBonusCap': 10, 'perfectBonus': 50}
         && incoming().moderatorAccepted == false
-        && incoming().moderatorId is string && userExists(incoming().moderatorId)
+        && canModerate(incoming().moderatorId)
         && validCategoryRef()
         && validSettings();
 
@@ -260,9 +270,9 @@ service cloud.firestore {
         return incoming().moderatorId == resource.data.moderatorId
           ? incoming().moderatorAccepted == resource.data.moderatorAccepted
           : (incoming().moderatorAccepted == false
-             && incoming().moderatorId is string
-             && userExists(incoming().moderatorId));
+             && canModerate(incoming().moderatorId));
       }
+      function canModerate(id) { return id is string && userExists(id) && notBlockedWith(id); }
 
       function validCategoryRef() {
         let category = get(/databases/$(database)/documents/challengeCategories/$(incoming().categoryId)).data;
@@ -367,20 +377,28 @@ service cloud.firestore {
         && incoming().inviteeId is string
         && incoming().inviteeId != uid()
         && userExists(incoming().inviteeId)
+        && notBlockedWith(incoming().inviteeId)
         && incoming().status == 'pending'
         && (incoming().role == 'player'
             || (incoming().role == 'moderator'
-                && incoming().inviteeId == challenge(incoming().challengeId).data.moderatorId));
+                && incoming().inviteeId == moderatorAfter(incoming().challengeId)));
 
       allow update: if isActiveUser() && stampedUpdate()
         && resource.data.inviteeId == uid()
         && onlyChanges(['status', 'updatedAt'])
         && resource.data.status == 'pending'
-        && incoming().status in ['accepted', 'declined']
+        // A moderator who was replaced in the meantime can only decline.
+        && (incoming().status == 'declined'
+            || (incoming().status == 'accepted'
+                && (resource.data.role != 'moderator' || isModerator(resource.data.challengeId))))
         && beforeStart(resource.data.challengeId);
 
       allow delete: if isActiveUser() && isChallengeOwner(resource.data.challengeId);
 
+      // getAfter: the moderator may be changed in the same batch.
+      function moderatorAfter(cid) {
+        return getAfter(/databases/$(database)/documents/challenges/$(cid)).data.moderatorId;
+      }
       function beforeStart(cid) { return challenge(cid).data.status in ['draft', 'pending']; }
     }
 
@@ -443,7 +461,7 @@ service cloud.firestore {
       // True when there is no item at this index, or it is the caller's own
       // photo, uploaded for this very check-in.
       function mediaAt(ids, index, purpose) {
-        return ids.size() <= index || isOwnMedia(ids[index], purpose);
+        return ids.size() <= index || (ids[index] is string && isOwnMedia(ids[index], purpose));
       }
       function isOwnMedia(id, purpose) {
         let media = get(/databases/$(database)/documents/proofMedia/$(id)).data;
@@ -517,8 +535,9 @@ service cloud.firestore {
       allow delete: if isActiveUser()
         && resource.data.ownerId == uid()
         && (resource.data.purpose == 'penalty_proof'
-            ? penalty(resource.data.penaltyId).data.status == 'pending'
-            : missingOrUnreviewed(resource.data.checkInId));
+            ? penaltyAfter(resource.data.penaltyId).data.status == 'pending'
+            : (missingOrUnreviewed(resource.data.checkInId)
+               && notReferencedAfter(resource.data.checkInId)));
 
       // The photo is registered before its check-in exists (docs/04 §5), so a
       // missing check-in is fine. A decided one takes no more photos (K10).
@@ -547,6 +566,16 @@ service cloud.firestore {
       function mediaFields(target) {
         return ['challengeId', 'ownerId', 'type', 'storagePath', 'width', 'height', 'sizeBytes',
                 'source', 'purpose', 'createdAt', 'updatedAt', target];
+      }
+
+      // The *After lookups see the whole batch, so evidence cannot be submitted
+      // and deleted at once. A photo in use must first be dropped from the
+      // check-in, which keeps minPhotos and K5 meaningful.
+      function penaltyAfter(id) {
+        return getAfter(/databases/$(database)/documents/penalties/$(id));
+      }
+      function notReferencedAfter(id) {
+        return !existsAfter(checkInPath(id)) || !(mediaId in getAfter(checkInPath(id)).data.mediaIds);
       }
 
       function missingOrUnreviewed(id) {
@@ -585,7 +614,9 @@ service cloud.firestore {
 
       function validDecision() {
         let decision = incoming().decision;
-        return ((incoming().previousStatus == 'pending_review'
+        // Unknown decisions map to '', which must never match.
+        return incoming().newStatus != ''
+          && ((incoming().previousStatus == 'pending_review'
                   && {'approve': 'approved', 'reject': 'rejected',
                       'request_more_proof': 'needs_more_proof'}.get(decision, '') == incoming().newStatus)
                 || (incoming().previousStatus == 'appealed'
@@ -616,7 +647,7 @@ service cloud.firestore {
           && proofAt(ids, 0) && proofAt(ids, 1) && proofAt(ids, 2);
       }
       function proofAt(ids, index) {
-        return ids.size() <= index || isOwnProof(ids[index]);
+        return ids.size() <= index || (ids[index] is string && isOwnProof(ids[index]));
       }
       function isOwnProof(id) {
         let media = get(/databases/$(database)/documents/proofMedia/$(id)).data;

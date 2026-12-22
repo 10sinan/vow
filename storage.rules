@@ -4,8 +4,9 @@ rules_version = '2';
 //
 // One evaluation may access at most two Firestore documents, so every rule
 // below spends one on the caller's status and one on the thing that matters
-// most. What does not fit (e.g. the challenge being active) is enforced by the
-// proofMedia rules: a file without that document is never shown.
+// most. What does not fit is left to the proofMedia rules (a file without that
+// document is never shown) and to Functions, which must verify that each
+// registered file exists when the check-in is written (Prompt 06).
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
@@ -22,7 +23,7 @@ service firebase.storage {
     function isPlayer(cid) { return isMember(cid) && participant(cid).role == 'player'; }
 
     function isImage(maxMegabytes) {
-      return request.resource.contentType.matches('image/.*')
+      return request.resource.contentType.matches('image/[A-Za-z0-9.+-]+')
         && request.resource.size < maxMegabytes * 1024 * 1024;
     }
     function isPhotoName(file) { return file.matches('^[A-Za-z0-9_-]+[.]jpg$'); }
@@ -45,15 +46,19 @@ service firebase.storage {
         && isActiveUser() && isPlayer(challengeId);
       allow update: if false;
       allow delete: if signedIn() && uid() == userId
-        && isActiveUser() && missingOrUnreviewed(checkInId);
+        && isActiveUser() && isUnusedEvidence();
 
       function checkInPath(id) { return /databases/(default)/documents/dailyCheckIns/$(id); }
-      function missingOrUnreviewed(id) {
-        return !firestore.exists(checkInPath(id)) || isUnreviewed(firestore.get(checkInPath(id)).data);
+      // No check-in, or an undecided one that no longer lists the photo.
+      // Deleting a photo in use would free its path for another image.
+      function isUnusedEvidence() {
+        return !firestore.exists(checkInPath(checkInId))
+          || isUnusedIn(firestore.get(checkInPath(checkInId)).data);
       }
-      function isUnreviewed(checkIn) {
+      function isUnusedIn(checkIn) {
         return checkIn.status in ['submitted', 'pending_review']
-          && checkIn.get('lastReviewId', null) == null;
+          && checkIn.get('lastReviewId', null) == null
+          && !(file.split('[.]')[0] in checkIn.mediaIds);
       }
     }
 

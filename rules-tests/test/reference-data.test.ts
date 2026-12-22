@@ -1,9 +1,14 @@
 /** roles, challengeCategories, badges (docs/06 §3.3). */
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
-import { as, category, Data, omit, seed, stamps, touch, useWorld } from "./helpers/world";
+import { as, category, Data, hoursFromNow, omit, seed as seedRaw, stamps, touch, useWorld } from "./helpers/world";
 
 useWorld();
+
+// Complete documents: without timestamps every update would be denied for the
+// wrong reason.
+const seed = (path: string, data: Data) =>
+  seedRaw(path, { ...data, createdAt: hoursFromNow(-1), updatedAt: hoursFromNow(-1) });
 
 const text = { tr: "Ad", en: "Name" };
 const cases: [string, string, Data, [string, Data][]][] = [
@@ -66,6 +71,11 @@ describe.each(cases)("%s", (name, id, data, invalid) => {
     await assertFails(getDocs(collection(as("bora"), name)));
   });
 
+  it("admins update a seeded document (control for the denials below)", async () => {
+    await seed(path, data);
+    await assertSucceeds(updateDoc(doc(as("root"), path), { name: { tr: "Yeni", en: "New" }, ...touch() }));
+  });
+
   it("admins create, update and delete", async () => {
     await assertSucceeds(setDoc(doc(as("root"), path), { ...data, ...stamps() }));
     await assertSucceeds(updateDoc(doc(as("root"), path), { name: { tr: "Yeni", en: "New" }, ...touch() }));
@@ -90,6 +100,7 @@ describe.each(cases)("%s", (name, id, data, invalid) => {
     await assertFails(setDoc(doc(as("root"), path), { ...data, ...stamps(), createdAt: new Date(0) }));
     await seed(path, data);
     await assertFails(updateDoc(doc(as("root"), path), { name: { tr: "Yeni", en: "New" } }));
+    await assertFails(updateDoc(doc(as("root"), path), { createdAt: new Date(0), ...touch() }));
   });
 });
 

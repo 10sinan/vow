@@ -68,6 +68,7 @@ describe("comments", () => {
     ["301 characters", { text: "x".repeat(301) }],
     ["a forged author", { authorId: "bob", authorSnapshot: snapshotOf("bob") }],
     ["K14: a forged snapshot", { authorSnapshot: snapshotOf("bob") }],
+    ["K14: a forged photo only", { authorSnapshot: { ...snapshotOf("alice"), photoUrl: "https://evil" } }],
     ["hidden from the start", { status: "hidden" }],
     ["an unknown check-in", { checkInId: "ghost" }],
     ["an unknown field", { extra: 1 }],
@@ -103,6 +104,16 @@ describe("comments", () => {
     for (const uid of ["alice", "olivia", "zed", "bora"]) {
       await assertFails(update(uid, { status: "hidden", hiddenBy: uid }));
     }
+  });
+
+  it("K15: needs server timestamps", async () => {
+    await assertFails(setDoc(doc(as("alice"), "comments/n1"), { ...comment("alice"), ...stamps(), createdAt: new Date(0) }));
+    await assertFails(updateDoc(doc(as("bob"), "comments/k1"), { status: "deleted" }));
+  });
+
+  it("the author cannot touch a comment the moderator has hidden", async () => {
+    await patch("comments/k1", { status: "hidden", hiddenBy: "mert" });
+    await assertFails(update("bob", { status: "deleted" }));
   });
 
   it("nobody deletes the document", async () => {
@@ -180,6 +191,13 @@ describe("friendships", () => {
     await assertFails(update("bob", { status }));
     await assertFails(update("bob", { ...answer(status), requesterId: "bob" }));
     await assertSucceeds(update("bob", answer(status)));
+  });
+
+  it("K15: needs server timestamps", async () => {
+    await assertFails(setDoc(doc(as("alice"), PATH), { ...friendship(), ...stamps(), createdAt: new Date(0) }));
+    await seed(PATH, friendship());
+    await assertFails(update("bob", { status: "accepted", respondedAt: new Date(0) }));
+    await assertFails(updateDoc(doc(as("bob"), PATH), answer("accepted")));
   });
 
   it("a declined request stays declined", async () => {

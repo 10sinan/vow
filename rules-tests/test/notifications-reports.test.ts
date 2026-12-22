@@ -38,6 +38,7 @@ describe("notifications", () => {
     await assertFails(update("alice", { isRead: true, title: "x" }));
     await assertFails(update("alice", { sentPush: true }));
     await assertFails(update("bob", { isRead: true }));
+    await assertFails(updateDoc(doc(as("alice"), PATH), { isRead: true })); // K15
   });
 
   it("nobody creates them; the recipient deletes them", async () => {
@@ -64,8 +65,14 @@ describe("reports", () => {
   const update = (uid: string | null, data: Data) => updateDoc(doc(as(uid), PATH), { ...data, ...touch() });
   const resolution = { status: "resolved", resolvedBy: "root", action: "Comment hidden" };
 
-  it("active users report", async () => {
-    await assertSucceeds(create("alice", report()));
+  it.each(["user", "checkin", "comment"])("active users report a %s", async (targetType) => {
+    await assertSucceeds(create("alice", report({ targetType })));
+  });
+
+  it("K15: needs server timestamps", async () => {
+    await assertFails(setDoc(doc(as("alice"), PATH), { ...report(), ...stamps(), createdAt: new Date(0) }));
+    await seed(PATH, report());
+    await assertFails(updateDoc(doc(as("root"), PATH), resolution));
   });
 
   it("guests, banned users and impostors cannot", async () => {

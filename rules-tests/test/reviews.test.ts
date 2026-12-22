@@ -43,6 +43,10 @@ describe("create", () => {
     );
   });
 
+  it("a 10-character reason is enough", async () => {
+    await assertSucceeds(create("mert", input({ decision: "reject", newStatus: "rejected", reason: "x".repeat(10) })));
+  });
+
   it.each([null, "alice", "bob", "olivia", "zed", "root"])("%s cannot decide", async (uid) => {
     await assertFails(create(uid, input({ reviewerId: uid ?? "guest" })));
   });
@@ -54,7 +58,7 @@ describe("create", () => {
 
   it.each([
     ["a missing reason", {}],
-    ["a short reason", { reason: "no" }],
+    ["a 9-character reason", { reason: "x".repeat(9) }],
     ["a blank reason", { reason: " ".repeat(12) }],
     ["a long reason", { reason: "x".repeat(501) }],
   ] as [string, Data][])("FR-RV-03: reject and appeal_reject refuse %s", async (_label, change) => {
@@ -68,6 +72,13 @@ describe("create", () => {
   it.each([
     ["a forged reviewer", { reviewerId: "olivia" }],
     ["processed: true", { processed: true }],
+    ["K8: another player's name", { playerId: "bob" }],
+    ["an unknown decision with an empty newStatus", { decision: "zz", newStatus: "" }],
+    ["auto_approve with an empty newStatus", { decision: "auto_approve", newStatus: "" }],
+    ["a 501-character note", { reason: "x".repeat(501) }],
+    // createdAt drives the 12 h and 24 h windows of the player.
+    ["a backdated createdAt", { createdAt: new Date(0) }],
+    ["a client updatedAt", { updatedAt: new Date(0) }],
     ["a wrong previousStatus", { previousStatus: "appealed", decision: "appeal_approve" }],
     ["a mismatched newStatus", { newStatus: "rejected" }],
     ["K8: an appeal decision without an appeal", { decision: "appeal_approve" }],
