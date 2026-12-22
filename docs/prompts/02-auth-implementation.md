@@ -254,6 +254,9 @@ grep -rlE "package:(flutter|firebase_|cloud_)" lib/features/*/domain || echo "do
 - **Analitik olayları** (auth.md §10: `sign_up`, `login`, `profile_completed`, `account_deleted`) prompt'ta yoktu ama modül dokümanında olduğu için eklendi; testlerde sahte `Analytics` kullanılıyor.
 - **Jest ve `jose`.** `firebase-admin` → `jwks-rsa` → `jose` zinciri yalnızca ESM; Jest Node 22'de yükleyemiyor. Emulator testlerinde `jwks-rsa` için bir stub kullanılıyor (`functions/test-stubs/`); testler gerçek token doğrulamıyor.
 - **TypeScript 6.** `types` artık otomatik dahil edilmediği için `functions/tsconfig.json`'a `"types": ["node", "jest"]` ve `isolatedModules` eklendi; `@types/node` açık bağımlılık oldu.
+- **Sunucu kaynaklı alan hataları** (`ServerFieldError`, `widgets/validators.dart`) `forceErrorText` yerine validator üzerinden gösteriliyor. `forceErrorText` dolu kaldıkça `FormState.validate()` false döndüğü için yanlış şifreden sonra re-auth diyaloğu kilitleniyordu; gözden geçirmede bulundu, regresyon testleri eklendi.
+- **Hesap silme mesajı.** Silme oturumu kapattığında route guard Ayarlar'ı ve diyaloğu kaldırıyor; "Hesabın silindi" mesajı bu yüzden kök `ScaffoldMessenger` üzerinden gösteriliyor. Gerçek router'la test edildi.
+- **`private/data` güncellemesi** docs/06 §3.1(3) gereği `isActiveUser()` da istiyor.
 - **Ek test kapsamı.** Splash (10 sn zaman aşımı + tekrar dene) ve Ayarlar > Hesap (re-auth → onay → silme) için widget testleri; gerçek router ve guard ile tam uygulama testleri (onboarding, giriş → doküman bekleme → home, doğrulama → profil kurulumu, oturum açıkken yasaklanma).
 
 ### Doğrulama sonuçları
@@ -261,15 +264,15 @@ grep -rlE "package:(flutter|firebase_|cloud_)" lib/features/*/domain || echo "do
 - ✅ `flutter pub get`, `dart run build_runner build`, `flutter gen-l10n`
 - ✅ `dart format --set-exit-if-changed .`: değişiklik yok
 - ✅ `flutter analyze`: sorun yok
-- ✅ `flutter test`: 168/168 geçti (domain, data, router tablo testi, 8 ekran, uygulama testleri)
+- ✅ `flutter test`: 174/174 geçti (domain, data, router tablo testi, 8 ekran, gerçek router'la uygulama testleri). Komutlar CI sırasıyla çalıştırıldı (`build_runner` → `gen-l10n` → `format` → `analyze` → `test`); sonrasında çalışma ağacı temiz.
 - ✅ `functions/`: `npm run lint && npm run build && npm test` (27 birim testi)
 - ✅ `functions/`: `npm run test:emulator` (17 test: `completeProfile` başarılı / alınmış ad / eşzamanlı iki çağrı / doğrulanmamış / ikinci çağrı / geçersiz girdi / engelli; `firebase-functions-test` ile sarılmış gerçek callable; `onUserCreate` idempotent; `onUserDelete`)
-- ✅ `functions/`: `npm run test:e2e`: Auth + Firestore + Functions emulator'larında kayıt → `onUserCreate` → doğrulanmadan çağrı reddi → doğrulama linki → `completeProfile` → ikinci çağrı reddi → başka kullanıcıya alınmış ad → kimliksiz çağrı → hesap silme → `onUserDelete` temizliği. Tüm kontroller geçti.
-- ✅ `rules-tests/`: 27/27 geçti
+- ✅ `functions/`: `npm run test:e2e` (repodaki npm betiğiyle, exit 0): Auth + Firestore + Functions emulator'larında kayıt → `onUserCreate` → doğrulanmadan çağrı reddi → doğrulama linki → `completeProfile` → ikinci çağrı reddi → başka kullanıcıya alınmış ad → kimliksiz çağrı → hesap silme → `onUserDelete` temizliği. Tüm kontroller geçti.
+- ✅ `rules-tests/`: 28/28 geçti (`npm run test:emulator`)
 - ✅ Gizli dosya kontrolü: `git ls-files | grep …` boş döndü
 - ✅ `lib/features/*/domain` içinde Flutter/Firebase import'u yok
-- APK_RESULT
-- ⏳ **Manuel uçtan uca akış (§5 madde 1–10) doğrulanmadı.** Android emulator'da uygulamanın arayüzle denenmesi geliştiricinin masaüstü oturumunda yapılmalı (Prompt 01'deki `qemu` notu). Backend tarafı yukarıdaki otomatik E2E ile doğrulandı.
+- ✅ `flutter build apk --flavor dev -t lib/main_dev.dart --debug`: yeni plugin'lerle (`cloud_functions`, `flutter_timezone`, `shared_preferences`) derlendi
+- ⏳ **Manuel uçtan uca akış (§5 madde 1–10) doğrulanmadı.** Android emulator'da uygulamanın arayüzle denenmesi geliştiricinin masaüstü oturumunda yapılmalı (Prompt 01'deki `qemu` notu). Backend tarafı yukarıdaki otomatik E2E ile doğrulandı. Özellikle dikkat: **çıkış → tekrar giriş (adım 7→8)**. Çıkışta Firestore `terminate()` + `clearPersistence()` çağrılıyor; `cloud_firestore` 7.3.0 kaynağına göre Android ve iOS önbellekteki instance'ı atıp bir sonraki çağrıda Dart'taki ayarlarla (emulator host'u dahil) yenisini kuruyor, ama bu çalışma anında denenmedi.
 - ⏳ **CI** (Flutter, Android, iOS, Functions, Rules): PR açıldığında doğrulanacak.
 
 **Prompt yazılırken alınan kararlar (2026-12-21):**
