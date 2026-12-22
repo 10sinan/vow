@@ -1,30 +1,149 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vow/app/app.dart';
 import 'package:vow/app/config/flavor.dart';
+import 'package:vow/features/auth/domain/entities/user_status.dart';
+
+import '../helpers/fakes.dart';
+import '../helpers/pump_app.dart';
+
+/// Pumps the whole app (real router + guard) with fake repositories.
+Future<void> pumpVowApp(
+  WidgetTester tester, {
+  required FakeAuthRepository auth,
+  FakeUserRepository? users,
+  Map<String, Object> prefs = const {},
+}) async {
+  SharedPreferences.setMockInitialValues(prefs);
+  final preferences = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(
+          const AppConfig(
+            flavor: Flavor.dev,
+            appName: 'Vow Dev',
+            useEmulator: false,
+          ),
+        ),
+        ...fakeOverrides(
+          auth: auth,
+          users: users ?? FakeUserRepository(),
+          prefs: preferences,
+        ),
+      ],
+      child: const VowApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('app starts on /splash without initializing Firebase', (
+  testWidgets('signed out on first launch: /splash → /onboarding', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appConfigProvider.overrideWithValue(
-            const AppConfig(
-              flavor: Flavor.dev,
-              appName: 'Vow Dev',
-              useEmulator: false,
-            ),
-          ),
-        ],
-        child: const VowApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpVowApp(tester, auth: FakeAuthRepository());
+    expect(find.byKey(const Key('onboarding')), findsOne);
+  });
 
+  testWidgets('onboarding seen: /splash → /login', (tester) async {
+    await pumpVowApp(
+      tester,
+      auth: FakeAuthRepository(),
+      prefs: {'onboarding_seen': true},
+    );
+    expect(find.byKey(const Key('login-email')), findsOne);
+  });
+
+  testWidgets('finishing onboarding opens login and is remembered', (
+    tester,
+  ) async {
+    await pumpVowApp(tester, auth: FakeAuthRepository());
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const Key('onboarding-next')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const Key('login-email')), findsOne);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('onboarding_seen'), isTrue);
+  });
+
+  testWidgets('sign-in → users/{uid} arrives → home → settings', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    final users = FakeUserRepository();
+    await pumpVowApp(
+      tester,
+      auth: auth,
+      users: users,
+      prefs: {'onboarding_seen': true},
+    );
+
+    await tester.enterText(find.byKey(const Key('login-email')), 'a@b.co');
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('login-password')),
+        matching: find.byType(EditableText),
+      ),
+      'secret123',
+    );
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pump();
+    await tester.pump();
+    // Verified, but the profile document has not arrived: wait on splash.
     expect(find.byKey(const Key('splash')), findsOne);
-    expect(find.text('Vow'), findsOne);
+
+    users.emit(appUser());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home')), findsOne);
+
+    await tester.tap(find.byKey(const Key('home-settings')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings')), findsOne);
+  });
+
+  testWidgets('unverified account lands on /verify-email', (tester) async {
+    await pumpVowApp(tester, auth: FakeAuthRepository(initial: unverifiedUser));
+    expect(find.byKey(const Key('verify-confirm')), findsOne);
+  });
+
+  testWidgets('verifying moves on to profile setup', (tester) async {
+    final auth = FakeAuthRepository(initial: unverifiedUser)
+      ..reloadResult = null;
+    final users = FakeUserRepository();
+    await pumpVowApp(tester, auth: auth, users: users);
+
+    auth.emit(verifiedUser);
+    users.emit(appUser(username: null));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('setup-username')), findsOne);
+
+    // completeProfile succeeds → the document gains a username → home.
+    users.emit(appUser());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home')), findsOne);
+  });
+
+  testWidgets('a ban while signed in moves the user to /blocked', (
+    tester,
+  ) async {
+    final users = FakeUserRepository()..current = appUser();
+    await pumpVowApp(
+      tester,
+      auth: FakeAuthRepository(initial: verifiedUser),
+      users: users,
+    );
+    expect(find.byKey(const Key('home')), findsOne);
+
+    users.emit(appUser(status: UserStatus.banned));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('blocked-sign-out')), findsOne);
+
+    await tester.tap(find.byKey(const Key('blocked-sign-out')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-email')), findsOne);
   });
 }
