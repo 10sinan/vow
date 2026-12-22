@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı, çalıştırılmadı (§2.3 kararları onay bekliyor) |
+| Durum | 🔵 Kod yazıldı, doğrulama eksik (bkz. §7) |
 | Tarih | 2026-12-22 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 02, 03 |
@@ -47,7 +47,7 @@ Profil ve arkadaşlık modülünü Firebase Emulator üzerinde uçtan uca çalı
 - **`fake_cloud_firestore` Security Rules'u uygulamaz.** Yazılan alan kümesi testte ayrıca doğrulanır; kuralla uyum emulator'da denenir.
 - **Çıkış Firestore'u `terminate()` eder.** Açık kalan akışlar hata üretir.
 
-### 2.3 Onay bekleyen kararlar
+### 2.3 Kararlar (D1–D8 önerildiği gibi onaylandı, 2026-12-22)
 
 **Öneri** sütunu varsayılandır; prompt başlatılmadan önce onaylanır veya değiştirilir.
 
@@ -216,10 +216,38 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 
 ## 7. Sonuç ve Notlar
 
-_Henüz çalıştırılmadı._
+**Durum:** Kod ve otomatik testler yazıldı. Manuel akış yapılmadı, bağımsız inceleme bitmedi; prompt tamamlanmış sayılmaz.
+
+### Doğrulananlar (yerel)
+- `flutter analyze` temiz, `dart format` temiz, `flutter test` 304/304.
+- Security Rules 636/636 (3 parça hâlinde).
+- Functions: birim 27/27, emulator 20/20, `test:e2e` geçti (avatar ve arkadaşlık temizliği dahil).
+- Android `dev` debug APK derlendi; kamera veya galeri için yeni izin eklenmedi.
+
+### Doğrulanmayanlar
+- [ ] §5'teki iki kullanıcılı manuel akış. Android sanal cihazı açılışta çöktü (çıkış kodu 139, boş bellek azdı); hiçbir adım denenmedi.
+- [ ] Gerçek cihazda JPEG çıktısı: `flutter_image_compress` testlerde çalışmaz. EXIF yönü, kırpma ve meta verinin düşmesi yalnızca PNG aşamasında test edildi.
+- [ ] Açık akışlarla gerçek `terminate()` + `clearPersistence()`; testte yalnızca akışların kapandığı doğrulandı.
+- [ ] iOS derlemesi ve `InfoPlist.strings` (CI'da doğrulanacak).
+- [ ] `photoUrl` kuralı gerçek projede: `request.auth.token.aud` Rules dokümanında geçmiyor. Yoksa bucket sabitlenmez, yalnızca yol denetlenir.
+
+### Kararlar ve sapmalar
+- **Uzunluk sayımı:** Kurallar UTF-16 birimi sayıyor (emoji = 2). `completeProfile` kod noktası sayıyordu; 21–40 emojili bir ad kabul ediliyor, sonra hiçbir profil alanı güncellenemiyordu. Function, uygulama ve kurallar aynı sayıma getirildi.
+- **Dil eşitleme:** `users.locale`, S06'dan değil `languageSync`'ten yazılır: oturum başlayınca ve dil değişince bir kez. Uzaktan gelen değişikliğe tepki vermez; aksi hâlde iki cihaz birbirini ezerdi.
+- **S06 avatarı:** Seçilince hemen yüklenir; `photoUrl` `completeProfile`'dan sonra yazılır.
+- **Modeller:** `NotificationPrefs`, `UserStats` ve `DisplayName` `auth/domain` altında; `AppUser` bunlara ihtiyaç duyduğu için `profile`'da olsalardı döngü oluşurdu.
+- **Arkadaşlık eylemleri:** Repository'de ayrı metotlar yerine tek `perform(FriendAction)` var.
+- **Geçiş animasyonu:** Splash ve alt çubuk kabuğu animasyonsuz; hızlı geçişte aynı `GlobalKey` iki kez ağaca giriyordu.
+
+### Kalan işler
+1. Manuel akış (§5) ve bulunan hataların düzeltilmesi.
+2. Bağımsız kod incelemesi (yarıda durduruldu, bulguları işlenmedi).
+3. Kararların docs/02 (FR-SOC-03), docs/03 §4.2 ve paketler, docs/05 §3–4, `modules/auth.md` ve README'ye işlenmesi.
+4. CI sonucu.
 
 ## 8. Revizyon Geçmişi
 
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-22 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D8) birlikte yazıldı |
+| 2026-12-22 | Uygulandı; doğrulama ve doküman işleri §7'deki listeyle açık |

@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 📝 Taslak (D1–D8 kararları onay bekliyor, bkz. [Prompt 04](../prompts/04-profile-friends.md) §2.3) |
+| Durum | ✅ Onaylandı (v1) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-22 |
 | İlgili gereksinimler | FR-AUTH-04 (avatar), FR-AUTH-05 (düzenleme), FR-SOC-01 … FR-SOC-04 |
@@ -232,7 +232,6 @@ Parametrelerde uid, kullanıcı adı veya serbest metin gönderilmez.
 
 ## 13. Açık Sorular
 
-- [ ] D1–D8 (Prompt 04 §2.3)
 - [ ] İsteği geri çekip yeniden göndererek üst üste bildirim yaratılabilir; sınırlama Prompt 09'da ele alınacak.
 
 ## 14. İlgili Prompt'lar
