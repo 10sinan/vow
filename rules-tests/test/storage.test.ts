@@ -47,6 +47,7 @@ describe("avatars", () => {
     await assertFails(upload("alice", PATH, 2 * MB));
     await assertFails(upload("alice", PATH, 10, "application/pdf"));
     await assertFails(upload("alice", PATH, 10, "image/jpeg, text/html"));
+    for (const type of ["image/svg+xml", "image/png"]) await assertFails(upload("alice", PATH, 10, type)); // S5
     await assertFails(upload("alice", "avatars/alice/other.jpg"));
   });
 });
@@ -68,7 +69,7 @@ describe("proofs", () => {
 
   it("limits size, type, file name and check-in folder", async () => {
     await assertFails(upload("alice", PATH, 5 * MB));
-    await assertFails(upload("alice", PATH, 10, "video/mp4"));
+    for (const type of ["video/mp4", "image/svg+xml", "image/png"]) await assertFails(upload("alice", PATH, 10, type)); // S5
     await assertFails(upload("alice", `${DIR}/m1.exe`));
     await assertFails(upload("alice", `proofs/c1/alice/${checkInId("bob")}/m1.jpg`));
     await assertSucceeds(upload("alice", PATH, 4 * MB));
@@ -148,7 +149,7 @@ describe("penalties", () => {
     await assertFails(upload("bob", "penalties/c1/bob/p1/m1.jpg"));
     await assertFails(upload("alice", "penalties/cx/alice/p1/m1.jpg"));
     await assertFails(upload("alice", "penalties/c1/alice/ghost/m1.jpg"));
-    await assertFails(upload("alice", PATH, 10, "video/mp4"));
+    for (const type of ["video/mp4", "image/svg+xml", "image/png"]) await assertFails(upload("alice", PATH, 10, type)); // S5
     await assertFails(upload("alice", PATH, 5 * MB));
     await assertFails(upload("alice", "penalties/c1/alice/p1/m1.exe"));
     await patch("penalties/p1", { type: "points" });
@@ -180,6 +181,8 @@ describe("badges", () => {
       await assertFails(deleteObject(at(uid, PATH)));
     }
     await assertFails(upload("root", PATH, 10, "text/html"));
+    await assertFails(upload("root", PATH, 10, "image/svg+xml")); // S5
+    for (const type of ["image/webp", "image/jpeg"]) await assertSucceeds(upload("root", PATH, 10, type));
     await assertFails(upload("root", PATH, 2 * MB, "image/png"));
     await assertSucceeds(deleteObject(at("root", PATH)));
   });

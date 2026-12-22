@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; CI doğrulaması ve §7'deki açık sorular bekleniyor |
+| Durum | 🔵 Çalıştırıldı; CI doğrulaması bekleniyor |
 | Tarih | 2026-12-22 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 01, 02 |
@@ -315,17 +315,19 @@ Kurallar yazıldıktan sonra üç ayrı inceleme (veri bütünlüğü saldırıl
 - **Storage'da düello durumu denetlenmiyor:** Bir değerlendirmede en fazla 2 Firestore dokümanı okunabiliyor. Bu iki hak kullanıcı durumuna ve üyeliğe ayrıldı; düellonun `active` olmasını `proofMedia` kuralı denetliyor.
 - **`env.clearStorage()` kullanılmadı.** Kütüphane yalnızca kök dizindeki dosyaları siliyor; testlerde özyinelemeli temizlik var.
 
-### Açık sorular (karar bekliyor)
+### İnceleme sonrası kararlar (2026-12-22'de onaylandı ve uygulandı)
 
-Dokümanla veya onaylı bir kararla çeliştiği için uygulanmadı:
+İnceleme, dokümanla veya onaylı bir kararla çelişen beş nokta daha buldu. Onaydan sonra kurallara, testlere ve dokümanlara işlendi:
 
-| # | Konu | Öneri |
+| # | Sorun | Karar |
 |---|---|---|
-| S1 | Hakem karar verdikten sonra, Function `lastReviewId`'yi yazana kadarki kısa sürede oyuncu check-in'i değiştirebiliyor veya silebiliyor. | İlk kararın doküman ID'si check-in ID'si olsun (docs/04: `auto`). Kural kararın varlığını doğrudan görür. |
-| S2 | K3, geçmiş bir günün check-in'ini de karar verilene kadar değiştirmeye izin veriyor. Oyuncu ertesi gün çekilen fotoğrafı dünün yerine koyabilir. | Düzenleme ve silme, check-in'in günü geçince kapansın. |
-| S3 | Düello `streaks` kayıtlarını üye olmayanlar da okuyabiliyor; özel bir düellonun oyuncuları ve günlük sonuçları görünüyor. | `scope: challenge` kayıtlarını yalnızca sahibi, üyeler ve admin okusun. |
-| S4 | Düello bittiğinde bekleyen sosyal cezanın kanıtı yüklenemiyor (FR-SC-03). | Ceza kanıtı `completed` düelloda da kaydedilebilsin. |
-| S5 | `image/*`, içinde betik bulunabilen SVG'yi de kapsıyor. | Kanıt ve avatarda yalnızca JPEG, rozette PNG/WebP/JPEG. |
+| S1 | Hakem karar verdikten sonra, Function `lastReviewId`'yi yazana kadar oyuncu check-in'i değiştirebiliyordu. | İlk kararın doküman ID'si check-in ID'sidir; kural kararı anında görür. |
+| S2 | Geçmiş bir günün check-in'i karar verilene kadar değiştirilebiliyordu. | Düzenleme ve silme günle birlikte kapanır (K3'ü daraltır). Ek kanıt ve itiraz etkilenmez. |
+| S3 | Düello `streaks` kayıtlarını üye olmayanlar okuyabiliyordu. | `scope: challenge` kayıtlarını yalnızca sahibi, üyeler ve admin okur. |
+| S4 | Düello bitince bekleyen sosyal cezanın kanıtı kaydedilemiyordu. | Ceza kanıtı `completed` düelloda da kaydedilir. |
+| S5 | `image/*`, betik içerebilen SVG'yi de kapsıyordu. | Kanıt ve avatarda yalnızca JPEG; rozette PNG, WebP veya JPEG. |
+
+**S2'nin sınırı:** Rules saat dilimini bilmediği için gün denetimi kabadır. Türkiye saatiyle bir günün check-in'i ertesi gün 15.00'e kadar açık kalabilir. Kesin sınırı Prompt 06'daki Function uygular.
 
 ### Function'lara ve sonraki prompt'lara bırakılanlar
 
@@ -337,6 +339,7 @@ Dokümanla veya onaylı bir kararla çeliştiği için uygulanmadı:
   - Davetli, katılmadan düelloyu okuyamıyor; önizleme için davet ID'sini kabul eden bir callable veya davette snapshot gerekir. Reddedilen davetin tekrar tekrar gönderilmesi de burada sınırlanır.
 - **Prompt 06 (check-in):**
   - `onCheckInCreate`: kesin gün, düello tarih aralığı, `checkInWindow` ve her `storagePath`'te dosyanın gerçekten bulunması (düzenleme ve ek kanıtta da).
+  - Check-in güncellenince de kesin gün kontrolü (S2). Otomatik onay kaydı ilk karar ise `{checkInId}` ID'siyle yazılır (S1).
   - Ek kanıttan sonra `pending_review`'a dönüş. Silinen check-in'in günü geçmişse `missed` üretilmesi.
   - `onReviewCreate`: transaction içinde yalnızca `previousStatus` güncel durumla aynıysa uygular; check-in silinmiş veya değişmiş olabilir.
 - **Prompt 08 (yorumlar):** `reactions` yazma yöntemi (K17). Gizlenen ve silinen yorumların metni üyelere hâlâ açık; metni Function taşımalı ya da okuma `visible` ile sınırlanmalı.
@@ -345,8 +348,8 @@ Dokümanla veya onaylı bir kararla çeliştiği için uygulanmadı:
 
 ### Doğrulama sonuçları
 
-- ✅ `rules-tests/`: `npx tsc --noEmit -p .` temiz; `npm run test:emulator` 588/588 geçti (11 dosya)
-- ✅ Mutasyon kontrolü: kurallardaki 45 koşul tek tek bozuldu, testler 45'ini de yakaladı
+- ✅ `rules-tests/`: `npx tsc --noEmit -p .` temiz; 596/596 test geçti (11 dosya)
+- ✅ Mutasyon kontrolü: kurallara tek tek 57 bozulma uygulandı, testler hepsini yakaladı
 - ✅ Erişim sınırı: en ağır istek (5 yeni fotoğraflı ek kanıt) 9 doküman okuyor, sınır 10
 - ✅ `functions/`: `npm run test:emulator` 17/17 ve `npm run test:e2e` geçti
 - ✅ Kapsam: `lib/`, `functions/` ve `firestore.indexes.json` değişmedi; gizli dosya yok
@@ -357,4 +360,5 @@ Dokümanla veya onaylı bir kararla çeliştiği için uygulanmadı:
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-22 | İlk sürüm: kapsam ve onay bekleyen kararlarla (K1–K17) birlikte yazıldı |
-| 2026-12-22 | K1–K17 onaylandı, prompt çalıştırıldı; §7 sonuçları ve açık sorular (S1–S5) işlendi |
+| 2026-12-22 | K1–K17 onaylandı, prompt çalıştırıldı; §7 sonuçları işlendi |
+| 2026-12-22 | İnceleme sonrası kararlar (S1–S5) onaylandı ve uygulandı |

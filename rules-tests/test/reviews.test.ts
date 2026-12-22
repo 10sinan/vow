@@ -19,7 +19,9 @@ const input = (overrides: Data = {}): Data => ({
   ...stamps(),
   ...overrides,
 });
-const create = (uid: string | null, data: Data) => setDoc(doc(as(uid), "checkInReviews/r1"), data);
+// The first review of a check-in carries its ID (S1).
+const create = (uid: string | null, data: Data, id = String(data.checkInId)) =>
+  setDoc(doc(as(uid), `checkInReviews/${id}`), data);
 
 beforeEach(() => seed(`dailyCheckIns/${ID}`, checkInDoc("alice")));
 
@@ -125,6 +127,21 @@ describe("create", () => {
     await seed(`dailyCheckIns/${other}`, checkInDoc("bob", { challengeId: "cx" }));
     await assertFails(create("mert", input({ checkInId: other, playerId: "bob" })));
     await assertFails(create("mert", input({ checkInId: other, playerId: "bob", challengeId: "cx" })));
+  });
+
+  it("S1: the first decision takes the check-in's ID, so there is only one", async () => {
+    await assertFails(create("mert", input(), "r1"));
+    await assertSucceeds(create("mert", input()));
+    await assertFails(create("mert", input({ decision: "reject", newStatus: "rejected", reason: REASON })));
+    await assertFails(create("mert", input({ decision: "reject", newStatus: "rejected", reason: REASON }), "r2"));
+  });
+
+  it("S1: later decisions use their own IDs", async () => {
+    await assertSucceeds(create("mert", input()));
+    await patch(`dailyCheckIns/${ID}`, { status: "appealed", lastReviewId: ID });
+    await assertSucceeds(
+      create("mert", input({ decision: "appeal_approve", previousStatus: "appealed" }), "r2"),
+    );
   });
 
   it("not while the challenge is frozen", async () => {

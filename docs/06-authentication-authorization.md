@@ -99,7 +99,7 @@ Açıklama: ✅ izinli · ❌ yasak · 🔸 koşullu (dipnot)
 5. Hakem ayrılamaz (aynı zamanda oynuyorsa da); sahip başlamadan önce hakemi değiştirebilir.
 6. Düello `active`, katılımcı `status == active`, `role == player`, doküman ID'si `{cid}_{uid}_{dayKey}` ile eşleşiyor ve `dayKey` bugünün anahtarı. Rules günü kabaca, `onCheckInCreate` kesin olarak denetler (§3.4).
 7. `allowModeratorAsPlayer == true` ise hakemin katılımcı kaydı `role: player` olur (`{cid}_{uid}` ID'si tek rol tutar); hakemlik yetkisi `challenges.moderatorId`'den gelir. **Kendi** check-in'ini inceleyemez.
-8. Yalnızca `status == submitted | pending_review` ve henüz hakem kararı yokken (`lastReviewId` boş). `needs_more_proof` durumunda, kararın üzerinden 12 saat geçmeden, yalnızca `mediaIds` listesinin sonuna ekleme yapılır; toplam en fazla 6.
+8. Yalnızca `status == submitted | pending_review` henüz hakem kararı yokken (`lastReviewId` boş ve `checkInReviews/{checkInId}` yok) ve check-in'in günü geçmemişken (§3.4'teki kaba gün denetimiyle). `needs_more_proof` durumunda, kararın üzerinden 12 saat geçmeden, yalnızca `mediaIds` listesinin sonuna ekleme yapılır; toplam en fazla 6.
 9. Yalnızca `challenges.moderatorId == auth.uid`, `playerId != auth.uid` ve check-in durumu uygun olduğunda.
 10. Admin hakem kararını doğrudan vermez; eskalasyon (P2) callable Function üzerinden yapılır.
 11. Yalnızca kendi check-in'i, `status == rejected`, itiraz hakkı kullanılmamış, `appealReason` 10–500 karakter, ret kararından (`lastReviewId`) itibaren 24 saat içinde.
@@ -156,10 +156,10 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 | `challengeParticipants/{id}` | kendi kaydı \| aynı düellonun üyesi, sahibi, hakemi \| admin | ❌ (Function / callable) | kendisi: yalnızca `status: active→left`; hakem olamaz, düello `pending/active` | ❌ |
 | `challengeInvites/{id}` | davet eden \| davetli | düello sahibi, düello `draft/pending`; hakem daveti yalnızca `moderatorId`'ye; aralarında engel yok | davetli: yalnızca `pending→accepted/declined`, düello `draft/pending`; değiştirilen eski hakem yalnızca reddedebilir | düello sahibi |
 | `dailyCheckIns/{cid_uid_day}` | `isMember(cid)` \| admin; kullanıcı kendi olmayan dokümanını `get` edebilir | §3.4 | sahibi, düello `active`: düzenleme ve ek kanıt (dipnot 8), itiraz (dipnot 11) | sahibi, dipnot 8'deki düzenleme koşullarıyla |
-| `proofMedia/{id}` | `isMember(challengeId)` \| admin | `ownerId == uid`, `isPlayer`, düello `active`, `storagePath` docs/03 §4.3 ile aynı; check-in yok ya da karara bağlanmamış (ek kanıtta `needs_more_proof`, ceza kanıtında ceza `pending`) | ❌ | sahibi; check-in yok, ya da karara bağlanmamış ve fotoğraf artık `mediaIds` içinde değil; ceza kanıtında ceza `pending` |
+| `proofMedia/{id}` | `isMember(challengeId)` \| admin | `ownerId == uid`, `isPlayer`, düello `active` (ceza kanıtında `active/completed`), `storagePath` docs/03 §4.3 ile aynı; check-in yok ya da karara bağlanmamış (ek kanıtta `needs_more_proof`, ceza kanıtında ceza `pending`) | ❌ | sahibi; check-in yok, ya da karara bağlanmamış ve fotoğraf artık `mediaIds` içinde değil; ceza kanıtında ceza `pending` |
 | `checkInReviews/{id}` | `isMember` \| admin | §3.5 | ❌ | ❌ |
 | `penalties/{id}` | `isMember` \| admin | ❌ (Function) | oyuncu: `proofMediaIds` (1–3), `pending→proof_submitted`; hakem/admin (kendi cezası değilse): `→ completed/waived`, `resolvedBy`, `resolvedAt`, `waiveReason` | ❌ |
-| `streaks/*` | aktif kullanıcı | ❌ | ❌ | ❌ |
+| `streaks/*` | `scope == global`: aktif kullanıcı; `scope == challenge`: sahibi \| üye \| admin | ❌ | ❌ | ❌ |
 | `userBadges/*` | aktif kullanıcı | ❌ | ❌ | ❌ |
 | `comments/{id}` | `isMember(challengeId)` \| admin | üye \| admin, `authorId == uid`, 1–300 karakter, check-in aynı düelloda | yazar: `visible→deleted`; hakem/admin: `visible→hidden`, `hiddenBy == uid` | ❌ |
 | `friendships/{a_b}` | `uid in userIds`; taraflar olmayan dokümanı `get` edebilir | `requesterId == uid`, ID = sıralı(a,b), `status == pending` | addressee: `pending → accepted/declined`; iki taraf: `→ blocked`, `blockedBy == uid` (reddedilen istek sahibi hariç) | `pending/accepted`: iki taraf; `declined`: addressee; `blocked`: `blockedBy` |
@@ -188,22 +188,24 @@ allow create: if isActiveUser()
   && challengeIsActive(incoming().challengeId)
   && incoming().processed == false
   && matchesCheckIn(get(checkInPath(incoming().checkInId)).data)
+  && hasExpectedId(get(checkInPath(incoming().checkInId)).data)
   && validDecision();
 allow update, delete: if false;
 ```
 
 - `matchesCheckIn`: `challengeId`, `playerId` ve `previousStatus` gerçek check-in ile aynı olmalı, check-in hakemin kendisine ait olmamalıdır. İstemcinin gönderdiği `playerId`'ye tek başına güvenilmez; aksi halde hakem kendi check-in'ini başka bir adla onaylayabilir.
 - `validDecision`: karar ile durum eşleşir. `pending_review` için `approve→approved`, `reject→rejected`, `request_more_proof→needs_more_proof`; `appealed` için `appeal_approve→approved`, `appeal_reject→rejected`.
+- `hasExpectedId`: ilk kararın doküman ID'si check-in ID'sidir; sonraki kararlar (`lastReviewId` dolu) otomatik ID kullanır.
 - Ret kararlarında `reason` 10–500 karakterdir.
 
 ## 4. Storage Security Rules Mantığı
 
 | Yol | read | create | update (üzerine yazma) | delete |
 |---|---|---|---|---|
-| `avatars/{uid}/avatar.jpg` | aktif kullanıcı | sahibi, `image/*`, < 2 MB | sahibi, aynı koşullar | sahibi |
-| `proofs/{cid}/{uid}/{checkInId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, aktif oyuncu, `image/*`, < 5 MB | ❌ | sahibi; check-in yok, ya da karara bağlanmamış ve fotoğraf artık `mediaIds` içinde değil |
-| `penalties/{cid}/{uid}/{penaltyId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, kendi `pending` sosyal cezası, `image/*`, < 5 MB | ❌ | sahibi; ceza `pending` |
-| `badges/{file}` | aktif kullanıcı | admin, `image/*`, < 2 MB | admin | admin |
+| `avatars/{uid}/avatar.jpg` | aktif kullanıcı | sahibi, `image/jpeg`, < 2 MB | sahibi, aynı koşullar | sahibi |
+| `proofs/{cid}/{uid}/{checkInId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, aktif oyuncu, `image/jpeg`, < 5 MB | ❌ | sahibi; check-in yok, ya da karara bağlanmamış ve fotoğraf artık `mediaIds` içinde değil |
+| `penalties/{cid}/{uid}/{penaltyId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, kendi `pending` sosyal cezası, `image/jpeg`, < 5 MB | ❌ | sahibi; ceza `pending` |
+| `badges/{file}` | aktif kullanıcı | admin, PNG/WebP/JPEG, < 2 MB | admin | admin |
 
 - Her satır ayrıca kullanıcının `active` olmasını ister. Üyelik ve durum bilgisi Firestore'dan okunur; değerlendirme başına en fazla 2 doküman okunabilir.
 - Kanıt dosyaları bir kez yazılır. Kullanımdaki fotoğraf silinemez; istemci önce onu `mediaIds`'ten çıkarır ya da check-in'i siler. Böylece aynı yola sonradan başka bir fotoğraf konamaz.

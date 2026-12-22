@@ -88,10 +88,13 @@ service cloud.firestore {
       return !exists(friendshipPath(other)) || get(friendshipPath(other)).data.status != 'blocked';
     }
 
-    // Editable/deletable by the player: no decision has been made yet (K3).
-    function isUnreviewed(checkIn) {
+    // No decision has been made yet (K3). The first review shares the
+    // check-in's ID, so a decision counts at once, before the Function has
+    // copied it to lastReviewId (S1).
+    function isUnreviewed(id, checkIn) {
       return checkIn.status in ['submitted', 'pending_review']
-        && checkIn.get('lastReviewId', null) == null;
+        && checkIn.get('lastReviewId', null) == null
+        && !exists(/databases/$(database)/documents/checkInReviews/$(id));
     }
 
     // ---- users/{uid} (docs/06 §3.3, modules/auth §5) ----------------------
@@ -432,7 +435,13 @@ service cloud.firestore {
       allow delete: if isActiveUser()
         && resource.data.userId == uid()
         && canPlay(resource.data.challengeId)
-        && isUnreviewed(resource.data);
+        && isStillOpen();
+
+      // Undecided, and its day is not over (S2). The day is as coarse as in
+      // couldBeToday; the exact cut-off belongs to Functions.
+      function isStillOpen() {
+        return couldBeToday(resource.data.dayKey) && isUnreviewed(checkInId, resource.data);
+      }
 
       function canPlay(cid) { return isPlayer(cid) && challengeIsActive(cid); }
 
@@ -471,7 +480,7 @@ service cloud.firestore {
       }
 
       function isEdit() {
-        return isUnreviewed(resource.data)
+        return isStillOpen()
           && onlyChanges(['note', 'mediaIds', 'updatedAt'])
           && validContent();
       }
@@ -521,7 +530,6 @@ service cloud.firestore {
         && stampedCreate()
         && incoming().ownerId == uid()
         && isPlayer(incoming().challengeId)
-        && challengeIsActive(incoming().challengeId)
         && incoming().type == 'image'
         && isIntBetween(incoming().sizeBytes, 1, 5 * 1024 * 1024)
         && isIntBetween(incoming().width, 1, 20000)
@@ -544,6 +552,7 @@ service cloud.firestore {
       function validCheckInProof() {
         let d = incoming();
         return hasFields(mediaFields('checkInId'), ['capturedAt'])
+          && challengeIsActive(d.challengeId)
           && d.checkInId.matches('^' + d.challengeId + '_' + uid() + '_[0-9]{8}$')
           && d.storagePath == 'proofs/' + d.challengeId + '/' + uid() + '/' + d.checkInId + '/' + mediaId + '.jpg'
           && (!challenge(d.challengeId).data.proofRequirements.cameraOnly || d.source == 'camera')
@@ -552,10 +561,12 @@ service cloud.firestore {
                   && get(checkInPath(d.checkInId)).data.status == 'needs_more_proof'));
       }
 
+      // A penalty may outlive the challenge (S4, FR-SC-03).
       function validPenaltyProof() {
         let d = incoming();
         let target = penalty(d.penaltyId).data;
         return hasFields(mediaFields('penaltyId'), ['capturedAt'])
+          && challenge(d.challengeId).data.status in ['active', 'completed']
           && target.userId == uid()
           && target.challengeId == d.challengeId
           && target.type in ['social', 'both']
@@ -579,7 +590,7 @@ service cloud.firestore {
       }
 
       function missingOrUnreviewed(id) {
-        return !exists(checkInPath(id)) || isUnreviewed(get(checkInPath(id)).data);
+        return !exists(checkInPath(id)) || isUnreviewed(id, get(checkInPath(id)).data);
       }
     }
 
@@ -598,6 +609,7 @@ service cloud.firestore {
         && challengeIsActive(incoming().challengeId)
         && incoming().processed == false
         && matchesCheckIn(get(checkInPath(incoming().checkInId)).data)
+        && hasExpectedId(get(checkInPath(incoming().checkInId)).data)
         && validDecision();
 
       // Nobody rewrites history, admins included.
@@ -610,6 +622,12 @@ service cloud.firestore {
           && checkIn.userId == incoming().playerId
           && checkIn.userId != uid()
           && checkIn.status == incoming().previousStatus;
+      }
+
+      // The first decision takes the check-in's ID, which also makes it unique;
+      // later ones (extra proof, appeal) use automatic IDs (S1).
+      function hasExpectedId(checkIn) {
+        return checkIn.get('lastReviewId', null) != null || reviewId == incoming().checkInId;
       }
 
       function validDecision() {
@@ -673,7 +691,12 @@ service cloud.firestore {
 
     // ---- streaks, userBadges: written only by Functions -------------------
     match /streaks/{streakId} {
-      allow read: if isActiveUser();
+      // Global streaks are public; those of a challenge belong to it (S3).
+      allow read: if isActiveUser()
+        && (resource.data.scope == 'global'
+            || resource.data.userId == uid()
+            || isAdmin()
+            || isMember(resource.data.challengeId));
       allow write: if false;
     }
     match /userBadges/{userBadgeId} {

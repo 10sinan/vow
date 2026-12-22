@@ -130,7 +130,7 @@ avatars/{userId}/avatar.jpg
 badges/{badgeId}.png               # yalnızca admin
 ```
 
-- Max dosya boyutu: 5 MB, yalnızca `image/*`.
+- Kanıtlar en fazla 5 MB, avatarlar 2 MB ve yalnızca `image/jpeg`; rozetler 2 MB ve PNG, WebP veya JPEG. İstemci yüklerken `contentType`'ı açıkça belirtir.
 - Proof medyasına yalnızca düello üyeleri erişebilir (Storage rules → Firestore `get()` ile üyelik kontrolü).
 - Function, yükleme sonrası küçük resim (thumbnail, 400px) üretir.
 

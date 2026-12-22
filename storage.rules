@@ -22,15 +22,17 @@ service firebase.storage {
     function isMember(cid) { return participant(cid).status == 'active'; }
     function isPlayer(cid) { return isMember(cid) && participant(cid).role == 'player'; }
 
-    function isImage(maxMegabytes) {
-      return request.resource.contentType.matches('image/[A-Za-z0-9.+-]+')
+    // Exact types: image/* would let in SVG, which can carry scripts (S5).
+    function isJpeg(maxMegabytes) { return isFile(['image/jpeg'], maxMegabytes); }
+    function isFile(types, maxMegabytes) {
+      return request.resource.contentType in types
         && request.resource.size < maxMegabytes * 1024 * 1024;
     }
     function isPhotoName(file) { return file.matches('^[A-Za-z0-9_-]+[.]jpg$'); }
 
     match /avatars/{userId}/avatar.jpg {
       allow get: if isActiveUser();
-      allow create, update: if signedIn() && uid() == userId && isActiveUser() && isImage(2);
+      allow create, update: if signedIn() && uid() == userId && isActiveUser() && isJpeg(2);
       allow delete: if signedIn() && uid() == userId && isActiveUser();
     }
 
@@ -42,7 +44,7 @@ service firebase.storage {
         && resource == null
         && checkInId.matches('^' + challengeId + '_' + userId + '_[0-9]{8}$')
         && isPhotoName(file)
-        && isImage(5)
+        && isJpeg(5)
         && isActiveUser() && isPlayer(challengeId);
       allow update: if false;
       allow delete: if signedIn() && uid() == userId
@@ -67,7 +69,7 @@ service firebase.storage {
       allow create: if signedIn() && uid() == userId
         && resource == null
         && isPhotoName(file)
-        && isImage(5)
+        && isJpeg(5)
         && isActiveUser() && isOwnPendingPenalty();
       allow update: if false;
       allow delete: if signedIn() && uid() == userId
@@ -84,7 +86,8 @@ service firebase.storage {
 
     match /badges/{file} {
       allow read: if isActiveUser();
-      allow create, update: if isAdmin() && isActiveUser() && isImage(2);
+      allow create, update: if isAdmin() && isActiveUser()
+        && isFile(['image/png', 'image/webp', 'image/jpeg'], 2);
       allow delete: if isAdmin() && isActiveUser();
     }
 

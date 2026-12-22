@@ -21,7 +21,7 @@
 | 5 | ChallengeParticipants | `challengeParticipants` | `{challengeId}_{userId}` | Function (+ kullanıcı kısıtlı) |
 | 6 | DailyCheckIns | `dailyCheckIns` | `{challengeId}_{userId}_{dayKey}` | Oyuncu + Function |
 | 7 | ProofMedia | `proofMedia` | auto | Oyuncu |
-| 8 | CheckInReviews | `checkInReviews` | auto | Hakem (append-only) |
+| 8 | CheckInReviews | `checkInReviews` | ilk karar: `{checkInId}`; sonrakiler auto | Hakem (append-only) |
 | 9 | Penalties | `penalties` | auto | Function + Hakem (durum) |
 | 10 | Streaks | `streaks` | `{scope}_{userId}[_{challengeId}]` | Yalnızca Function |
 | 11 | Badges | `badges` | slug | Yalnızca Admin |
@@ -177,6 +177,8 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 
 ### 3.8 CheckInReviews — `checkInReviews/{reviewId}` *(append-only)*
 
+Bir check-in'in ilk kararı check-in ile aynı ID'yi alır (otomatik onay dahil). Böylece karar verilir verilmez check-in kilitlenir ve ikinci bir ilk karar yazılamaz. Ek kanıt ve itiraz sonrası kararlar otomatik ID kullanır.
+
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `checkInId` | string | |
@@ -219,6 +221,8 @@ ID: global için `global_{userId}`, düello için `challenge_{userId}_{challenge
 | `longest` | int | |
 | `lastDayKey` | string | Son onaylı gün |
 | `history` | array<map> | Son 30 gün `{ dayKey, result }` (takvim görünümü) |
+
+> **Okuma:** `scope: global` kayıtları tüm aktif kullanıcılara açıktır. `scope: challenge` kayıtlarını yalnızca sahibi, düello üyeleri ve admin okur; profil sorguları `scope == global` filtresi içerir.
 
 > `ChallengeParticipants.currentStreak/longestStreak` bu kaydın düello kapsamlı aynasıdır (liderlik sorgusu için).
 

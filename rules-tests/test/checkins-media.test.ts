@@ -227,6 +227,28 @@ describe("dailyCheckIns edit and delete", () => {
     await assertFails(remove("alice"));
   });
 
+  it("S1: not once the moderator has decided, even before the Function ran", async () => {
+    await assertSucceeds(
+      setDoc(doc(as("mert"), `checkInReviews/${ID}`), {
+        ...omit(reviewDoc({ processed: false }), "createdAt", "updatedAt"),
+        ...stamps(),
+      }),
+    );
+    await assertFails(update("alice", { mediaIds: ["m2"] }));
+    await assertFails(remove("alice"));
+    await assertFails(deleteDoc(doc(as("alice"), "proofMedia/m2")));
+    await assertFails(setDoc(doc(as("alice"), "proofMedia/m9"), { ...mediaDoc("alice", "m9"), ...stamps() }));
+  });
+
+  it("S2: not after its day is over", async () => {
+    const day = dayKey(-2);
+    const old = `dailyCheckIns/${checkInId("alice", "c1", day)}`;
+    await seedMedia("old", { checkInId: checkInId("alice", "c1", day) });
+    await seed(old, checkInDoc("alice", { dayKey: day, mediaIds: ["old"] }));
+    await assertFails(updateDoc(doc(as("alice"), old), { note: "better", ...touch() }));
+    await assertFails(deleteDoc(doc(as("alice"), old)));
+  });
+
   it.each(["approved", "auto_approved", "rejected", "appealed", "needs_more_proof", "missed"])(
     "K3: not while %s",
     async (status) => {
@@ -336,6 +358,23 @@ describe("dailyCheckIns extra proof (K5, FR-CI-07)", () => {
     await assertSucceeds(add("alice", [...base, "x1"]));
     await patch("checkInReviews/r1", { createdAt: hoursFromNow(-12.1) });
     await assertFails(add("alice", [...base, "x1", "x2"]));
+  });
+});
+
+describe("extra proof and appeals for an earlier day (S2)", () => {
+  it("stay open: only editing and deleting end with the day", async () => {
+    const day = dayKey(-2);
+    const id = checkInId("alice", "c1", day);
+    await seedMedia("a", { checkInId: id });
+    await seedMedia("x1", { checkInId: id, purpose: "extra_proof" });
+    await seed("checkInReviews/r1", reviewDoc({ checkInId: id }));
+    await seed(`dailyCheckIns/${id}`, checkInDoc("alice", { dayKey: day, mediaIds: ["a"], status: "needs_more_proof", lastReviewId: "r1" }));
+    const ref = doc(as("alice"), `dailyCheckIns/${id}`);
+    await assertSucceeds(updateDoc(ref, { mediaIds: ["a", "x1"], ...touch() }));
+    await patch(`dailyCheckIns/${id}`, { status: "rejected" });
+    await assertSucceeds(
+      updateDoc(ref, { status: "appealed", appealUsed: true, appealReason: "Look at photo two", ...touch() }),
+    );
   });
 });
 

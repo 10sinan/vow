@@ -177,6 +177,16 @@ describe("penalty proof photos", () => {
     await assertFails(deleteDoc(doc(as("alice"), "proofMedia/n1")));
   });
 
+  it("S4: still possible after the challenge has ended, not while frozen or cancelled", async () => {
+    for (const status of ["frozen", "cancelled"]) {
+      await patch("challenges/c1", { status });
+      await assertFails(create("alice", proof("n1")));
+    }
+    await patch("challenges/c1", { status: "completed" });
+    await assertSucceeds(create("alice", proof("n1")));
+    await assertSucceeds(update("alice", { status: "proof_submitted", proofMediaIds: ["n1"] }));
+  });
+
   it("rejects other players, settled penalties and points-only penalties", async () => {
     await assertFails(create("bob", proof("n1", { ownerId: "bob", storagePath: "penalties/c1/bob/p1/n1.jpg" })));
     await assertFails(create("alice", proof("n1", { storagePath: "penalties/c1/alice/p2/n1.jpg" })));
@@ -198,7 +208,8 @@ describe.each([
   it("active users read, nobody writes", async () => {
     await seed(`${name}/${id}`, data);
     await assertSucceeds(getDoc(doc(as("zed"), `${name}/${id}`)));
-    await assertSucceeds(getDocs(query(collection(as("zed"), name), where("userId", "==", "alice"))));
+    const mine = query(collection(as("zed"), name), where("userId", "==", "alice"));
+    await assertSucceeds(getDocs(name === "streaks" ? query(mine, where("scope", "==", "global")) : mine));
     await assertFails(getDoc(doc(as(null), `${name}/${id}`)));
     await assertFails(getDoc(doc(as("bora"), `${name}/${id}`)));
     for (const uid of ["alice", "mert", "root"]) {
@@ -206,5 +217,31 @@ describe.each([
       await assertFails(updateDoc(doc(as(uid), `${name}/${id}`), { userId: "zed", ...touch() }));
       await assertFails(deleteDoc(doc(as(uid), `${name}/${id}`)));
     }
+  });
+});
+
+describe("S3: streaks of a challenge", () => {
+  const PATH = "streaks/challenge_alice_c1";
+  beforeEach(async () => {
+    await seed(PATH, { userId: "alice", scope: "challenge", challengeId: "c1", current: 3, longest: 5 });
+    await seed("streaks/global_alice", { userId: "alice", scope: "global", current: 3, longest: 5 });
+  });
+
+  it("only the owner, members and admins read them", async () => {
+    const ofChallenge = (uid: string) => query(collection(as(uid), "streaks"), where("challengeId", "==", "c1"));
+    for (const uid of ["alice", "bob", "mert", "root"]) await assertSucceeds(getDoc(doc(as(uid), PATH)));
+    for (const uid of ["bob", "root"]) await assertSucceeds(getDocs(ofChallenge(uid)));
+    for (const uid of [null, "zed", "lena", "bora"]) await assertFails(getDoc(doc(as(uid), PATH)));
+    await assertFails(getDocs(ofChallenge("zed")));
+    // Still their own after leaving.
+    await patch("challengeParticipants/c1_alice", { status: "left" });
+    await assertSucceeds(getDoc(doc(as("alice"), PATH)));
+  });
+
+  it("a profile lists global streaks; an unfiltered query is refused", async () => {
+    const all = collection(as("zed"), "streaks");
+    await assertSucceeds(getDocs(query(all, where("userId", "==", "alice"), where("scope", "==", "global"))));
+    await assertFails(getDocs(query(all, where("userId", "==", "alice"))));
+    await assertFails(getDocs(all));
   });
 });
