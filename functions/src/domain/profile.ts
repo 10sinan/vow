@@ -1,9 +1,13 @@
 export const DISPLAY_NAME_MAX = 40;
 
-/** 1–40 characters after trimming (modules/auth, prompt 02). */
+/**
+ * 1–40 characters after trimming (modules/auth, prompt 02). Counts UTF-16
+ * units like the Security Rules and the app do: a longer name would make every
+ * later profile update fail in the rules.
+ */
 export function isValidDisplayName(input: unknown): input is string {
   if (typeof input !== "string") return false;
-  const length = [...input.trim()].length;
+  const length = input.trim().length;
   return length >= 1 && length <= DISPLAY_NAME_MAX;
 }
 

@@ -114,6 +114,65 @@ describe("users/{uid}", () => {
     await assertFails(updateDoc(doc(alice(), "users/alice"), change));
   });
 
+  it.each([
+    ["displayName", 20],
+    ["bio", 80],
+  ])("%s counts an emoji as two characters (%i fit)", async (field, max) => {
+    await assertSucceeds(updateDoc(doc(alice(), "users/alice"), { [field]: "😀".repeat(max) }));
+    await assertFails(updateDoc(doc(alice(), "users/alice"), { [field]: "😀".repeat(max + 1) }));
+  });
+
+  describe("photoUrl (prompt 04 D2)", () => {
+    const FILE = "/o/avatars%2Falice%2Favatar.jpg?alt=media&token=0a1b-2c";
+    const LIVE = "https://firebasestorage.googleapis.com/v0/b/demo-vow.appspot.com" + FILE;
+    const set = (photoUrl: unknown) => updateDoc(doc(alice(), "users/alice"), { photoUrl });
+
+    it.each([
+      ["the live bucket", LIVE],
+      ["the port native SDKs add", LIVE.replace(".com/v0", ".com:443/v0")],
+      ["the new bucket name", LIVE.replace("appspot.com", "firebasestorage.app")],
+      ["a cache-busting parameter", LIVE + "&v=1766400000"],
+      ["the emulator on localhost", "http://localhost:9199/v0/b/demo-vow.appspot.com" + FILE],
+      ["the emulator from Android", "http://10.0.2.2:9199/v0/b/demo-vow.appspot.com" + FILE],
+      ["the emulator on the LAN", "http://192.168.1.20:9199/v0/b/demo-vow.appspot.com" + FILE],
+    ])("accepts %s", async (_label, url) => {
+      await assertSucceeds(set(url));
+      await assertSucceeds(set(null));
+    });
+
+    it.each([
+      ["another host", LIVE.replace("firebasestorage.googleapis.com", "evil.example")],
+      ["a look-alike host", LIVE.replace("googleapis.com", "googleapis.com.evil.example")],
+      ["a host with any character for the dot", LIVE.replace("firebasestorage.g", "firebasestoragexg")],
+      ["credentials before the host", LIVE.replace("https://", "https://firebasestorage.googleapis.com@evil.example/")],
+      ["plain http", LIVE.replace("https", "http")],
+      ["a public address on the emulator port", "http://8.8.8.8:9199/v0/b/demo-vow.appspot.com" + FILE],
+      ["another project's bucket", LIVE.replace("demo-vow", "evil-project")],
+      ["another user's avatar", LIVE.replace("alice", "bob")],
+      ["another folder", LIVE.replace("avatars", "proofs")],
+      ["a nested path", LIVE.replace("%2Favatar", "%2F..%2Fbob%2Favatar")],
+      ["another file", LIVE.replace("avatar.jpg", "evil.svg")],
+      ["an unencoded path", LIVE.replaceAll("%2F", "/")],
+      ["no query", LIVE.split("?")[0]],
+      ["a URL inside the query", LIVE + "&r=https://evil.example"],
+      ["a fragment", LIVE + "#x"],
+      ["a second line", LIVE + "\nhttps://evil.example"],
+      ["a prefix", "x" + LIVE],
+      ["an empty string", ""],
+      ["a number", 1],
+    ])("rejects %s", async (_label, url) => {
+      await assertFails(set(url));
+    });
+
+    it("does not re-check a photo that is already there", async () => {
+      await env.withSecurityRulesDisabled((ctx) =>
+        updateDoc(doc(ctx.firestore(), "users/alice"), { photoUrl: "https://lh3.googleusercontent.com/a/x" }),
+      );
+      await assertSucceeds(updateDoc(doc(alice(), "users/alice"), { bio: "hi" }));
+      await assertFails(set("https://lh3.googleusercontent.com/a/y"));
+    });
+  });
+
   it("blocked users cannot write (docs/06 §3.1)", async () => {
     await env.withSecurityRulesDisabled((ctx) =>
       updateDoc(doc(ctx.firestore(), "users/alice"), { status: "banned" }),

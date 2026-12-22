@@ -106,7 +106,24 @@ service cloud.firestore {
       allow update: if isOwner(userId)
         && isActiveUser()
         && onlyChanges(['displayName', 'photoUrl', 'bio', 'timezone', 'locale', 'notificationPrefs'])
-        && validProfile(request.resource.data);
+        && validProfile(request.resource.data)
+        && (incoming().get('photoUrl', null) == resource.data.get('photoUrl', null)
+            || incoming().photoUrl == null
+            || isOwnAvatarUrl(incoming().photoUrl));
+
+      // A free-form URL would let a user collect the IP address of everyone who
+      // opens their profile, so a new photo must be the owner's own avatar file
+      // (docs/06 §3.3, prompt 04 D2). An unchanged value is not checked again.
+      // Loopback and private hosts are the Storage emulator. `aud` is the
+      // project ID and pins the bucket; without it only the path is checked.
+      function isOwnAvatarUrl(url) {
+        return url.matches(
+          '^(https://firebasestorage[.]googleapis[.]com(:443)?'
+          + '|http://(localhost|127[.]0[.]0[.]1|10([.][0-9]{1,3}){3}|192[.]168([.][0-9]{1,3}){2}'
+          + '|172[.](1[6-9]|2[0-9]|3[01])([.][0-9]{1,3}){2}):9199)'
+          + '/v0/b/' + request.auth.token.get('aud', '[a-z0-9-]+') + '[.](appspot[.]com|firebasestorage[.]app)'
+          + '/o/avatars%2F' + uid() + '%2Favatar[.]jpg[?][A-Za-z0-9_=&-]+$');
+      }
 
       function validProfile(d) {
         return d.displayName is string
@@ -747,9 +764,8 @@ service cloud.firestore {
       allow read: if isActiveUser() && uid() in resource.data.userIds;
 
       allow create: if isActiveUser()
-        && hasFields(['userIds', 'requesterId', 'addresseeId', 'status', 'createdAt', 'updatedAt'], [])
+        && (isRequest() || isNewBlock())
         && stampedCreate()
-        && incoming().status == 'pending'
         && incoming().requesterId == uid()
         && incoming().addresseeId is string
         && incoming().addresseeId != uid()
@@ -767,6 +783,18 @@ service cloud.firestore {
         && (resource.data.status in ['pending', 'accepted']
             || (resource.data.status == 'declined' && resource.data.addresseeId == uid())
             || (resource.data.status == 'blocked' && resource.data.blockedBy == uid()));
+
+      function isRequest() {
+        return hasFields(['userIds', 'requesterId', 'addresseeId', 'status', 'createdAt', 'updatedAt'], [])
+          && incoming().status == 'pending';
+      }
+
+      // Someone can be blocked before any request exists (prompt 04 D1).
+      function isNewBlock() {
+        return hasFields(['userIds', 'requesterId', 'addresseeId', 'status', 'blockedBy', 'createdAt', 'updatedAt'], [])
+          && incoming().status == 'blocked'
+          && incoming().blockedBy == uid();
+      }
 
       function isResponse() {
         return resource.data.addresseeId == uid()

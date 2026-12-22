@@ -4,6 +4,9 @@ describe("isValidDisplayName", () => {
   it("accepts 1–40 characters after trimming", () => {
     expect(isValidDisplayName("A")).toBe(true);
     expect(isValidDisplayName("ş".repeat(40))).toBe(true);
+    // Two UTF-16 units each, as in firestore.rules.
+    expect(isValidDisplayName("😀".repeat(20))).toBe(true);
+    expect(isValidDisplayName("😀".repeat(21))).toBe(false);
     expect(isValidDisplayName("  Ayşe  ")).toBe(true);
   });
 
