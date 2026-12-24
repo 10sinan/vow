@@ -13,6 +13,8 @@
     "test": "jest",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
+    "seed:categories": "node scripts/seed-categories.mjs",
+    "tick": "npm run --silent build && node scripts/run-tick.mjs",
     "test:emulator": "npx --yes firebase-tools@16 emulators:exec --only firestore,storage --project demo-vow \"node --experimental-vm-modules node_modules/jest/bin/jest.js -c jest.emulator.config.js\"",
     "test:e2e": "npm run build && npx --yes firebase-tools@16 emulators:exec --only auth,firestore,functions,storage --project demo-vow \"node scripts/backend-e2e.mjs\""
   },

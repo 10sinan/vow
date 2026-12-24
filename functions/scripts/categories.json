@@ -1,0 +1,11 @@
+[
+  { "slug": "fitness", "name": { "tr": "Spor", "en": "Fitness" }, "icon": "fitness_center", "color": "#E4572E" },
+  { "slug": "walking", "name": { "tr": "Yürüyüş", "en": "Walking" }, "icon": "directions_walk", "color": "#4C9F70" },
+  { "slug": "reading", "name": { "tr": "Okuma", "en": "Reading" }, "icon": "menu_book", "color": "#3F6FB5" },
+  { "slug": "early-rise", "name": { "tr": "Erken Kalkma", "en": "Early Rising" }, "icon": "alarm", "color": "#F2A541" },
+  { "slug": "nutrition", "name": { "tr": "Beslenme", "en": "Nutrition" }, "icon": "restaurant", "color": "#7CB342" },
+  { "slug": "hydration", "name": { "tr": "Su İçme", "en": "Drinking Water" }, "icon": "water_drop", "color": "#29A0D8" },
+  { "slug": "study", "name": { "tr": "Ders", "en": "Studying" }, "icon": "school", "color": "#8E5BB5" },
+  { "slug": "meditation", "name": { "tr": "Meditasyon", "en": "Meditation" }, "icon": "self_improvement", "color": "#5C6BC0" },
+  { "slug": "other", "name": { "tr": "Diğer", "en": "Other" }, "icon": "category", "color": "#78909C" }
+]

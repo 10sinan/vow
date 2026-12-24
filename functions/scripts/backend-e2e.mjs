@@ -1,6 +1,11 @@
 // Backend E2E against the emulators (npm run test:e2e): sign-up →
 // onUserCreate → verify link → completeProfile → taken name → delete →
-// onUserDelete (documents, friendships, avatar). Talks to the emulators over REST only.
+// onUserDelete (documents, friendships, avatar). Then a challenge: draft through
+// the real rules → publish → invite → code → start → account deletion. Talks to
+// the emulators over REST only.
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
 const P = "demo-vow";
 const AUTH = "http://127.0.0.1:9099";
 const FS = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
@@ -114,6 +119,117 @@ check(!(await doc("usernames/ayse")), "usernames/ayse released");
 await waitFor(async () => !(await doc(friendship)), "friendship deleted");
 await waitFor(async () => (await fetch(avatarUrl, { headers: owner })).status === 404, "avatar deleted");
 check(true, "friendship and avatar deleted");
+
+// ---- Challenge ------------------------------------------------------------
+const script = (name, ...args) =>
+  execFileSync(process.execPath, [fileURLToPath(new URL(name, import.meta.url)), ...args], { encoding: "utf8" });
+
+/** A verified account with a finished profile. */
+async function member(name) {
+  const email = `${name}@x.co`;
+  const s = await signUp(email);
+  await waitFor(() => doc(`users/${s.localId}`), `users doc ${name}`);
+  const token = await verify(email, s.idToken);
+  const done = await call("completeProfile", token, { username: name, displayName: name, timezone: "Europe/Istanbul" });
+  if (done.status !== 200) throw new Error(JSON.stringify(done.body));
+  return { uid: s.localId, token };
+}
+const value = (v) => {
+  if (v === null) return { nullValue: null };
+  if (v instanceof Date) return { timestampValue: v.toISOString() };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(value) } };
+  if (typeof v === "object") return { mapValue: { fields: fields(v) } };
+  if (typeof v === "number") return { integerValue: String(v) };
+  return typeof v === "boolean" ? { booleanValue: v } : { stringValue: v };
+};
+const fields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, value(v)]));
+/** Creates or changes a document as the user, with server timestamps. */
+async function write(token, path, data, stamps, mask) {
+  const r = await fetch(`${FS}:commit`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      writes: [{
+        update: { name: `projects/${P}/databases/(default)/documents/${path}`, fields: fields(data) },
+        ...(mask ? { updateMask: { fieldPaths: mask } } : { currentDocument: { exists: false } }),
+        updateTransforms: stamps.map((fieldPath) => ({ fieldPath, setToServerValue: "REQUEST_TIME" })),
+      }],
+    }),
+  });
+  return r.status;
+}
+const text = async (path, field) => (await doc(path))?.fields[field]?.stringValue;
+
+log("10) starter categories");
+script("./seed-categories.mjs");
+check(script("./seed-categories.mjs").includes("= other (already there)"), "seeding twice keeps what is there");
+
+log("11) olga writes a draft through the rules and publishes it");
+const [olga, pia, sam] = [await member("olga"), await member("pia"), await member("sam")];
+const pair = [olga.uid, pia.uid].sort();
+await fetch(`${FS}/friendships/${pair.join("_")}`, {
+  method: "PATCH",
+  headers: { ...owner, "content-type": "application/json" },
+  body: JSON.stringify({ fields: fields({ userIds: pair, status: "accepted" }) }),
+});
+// Istanbul has no clock changes: a day starts at 21:00 UTC the day before.
+const DAY = 86_400_000;
+const start = new Date(Math.floor((Date.now() + 3 * 3_600_000) / DAY) * DAY + 2 * DAY - 3 * 3_600_000);
+const draft = {
+  title: "E2E duel", description: null, categoryId: "fitness",
+  categorySnapshot: { name: { tr: "Spor", en: "Fitness" }, icon: "fitness_center" },
+  rules: "Show it", ownerId: olga.uid, moderatorId: pia.uid, moderatorAccepted: false, allowModeratorAsPlayer: true,
+  status: "draft", startDate: start, endDate: new Date(+start + 7 * DAY), timezone: "Europe/Istanbul",
+  frequency: { type: "weekly", timesPerWeek: 3 }, checkInWindow: { startMinute: 300, endMinute: 1439 },
+  proofRequirements: { minPhotos: 1, maxPhotos: 3, noteRequired: false, cameraOnly: false },
+  penaltyRule: { type: "social", points: 0, socialText: "Coffee", escalation: false },
+  scoring: { approvedPoints: 10, streakBonusCap: 10, perfectBonus: 50 }, maxParticipants: 5, visibility: "private",
+};
+const cid = "e2echallenge";
+check((await write(olga.token, `challenges/${cid}`, draft, ["createdAt", "updatedAt"])) === 200, "draft accepted by the rules");
+r = await call("publishChallenge", olga.token, { challengeId: cid, inviteeIds: [] });
+const code = r.body.result?.inviteCode;
+check(/^[A-HJ-NP-Z2-9]{6}$/.test(code), `published: ${JSON.stringify(r.body)}`);
+check((await write(olga.token, `challenges/${cid}`, { title: "Changed" }, ["updatedAt"], ["title"])) === 403, "closed to the client now");
+
+log("12) pia accepts to moderate and play, sam joins with the code");
+r = await call("previewChallenge", pia.token, { challengeId: cid });
+check(r.body.result?.inviteRole === "moderator" && r.body.result?.startMs === +start, "pia previews the invite");
+r = await call("respondToInvite", pia.token, { challengeId: cid, accept: true, termsVersion: 1 });
+check(r.status === 200, `accepted: ${JSON.stringify(r.body)}`);
+r = await call("joinChallengeByCode", sam.token, { code: "ZZZZZZ", termsVersion: 1 });
+check(r.body.error?.message === "invalid-code", `wrong code: ${JSON.stringify(r.body.error)}`);
+r = await call("joinChallengeByCode", sam.token, { code: code.toLowerCase(), termsVersion: 1 });
+check(r.body.result?.challengeId === cid, `joined: ${JSON.stringify(r.body)}`);
+r = await call("joinChallengeByCode", sam.token, { code, termsVersion: 1 });
+check(r.body.error?.details?.challengeId === cid, `twice: ${JSON.stringify(r.body.error)}`);
+check((await doc(`challenges/${cid}`)).fields.participantCount.integerValue === "3", "3 players");
+
+log("13) sam changes the name → onUserUpdate");
+await write(sam.token, `users/${sam.uid}`, { displayName: "Samuel" }, [], ["displayName"]);
+const samRecord = `challengeParticipants/${cid}_${sam.uid}`;
+await waitFor(
+  async () => (await doc(samRecord)).fields.userSnapshot.mapValue.fields.displayName.stringValue === "Samuel",
+  "userSnapshot updated",
+);
+check(true, "participant record follows the profile");
+
+log("14) the first day begins → active, code released");
+check(script("./run-tick.mjs", "--at", new Date(+start - 1).toISOString()).includes('"started":[]'), "not a moment too early");
+check(script("./run-tick.mjs", "--at", start.toISOString()).includes(`"started":["${cid}"]`), "started");
+check((await text(`challenges/${cid}`, "status")) === "active", "status active");
+await waitFor(async () => !(await doc(`inviteCodes/${code}`)), "code released");
+check(true, "onChallengeStatusChange released the code");
+
+log("15) sam and olga delete their accounts");
+await idt("accounts:delete", { idToken: sam.token });
+await waitFor(async () => (await text(samRecord, "status")) === "left", "sam left");
+check((await doc(samRecord)).fields.userSnapshot.mapValue.fields.displayName.stringValue === "", "record is anonymous");
+await idt("accounts:delete", { idToken: olga.token });
+await waitFor(async () => (await text(`challengeParticipants/${cid}_${olga.uid}`, "status")) === "left", "olga left");
+check((await text(`challenges/${cid}`, "status")) === "active", "the challenge goes on");
+await waitFor(async () => !(await doc(`challengeInvites/${cid}_${pia.uid}`)), "invite deleted");
+check((await doc(`challenges/${cid}`)).fields.participantCount.integerValue === "1", "1 player left");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");
 process.exit(failures ? 1 : 0);
