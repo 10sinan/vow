@@ -16,12 +16,9 @@ const comment = { challengeId: "c1", checkInId: "x", authorId: "bob", text: "Hi"
 type Case = [label: string, uid: string, fixture: [string, Data] | null, run: (db: ReturnType<typeof as>) => Promise<unknown>];
 const cases: Case[] = [
   ["read an invite", "bob", ["challengeInvites/i", invite], (db) => getDoc(doc(db, "challengeInvites/i"))],
-  ["answer an invite", "bob", ["challengeInvites/i", invite], (db) =>
-    updateDoc(doc(db, "challengeInvites/i"), { status: "accepted", ...touch() })],
-  ["withdraw an invite", "olivia", ["challengeInvites/i", invite], (db) => deleteDoc(doc(db, "challengeInvites/i"))],
-  ["leave a challenge", "bob", null, (db) =>
-    updateDoc(doc(db, "challengeParticipants/c1_bob"), { status: "left", ...touch() })],
-  ["edit a challenge", "olivia", null, (db) => updateDoc(doc(db, "challenges/c3"), { title: "New title", ...touch() })],
+  ["edit a challenge", "olivia", null, (db) => updateDoc(doc(db, "challenges/c2"), { title: "New title", ...touch() })],
+  ["cancel a published challenge", "olivia", null, (db) =>
+    updateDoc(doc(db, "challenges/c3"), { status: "cancelled", ...touch() })],
   ["delete a check-in", "bob", [`dailyCheckIns/${checkInId("bob")}`, checkInDoc("bob")], (db) =>
     deleteDoc(doc(db, `dailyCheckIns/${checkInId("bob")}`))],
   ["delete a photo", "bob", ["proofMedia/m", mediaDoc("bob", "m")], (db) => deleteDoc(doc(db, "proofMedia/m"))],

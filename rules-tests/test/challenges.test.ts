@@ -1,6 +1,6 @@
 /** challenges (docs/02 §3, docs/06 §2.2 "Düello"). */
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from "firebase/firestore";
 import { as, challengeInput, Data, daysFromNow, hoursFromNow, omit, patch, seed, stamps, touch, useWorld } from "./helpers/world";
 
 useWorld();
@@ -31,6 +31,61 @@ describe("read", () => {
     await assertSucceeds(getDocs(all("root")));
     await assertFails(getDocs(query(all("zed"), where("ownerId", "==", "olivia"))));
     await assertFails(getDocs(all("olivia")));
+  });
+});
+
+describe("read through memberIds (prompt 05 D2)", () => {
+  const mine = (uid: string | null, member: string, statuses = ["pending", "active", "frozen"]) =>
+    query(
+      collection(as(uid), "challenges"),
+      where("memberIds", "array-contains", member),
+      where("status", "in", statuses),
+      orderBy("startDate"),
+    );
+
+  // zed has no participant document, so only memberIds lets them in.
+  beforeEach(() => patch("challenges/c3", { memberIds: ["olivia", "zed"] }));
+
+  it("a member reads the challenge and lists it", async () => {
+    await assertSucceeds(getDoc(doc(as("zed"), "challenges/c3")));
+    const page = await assertSucceeds(getDocs(mine("zed", "zed")));
+    expect(page.docs.map((d) => d.id)).toEqual(["c3"]);
+  });
+
+  it("lists the finished ones by end date", async () => {
+    await patch("challenges/c3", { status: "cancelled" });
+    const finished = query(
+      collection(as("zed"), "challenges"),
+      where("memberIds", "array-contains", "zed"),
+      where("status", "in", ["completed", "cancelled"]),
+      orderBy("endDate", "desc"),
+      limit(20),
+    );
+    expect((await assertSucceeds(getDocs(finished))).size).toBe(1);
+  });
+
+  it("nobody lists through somebody else's membership", async () => {
+    await assertFails(getDocs(mine("bob", "zed")));
+    await assertFails(getDocs(mine(null, "zed")));
+    await assertFails(getDoc(doc(as("bob"), "challenges/c3")));
+  });
+
+  it("a former member and a banned member are out", async () => {
+    await patch("users/zed", { status: "banned" });
+    await assertFails(getDocs(mine("zed", "zed")));
+    await patch("users/zed", { status: "active" });
+    await patch("challenges/c3", { memberIds: ["olivia"] });
+    await assertFails(getDoc(doc(as("zed"), "challenges/c3")));
+    expect((await assertSucceeds(getDocs(mine("zed", "zed")))).size).toBe(0);
+  });
+
+  it("the owner lists their drafts", async () => {
+    const drafts = query(
+      collection(as("olivia"), "challenges"),
+      where("ownerId", "==", "olivia"),
+      where("status", "==", "draft"),
+    );
+    expect((await assertSucceeds(getDocs(drafts))).docs.map((d) => d.id)).toEqual(["c2"]);
   });
 });
 
@@ -85,6 +140,8 @@ describe("create", () => {
     ["K13: pre-accepted moderator", { moderatorAccepted: true }],
     ["K13: inviteCode", { inviteCode: "123456" }],
     ["K13: participantCount", { participantCount: 9 }],
+    ["D2: memberIds", { memberIds: ["olivia"] }],
+    ["D7: termsVersion", { termsVersion: 1 }],
     ["K13: winnerIds", { winnerIds: ["olivia"] }],
     ["custom scoring", { scoring: { approvedPoints: 999, streakBonusCap: 10, perfectBonus: 50 } }],
     ["unknown moderator", { moderatorId: "ghost" }],
@@ -137,8 +194,25 @@ describe("create", () => {
 });
 
 describe("owner update", () => {
-  it.each(["c2", "c3"])("edits settings of %s before the start", async (id) => {
-    await assertSucceeds(update("olivia", id, { title: "Evening run", maxParticipants: 5 }));
+  it("edits the settings of a draft", async () => {
+    await assertSucceeds(update("olivia", "c2", { title: "Evening run", maxParticipants: 5 }));
+  });
+
+  it.each([
+    ["title", { title: "Evening run" }],
+    ["description", { description: "Other" }],
+    ["rules", { rules: "Other" }],
+    ["moderator", { moderatorId: "bob", moderatorAccepted: false }],
+    ["player-moderator mode", { allowModeratorAsPlayer: true }],
+    ["dates", { startDate: daysFromNow(2) }],
+    ["window", { checkInWindow: { startMinute: 0, endMinute: 1439 } }],
+    ["penalty", { penaltyRule: { type: "points", points: 1, escalation: false } }],
+    ["seats", { maxParticipants: 5 }],
+  ] as [string, Data][])("D1: cannot edit the %s once published", async (_label, change) => {
+    await assertFails(update("olivia", "c3", change));
+    await assertFails(update("olivia", "c3", { ...change, status: "cancelled" }));
+    // The same edit is fine while it is a draft.
+    await assertSucceeds(update("olivia", "c2", change));
   });
 
   it("FR-CH-10: nothing changes once it is active", async () => {
@@ -147,18 +221,37 @@ describe("owner update", () => {
   });
 
   it.each(["mert", "alice", "zed", "root", null])("%s cannot edit settings", async (uid) => {
+    await assertFails(update(uid, "c2", { title: "Hacked" }));
     await assertFails(update(uid, "c3", { title: "Hacked" }));
+  });
+
+  it.each(["c2", "c3"])("cancels %s", async (id) => {
+    await assertFails(updateDoc(doc(as("olivia"), `challenges/${id}`), { status: "cancelled" }));
+    await assertSucceeds(update("olivia", id, { status: "cancelled" }));
+    // ... and that is final.
+    await assertFails(update("olivia", id, { status: "draft" }));
+    await assertFails(update("olivia", id, { title: "Evening run" }));
+  });
+
+  it.each(["mert", "alice", "zed", null])("%s cannot cancel", async (uid) => {
+    await assertFails(update(uid, "c2", { status: "cancelled" }));
+    await assertFails(update(uid, "c3", { status: "cancelled" }));
+  });
+
+  it.each([
+    ["cancelReason", { cancelReason: "owner_deleted" }],
+    ["memberIds", { memberIds: [] }],
+    ["termsVersion", { termsVersion: 9 }],
+    ["startedAt", { startedAt: new Date(0) }],
+  ] as [string, Data][])("%s is server-only", async (_label, change) => {
+    for (const id of ["c2", "c3"]) {
+      await assertFails(update("olivia", id, change));
+      await assertFails(update("olivia", id, { ...change, status: "cancelled" }));
+    }
   });
 
   it.each([
     ["c2", "pending"],
-    ["c2", "cancelled"],
-    ["c3", "cancelled"],
-  ])("moves %s to %s", async (id, status) => {
-    await assertSucceeds(update("olivia", id, { status }));
-  });
-
-  it.each([
     ["c2", "active"],
     ["c2", "completed"],
     ["c2", "frozen"],
@@ -172,32 +265,33 @@ describe("owner update", () => {
 
   it("can still cancel when the category was retired", async () => {
     await patch("challengeCategories/fitness", { isActive: false });
+    await assertSucceeds(update("olivia", "c2", { status: "cancelled" }));
     await assertSucceeds(update("olivia", "c3", { status: "cancelled" }));
   });
 
   it("cannot switch to a retired category", async () => {
     await seed("challengeCategories/old", { name: { tr: "E", en: "O" }, icon: "x", isActive: false });
     const change = { categoryId: "old", categorySnapshot: { name: { tr: "E", en: "O" }, icon: "x" } };
-    await assertFails(update("olivia", "c3", change));
+    await assertFails(update("olivia", "c2", change));
     await patch("challengeCategories/old", { isActive: true });
-    await assertSucceeds(update("olivia", "c3", change));
+    await assertSucceeds(update("olivia", "c2", change));
   });
 
   it("FR-SOC-03: somebody with a block between them cannot be made moderator", async () => {
     await seed("friendships/bob_olivia", { userIds: ["bob", "olivia"], status: "blocked", blockedBy: "bob" });
-    await assertFails(update("olivia", "c3", { moderatorId: "bob" }));
+    await assertFails(update("olivia", "c2", { moderatorId: "bob" }));
     await assertFails(create("olivia", { ...challengeInput({ moderatorId: "bob" }), ...stamps() }));
     await patch("friendships/bob_olivia", { status: "accepted" });
-    await assertSucceeds(update("olivia", "c3", { moderatorId: "bob" }));
+    await assertSucceeds(update("olivia", "c2", { moderatorId: "bob" }));
     await assertSucceeds(create("olivia", { ...challengeInput({ moderatorId: "bob" }), ...stamps() }));
   });
 
   it("K13: a new moderator resets the acceptance; the owner cannot accept", async () => {
-    await assertFails(update("olivia", "c3", { moderatorAccepted: true }));
-    await patch("challenges/c3", { moderatorAccepted: true });
-    await assertFails(update("olivia", "c3", { moderatorId: "bob" }));
-    await assertFails(update("olivia", "c3", { moderatorId: "ghost", moderatorAccepted: false }));
-    await assertSucceeds(update("olivia", "c3", { moderatorId: "bob", moderatorAccepted: false }));
+    await assertFails(update("olivia", "c2", { moderatorAccepted: true }));
+    await patch("challenges/c2", { moderatorAccepted: true });
+    await assertFails(update("olivia", "c2", { moderatorId: "bob" }));
+    await assertFails(update("olivia", "c2", { moderatorId: "ghost", moderatorAccepted: false }));
+    await assertSucceeds(update("olivia", "c2", { moderatorId: "bob", moderatorAccepted: false }));
   });
 
   it.each([
@@ -209,15 +303,14 @@ describe("owner update", () => {
     ["scoring", { scoring: { approvedPoints: 999, streakBonusCap: 10, perfectBonus: 50 } }],
     ["createdAt", { createdAt: new Date(0) }],
     ["an invalid value", { title: "x" }],
-    ["fewer seats than members", { maxParticipants: 2 }],
     ["a removed required field", { rules: deleteField() }],
     ["K14: forged categorySnapshot", { categorySnapshot: { name: { tr: "X", en: "X" }, icon: "x" } }],
   ] as [string, Data][])("cannot write %s", async (_label, change) => {
-    await assertFails(update("olivia", "c3", change));
+    await assertFails(update("olivia", "c2", change));
   });
 
   it("K15: updatedAt is required", async () => {
-    await assertFails(updateDoc(doc(as("olivia"), "challenges/c3"), { title: "Evening run" }));
+    await assertFails(updateDoc(doc(as("olivia"), "challenges/c2"), { title: "Evening run" }));
   });
 });
 

@@ -78,8 +78,8 @@ service cloud.firestore {
       };
     }
 
-    // Someone who blocked the caller (or was blocked by them) cannot be reached
-    // through invites or moderator assignments either (FR-SOC-03).
+    // Someone who blocked the caller (or was blocked by them) cannot be made
+    // their moderator either (FR-SOC-03).
     function friendshipPath(other) {
       return /databases/$(database)/documents/friendships/$(
         uid() < other ? uid() + '_' + other : other + '_' + uid());
@@ -220,13 +220,17 @@ service cloud.firestore {
     }
 
     // ---- challenges/{cid} (docs/02 §3) ------------------------------------
-    // inviteCode, participantCount and winnerIds are written by Functions (K13).
+    // The owner writes the draft; publishing and every later change goes through
+    // Functions (prompt 05 D1), which also own inviteCode, participantCount,
+    // memberIds and winnerIds (K13).
     match /challenges/{challengeId} {
       // The owner and the assigned moderator read it before they have a
-      // participant document (K11).
+      // participant document (K11). memberIds makes the "my challenges" query
+      // provable; drafts do not have it, so it must stay inside the `||`.
       allow read: if isActiveUser()
         && (resource.data.ownerId == uid()
             || resource.data.moderatorId == uid()
+            || uid() in resource.data.memberIds
             || isAdmin()
             || isMember(challengeId));
 
@@ -249,31 +253,29 @@ service cloud.firestore {
         && validSettings();
 
       allow update: if isActiveUser() && stampedUpdate()
-        && (ownerEdit() || (isAdmin() && adminStatusChange()));
+        && (ownerDraftEdit() || ownerCancelsPending() || (isAdmin() && adminStatusChange()));
 
       // Cancelling is a status change.
       allow delete: if false;
 
-      function ownerEdit() {
+      function ownerDraftEdit() {
         return resource.data.ownerId == uid()
-          && resource.data.status in ['draft', 'pending']
+          && resource.data.status == 'draft'
+          && incoming().status in ['draft', 'cancelled']
           && onlyChanges(['title', 'description', 'categoryId', 'categorySnapshot', 'rules',
                           'moderatorId', 'moderatorAccepted', 'allowModeratorAsPlayer', 'status',
                           'startDate', 'endDate', 'timezone', 'frequency', 'checkInWindow',
                           'proofRequirements', 'penaltyRule', 'maxParticipants', 'updatedAt'])
-          && ownerStatusChange(resource.data.status, incoming().status)
           && moderatorChange()
           && (!incoming().diff(resource.data).affectedKeys().hasAny(['categoryId', 'categorySnapshot'])
               || validCategoryRef())
-          && incoming().maxParticipants >= resource.data.get('participantCount', 0)
           && validSettings();
       }
 
-      // Only Functions start or complete a challenge.
-      function ownerStatusChange(from, to) {
-        return from == to
-          || (from == 'draft' && to in ['pending', 'cancelled'])
-          || (from == 'pending' && to == 'cancelled');
+      function ownerCancelsPending() {
+        return resource.data.ownerId == uid()
+          && resource.data.status == 'pending' && incoming().status == 'cancelled'
+          && onlyChanges(['status', 'updatedAt']);
       }
 
       function adminStatusChange() {
@@ -317,7 +319,7 @@ service cloud.firestore {
       }
 
       // Coarse bound; one spare hour for daylight saving. The exact 3-90 day
-      // count needs the challenge time zone (Prompt 05).
+      // count needs the challenge time zone, so publishChallenge does it.
       function validDates(start, end) {
         return start is timestamp && end is timestamp
           && end > start
@@ -360,66 +362,28 @@ service cloud.firestore {
     }
 
     // ---- challengeParticipants/{cid}_{uid} --------------------------------
-    // Created by Functions; scores and counters are never client-writable.
+    // Written only by Functions; leaving goes through leaveChallenge (D1).
     match /challengeParticipants/{participantId} {
-      // The first condition makes the "my challenges" query provable (K12).
+      // The first condition lets users list their own records (K12).
       allow read: if isActiveUser()
         && (resource.data.userId == uid()
             || isAdmin()
             || isMember(resource.data.challengeId)
             || isChallengeOwner(resource.data.challengeId)
             || isModerator(resource.data.challengeId));
-
-      // Leaving (FR-CH-11). Moderators cannot leave, even if they also play.
-      allow update: if isActiveUser() && stampedUpdate()
-        && resource.data.userId == uid()
-        && onlyChanges(['status', 'updatedAt'])
-        && resource.data.role == 'player'
-        && resource.data.status == 'active' && incoming().status == 'left'
-        && challenge(resource.data.challengeId).data.status in ['pending', 'active']
-        && !isModerator(resource.data.challengeId);
-
-      allow create, delete: if false;
+      allow write: if false;
     }
 
-    // ---- challengeInvites/{id} --------------------------------------------
+    // ---- challengeInvites/{cid}_{inviteeUid}: written only by Functions ---
     match /challengeInvites/{inviteId} {
       allow read: if isActiveUser()
         && (resource.data.inviterId == uid() || resource.data.inviteeId == uid());
+      allow write: if false;
+    }
 
-      allow create: if isActiveUser()
-        && hasFields(['challengeId', 'inviterId', 'inviteeId', 'role', 'status',
-                      'createdAt', 'updatedAt'], [])
-        && stampedCreate()
-        && incoming().inviterId == uid()
-        && isChallengeOwner(incoming().challengeId)
-        && beforeStart(incoming().challengeId)
-        && incoming().inviteeId is string
-        && incoming().inviteeId != uid()
-        && userExists(incoming().inviteeId)
-        && notBlockedWith(incoming().inviteeId)
-        && incoming().status == 'pending'
-        && (incoming().role == 'player'
-            || (incoming().role == 'moderator'
-                && incoming().inviteeId == moderatorAfter(incoming().challengeId)));
-
-      allow update: if isActiveUser() && stampedUpdate()
-        && resource.data.inviteeId == uid()
-        && onlyChanges(['status', 'updatedAt'])
-        && resource.data.status == 'pending'
-        // A moderator who was replaced in the meantime can only decline.
-        && (incoming().status == 'declined'
-            || (incoming().status == 'accepted'
-                && (resource.data.role != 'moderator' || isModerator(resource.data.challengeId))))
-        && beforeStart(resource.data.challengeId);
-
-      allow delete: if isActiveUser() && isChallengeOwner(resource.data.challengeId);
-
-      // getAfter: the moderator may be changed in the same batch.
-      function moderatorAfter(cid) {
-        return getAfter(/databases/$(database)/documents/challenges/$(cid)).data.moderatorId;
-      }
-      function beforeStart(cid) { return challenge(cid).data.status in ['draft', 'pending']; }
+    // ---- inviteCodes/{code}: closed to everyone, even to look one up ------
+    match /inviteCodes/{code} {
+      allow read, write: if false;
     }
 
     // ---- dailyCheckIns/{cid}_{uid}_{dayKey} (docs/02 §4, §5.2) ------------
