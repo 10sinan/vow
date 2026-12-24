@@ -47,7 +47,8 @@ Düelloyu kurulumdan başlangıcına kadar Firebase Emulator üzerinde uçtan uc
 - **Gün başlangıcı paketsiz doğrulanır:** `gün(t) != gün(t − 1 ms)`. İstanbul, Berlin, Santiago, Kahire ve Katmandu ile denendi; saat geçişlerinde de doğru.
 - **`memberIds` sorgusu kanıtlanabiliyor.** Emulator'da denendi: üye `array-contains` + `status in` + `orderBy startDate` ile listeliyor, üye olmayan başkasının uid'iyle listeleyemiyor. Taslaklarda alan olmadığı için kural koşulu öteki seçeneklerle `||` içinde kalmalı.
 - **Sahibin davet sorgusu `inviterId == uid` içermeli.** Yalnızca `challengeId` ile yapılan sorgu reddedildi.
-- **Olmayan `challenges` ve `challengeInvites` dokümanını okumak `permission-denied` verir**, "yok" değil.
+- **Olmayan `challenges` ve `challengeInvites` dokümanını okumak `permission-denied` verir**, "yok" değil. `onlineWrite` yazmadan önce bir doküman okur; ilk taslakta düellonun kendisi verilirse kayıt her zaman reddedilir. Dart testleri bunu göstermez, çünkü `fake_cloud_firestore` kuralları uygulamaz.
+- **Kurallar modülden gevşektir.** `validSettings`; haftada 7 günü, `escalation: true`'yu ve geçersiz saat dilimi adını kabul ediyor. Değiştirilmiş bir istemci böyle bir taslak yazabilir; yayınlarken sunucu hepsini yeniden doğrular.
 - **(+) bir sekme değildir.** `NavigationBar` beş öğeli, `StatefulShellRoute` dört dallı olur; dizin eşlemesi kayar.
 - **Rota sırası:** `/challenges/new`, `/challenges/:id`'den önce gelmelidir.
 - **Saat dilimi paketi yok.** `flutter_timezone` yalnızca adları verir; dönüşüm için `timezone` paketi gerekir (Dart'tır, domain'de kullanılabilir).
@@ -67,7 +68,7 @@ Düelloyu kurulumdan başlangıcına kadar Firebase Emulator üzerinde uçtan uc
 | D5 | Kim davet edilebilir ve hakem olabilir? | FR-CH-08 "arkadaş daveti" diyor, kural herkese izin veriyor | Yalnızca **arkadaşlar**. Arkadaş olmayan kodla katılır. Hakem, sahibin kendisi veya bir arkadaşıdır. |
 | D6 | Tekrar tekrar davet | Prompt 03 bu sınırı buraya bıraktı | Reddedilen davet aynı rol için yeniden gönderilemez. Bir kişiye bir düelloda en fazla 3 davet gider. |
 | D7 | Katılanlar varken şartları değiştirme | FR-CH-09 düzenlemeye izin veriyor; katılan kişi farklı bir ceza kabul etmiş olabilir | Serbest. Katılanlara "Şartlar değişti" bandı gösterilir, yeniden onay istenmez, isteyen ayrılır. |
-| D8 | Kim sayılır, kim ayrılabilir? | FR-CH-07'deki 2–20 sınırının hakemi kapsayıp kapsamadığı ve sahibin ayrılması belirsiz | Yalnızca **oynayanlar** sayılır. Sahip oyuncudur (hakem değilse). Sahip başlamadan ayrılamaz, iptal eder; başladıktan sonra ayrılabilir. |
+| D8 | Kim sayılır, kim ayrılabilir? | FR-CH-07'deki 2–20 sınırının hakemi kapsayıp kapsamadığı ve sahibin ayrılması belirsiz | Yalnızca **oynayanlar** sayılır. Sahip oyuncudur (hakem değilse). Sahip başlamadan ayrılamaz, iptal eder; başladıktan sonra ayrılabilir. Başlamadan ayrılan oyuncunun kaydı silinir; FR-CH-11'deki "ayrıldı" yalnızca başladıktan sonrası içindir. |
 | D9 | Oyuncu-hakem modu | Yalnızca iki kişiyle düello ancak bu modla kurulabilir; ama hakemin kendi kanıtlarını kimse incelemez, 48 saatte otomatik onaylanır | Mod **sunulur**, varsayılan kapalıdır ve sihirbaz bu sonucu açıkça yazar. |
 | D10 | Haftalık sıklık | Yarım haftada hedefin nasıl sayılacağı belirsiz | Haftalık düello **tam hafta** sürer (7–84 gün), haftalar ilk günden sayılır. |
 | D11 | Kodun biçimi ve paylaşımı | FR-CH-08 "6 haneli" diyor, docs/05 `ABC123` yazıyor. `https` bağlantısı alan adı ister; `vow://` bağlantıları mesajlaşma uygulamalarında genelde tıklanamaz | 6 karakter harf + rakam, karışan karakterler yok. Kod **paylaşım menüsüyle metin olarak** gönderilir. Deep link, alan adı alınınca ayrı bir prompt olur. |
@@ -105,7 +106,7 @@ Sırayı koru: önce kurallar ve Functions (1–5), testleri geçtikten sonra uy
    - Onaylanan D1–D14'ü yaz: docs/02 §3 (D4, D5, D8, D10, D11), docs/03 (§2 paketler, §4.2
      sayfalama istisnası, §4.4 Function tablosu), docs/04 (§2 özet, §3.3, §3.5, §3.16, §6; yeni
      inviteCodes), docs/05 (§3 rotalar, §4.1 alt çubuk, §4.3 deep link ertelendi), docs/06
-     (§2.2 dipnot 2–5, §3.3, §5). Yol haritasında 07'nin kapsamını D3'e göre düzelt.
+     (§2.2 ayrılma satırı ve dipnot 2–5, §3.3, §5). Yol haritasında 07'nin kapsamını D3'e göre düzelt.
      Modül dokümanının Durum alanını "Onaylandı" yap.
 
 2) Security Rules ve testleri
@@ -122,7 +123,9 @@ Sırayı koru: önce kurallar ve Functions (1–5), testleri geçtikten sonra uy
 
 3) Functions: ortak mantık (functions/src/domain, saf ve birim testli)
    - calendar.ts: dayKeyOf(ms, tz), startOfDay(dayKey, tz), dayCount. Yalnızca Intl; paket ekleme.
-   - challengeSettings.ts: BR-01–03. Sınırlar firestore.rules'taki validSettings ile aynı olmalı.
+     dayKey biçimi yyyyMMdd'dir (docs/04 §1).
+   - challengeSettings.ts: BR-01–04. validSettings'ten gevşek olamaz; BR daha darsa BR geçerlidir
+     (ör. haftada 1–6 gün, tam hafta). Bunun için kuralı değiştirme.
      Uzunluklar UTF-16 birimiyle sayılır (Prompt 04 §7).
    - membership.ts: participantCount, memberIds ve modül §6.3'teki hakem değişikliği tablosu.
    - inviteCode.ts: crypto.randomInt ile üretim, normalleştirme.
@@ -133,6 +136,7 @@ Sırayı koru: önce kurallar ve Functions (1–5), testleri geçtikten sonra uy
    - Çağıranın hesabı transaction içinde denetlenir. Hata mesajları modül §11'deki sabit adlar.
    - Kapasite, participantCount alanına değil transaction içinde okunan katılımcılara göre
      denetlenir; participantCount ve memberIds aynı transaction'da yazılır.
+   - publishChallenge ve updateChallenge bütün ayarları yeniden doğrular; istemciye güvenme.
    - Kod çakışırsa yeniden üretilir (en fazla 5 deneme).
    - previewChallenge yalnızca izin verilen alanları döner; engelli, olmayan ve kapanmış kod
      aynı hatayı verir.
@@ -155,10 +159,12 @@ Sırayı koru: önce kurallar ve Functions (1–5), testleri geçtikten sonra uy
 6) Domain ve data (Dart) — modül §8.1, §8.2
    - Paketler: timezone (bütün bölgeleri içeren veri seti) ve share_plus. Başka paket ekleme.
    - Domain saf Dart. UI hangi eylemi göstereceğini yalnızca allowedActions'tan öğrenir.
-   - Taslak: düello ID'si sihirbaz açılınca bir kez üretilir. Yazma ve iptal onlineWrite ile.
+   - Taslak: düello ID'si sihirbaz açılınca bir kez üretilir. Yazma ve iptal onlineWrite ile;
+     ilk kayıtta okunan doküman users/{uid}'dir (ReportRepositoryImpl gibi). Tekrar deneme modül
+     §11'deki üç duruma göre işler.
      Yazılan alan kümesi firestore.rules'taki hasFields ile birebir aynı olmalı.
    - Failure.challenge(ChallengeErrorCode) ve callable'lar için ortak hata çevirici;
-     completeProfile'ın davranışı değişmemeli.
+     completeProfile'ın davranışı değişmemeli. Hata, varsa alan veya kişi bilgisini de taşır (§11).
 
 7) Ekranlar — modül §8.3, §9
    - AppShell: beş öğe, dört dal; (+) alt sayfa açar, seçili sekmeyi değiştirmez. Düellolar'da
@@ -224,12 +230,12 @@ KURALLAR
   3. B önizlemeyi açar; o sırada A cezayı değiştirir; B kabul edince uyarı alır, yeni şartları görüp kabul eder
   4. A cezayı yeniden değiştirir; B'de "Şartlar değişti" bandı görünür
   5. H reddeder; A'da "Yeni hakem seç" uyarısı çıkar; A kendini oyuncu-hakem yapar
-  6. C kodla katılır; A, C'yi çıkarır; C aynı kodla dönemez
+  6. C kodla katılır; A, C'yi çıkarır; C aynı kodla dönemez. H aynı kodla oyuncu olarak katılır
   7. `run-tick` başlangıç anıyla çalıştırılır; düello Aktif sekmesine geçer, Düzenle ve İptal kaybolur, kod çalışmaz
   8. Tek oyunculu ikinci düello aynı yolla iptal olur ve nedeni görünür
   9. B adını değiştirir; A'daki oyuncu listesinde yenilenir. B ayrılır; listede "ayrıldı" görünür
-  10. A çevrimdışıyken yayınlamayı dener: ağ hatası görür, taslak ve girilenler durur
-  11. A hesabını siler; bekleyen düellosu iptal olur, aktif düelloda "Silinmiş kullanıcı" görünür
+  10. A çevrimdışıyken yayınlamayı dener: ağ hatası görür, girilenler durur; bağlantı gelince yayınlar, H kodla katılır
+  11. A hesabını siler; H'de bekleyen düello iptal olmuş görünür, aktif düelloda "Silinmiş kullanıcı" yazar
 - [ ] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
@@ -264,6 +270,8 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 ## 7. Sonuç ve Notlar
 
 _Prompt çalıştırılmadı._
+
+**Metin incelemesi:** Tutarlılık, yarış durumları ve uygulanabilirlik açısından üç bağımsız inceleme ve bir doğrulama turu yapıldı; doğrulanan bulgular metne işlendi.
 
 **Yazım sırasında yapılan denemeler (2026-12-24, emulator, geçici kod):** §2.2'deki `memberIds` ve davet sorguları, gün başlangıcı hesabı. Emulator'ın zamanlanmış Function davranışı kaynak koddan okundu, çalıştırılmadı.
 

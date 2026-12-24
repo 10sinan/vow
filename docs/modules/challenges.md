@@ -69,12 +69,12 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
   - "Günün başlangıcı" her zaman 00:00 değildir: bazı bölgelerde (ör. Şili, Mısır) saat gece yarısı ileri alınır.
 - **BR-03 Sıklık (D10):** "Her gün" veya "haftada X gün" (1–6). Haftalık düelloda süre tam haftalardır (7, 14 … 84 gün) ve haftalar ilk günden sayılır.
 - **BR-04 Saat dilimi:** Varsayılan, sahibin profilindeki saat dilimidir. Değiştirilirse seçilen takvim günleri aynı kalır, anlar yeniden hesaplanır.
-- **BR-05 Taslak:** Taslağı yalnızca sahibi görür (atanan hakem teknik olarak okuyabilir, K11). Güvenlik kuralları eksik alanlı kayıt kabul etmediği için taslak, bütün adımlar geçerliyse kaydedilebilir. Yarım kalan sihirbaz saklanmaz, çıkarken onay istenir.
+- **BR-05 Taslak:** Taslağı yalnızca sahibi görür (atanan hakem teknik olarak okuyabilir, K11). Güvenlik kuralları eksik alanlı kayıt kabul etmediği için taslak, bütün adımlar geçerliyse kaydedilebilir. Yarım kalan sihirbaz saklanmaz, çıkarken onay istenir. Seçilen davetliler taslakta tutulmaz (kural ek alan kabul etmez); taslak açılınca yeniden seçilir ve ekran bunu söyler.
 
 **Yayınlama ve üyelik**
 
 - **BR-06 Yazma yolu (D1):** Taslağı istemci yazar. Yayınlama ve sonrasındaki üyelik, davet ve ayar değişiklikleri yalnızca Cloud Functions ile yapılır; hepsi tek transaction'dır. Tek istisna: sahip, bekleyen düelloyu doğrudan iptal eder.
-- **BR-07 Yayınlama:** Taslak `pending` olur; davet kodu, sahibin katılımcı kaydı ve davetler aynı anda oluşur. Kategori hâlâ aktif, tarihler geçerli, hakem ve davetliler uygun olmalıdır. Biri uygun değilse hiçbir şey yazılmaz.
+- **BR-07 Yayınlama:** Taslak `pending` olur; davet kodu, sahibin katılımcı kaydı ve davetler aynı anda oluşur. Kategori hâlâ aktif, tarihler geçerli, hakem ve davetliler uygun olmalıdır. Biri uygun değilse hiçbir şey yazılmaz. Kurallar BR-01–04'ten daha gevşek olduğu için `publishChallenge` taslağın **bütün** ayarlarını yeniden doğrular (`escalation: false`, fotoğraf 1–3, `social` için puan 0, geçerli saat dilimi dahil) ve `categorySnapshot`'ı kendisi yazar.
 - **BR-08 Kim oynar? (D8):**
   - Sahip oyuncudur. Kendini hakem yaptıysa yalnızca oyuncu-hakem modunda oynar.
   - `participantCount` ve `maxParticipants` yalnızca **oynayan** aktif katılımcıları sayar; oynamayan hakem sayılmaz.
@@ -82,28 +82,30 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 - **BR-09 Hakem:**
   - Hakem, sahibin kendisi veya bir arkadaşıdır (D5).
   - Sahip hakemse kabul gerekmez. Değilse hakem daveti gider; kabul edilene kadar `moderatorAccepted` `false` kalır.
-  - `moderatorId` veya `allowModeratorAsPlayer` değişirse hakemin yeniden kabul etmesi gerekir. Kayıtların durumu §6.3'tedir.
+  - `moderatorId` veya `allowModeratorAsPlayer` değişirse, sahibin kendisi olmayan hakemin yeniden kabul etmesi gerekir. Kayıtların durumu §6.3'tedir.
 - **BR-10 Oyuncu-hakem (D9):** Hakem de oynar, kaydı `role: player` olur (docs/06 dipnot 7). Kendi kanıtını inceleyemediği için bu kanıtlar 48 saat sonra otomatik onaylanır (FR-RV-04). Sihirbaz bunu açıkça yazar.
 - **BR-11 Davet (D5, D6):**
   - Yalnızca arkadaşlar davet edilir. Kişi başına düelloda tek davet kaydı vardır.
   - Reddedilen davet aynı rol için yeniden gönderilemez. Geri çekilen davet yeniden gönderilebilir; bir kişiye toplam en fazla 3 kez davet gider.
+  - Atanan hakem ayrıca oyuncu olarak davet edilemez; yoksa tek kayıttaki hakem daveti ezilir.
   - Düelloda en fazla 50 davet kaydı olur.
   - Daveti reddeden veya hiç davet almayan kişi kodla katılabilir.
 - **BR-12 Davet kodu (D11):**
   - 6 karakter, büyük harf ve rakam; karışan `I`, `O`, `0`, `1` yoktur (32⁶ ≈ 1 milyar olasılık). Girişte küçük harf ve boşluk düzeltilir.
   - Benzersizlik `inviteCodes/{kod}` kaydıyla sağlanır. Düello başlayınca veya iptal olunca kod serbest kalır.
   - Kodu bütün üyeler görür ve paylaşabilir. Kodu tahmin etmek, olasılık sayısı ve App Check nedeniyle pratik değildir; ayrıca deneme sınırı yoktur.
-- **BR-13 Kodla katılma:** Düello `pending`, başlangıç anı gelmemiş ve yer olmalıdır. Sahibin çıkardığı kişi kodla dönemez. Atanan hakem kodla değil davetiyle katılır.
-- **BR-14 Engel:** Sahiple arasında engel olan kişi davet edilemez ve kodla katılamaz; "Kod geçersiz" görür, engellendiği söylenmez. Diğer üyelerle arasındaki engel katılmaya mani değildir. Zaten aynı düellodayken konan engel üyeliği değiştirmez.
+- **BR-13 Kodla katılma:** Düello `pending`, başlangıç anı gelmemiş ve yer olmalıdır. Sahibin çıkardığı kişi kodla dönemez. Hakem daveti `pending` olan kişi kodla değil davetiyle katılır; hakemliği reddeden kişi kodla oyuncu olabilir. Kodla katılınca kişinin bekleyen oyuncu daveti aynı transaction'da `accepted` olur; açık kalsaydı çıkarılan kişi onunla dönebilirdi.
+- **BR-14 Engel:** Sahiple arasında engel olan kişi davet edilemez ve kodla katılamaz; "Kod geçersiz" görür, engellendiği söylenmez. Engel davetten sonra konduysa davet kabul edilemez ve önizlenemez (`invite-not-found`), reddetmek serbesttir. Yalnızca arkadaşlığın bitmesi bekleyen daveti geçersiz kılmaz. Diğer üyelerle arasındaki engel katılmaya mani değildir. Zaten aynı düellodayken konan engel üyeliği değiştirmez.
 - **BR-15 Değişen şartlar (D7):**
   - Yayınlandıktan sonra başlangıca kadar bütün ayarlar değişebilir. `maxParticipants`, mevcut oyuncu sayısının altına inemez.
   - Başlık, açıklama, kategori ve katılımcı sınırı dışındaki bir ayar değişirse `termsVersion` bir artar.
-  - Katılan kişi hangi sürümü kabul ettiyse kaydında o durur. Sürüm eskiyse özet ekranında "Şartlar değişti" bandı görünür; kişi serbestçe ayrılabilir. Yeniden onay istenmez.
+  - Katılan kişi hangi sürümü kabul ettiyse kaydında o durur. Sürüm eskiyse özet ekranında "Şartlar değişti" bandı görünür; kişi serbestçe ayrılabilir. Yeniden onay istenmez. Sahibin kaydı her değişiklikte yeni sürüme yükseltilir.
   - Önizleme açıkken şartlar değişirse kabul reddedilir ve önizleme yenilenir.
 - **BR-16 Ayrılma ve çıkarma (D8):**
   - Başlamadan önce ayrılanın kaydı silinir; kodla yeniden katılabilir. Başladıktan sonra kayıt `left` olur ve geri dönülmez.
-  - Çıkarma yalnızca başlamadan önce yapılır, kayıt `removed` olur. Sahip isterse yeniden davet edebilir (BR-11 sınırıyla).
-  - Sahip başlamadan önce ayrılamaz, düelloyu iptal eder. Başladıktan sonra oyuncu olarak ayrılabilir. Hakem hiçbir zaman ayrılamaz.
+  - Çıkarma yalnızca başlamadan önce yapılır, kayıt `removed` olur. Sahip isterse yeniden davet edebilir (BR-11 sınırıyla). Atanan hakem çıkarılamaz, önce hakem değiştirilir; aksi hâlde düello, üyeliği olmayan bir hakemle başlayabilirdi.
+  - Sahip başlamadan önce ayrılamaz, düelloyu iptal eder. Başladıktan sonra oyuncu olarak ayrılabilir. Hakemliği kabul etmiş kişi hiçbir zaman ayrılamaz. Henüz kabul etmemiş veya reddetmiş oyuncu ayrılabilir; bekleyen hakem daveti `declined` olur.
+  - Yalnızca `active` kaydı olan ayrılabilir; `removed` kaydı silinmez.
 
 **Başlama**
 
@@ -151,6 +153,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 | `challengeParticipants.acceptedTermsVersion` | int | BR-15 |
 | `challengeInvites.challengeSnapshot` | map | `{ title, categorySnapshot, startDate, endDate, timezone }`. Ayar değişince bekleyen davetlerde yenilenir. Davet edenin adı kopyalanmaz, `users`'tan okunur |
 | `challengeInvites.sendCount` | int | 1–3 (BR-11) |
+| `challengeInvites.declinedRoles` | array<string> | Reddedilen roller; kayıt başka rol için yeniden kullanılınca silinmez (BR-11) |
 
 **Sorgular:**
 
@@ -193,11 +196,11 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 | Yayınla | Sahip | — | — | — |
 | Taslağı sil / İptal et | Sahip | Sahip | — | — |
 | Davet et, daveti geri çek | — | Sahip | — | — |
-| Oyuncu çıkar | — | Sahip | — | — |
+| Oyuncu çıkar | — | Sahip (atanan hakem hariç) | — | — |
 | Kodu paylaş | — | Bütün üyeler | — | — |
 | Daveti yanıtla | — | Davetli | — | — |
 | Kodla katıl | — | Üye olmayan (BR-13, BR-14) | — | — |
-| Ayrıl | — | Hakem olmayan oyuncu | Hakem olmayan oyuncu; sahip de oynuyorsa | — |
+| Ayrıl | — | Hakemliği kabul etmemiş oyuncu | Hakem olmayan oyuncu; sahip de oynuyorsa | — |
 
 `pending` sütunundaki eylemler, başlangıç anı geçtiyse kapalıdır (iptal ve ayrılma hariç).
 
@@ -208,6 +211,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 | Yeni hakem sahibin kendisi | Hemen kabul edilmiş sayılır. Sahibin rolü oyuncu-hakem modunda `player`, değilse `moderator` |
 | Yeni hakem başkası | `moderatorAccepted: false`, hakem daveti gider. Sahip hakemlikten çıktıysa `player` olur (yer yoksa değişiklik reddedilir) |
 | Davet edilen hakem zaten oyuncu | Kabul edene kadar oyuncu kalır. Kabul edince mod kapalıysa rolü `moderator` olur ve oyuncu sayısı azalır |
+| Hakem aynı, yalnızca oyuncu-hakem modu değişti | Hakem sahipse rolü hemen değişir (yer yoksa değişiklik reddedilir). Değilse `moderatorAccepted: false` olur ve davet yeniden `pending` olur (3 sınırına sayılmaz); kaydı ve `memberIds` yanıta kadar değişmez. Kabulde rol yeni moda göre yazılır, yer yoksa `challenge-full`. Reddederse oynamıyorsa kaydı silinir, oynuyorsa oyuncu kalır. Hakemliği zaten reddetmişse davet yenilenmez |
 | Eski hakem oynamıyordu | Kaydı silinir, `memberIds`'ten çıkar |
 | Eski hakem aynı zamanda oynuyordu | Oyuncu olarak kalır |
 | Eski hakemin yanıtlanmamış daveti | `expired` |
@@ -215,7 +219,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 
 ## 7. Yetkilendirme
 
-> Kaynak: [`06-authentication-authorization.md`](../06-authentication-authorization.md) §2.2, §3.3, §5. Matris değişmez; yalnızca yazma yolu değişir (D1).
+> Kaynak: [`06-authentication-authorization.md`](../06-authentication-authorization.md) §2.2, §3.3, §5. Matriste yalnızca "Düellodan ayrılma" satırı değişir (D8); gerisinde yalnızca yazma yolu değişir (D1).
 
 | İşlem | Üye değil | Player | Moderator | Owner | Admin | Yol |
 |---|:-:|:-:|:-:|:-:|:-:|---|
@@ -237,8 +241,8 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 
 ### 8.2 Data
 - **Data source:** `ChallengeFirestoreDataSource`, `ChallengeFunctionsDataSource`, `CategoryFirestoreDataSource`. DTO'lar `freezed` ile.
-- **Yazma:** Taslak ve iptal `onlineWrite` ile (modules/profile-friends BR-08); diğerleri callable.
-- **Hata:** Function'ların sabit hata mesajları `ChallengeErrorCode`'a çevrilir ve `Failure.challenge(code)` olarak taşınır (§11).
+- **Yazma:** Taslak ve iptal `onlineWrite` ile (modules/profile-friends BR-08); diğerleri callable. Henüz olmayan düelloyu okumak reddedildiği için ilk kayıtta okunan doküman `users/{uid}`'dir (§11).
+- **Hata:** Function'ların sabit hata mesajları `ChallengeErrorCode`'a çevrilir ve `Failure.challenge(code)` olarak taşınır; varsa reddedilen alan veya kişi de eklenir (§11).
 
 ### 8.3 Presentation
 - **Provider'lar:** `myChallengesProvider` (aktif ve bekleyen akışı), `myDraftsProvider`, `pendingInvitesProvider`, `finishedChallengesProvider` (sayfalı), `challengeProvider(id)`, `participantsProvider(id)`, `sharedChallengesProvider(uid)`, `categoriesProvider`. Hepsi oturumdaki uid'e bağlıdır.
@@ -247,7 +251,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 | Ekran | Rota | İçerik |
 |---|---|---|
 | Düellolarım (S08) | `/challenges` | Sekmeler: Aktif (`active`, `frozen`) · Bekleyen (davetler, taslaklar, `pending`) · Biten |
-| Oluştur / düzenle (S09) | `/challenges/new`, `/challenges/:id/edit` | Aynı dört adım: Temel bilgi → Takvim ve pencere → Kurallar ve ceza → Hakem ve davet. Düzenlemede davet bölümü yoktur |
+| Oluştur / düzenle (S09) | `/challenges/new`, `/challenges/:id/edit` | Aynı dört adım: Temel bilgi → Takvim ve pencere → Kurallar ve ceza → Hakem ve davet. Davet bölümü yalnızca `pending` düzenlemede yoktur (BR-05); taslak bu ekrandan yayınlanır |
 | Düello özeti (S10) | `/challenges/:id` | Durum, tarih, kurallar, ceza, hakem, oyuncular, başlama koşulları, eylemler (§6.2) |
 | Arkadaş davet et | `/challenges/:id/invite` | Arkadaş listesi, davet durumu, kod paylaşma |
 | Kodla katıl (S11) | `/join`, `/join/:code` | Kod girişi, önizleme, katıl |
@@ -263,10 +267,10 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 | Function | Girdi | Görev |
 |---|---|---|
 | `publishChallenge` | `challengeId`, `inviteeIds` (≤ 20) | BR-07 |
-| `updateChallenge` | `challengeId`, `settings` (günler `yyyy-MM-dd`) | BR-15, §6.3. Bütün ayarları yeniden doğrular, anları kendisi hesaplar |
+| `updateChallenge` | `challengeId`, `settings` (günler `yyyyMMdd`, docs/04 §1) | BR-15, §6.3. Bütün ayarları yeniden doğrular, anları kendisi hesaplar |
 | `inviteToChallenge` | `challengeId`, `inviteeIds` | BR-11; kişi başına sonuç döner |
 | `withdrawInvite` | `challengeId`, `inviteeId` | Davet `expired` olur. Hakem daveti geri çekilemez, hakem değiştirilir |
-| `respondToInvite` | `challengeId`, `accept`, `termsVersion` | BR-08, BR-09, BR-15 |
+| `respondToInvite` | `challengeId`, `accept`, `termsVersion` | BR-08, BR-09, BR-14, BR-15 |
 | `previewChallenge` | `code` veya `challengeId` (davetle) | Yalnızca önizleme alanları ve çağıranın durumu (üye mi, daveti var mı); üyelerin uid'leri dönmez |
 | `joinChallengeByCode` | `code`, `termsVersion` | BR-13, BR-14 |
 | `leaveChallenge` | `challengeId` | BR-16 |
@@ -276,7 +280,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 | `dailyChallengeTick` | 15 dakikada bir | BR-17. Prompt 06 ve 07 yeni adımlar ekler |
 | `onUserDelete` *(genişler)* | trigger | BR-20 |
 
-- Ortak saf mantık `functions/src/domain/` altındadır: `calendar.ts` (gün başlangıcı, gün anahtarı; `Intl` ile, ek paket yok), `challengeSettings.ts` (BR-01–03; Rules'taki `validSettings` ile aynı sınırlar), `membership.ts` (sayım, `memberIds`, §6.3), `inviteCode.ts`.
+- Ortak saf mantık `functions/src/domain/` altındadır: `calendar.ts` (gün başlangıcı, gün anahtarı; `Intl` ile, ek paket yok), `challengeSettings.ts` (BR-01–04; Rules'taki `validSettings`'ten gevşek olamaz), `membership.ts` (sayım, `memberIds`, §6.3), `inviteCode.ts`.
 - Her callable; oturumu, doğrulanmış e-postayı, `users` dokümanının var, `active` ve kurulumu bitmiş olduğunu transaction **içinde** denetler. Hesap silinirken önce `users` silindiği için arkasından yeni kayıt oluşamaz.
 
 ## 9. UI State'leri
@@ -317,13 +321,19 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 | `already-member` | Mesaj yok, düello özeti açılır |
 | `removed-from-challenge` | "Bu düelloya yeniden katılamazsın" |
 | `use-moderator-invite` | Hakem davetinin önizlemesi açılır |
+| `invite-not-found` (geri çekilmiş, sonuçlanmış veya engel nedeniyle geçersiz) | "Bu davet artık geçerli değil" |
 | `terms-changed` | "Şartlar değişti, yeniden incele"; önizleme yenilenir |
 | `not-friends`, `invite-declined`, `invite-limit` | Kişinin satırında neden |
 | `invalid-dates`, `invalid-settings`, `category-inactive` | İlgili adıma dönülür |
 | `moderator-unavailable` | "Bu kişi hakem olamıyor, başka birini seç" |
 
-- **Taslak yazıldı, yayınlama başarısız oldu.** Sihirbaz düello ID'sini baştan üretir; "Tekrar dene" aynı taslağı yayınlar, ikinci düello oluşmaz.
-- **Callable yanıtı kayboldu.** Tekrar edilen çağrı zararsızdır: yayınlanmış düelloyu sahibi yeniden yayınlarsa aynı kod döner; üye olan `already-member` alır.
+`invalid-settings` hatası `details.field` ile ayarın adını, kişiyle ilgili hatalar `details.userId` ile kişiyi taşır.
+
+- **Taslak yazıldı, yayınlama başarısız oldu.** Sihirbaz düello ID'sini baştan üretir, bu yüzden ikinci düello oluşmaz. "Tekrar dene" önce düelloyu okur:
+  - `permission-denied`: taslak hiç yazılmamış, oluşturulur.
+  - `draft`: `createdAt` değiştirilmeden güncellenir, sonra yayınlanır.
+  - `pending`: önceki yayınlama başarılı olmuş; taslak yazılmaz, yalnızca `publishChallenge` çağrılır.
+- **Callable yanıtı kayboldu.** Tekrar edilen çağrı zararsızdır: yayınlanmış düelloyu sahibi yeniden yayınlarsa aynı kod döner; üye olan `already-member` alır. Reddedilmiş daveti yeniden reddetmek ve ayrılmış düellodan yeniden ayrılmak hatasız döner.
 - **İki kişi son yeri aynı anda ister.** Transaction yalnızca birini kabul eder.
 - **Sahip düzenlerken düello başlar.** `challenge-not-open` döner; canlı akış yeni durumu gösterir.
 - **Üyelik biterken ekran açık.** Çıkarılan kişinin akışı `permission-denied` verir; "Bu düelloya erişimin yok" gösterilir, uygulama çökmez.
