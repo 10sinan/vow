@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırılıyor |
+| Durum | ✅ Tamamlandı |
 | Tarih | 2026-12-24 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 04 |
@@ -234,7 +234,7 @@ KURALLAR
   9. B adını değiştirir; A'daki oyuncu listesinde yenilenir. B ayrılır; listede "ayrıldı" görünür
   10. A çevrimdışıyken yayınlamayı dener: ağ hatası görür, girilenler durur; bağlantı gelince yayınlar, H kodla katılır
   11. A hesabını siler; H'de bekleyen düello iptal olmuş görünür, aktif düelloda "Silinmiş kullanıcı" yazar
-- [ ] CI'daki tüm job'lar geçiyor
+- [x] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
 
@@ -267,7 +267,7 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod, testler, bağımsız inceleme ve manuel akış tamam. CI sonucu bekleniyor.
+**Durum:** Kod, testler, bağımsız inceleme ve manuel akış tamam. CI geçti.
 
 D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 
@@ -303,6 +303,9 @@ D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 - **Davetli sınırı** (yayında 20) sihirbazda da denetlenir. Ana Sayfa en çok 3 bekleyen düello gösterir. Biten sekmesi canlı değildir, çekerek yenilenir.
 - **Trigger'lar** hata alınca yeniden denenir (`retry: true`); ilk deploy'da `firebase deploy` onay ister.
 
+### CI
+`03ab87d` commit'inde 7 job'ın hepsi geçti: Flutter, Android, iOS (dev, staging, prod), Functions, Security Rules. Sonraki kapanış commit'i yalnızca doküman değiştirir.
+
 ### Sonraki prompt'lara kalanlar
 - **Prompt 06:** check-in ve inceleme; `dailyChallengeTick`'e otomatik onay; oyuncu-hakemin kanıtları için 48 saat kuralı; hesabı silinen hakemin yerine yenisi (modül §13).
 - **Prompt 07:** kaçırılan günler (`startedAt` esas alınır), puan, düello bitişi; oyuncu sayısı 1'e düşerse ne olacağı (modül §13).
@@ -314,3 +317,4 @@ D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 |---|---|
 | 2026-12-24 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D14) birlikte yazıldı |
 | 2026-12-24 | D1–D14 onaylandı ve uygulandı; iki bağımsız incelemenin bulguları düzeltildi, manuel akış yapıldı |
+| 2026-12-24 | CI geçti, prompt kapatıldı |
