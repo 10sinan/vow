@@ -3,11 +3,12 @@ import { inTransaction, loadChallenge, loadOwned, requireOpen, saveMembership } 
 import { ChallengeError, ChallengeErrorCode } from "../domain/challengeError";
 import { acceptInvite, declineInvite, invitePlayer, isMember, withdrawInvite } from "../domain/membership";
 import {
+  acceptFrom,
   challengeCallable,
   challengeHandler,
   idFrom,
-  inputOf,
   inviteeIdsFrom,
+  roleFrom,
   termsVersionFrom,
 } from "./challengeCallable";
 
@@ -64,8 +65,9 @@ export const withdrawInviteHandler = challengeHandler(async (db, auth, data, now
 export const respondToInviteHandler = challengeHandler(async (db, auth, data, now) => {
   const uid = requireAuth(auth);
   const challengeId = idFrom(data, "challengeId");
-  const accept = inputOf(data).accept === true;
+  const accept = acceptFrom(data);
   const termsVersion = accept ? termsVersionFrom(data) : 0;
+  const declined = accept ? null : roleFrom(data);
 
   return inTransaction(db, async (tx) => {
     await requireCaller(tx, db, uid);
@@ -75,8 +77,11 @@ export const respondToInviteHandler = challengeHandler(async (db, auth, data, no
     if (!challenge || !before || !invite) throw new ChallengeError("invite-not-found");
     // Answers that were already given may be repeated, whatever happened since.
     if (accept && invite.status !== "pending" && isMember(before, uid)) throw new ChallengeError("already-member");
-    if (!accept && invite.status === "declined") return {};
+    if (declined && invite.declinedRoles.includes(declined)) return {};
     requireOpen(challenge, now);
+    // They were asked something else in the meantime. A new version of the
+    // terms is no reason to refuse a "no", a different role is.
+    if (declined && invite.status === "pending" && invite.role !== declined) throw new ChallengeError("terms-changed");
     if (accept && (await isBlockedBetween(tx, db, uid, before.ownerId))) {
       throw new ChallengeError("invite-not-found");
     }

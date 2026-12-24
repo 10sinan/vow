@@ -139,7 +139,7 @@ class ChallengeController extends _$ChallengeController {
   );
 
   Future<Result<void>?> declineInvite(ChallengeRole role) => _run(
-    (repository, _) => repository.declineInvite(challengeId),
+    (repository, _) => repository.declineInvite(challengeId, role),
     event: ('challenge_invite_declined', {'role': role.name}),
   );
 

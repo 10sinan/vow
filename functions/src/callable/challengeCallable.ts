@@ -4,6 +4,7 @@ import { isEmulator, REGION } from "../config";
 import { AuthContext } from "../data/accounts";
 import { ChallengeError, ChallengeErrorCode } from "../domain/challengeError";
 import { isId } from "../domain/challengeSettings";
+import { Role } from "../domain/membership";
 
 /** The message is what the app looks at; the status only has to be sensible. */
 const STATUS: Record<ChallengeErrorCode, FunctionsErrorCode> = {
@@ -68,6 +69,19 @@ export function inviteeIdsFrom(data: unknown): string[] {
   const value = inputOf(data).inviteeIds;
   if (!Array.isArray(value) || value.length > 20 || !value.every(isId)) throw invalid("invalid-inviteeIds");
   return [...new Set(value)];
+}
+
+/** A decline is final for the role (BR-11), so nothing else may count as one. */
+export function acceptFrom(data: unknown): boolean {
+  const value = inputOf(data).accept;
+  if (typeof value !== "boolean") throw invalid("invalid-accept");
+  return value;
+}
+
+export function roleFrom(data: unknown): Role {
+  const value = inputOf(data).role;
+  if (value !== "player" && value !== "moderator") throw invalid("invalid-role");
+  return value;
 }
 
 export function termsVersionFrom(data: unknown): number {

@@ -728,6 +728,8 @@
   "@fieldInvitees": {"description": "Section title."},
   "fieldInviteesDraft": "Davetliler taslakta saklanmaz, yayınlarken seçilir.",
   "@fieldInviteesDraft": {"description": "Hint."},
+  "inviteesLimit": "Tek seferde en fazla {count} kişi davet edebilirsin.",
+  "@inviteesLimit": {"description": "Shown once that many are chosen.", "placeholders": {"count": {"type": "int"}}},
   "noFriendsTitle": "Henüz arkadaşın yok",
   "@noFriendsTitle": {"description": "Shown in the last step."},
   "noFriendsBody": "Hakem sen olabilir, sonra kodu paylaşabilirsin.",

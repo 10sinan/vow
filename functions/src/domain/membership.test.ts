@@ -349,6 +349,11 @@ describe("leaving and removing (BR-16)", () => {
     }
   });
 
+  it("a moderator who only moderates answers the renewed invite instead of leaving", () => {
+    const asked = changeModerator(world(), { moderatorId: "mod", allowModeratorAsPlayer: true });
+    expect(codeOf(() => leave(asked, "mod", "pending"))).toBe("not-allowed");
+  });
+
   it("a player who has not answered the moderator invite may; the invite counts as declined", () => {
     const m = leave(changeModerator(world(), { moderatorId: "ali", allowModeratorAsPlayer: false }), "ali", "pending");
     expect(m.participants.has("ali")).toBe(false);

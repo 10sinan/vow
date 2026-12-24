@@ -1202,6 +1202,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Davetliler taslakta saklanmaz, yayınlarken seçilir.';
 
   @override
+  String inviteesLimit(int count) {
+    return 'Tek seferde en fazla $count kişi davet edebilirsin.';
+  }
+
+  @override
   String get noFriendsTitle => 'Henüz arkadaşın yok';
 
   @override

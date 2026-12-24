@@ -156,8 +156,10 @@ class ChallengeRepositoryImpl implements ChallengeRepository {
       });
 
   @override
-  Future<Result<void>> declineInvite(String id) =>
-      _call('respondToInvite', {'challengeId': id, 'accept': false});
+  Future<Result<void>> declineInvite(String id, ChallengeRole role) => _call(
+    'respondToInvite',
+    {'challengeId': id, 'accept': false, 'role': role.name},
+  );
 
   @override
   Future<Result<String>> joinByCode(String code, {required int termsVersion}) =>

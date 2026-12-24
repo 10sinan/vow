@@ -1,6 +1,6 @@
 import { addDays, dayCount, dayKeyOf, isDayKey, startOfDay } from "./calendar";
 import { ChallengeError } from "./challengeError";
-import { isValidTimezone } from "./profile";
+import zones from "./timezones.json";
 
 export type Frequency = { type: "daily" } | { type: "weekly"; timesPerWeek: number };
 export interface PenaltyRule {
@@ -36,6 +36,14 @@ export const MAX_LEAD_DAYS = 90;
 /** Changing one of these does not change what people agreed to (BR-15). */
 const COSMETIC: ReadonlySet<string> = new Set(["title", "description", "categoryId", "maxParticipants"]);
 
+/**
+ * The zones in the app's data. Intl also takes offsets, old names and any
+ * capitalization, which the app cannot look up. The app's
+ * test/core/time_zones_test.dart keeps the file up to date.
+ */
+const ZONES: ReadonlySet<unknown> = new Set(zones);
+const isZone = (value: unknown): value is string => ZONES.has(value);
+
 type Input = Record<string, unknown>;
 
 const asObject = (value: unknown): Input =>
@@ -58,7 +66,8 @@ export function parseSettings(raw: unknown, now: number): ChallengeSettings {
     throw new ChallengeError("invalid-settings", { field });
   };
   const text = (field: string, value: unknown, min: number, max: number): string => {
-    const trimmed = typeof value === "string" ? value.trim() : "";
+    if (typeof value !== "string") return fail(field);
+    const trimmed = value.trim();
     return trimmed.length >= min && trimmed.length <= max ? trimmed : fail(field);
   };
   const int = (field: string, value: unknown, min: number, max: number): number =>
@@ -102,14 +111,12 @@ export function parseSettings(raw: unknown, now: number): ChallengeSettings {
 
   const settings: ChallengeSettings = {
     title: text("title", input.title, 3, 60),
-    description: text("description", input.description ?? "", 0, 500) || null,
+    description: input.description == null ? null : text("description", input.description, 0, 500) || null,
     categoryId: id("categoryId", input.categoryId),
     rules: text("rules", input.rules, 1, 1000),
     moderatorId: id("moderatorId", input.moderatorId),
     allowModeratorAsPlayer: bool("allowModeratorAsPlayer", input.allowModeratorAsPlayer),
-    // Intl also takes offsets like "+03:00", which the app cannot look up.
-    timezone:
-      isValidTimezone(input.timezone) && /^[A-Za-z]/.test(input.timezone) ? input.timezone : fail("timezone"),
+    timezone: isZone(input.timezone) ? input.timezone : fail("timezone"),
     firstDay: "",
     lastDay: "",
     frequency: frequency(),
@@ -145,9 +152,11 @@ export function scheduleOf(s: Pick<ChallengeSettings, "firstDay" | "lastDay" | "
 
 /** Back from stored instants to days; `null` unless both are the start of a day. */
 export function daysOf(startMs: number, endMs: number, timezone: string) {
-  if (!isValidTimezone(timezone)) return null;
+  if (!isZone(timezone)) return null;
   const firstDay = dayKeyOf(startMs, timezone);
   const afterLast = dayKeyOf(endMs, timezone);
+  // The rules only compare the two dates, so they can be in any century.
+  if (!isDayKey(firstDay) || !isDayKey(afterLast)) return null;
   const exact = startOfDay(firstDay, timezone) === startMs && startOfDay(afterLast, timezone) === endMs;
   return exact ? { firstDay, lastDay: addDays(afterLast, -1) } : null;
 }

@@ -13,9 +13,10 @@ import { inviteToChallengeHandler, respondToInviteHandler, withdrawInviteHandler
 import { joinByCodeHandler, previewHandler } from "./callable/joinChallenge";
 import { leaveChallengeHandler, removeParticipantHandler } from "./callable/leaveChallenge";
 import { publishHandler, updateChallengeHandler } from "./callable/publishChallenge";
+import { deleteInvites } from "./data/accountCleanup";
 import { startOfDay } from "./domain/calendar";
 import { friendshipPath, invitePath, participantPath } from "./paths";
-import { runDailyChallengeTick } from "./scheduled/dailyChallengeTick";
+import { runDailyChallengeTick, startOrCancel } from "./scheduled/dailyChallengeTick";
 import { closeInvites } from "./triggers/onChallengeStatusChange";
 import { deleteUserData } from "./triggers/onUserDelete";
 import { refreshUserSnapshots } from "./triggers/onUserUpdate";
@@ -110,7 +111,8 @@ const publish = async (inviteeIds: string[] = [], change: object = {}, id = "c1"
 };
 const accept = (uid: string, termsVersion = 1, challengeId = "c1") =>
   call(respondToInviteHandler, uid, { challengeId, accept: true, termsVersion });
-const decline = (uid: string) => call(respondToInviteHandler, uid, { challengeId: "c1", accept: false });
+const decline = (uid: string, role = uid === "mod" ? "moderator" : "player", now = NOW) =>
+  call(respondToInviteHandler, uid, { challengeId: "c1", accept: false, role }, now);
 const join = (uid: string, code: string, termsVersion = 1, now = NOW) =>
   call(joinByCodeHandler, uid, { code, termsVersion }, now);
 
@@ -251,6 +253,12 @@ describe("publishChallenge", () => {
     ["social with points", { penaltyRule: { type: "social", points: 5, socialText: "x", escalation: false } }, "invalid-settings"],
     ["2 photos", { proofRequirements: { minPhotos: 2, maxPhotos: 3, noteRequired: false, cameraOnly: false } }, "invalid-settings"],
     ["an unknown time zone", { timezone: "Mars/Base" }, "invalid-settings"],
+    ["a time zone the app does not know", { timezone: "europe/istanbul" }, "invalid-settings"],
+    [
+      "the first century",
+      { startDate: new Date("0050-02-01T00:00:00Z"), endDate: new Date("0050-02-08T00:00:00Z"), timezone: "UTC" },
+      "invalid-dates",
+    ],
     ["a start in the middle of a day", { startDate: Timestamp.fromMillis(START + 1) }, "invalid-dates"],
     ["a start today", { startDate: Timestamp.fromMillis(startOfDay("20270110", ZONE)) }, "invalid-dates"],
     ["2 days", { endDate: Timestamp.fromMillis(startOfDay("20270113", ZONE)) }, "invalid-dates"],
@@ -399,6 +407,38 @@ describe("updateChallenge", () => {
     expect(await errorOf(update(later, START - 1))).toBeNull();
   });
 
+  it("an edit that leaves the dates alone is over as well, not a problem with the dates", async () => {
+    await join("ali", await publish());
+    await accept("mod");
+    expect(await errorOf(update({ title: "Other" }, START))).toBe("challenge-not-open");
+    await runDailyChallengeTick(db, START);
+    expect(await errorOf(update({ title: "Other" }, START))).toBe("challenge-not-open");
+  });
+
+  it("saves every setting", async () => {
+    await publish();
+    const change = {
+      title: "Reading",
+      description: "In the evening",
+      categoryId: "reading",
+      rules: "Show the page",
+      allowModeratorAsPlayer: true,
+      timezone: "Europe/Berlin",
+      frequency: { type: "weekly", timesPerWeek: 3 },
+      checkInWindow: { startMinute: 60, endMinute: 120 },
+      proofRequirements: { minPhotos: 1, maxPhotos: 3, noteRequired: true, cameraOnly: true },
+      penaltyRule: { type: "both", points: 7, socialText: "Coffee", escalation: false },
+      maxParticipants: 4,
+    };
+    await update({ ...change, moderatorId: "bob", firstDay: "20270112", lastDay: "20270118" });
+    expect(await challenge()).toMatchObject({
+      ...change,
+      moderatorId: "bob",
+      startDate: Timestamp.fromMillis(startOfDay("20270112", "Europe/Berlin")),
+      endDate: Timestamp.fromMillis(startOfDay("20270119", "Europe/Berlin")),
+    });
+  });
+
   it("a draft is not edited here", async () => {
     await db.doc("challenges/c1").set(draft());
     expect(await errorOf(update({ title: "Other" }))).toBe("challenge-not-open");
@@ -423,6 +463,20 @@ describe("inviteToChallenge, withdrawInvite", () => {
     });
     expect((await invite("bob"))?.status).toBe("pending");
     expect(await invite("zed")).toBeUndefined();
+  });
+
+  it("several people at once", async () => {
+    await publish();
+    await send("ali", "bob");
+    expect([(await invite("ali"))?.status, (await invite("bob"))?.status]).toEqual(["pending", "pending"]);
+  });
+
+  it("an invite sent again shows the current settings", async () => {
+    await publish(["ali"]);
+    await call(withdrawInviteHandler, "own", { challengeId: "c1", inviteeId: "ali" });
+    await call(updateChallengeHandler, "own", { challengeId: "c1", settings: settings({ title: "Evening run" }) });
+    await send("ali");
+    expect((await invite("ali"))?.challengeSnapshot.title).toBe("Evening run");
   });
 
   it("D6: declined is declined, and three times is the limit", async () => {
@@ -474,6 +528,45 @@ describe("respondToInvite", () => {
     await decline("mod");
     expect(await invite("mod")).toMatchObject({ status: "declined", declinedRoles: ["moderator"] });
     expect(await challenge()).toMatchObject({ status: "pending", moderatorAccepted: false });
+  });
+
+  it("an answer must be yes or no; a decline names what it is about", async () => {
+    await publish(["ali"]);
+    const respond = (data: object) => errorOf(call(respondToInviteHandler, "ali", { challengeId: "c1", ...data }));
+    expect(await respond({})).toBe("invalid-accept");
+    expect(await respond({ accept: "true", termsVersion: 1 })).toBe("invalid-accept");
+    expect(await respond({ accept: false })).toBe("invalid-role");
+    expect((await invite("ali"))?.status).toBe("pending");
+  });
+
+  it("declining to play does not decline to moderate", async () => {
+    const appoint = () =>
+      call(updateChallengeHandler, "own", { challengeId: "c1", settings: settings({ moderatorId: "ali" }) });
+    await publish(["ali"]);
+    await decline("ali");
+    await appoint();
+    // The first answer was lost and is sent again.
+    await decline("ali");
+    expect(await invite("ali")).toMatchObject({ role: "moderator", status: "pending", declinedRoles: ["player"] });
+    // Bob still sees the invite to play when he taps "decline".
+    await call(inviteToChallengeHandler, "own", { challengeId: "c1", inviteeIds: ["bob"] });
+    await call(updateChallengeHandler, "own", { challengeId: "c1", settings: settings({ moderatorId: "bob" }) });
+    expect(await errorOf(decline("bob"))).toBe("terms-changed");
+    expect(await invite("bob")).toMatchObject({ role: "moderator", status: "pending", declinedRoles: [] });
+  });
+
+  it("answers may be repeated after the start", async () => {
+    const code = await publish(["ali", "bob"]);
+    await accept("ali");
+    await decline("bob");
+    await join("eve", code);
+    const late = { challengeId: "c1", accept: true, termsVersion: 1 };
+    expect(await errorOf(call(respondToInviteHandler, "ali", late, START))).toBe("already-member");
+    expect(await errorOf(decline("bob", "player", START))).toBeNull();
+    expect(await errorOf(join("eve", code, 1, START))).toBe("already-member");
+    for (const data of [{ code }, { challengeId: "c1" }]) {
+      expect(await call(previewHandler, "eve", data, START)).toMatchObject({ isMember: true });
+    }
   });
 
   it("old terms are refused, the new ones accepted", async () => {
@@ -578,6 +671,15 @@ describe("joinChallengeByCode, previewChallenge", () => {
     await decline("mod");
     await join("mod", code);
     expect((await participant("mod"))?.role).toBe("player");
+  });
+
+  it("whoever was removed and is then asked to moderate sees that invite", async () => {
+    const code = await publish();
+    await join("ali", code);
+    await call(removeParticipantHandler, "own", { challengeId: "c1", userId: "ali" });
+    await call(updateChallengeHandler, "own", { challengeId: "c1", settings: settings({ moderatorId: "ali" }) });
+    expect(await errorOf(join("ali", code))).toBe("use-moderator-invite");
+    expect(await preview("ali", { code })).toMatchObject({ inviteRole: "moderator" });
   });
 
   it("an invitee previews without the code", async () => {
@@ -740,6 +842,12 @@ describe("dailyChallengeTick (BR-17)", () => {
     expect(statuses).toEqual(["active", "pending", "active", "active", "active"]);
   });
 
+  it("leaves alone what was moved to a later date in the meantime", async () => {
+    await publish();
+    expect(await startOrCancel(db, "c1", START - 1)).toBeNull();
+    expect((await challenge()).status).toBe("pending");
+  });
+
   it("an edit that races with the start either wins or is refused", async () => {
     await join("ali", await publish());
     await accept("mod");
@@ -885,6 +993,15 @@ describe("onUserDelete (BR-20)", () => {
     await remove("ali");
     expect((await db.collection("challengeInvites").get()).docs.map((d) => d.id).sort()).toEqual(["c1_bob", "c1_mod"]);
     await remove("own");
+    expect((await db.collection("challengeInvites").get()).size).toBe(0);
+  });
+
+  it("row 6: also when there are more than fit into one batch", async () => {
+    await publish(["ali", "bob"]);
+    await publish(["own"], { moderatorId: "ali" }, "c2", "ali");
+    await relate("bob", "own");
+    await publish(["own"], { moderatorId: "bob" }, "c3", "bob");
+    await deleteInvites(db, "own", 1);
     expect((await db.collection("challengeInvites").get()).size).toBe(0);
   });
 

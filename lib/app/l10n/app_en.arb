@@ -364,6 +364,7 @@
   "moderatorMeNotPlaying": "With this choice you only moderate and do not play.",
   "fieldInvitees": "Invite friends",
   "fieldInviteesDraft": "Invitees are not kept in drafts. Choose them when you publish.",
+  "inviteesLimit": "You can invite up to {count} people at once.",
   "noFriendsTitle": "No friends yet",
   "noFriendsBody": "You can moderate yourself and share the code later.",
   "categoriesFailed": "The categories could not be loaded.",

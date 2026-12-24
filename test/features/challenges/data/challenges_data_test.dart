@@ -455,8 +455,12 @@ void main() {
         'accept': true,
         'termsVersion': 2,
       });
-      await repo.declineInvite('c1');
-      expect(sent('respondToInvite'), {'challengeId': 'c1', 'accept': false});
+      await repo.declineInvite('c1', ChallengeRole.moderator);
+      expect(sent('respondToInvite'), {
+        'challengeId': 'c1',
+        'accept': false,
+        'role': 'moderator',
+      });
       expect(value(await repo.joinByCode('ABC234', termsVersion: 2)), 'c9');
       expect(sent('joinChallengeByCode'), {
         'code': 'ABC234',

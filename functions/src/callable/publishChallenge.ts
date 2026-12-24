@@ -74,12 +74,13 @@ export const publishHandler = (newCode: () => string = generateInviteCode) =>
 export const updateChallengeHandler = challengeHandler(async (db, auth, data, now) => {
   const uid = requireAuth(auth);
   const challengeId = idFrom(data, "challengeId");
-  const settings = parseSettings(inputOf(data).settings, now);
 
   return inTransaction(db, async (tx) => {
     await requireCaller(tx, db, uid);
     const challenge = await loadOwned(tx, db, challengeId, uid);
+    // First: once the challenge has started its own dates are invalid too.
     requireOpen(challenge, now);
+    const settings = parseSettings(inputOf(data).settings, now);
     const before = challenge.membership;
     const fields = changedFields(parseSettings(rawSettingsOf(challenge), now), settings);
     if (fields.length === 0) return { termsVersion: before.termsVersion };

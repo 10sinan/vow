@@ -1237,6 +1237,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invitees are not kept in drafts. Choose them when you publish.';
 
   @override
+  String inviteesLimit(int count) {
+    return 'You can invite up to $count people at once.';
+  }
+
+  @override
   String get noFriendsTitle => 'No friends yet';
 
   @override

@@ -69,7 +69,7 @@ abstract interface class ChallengeRepository {
   Future<Result<ChallengePreview>> previewInvite(String id);
 
   Future<Result<void>> acceptInvite(String id, {required int termsVersion});
-  Future<Result<void>> declineInvite(String id);
+  Future<Result<void>> declineInvite(String id, ChallengeRole role);
 
   /// Returns the ID of the challenge.
   Future<Result<String>> joinByCode(String code, {required int termsVersion});

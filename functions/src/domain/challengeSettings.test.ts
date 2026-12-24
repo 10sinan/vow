@@ -1,6 +1,7 @@
 import { startOfDay } from "./calendar";
 import { ChallengeError } from "./challengeError";
 import { changedFields, changesTerms, daysOf, parseSettings, scheduleOf } from "./challengeSettings";
+import timezones from "./timezones.json";
 
 const now = Date.parse("2027-01-10T12:00:00Z");
 const base = {
@@ -75,6 +76,13 @@ it.each([
   ["half a player", { maxParticipants: 2.5 }, "maxParticipants"],
   ["unknown zone", { timezone: "Mars/Base" }, "timezone"],
   ["offset zone", { timezone: "+03:00" }, "timezone"],
+  ["zone in small letters, which Intl accepts", { timezone: "europe/istanbul" }, "timezone"],
+  ["old zone name, which Intl accepts", { timezone: "PST" }, "timezone"],
+  ["description as a number", { description: 5 }, "description"],
+  ["moderator '..'", { moderatorId: ".." }, "moderatorId"],
+  ["window before midnight", { checkInWindow: { startMinute: -1, endMinute: 300 } }, "checkInWindow"],
+  ["camera as a number", { proofRequirements: { ...base.proofRequirements, cameraOnly: 1 } }, "proofRequirements"],
+  ["101 points without a text", { penaltyRule: { type: "points", points: 101, escalation: false } }, "penaltyRule"],
   ["hourly", { frequency: { type: "hourly" } }, "frequency"],
   ["0 times a week", { frequency: { type: "weekly", timesPerWeek: 0 } }, "frequency"],
   ["7 times a week, which the rules accept", { frequency: { type: "weekly", timesPerWeek: 7 } }, "frequency"],
@@ -117,6 +125,10 @@ it("garbage is an error, not a crash", () => {
   for (const raw of [null, undefined, "x", 1, [], {}]) expect(() => parseSettings(raw, now)).toThrow(ChallengeError);
 });
 
+it("every zone of the app works here", () => {
+  for (const timezone of timezones) expect(errorOf({ timezone, firstDay: "20270113", lastDay: "20270119" })).toBeNull();
+});
+
 describe("schedule", () => {
   it("ends when the day after the last one starts, and converts back", () => {
     const { startMs, endMs } = scheduleOf(parse());
@@ -137,6 +149,8 @@ describe("schedule", () => {
     expect(daysOf(start, end - 1, "Europe/Istanbul")).toBeNull();
     expect(daysOf(start, end, "Europe/Berlin")).toBeNull();
     expect(daysOf(start, end, "Mars/Base")).toBeNull();
+    // Day keys only count years from 100 on.
+    expect(daysOf(Date.parse("0050-02-01T00:00:00Z"), Date.parse("0050-02-08T00:00:00Z"), "UTC")).toBeNull();
   });
 });
 
@@ -149,7 +163,9 @@ describe("BR-15: which changes are new terms", () => {
     [{ rules: "Other" }, true],
     [{ moderatorId: "bob" }, true],
     [{ allowModeratorAsPlayer: true }, true],
+    [{ firstDay: "20270112" }, true],
     [{ lastDay: "20270118" }, true],
+    [{ frequency: { type: "weekly", timesPerWeek: 3 } }, true],
     [{ timezone: "Europe/Berlin" }, true],
     [{ checkInWindow: { startMinute: 0, endMinute: 1 } }, true],
     [{ penaltyRule: { type: "points", points: 5, escalation: false } }, true],

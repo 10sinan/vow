@@ -208,7 +208,8 @@ class FakeChallengeRepository implements ChallengeRepository {
       _do('accept:$id:$termsVersion', null);
 
   @override
-  Future<Result<void>> declineInvite(String id) => _do('decline:$id', null);
+  Future<Result<void>> declineInvite(String id, ChallengeRole role) =>
+      _do('decline:$id:${role.name}', null);
 
   @override
   Future<Result<String>> joinByCode(String code, {required int termsVersion}) =>

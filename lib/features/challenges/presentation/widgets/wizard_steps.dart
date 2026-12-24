@@ -700,6 +700,8 @@ class PeopleStep extends ConsumerWidget {
         else if (invitees != null && candidates.isNotEmpty) ...[
           SectionHeader(l10n.fieldInvitees),
           Text(l10n.fieldInviteesDraft),
+          if (invitees.length >= SettingLimits.maxInvitees)
+            Text(l10n.inviteesLimit(SettingLimits.maxInvitees)),
           for (final uid in candidates)
             CheckboxListTile(
               key: Key('invitee-$uid'),
@@ -707,11 +709,15 @@ class PeopleStep extends ConsumerWidget {
               controlAffinity: ListTileControlAffinity.leading,
               title: PersonLabel(uid, error: inviteeErrors[uid]),
               value: invitees.contains(uid),
-              onChanged: (chosen) => onInvitees({
-                for (final other in invitees)
-                  if (other != uid) other,
-                if (chosen!) uid,
-              }),
+              onChanged:
+                  invitees.length < SettingLimits.maxInvitees ||
+                      invitees.contains(uid)
+                  ? (chosen) => onInvitees({
+                      for (final other in invitees)
+                        if (other != uid) other,
+                      if (chosen!) uid,
+                    })
+                  : null,
             ),
         ],
       ],

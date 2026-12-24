@@ -270,7 +270,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | `updateChallenge` | `challengeId`, `settings` (günler `yyyyMMdd`, docs/04 §1) | BR-15, §6.3. Bütün ayarları yeniden doğrular, anları kendisi hesaplar |
 | `inviteToChallenge` | `challengeId`, `inviteeIds` | BR-11; kişi başına sonuç döner |
 | `withdrawInvite` | `challengeId`, `inviteeId` | Davet `expired` olur. Hakem daveti geri çekilemez, hakem değiştirilir |
-| `respondToInvite` | `challengeId`, `accept`, `termsVersion` | BR-08, BR-09, BR-14, BR-15 |
+| `respondToInvite` | `challengeId`, `accept`; kabulde `termsVersion`, retde `role` (kişinin gördüğü davetin rolü) | BR-08, BR-09, BR-14, BR-15 |
 | `previewChallenge` | `code` veya `challengeId` (davetle) | Yalnızca önizleme alanları ve çağıranın durumu (üye mi, daveti var mı); üyelerin uid'leri dönmez |
 | `joinChallengeByCode` | `code`, `termsVersion` | BR-13, BR-14 |
 | `leaveChallenge` | `challengeId` | BR-16 |
@@ -333,14 +333,14 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
   - `permission-denied`: taslak hiç yazılmamış, oluşturulur.
   - `draft`: `createdAt` değiştirilmeden güncellenir, sonra yayınlanır.
   - `pending`: önceki yayınlama başarılı olmuş; taslak yazılmaz, yalnızca `publishChallenge` çağrılır.
-- **Callable yanıtı kayboldu.** Tekrar edilen çağrı zararsızdır: yayınlanmış düelloyu sahibi yeniden yayınlarsa aynı kod döner; üye olan `already-member` alır. Reddedilmiş daveti yeniden reddetmek ve ayrılmış düellodan yeniden ayrılmak hatasız döner.
+- **Callable yanıtı kayboldu.** Tekrar edilen çağrı zararsızdır: yayınlanmış düelloyu sahibi yeniden yayınlarsa aynı kod döner; üye olan `already-member` alır. Reddedilmiş daveti yeniden reddetmek ve ayrılmış düellodan yeniden ayrılmak hatasız döner. Ret, kişinin gördüğü rolü taşır: aynı kayıt bu arada başka rol için yenilendiyse o davet reddedilmiş olmaz, `terms-changed` döner ve önizleme yenilenir.
 - **İki kişi son yeri aynı anda ister.** Transaction yalnızca birini kabul eder.
 - **Sahip düzenlerken düello başlar.** `challenge-not-open` döner; canlı akış yeni durumu gösterir.
 - **Üyelik biterken ekran açık.** Çıkarılan kişinin akışı `permission-denied` verir; "Bu düelloya erişimin yok" gösterilir, uygulama çökmez.
 - **Olmayan düello.** Kural onu da `permission-denied` ile reddeder; iki durum aynı mesajı alır.
 - **Zamanlayıcı gecikir.** Düello geç başlar. `startedAt`, Prompt 07'de kaçırılan günlerin haksız yazılmamasını sağlar.
 - **Bir düellonun başlatılması hata verir.** Diğerleri etkilenmez; Function hatayı bildirir ve sonraki turda yeniden dener.
-- **Cihazın bildirdiği saat dilimi pakette yok.** Listede gösterilmez; varsayılan `Europe/Istanbul` kullanılır.
+- **Cihazın bildirdiği saat dilimi pakette yok.** Listede gösterilmez; varsayılan `Europe/Istanbul` kullanılır. Sunucu da yalnızca uygulamanın veri setindeki adları kabul eder (`functions/src/domain/timezones.json`; bir Dart testi iki listeyi karşılaştırır).
 - **Aynı profil art arda değişir.** `onUserUpdate`, olaydaki veriyi değil güncel `users` dokümanını transaction içinde okur; geç gelen olay eski adı geri yazmaz.
 
 ## 12. Test Planı

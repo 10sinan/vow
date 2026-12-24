@@ -14,7 +14,7 @@ export interface TickResult {
 }
 
 /** BR-17 for one challenge. Checks the status again, so running twice is safe. */
-async function startOrCancel(db: Firestore, id: string, now: number): Promise<"started" | "cancelled" | null> {
+export async function startOrCancel(db: Firestore, id: string, now: number): Promise<"started" | "cancelled" | null> {
   return inTransaction(db, async (tx) => {
     const challenge = await loadChallenge(tx, db, id);
     // It may have been cancelled or moved to a later date in the meantime.

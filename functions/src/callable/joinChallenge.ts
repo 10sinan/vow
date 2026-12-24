@@ -68,7 +68,10 @@ export const previewHandler = challengeHandler(async (db, auth, data, now): Prom
       const inviteRole = invite?.status === "pending" ? invite.role : null;
       if (byCode && !member) {
         await requireJoinable(tx, db, challenge, uid, now);
-        if (m.participants.get(uid)?.status === "removed") throw new ChallengeError("removed-from-challenge");
+        // Asked to moderate after all: the app goes on to that invite.
+        if (m.participants.get(uid)?.status === "removed" && !awaitsModerator(m, uid)) {
+          throw new ChallengeError("removed-from-challenge");
+        }
       }
       if (!byCode && !member) {
         if (!invite) throw new ChallengeError("invite-not-found");

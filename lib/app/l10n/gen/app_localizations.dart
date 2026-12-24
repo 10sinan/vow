@@ -2282,6 +2282,12 @@ abstract class AppLocalizations {
   /// **'Davetliler taslakta saklanmaz, yayınlarken seçilir.'**
   String get fieldInviteesDraft;
 
+  /// Shown once that many are chosen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek seferde en fazla {count} kişi davet edebilirsin.'**
+  String inviteesLimit(int count);
+
   /// Shown in the last step.
   ///
   /// In tr, this message translates to:

@@ -63,6 +63,9 @@ abstract final class SettingLimits {
   static const daysMax = 90;
   static const maxLeadDays = 90;
   static const timesPerWeekMax = 6;
+
+  /// People invited in one go.
+  static const maxInvitees = 20;
 }
 
 /// Everything wrong with [settings], or with one [step] of the wizard.

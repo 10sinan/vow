@@ -106,7 +106,7 @@ void main() {
     await tester.tapKey('preview-decline');
     expect(find.text(l10n.previewDeclineTitle), findsOne);
     await tester.tapKey('confirm-action');
-    expect(fakes.challenges.calls, contains('decline:c1'));
+    expect(fakes.challenges.calls, contains('decline:c1:player'));
     expect(fakes.analytics.events, contains('challenge_invite_declined'));
     expect(tester.byKey('challenges'), findsOne);
   });

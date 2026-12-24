@@ -11,6 +11,7 @@ import 'package:vow/features/challenges/domain/entities/challenge_settings.dart'
 import 'package:vow/features/challenges/domain/services/validate_settings.dart';
 import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
 
+import '../../../helpers/fakes.dart';
 import '../../../helpers/pump_app.dart';
 import '../challenge_samples.dart';
 import 'challenge_app.dart';
@@ -201,6 +202,28 @@ void main() {
     expect(find.text(l10n.moderatorMeNotPlaying), findsOne);
     await tester.tapKey('wizard-moderator-plays');
     expect(find.text(l10n.moderatorMeNotPlaying), findsNothing);
+  });
+
+  testWidgets('no more invitees than the server takes', (tester) async {
+    fakes.friendships.records = [
+      for (var i = 0; i < 22; i++) friendshipWith('f$i'),
+    ];
+    fakes.challenges.put(
+      challenge(
+        status: ChallengeStatus.draft,
+        settings: sampleSettings.copyWith(moderatorId: 'f0'),
+      ),
+    );
+    final l10n = await tester.openApp('/challenges/c1/edit?step=people', fakes);
+    for (var i = 1; i <= 20; i++) {
+      await tester.tapKey('invitee-f$i');
+    }
+    expect(find.text(l10n.inviteesLimit(20)), findsOne);
+    await tester.tapKey('invitee-f21');
+    await tester.tapKey('wizard-submit');
+    final call = fakes.challenges.calls.last;
+    expect(call.split(':').last.split(','), hasLength(20));
+    expect(call, isNot(contains('f21')));
   });
 
   testWidgets('without friends there is still a way', (tester) async {
