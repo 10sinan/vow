@@ -226,7 +226,7 @@ KURALLAR
 - [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
 - [ ] Emulator'da üç arkadaş hesabıyla (A sahip, B oyuncu, H hakem) ve A ile arkadaş olmayan C ile manuel akış çalışıyor:
   1. A dört adımı doldurur, taslak kaydeder; taslak yalnızca A'da görünür
-  2. A yayınlar; B ve H'de davet rozeti belirir
+  2. A taslağı açar, B'yi davetli olarak seçip yayınlar; B ve H'de davet rozeti belirir
   3. B önizlemeyi açar; o sırada A cezayı değiştirir; B kabul edince uyarı alır, yeni şartları görüp kabul eder
   4. A cezayı yeniden değiştirir; B'de "Şartlar değişti" bandı görünür
   5. H reddeder; A'da "Yeni hakem seç" uyarısı çıkar; A kendini oyuncu-hakem yapar

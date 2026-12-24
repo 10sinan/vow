@@ -188,7 +188,7 @@ Silinen taslak `cancelled` olur ve hiçbir listede görünmez.
 
 ### 6.2 İzin verilen eylemler
 
-Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip olmayan oyuncudur.
+Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katılımcı kaydı `active` ve `role: player` olan, sahip olmayan kişidir. "Davetli", daveti `pending` olan kişidir.
 
 | Eylem | `draft` | `pending` | `active` | Diğer durumlar |
 |---|---|---|---|---|
@@ -236,7 +236,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", sahip o
 ### 8.1 Domain (`features/challenges/domain`)
 - **Entity:** `Challenge`, `ChallengeSettings` (sihirbazın ve düzenlemenin ortak modeli), `ChallengeParticipant`, `ChallengeInvite`, `ChallengePreview`, `ChallengeCategory`, `ChallengeStatus`.
 - **Value object:** `CalendarDay` (saatsiz gün), `ChallengeSchedule` (ilk gün, son gün, saat dilimi → `startDate`/`endDate`, gün sayısı), `InviteCode` (normalleştirme ve biçim).
-- **Saf fonksiyonlar:** `allowedActions(challenge, me, now)` (§6.2), `startBlockers(challenge, participants)` (BR-17), `validateSettings` (BR-01–03; adım adım da çağrılır).
+- **Saf fonksiyonlar:** `allowedActions(challenge, {me, participant, invite, now})` (§6.2; düello dokümanı tek başına yetmez), `startBlockers(challenge, participants)` (BR-17), `validateSettings` (BR-01–03; adım adım da çağrılır).
 - **Repository:** `ChallengeRepository` (akışlar, taslak yazma, iptal, callable'lar), `ChallengeCategoryRepository`.
 
 ### 8.2 Data
