@@ -6,6 +6,7 @@ import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
+import 'package:vow/features/challenges/presentation/widgets/shared_challenges.dart';
 import 'package:vow/features/friends/domain/entities/friend_relation.dart';
 import 'package:vow/features/friends/presentation/providers/friends_providers.dart';
 import 'package:vow/features/friends/presentation/widgets/friend_actions.dart';
@@ -73,6 +74,7 @@ class UserProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           StatsGrid(stats: user.stats),
+          SharedChallenges(uid: uid),
         ],
       );
     }

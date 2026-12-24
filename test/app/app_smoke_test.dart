@@ -1,12 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vow/app/app.dart';
-import 'package:vow/app/config/flavor.dart';
 import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/features/auth/domain/entities/auth_user.dart';
 import 'package:vow/features/auth/domain/entities/user_status.dart';
@@ -15,49 +11,12 @@ import 'package:vow/features/friends/domain/entities/friend_relation.dart';
 import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 
-/// Pumps the whole app (real router + guard) with fake repositories.
-Future<void> pumpVowApp(
-  WidgetTester tester, {
-  required FakeAuthRepository auth,
-  FakeUserRepository? users,
-  Fakes? fakes,
-  Map<String, Object> prefs = const {},
-}) async {
-  SharedPreferences.setMockInitialValues(prefs);
-  final preferences = await SharedPreferences.getInstance();
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        appConfigProvider.overrideWithValue(
-          const AppConfig(
-            flavor: Flavor.dev,
-            appName: 'Vow Dev',
-            useEmulator: false,
-          ),
-        ),
-        ...fakeOverrides(
-          auth: auth,
-          users: users ?? FakeUserRepository(),
-          prefs: preferences,
-          fakes: fakes,
-        ),
-      ],
-      child: const VowApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
-
 Future<void> openSettings(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('nav-profile')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('profile-settings')));
   await tester.pumpAndSettle();
 }
-
-/// Navigates like a deep link or a notification would.
-void goTo(WidgetTester tester, String location) =>
-    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
 
 void main() {
   testWidgets('signed out on first launch: /splash → /onboarding', (

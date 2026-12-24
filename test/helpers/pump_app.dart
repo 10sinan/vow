@@ -1,19 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vow/app/app.dart';
+import 'package:vow/app/config/flavor.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/core/analytics/analytics.dart';
+import 'package:vow/core/share/share_text.dart';
 import 'package:vow/core/storage/preferences_provider.dart';
+import 'package:vow/core/time/clock.dart';
 import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
+import 'package:vow/features/challenges/data/challenges_data_providers.dart';
 import 'package:vow/features/friends/data/friends_data_providers.dart';
 import 'package:vow/features/profile/data/profile_data_providers.dart';
 import 'package:vow/features/reports/data/reports_data_providers.dart';
 import 'package:vow/features/settings/presentation/providers/appearance_providers.dart';
 
+import '../features/challenges/challenge_samples.dart';
+import 'fake_challenges.dart';
 import 'fakes.dart';
 
 extension PumpApp on WidgetTester {
@@ -83,6 +91,43 @@ extension PumpApp on WidgetTester {
   }
 }
 
+/// Pumps the whole app (real router + guard) with fake repositories.
+Future<void> pumpVowApp(
+  WidgetTester tester, {
+  required FakeAuthRepository auth,
+  FakeUserRepository? users,
+  Fakes? fakes,
+  Map<String, Object> prefs = const {},
+}) async {
+  SharedPreferences.setMockInitialValues(prefs);
+  final preferences = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(
+          const AppConfig(
+            flavor: Flavor.dev,
+            appName: 'Vow Dev',
+            useEmulator: false,
+          ),
+        ),
+        ...fakeOverrides(
+          auth: auth,
+          users: users ?? FakeUserRepository(),
+          prefs: preferences,
+          fakes: fakes,
+        ),
+      ],
+      child: const VowApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Navigates like a deep link or a notification would.
+void goTo(WidgetTester tester, String location) =>
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
+
 /// Provider overrides that replace every Firebase-backed dependency.
 List<Override> fakeOverrides({
   required FakeAuthRepository auth,
@@ -103,13 +148,17 @@ List<Override> fakeOverrides({
     reportRepositoryProvider.overrideWithValue(f.reports),
     deviceLanguageProvider.overrideWithValue(AppLanguage.tr),
     deviceTimezoneProvider.overrideWith((_) async => 'Europe/Istanbul'),
+    challengeRepositoryProvider.overrideWithValue(f.challenges),
+    challengeCategoryRepositoryProvider.overrideWithValue(f.categories),
+    clockProvider.overrideWithValue(() => testNow),
+    shareTextProvider.overrideWithValue((text) async => f.shared.add(text)),
     availableTimezonesProvider.overrideWith(
       (_) async => const ['America/New_York', 'Europe/Istanbul', 'UTC'],
     ),
   ];
 }
 
-/// The fakes behind profile, friends and reports.
+/// The fakes behind everything but the session.
 class Fakes {
   final friendships = FakeFriendshipRepository();
   final search = FakeUserSearchRepository();
@@ -117,6 +166,11 @@ class Fakes {
   final picker = FakeAvatarPicker();
   final reports = FakeReportRepository();
   final analytics = NoopAnalytics();
+  final challenges = FakeChallengeRepository();
+  final categories = FakeChallengeCategoryRepository();
+
+  /// Texts given to the share sheet.
+  final shared = <String>[];
 }
 
 /// `u1`, signed in with a complete profile.
@@ -128,9 +182,14 @@ class Fakes {
 class NoopAnalytics implements Analytics {
   final events = <String>[];
 
+  /// The parameters of [events], in the same order.
+  final parameters = <Map<String, Object>>[];
+
   @override
-  Future<void> log(String name, [Map<String, Object>? parameters]) async =>
-      events.add(name);
+  Future<void> log(String name, [Map<String, Object>? parameters]) async {
+    events.add(name);
+    this.parameters.add(parameters ?? const {});
+  }
 }
 
 /// Turkish strings for assertions.

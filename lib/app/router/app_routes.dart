@@ -20,6 +20,27 @@ abstract final class AppRoutes {
   static const userPattern = '/users/:uid';
   static String user(String uid) => '/users/${Uri.encodeComponent(uid)}';
 
+  static const challenges = '/challenges';
+  static const newChallenge = '/challenges/new';
+  static const challengePattern = '/challenges/:id';
+  static const editChallengePattern = '/challenges/:id/edit';
+  static const inviteFriendsPattern = '/challenges/:id/invite';
+  static const join = '/join';
+  static const joinCodePattern = '/join/:code';
+
+  /// The invite of the signed-in user to one challenge.
+  static const invitePattern = '/invites/:id';
+
+  static String challenge(String id) =>
+      '/challenges/${Uri.encodeComponent(id)}';
+
+  /// [moderator] opens the last step, where the moderator is chosen.
+  static String editChallenge(String id, {bool moderator = false}) =>
+      '${challenge(id)}/edit${moderator ? '?step=people' : ''}';
+  static String inviteFriends(String id) => '${challenge(id)}/invite';
+  static String joinCode(String code) => '/join/${Uri.encodeComponent(code)}';
+  static String invite(String id) => '/invites/${Uri.encodeComponent(id)}';
+
   /// Reachable only while signed out (modules/auth §6).
   static const Set<String> guestOnly = {
     onboarding,

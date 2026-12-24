@@ -10,10 +10,13 @@ class AppEmptyView extends StatelessWidget {
     this.description,
     this.actionLabel,
     this.onAction,
+    this.secondLabel,
+    this.onSecond,
     super.key,
   }) : assert(
-         (actionLabel == null) == (onAction == null),
-         'actionLabel and onAction must be given together',
+         (actionLabel == null) == (onAction == null) &&
+             (secondLabel == null) == (onSecond == null),
+         'a label and its action must be given together',
        );
 
   final IconData icon;
@@ -21,6 +24,10 @@ class AppEmptyView extends StatelessWidget {
   final String? description;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// A less prominent alternative to the action.
+  final String? secondLabel;
+  final VoidCallback? onSecond;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +57,10 @@ class AppEmptyView extends StatelessWidget {
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
+            if (secondLabel != null && onSecond != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              OutlinedButton(onPressed: onSecond, child: Text(secondLabel!)),
             ],
           ],
         ),

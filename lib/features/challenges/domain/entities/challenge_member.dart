@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_category.dart';
+import 'package:vow/features/challenges/domain/value_objects/challenge_schedule.dart';
 
 part 'challenge_member.freezed.dart';
 
@@ -93,4 +94,7 @@ abstract class ChallengeInvite with _$ChallengeInvite {
   static const maxSends = 3;
 
   bool get isPending => status == InviteStatus.pending;
+
+  ChallengeSchedule get schedule =>
+      ChallengeSchedule.fromInstants(startDate, endDate, timezone);
 }

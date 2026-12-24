@@ -596,4 +596,703 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get blockedUsersEmptyBody =>
       'Birini engellersen buradan geri alabilirsin.';
+
+  @override
+  String get navChallenges => 'Düellolar';
+
+  @override
+  String get navCreate => 'Yeni';
+
+  @override
+  String get challengeCreate => 'Düello Oluştur';
+
+  @override
+  String get challengeJoinWithCode => 'Kodla Katıl';
+
+  @override
+  String pendingInvitesLabel(int count) {
+    return '$count bekleyen davet';
+  }
+
+  @override
+  String get challengesTabActive => 'Aktif';
+
+  @override
+  String get challengesTabPending => 'Bekleyen';
+
+  @override
+  String get challengesTabFinished => 'Biten';
+
+  @override
+  String get challengesActiveEmptyTitle => 'Henüz bir düellon yok';
+
+  @override
+  String get challengesActiveEmptyBody =>
+      'Bir düello kur ya da arkadaşının koduyla katıl.';
+
+  @override
+  String get challengesPendingEmptyTitle => 'Bekleyen düello yok';
+
+  @override
+  String get challengesPendingEmptyBody =>
+      'Davetlerin, taslakların ve başlamamış düelloların burada görünür.';
+
+  @override
+  String get challengesFinishedEmptyTitle => 'Henüz biten düellon yok';
+
+  @override
+  String get challengesFinishedEmptyBody =>
+      'Tamamlanan ve iptal edilen düellolar burada görünür.';
+
+  @override
+  String get challengesEnd => 'Hepsi bu kadar';
+
+  @override
+  String get sectionInvites => 'Davetler';
+
+  @override
+  String sectionInvitesCount(int count) {
+    return 'Davetler ($count)';
+  }
+
+  @override
+  String get sectionDrafts => 'Taslaklar';
+
+  @override
+  String get sectionUpcoming => 'Başlayacaklar';
+
+  @override
+  String get sectionActive => 'Aktif düellolar';
+
+  @override
+  String get sectionShared => 'Ortak düellolar';
+
+  @override
+  String get homeEmptyTitle => 'İlk düellonu kur';
+
+  @override
+  String get homeEmptyBody =>
+      'Arkadaşlarını davet et, bir hakem seç ve başlayın.';
+
+  @override
+  String get statusDraft => 'Taslak';
+
+  @override
+  String get statusPending => 'Başlamadı';
+
+  @override
+  String get statusActive => 'Aktif';
+
+  @override
+  String get statusFrozen => 'Donduruldu';
+
+  @override
+  String get statusCompleted => 'Tamamlandı';
+
+  @override
+  String get statusCancelled => 'İptal edildi';
+
+  @override
+  String get cancelReasonModerator =>
+      'Başlangıçta kabul etmiş bir hakem olmadığı için iptal oldu.';
+
+  @override
+  String get cancelReasonPlayers =>
+      'Başlangıçta en az iki oyuncu olmadığı için iptal oldu.';
+
+  @override
+  String get cancelReasonOwner =>
+      'Düellonun sahibi hesabını sildiği için iptal oldu.';
+
+  @override
+  String get cancelReasonOther => 'Bu düello iptal edildi.';
+
+  @override
+  String get frozenBody => 'Bu düello inceleme için donduruldu.';
+
+  @override
+  String challengeDates(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String challengeDays(int count) {
+    return '$count gün';
+  }
+
+  @override
+  String challengePlayers(int count) {
+    return '$count oyuncu';
+  }
+
+  @override
+  String challengePlayersOf(int count, int max) {
+    return '$count / $max oyuncu';
+  }
+
+  @override
+  String get inviteAsPlayer => 'Oyuncu daveti';
+
+  @override
+  String get inviteAsModerator => 'Hakemlik daveti';
+
+  @override
+  String inviteFrom(String name) {
+    return '$name davet etti';
+  }
+
+  @override
+  String get deletedUser => 'Silinmiş kullanıcı';
+
+  @override
+  String get challengeNoAccess => 'Bu düelloya erişimin yok';
+
+  @override
+  String get goBack => 'Geri dön';
+
+  @override
+  String get startConditions => 'Başlama koşulları';
+
+  @override
+  String startsAt(String date) {
+    return '$date tarihinde otomatik başlar. Koşullar eksikse iptal olur.';
+  }
+
+  @override
+  String get startingSoon =>
+      'Başlangıç zamanı geldi, düello birazdan başlatılacak.';
+
+  @override
+  String get conditionModerator => 'Hakem kabul etti';
+
+  @override
+  String get conditionPlayers => 'En az iki oyuncu var';
+
+  @override
+  String get conditionMet => 'Tamam';
+
+  @override
+  String get conditionMissing => 'Eksik';
+
+  @override
+  String get moderatorNeededTitle => 'Yeni hakem seç';
+
+  @override
+  String get moderatorNeededBody =>
+      'Seçtiğin hakem daveti kabul etmedi. Yeni bir hakem olmadan düello başlamaz.';
+
+  @override
+  String get termsChangedTitle => 'Şartlar değişti';
+
+  @override
+  String get termsChangedBody =>
+      'Sahip, sen katıldıktan sonra ayarları değiştirdi. Aşağıdan incele; istersen ayrılabilirsin.';
+
+  @override
+  String get answerInvite => 'Daveti yanıtla';
+
+  @override
+  String get askedToModerateBody => 'Bu düellonun hakemi olman isteniyor.';
+
+  @override
+  String get onlyPlayerBody =>
+      'Şimdilik tek oyuncu sensin. Arkadaşlarını davet et.';
+
+  @override
+  String get inviteCodeTitle => 'Davet kodu';
+
+  @override
+  String get inviteCodeShare => 'Kodu paylaş';
+
+  @override
+  String get inviteCodeCopy => 'Kodu kopyala';
+
+  @override
+  String get inviteCodeCopied => 'Kod kopyalandı.';
+
+  @override
+  String inviteCodeMessage(String title, String code) {
+    return 'Vow\'da \"$title\" düellosuna katıl! Düellolar > Kodla Katıl bölümüne bu kodu yaz: $code';
+  }
+
+  @override
+  String get termsSchedule => 'Takvim';
+
+  @override
+  String get termsWindow => 'Kanıt saatleri';
+
+  @override
+  String get termsRules => 'Kurallar';
+
+  @override
+  String get termsPenalty => 'Ceza';
+
+  @override
+  String get termsProof => 'Kanıt';
+
+  @override
+  String yourTime(String time) {
+    return 'Senin saatinle $time';
+  }
+
+  @override
+  String nextDay(String time) {
+    return '$time (ertesi gün)';
+  }
+
+  @override
+  String timeRange(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get frequencyDaily => 'Her gün';
+
+  @override
+  String frequencyWeekly(int count) {
+    return 'Haftada $count gün';
+  }
+
+  @override
+  String get frequencyWeeklyOption => 'Haftada birkaç gün';
+
+  @override
+  String get proofPhotos => '1–3 fotoğraf';
+
+  @override
+  String get proofCameraOnly => 'Yalnızca kamera';
+
+  @override
+  String get proofCameraOnlyBody => 'Galeriden fotoğraf seçilemez.';
+
+  @override
+  String get proofNoteRequired => 'Not zorunlu';
+
+  @override
+  String get proofNoteRequiredBody => 'Her kanıta kısa bir not eklenir.';
+
+  @override
+  String penaltyPoints(int points) {
+    return 'Kaçırılan her kanıt için $points puan düşer';
+  }
+
+  @override
+  String get penaltyTypePoints => 'Puan';
+
+  @override
+  String get penaltyTypeSocial => 'Sosyal ceza';
+
+  @override
+  String get penaltyTypeBoth => 'İkisi de';
+
+  @override
+  String get roleOwner => 'Sahip';
+
+  @override
+  String get roleModerator => 'Hakem';
+
+  @override
+  String get rolePlayers => 'Oyuncular';
+
+  @override
+  String get roleModeratorPlays => 'Hakem de oynuyor';
+
+  @override
+  String get moderatorWaiting => 'Yanıt bekleniyor';
+
+  @override
+  String get participantLeft => 'Ayrıldı';
+
+  @override
+  String youLabel(String name) {
+    return '$name (sen)';
+  }
+
+  @override
+  String get challengeEdit => 'Düzenle';
+
+  @override
+  String get draftContinue => 'Düzenle ve yayınla';
+
+  @override
+  String get draftBody => 'Bu taslağı yalnızca sen görüyorsun.';
+
+  @override
+  String get challengeCancel => 'Düelloyu iptal et';
+
+  @override
+  String get challengeCancelTitle => 'Düello iptal edilsin mi?';
+
+  @override
+  String get challengeCancelBody =>
+      'Katılanlar için de iptal olur. Bu işlem geri alınamaz.';
+
+  @override
+  String get challengeCancelled => 'Düello iptal edildi.';
+
+  @override
+  String get draftDelete => 'Taslağı sil';
+
+  @override
+  String get draftDeleteTitle => 'Taslak silinsin mi?';
+
+  @override
+  String get draftDeleteBody => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get draftDeleted => 'Taslak silindi.';
+
+  @override
+  String get challengeLeave => 'Düellodan ayrıl';
+
+  @override
+  String get challengeLeaveTitle => 'Düellodan ayrılınsın mı?';
+
+  @override
+  String get challengeLeavePendingBody =>
+      'Başlamadan önce kodla yeniden katılabilirsin.';
+
+  @override
+  String get challengeLeaveActiveBody =>
+      'Listede \"ayrıldı\" olarak görünürsün ve geri dönemezsin.';
+
+  @override
+  String get challengeLeft => 'Düellodan ayrıldın.';
+
+  @override
+  String get playerRemove => 'Oyuncuyu çıkar';
+
+  @override
+  String get playerRemoveTitle => 'Oyuncu çıkarılsın mı?';
+
+  @override
+  String playerRemoveBody(String name) {
+    return '$name kodla geri dönemez. İstersen yeniden davet edebilirsin.';
+  }
+
+  @override
+  String get playerRemoved => 'Oyuncu çıkarıldı.';
+
+  @override
+  String get inviteFriends => 'Arkadaş davet et';
+
+  @override
+  String get inviteSend => 'Davet et';
+
+  @override
+  String get inviteWithdraw => 'Geri çek';
+
+  @override
+  String get inviteSent => 'Davet gönderildi.';
+
+  @override
+  String get inviteWithdrawn => 'Davet geri çekildi.';
+
+  @override
+  String get inviteStateJoined => 'Katıldı';
+
+  @override
+  String get inviteStatePending => 'Davet edildi';
+
+  @override
+  String get inviteStateModerator => 'Hakemlik daveti gönderildi';
+
+  @override
+  String get inviteStateDeclined => 'Daveti reddetti';
+
+  @override
+  String get inviteStateLimit => 'Davet sınırı doldu';
+
+  @override
+  String get inviteEmptyTitle => 'Davet edecek arkadaşın kalmadı';
+
+  @override
+  String get inviteEmptyBody =>
+      'Kodu paylaşarak başkalarını da çağırabilirsin.';
+
+  @override
+  String get joinTitle => 'Kodla katıl';
+
+  @override
+  String get joinBody => 'Arkadaşının gönderdiği 6 karakterli kodu yaz.';
+
+  @override
+  String get joinCodeLabel => 'Davet kodu';
+
+  @override
+  String get joinCodeInvalid => 'Kod 6 harf veya rakamdan oluşur.';
+
+  @override
+  String get joinShow => 'Düelloyu göster';
+
+  @override
+  String get previewTitle => 'Düelloya bak';
+
+  @override
+  String get previewJoin => 'Katıl';
+
+  @override
+  String get previewAccept => 'Kabul et';
+
+  @override
+  String get previewAcceptModerator => 'Hakemliği kabul et';
+
+  @override
+  String get previewDecline => 'Reddet';
+
+  @override
+  String get previewDeclineTitle => 'Davet reddedilsin mi?';
+
+  @override
+  String get previewDeclineBody => 'Aynı rol için yeniden davet edilemezsin.';
+
+  @override
+  String get previewJoined => 'Düelloya katıldın!';
+
+  @override
+  String get previewDeclined => 'Davet reddedildi.';
+
+  @override
+  String get previewModeratorPlays =>
+      'Hakem de oynar. Kendi kanıtlarını inceleyemez; bunlar 48 saat sonra otomatik onaylanır.';
+
+  @override
+  String get wizardNew => 'Yeni düello';
+
+  @override
+  String get wizardEdit => 'Düelloyu düzenle';
+
+  @override
+  String wizardStepOf(int step, int count, String title) {
+    return 'Adım $step / $count: $title';
+  }
+
+  @override
+  String get wizardStepBasics => 'Temel bilgi';
+
+  @override
+  String get wizardStepSchedule => 'Takvim ve saatler';
+
+  @override
+  String get wizardStepRules => 'Kurallar ve ceza';
+
+  @override
+  String get wizardStepPeople => 'Hakem ve davet';
+
+  @override
+  String get wizardStepModerator => 'Hakem';
+
+  @override
+  String get wizardBack => 'Geri';
+
+  @override
+  String get wizardNext => 'İleri';
+
+  @override
+  String get wizardClose => 'Kapat';
+
+  @override
+  String get wizardPublish => 'Yayınla';
+
+  @override
+  String get wizardSaveDraft => 'Taslak olarak kaydet';
+
+  @override
+  String get wizardDraftSaved => 'Taslak kaydedildi.';
+
+  @override
+  String get wizardPublished => 'Düello yayınlandı!';
+
+  @override
+  String get wizardUpdated => 'Değişiklikler kaydedildi.';
+
+  @override
+  String get wizardLeaveTitle => 'Değişikliklerden vazgeçilsin mi?';
+
+  @override
+  String get wizardLeaveBody => 'Girdiklerin kaydedilmeyecek.';
+
+  @override
+  String get wizardLeave => 'Çık';
+
+  @override
+  String get fieldTitle => 'Başlık';
+
+  @override
+  String get fieldDescription => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get fieldCategory => 'Kategori';
+
+  @override
+  String get fieldMaxParticipants => 'En fazla oyuncu';
+
+  @override
+  String get decrease => 'Azalt';
+
+  @override
+  String get increase => 'Artır';
+
+  @override
+  String get fieldFrequency => 'Sıklık';
+
+  @override
+  String get fieldTimesPerWeek => 'Haftada kaç gün?';
+
+  @override
+  String get fieldWeeksHint =>
+      'Haftalar ilk günden sayılır, süre tam hafta olur.';
+
+  @override
+  String get fieldFirstDay => 'İlk gün';
+
+  @override
+  String get fieldLastDay => 'Son gün';
+
+  @override
+  String get fieldWindowStart => 'Kanıt başlangıcı';
+
+  @override
+  String get fieldWindowEnd => 'Kanıt bitişi';
+
+  @override
+  String get fieldRules => 'Kurallar';
+
+  @override
+  String get fieldRulesHint => 'Ne sayılır, fotoğrafta ne görünmeli?';
+
+  @override
+  String get fieldPenalty => 'Ceza türü';
+
+  @override
+  String get fieldPoints => 'Kaçırılan her kanıt için düşen puan';
+
+  @override
+  String get fieldSocialText => 'Sosyal ceza';
+
+  @override
+  String get fieldSocialTextHint => 'Ör. herkese kahve ısmarlar';
+
+  @override
+  String get fieldModerator => 'Hakem';
+
+  @override
+  String get fieldModeratorHint =>
+      'Hakem kanıtları inceler. Kabul edene kadar düello başlamaz.';
+
+  @override
+  String get moderatorMe => 'Hakem ben olayım';
+
+  @override
+  String get moderatorPlays => 'Hakem de oynasın';
+
+  @override
+  String get moderatorPlaysWarning =>
+      'Hakem kendi kanıtlarını inceleyemez; bunlar 48 saat sonra otomatik onaylanır.';
+
+  @override
+  String get moderatorMeNotPlaying =>
+      'Bu seçimle yalnızca hakem olursun, oynamazsın.';
+
+  @override
+  String get fieldInvitees => 'Arkadaşlarını davet et';
+
+  @override
+  String get fieldInviteesDraft =>
+      'Davetliler taslakta saklanmaz, yayınlarken seçilir.';
+
+  @override
+  String get noFriendsTitle => 'Henüz arkadaşın yok';
+
+  @override
+  String get noFriendsBody => 'Hakem sen olabilir, sonra kodu paylaşabilirsin.';
+
+  @override
+  String get categoriesFailed => 'Kategoriler yüklenemedi.';
+
+  @override
+  String settingTooShort(int count) {
+    return 'En az $count karakter yaz.';
+  }
+
+  @override
+  String settingTooLong(int count) {
+    return 'En fazla $count karakter yazabilirsin.';
+  }
+
+  @override
+  String settingRange(int min, int max) {
+    return '$min ile $max arasında olmalı.';
+  }
+
+  @override
+  String get settingUnknownZone =>
+      'Bu saat dilimi desteklenmiyor, başka birini seç.';
+
+  @override
+  String get settingTooEarly => 'Düello en erken yarın başlayabilir.';
+
+  @override
+  String settingTooLate(int count) {
+    return 'Düello en geç $count gün sonra başlayabilir.';
+  }
+
+  @override
+  String settingDays(int min, int max) {
+    return 'Süre $min–$max gün olmalı.';
+  }
+
+  @override
+  String get settingFullWeeks => 'Haftalık düello tam hafta sürmeli.';
+
+  @override
+  String get settingWindowOrder => 'Bitiş saati başlangıçtan sonra olmalı.';
+
+  @override
+  String get settingChooseCategory => 'Bir kategori seç.';
+
+  @override
+  String get settingChooseModerator => 'Bir hakem seç.';
+
+  @override
+  String get errorInvalidCode => 'Kod geçersiz.';
+
+  @override
+  String get errorChallengeFull => 'Düello dolu.';
+
+  @override
+  String get errorChallengeNotOpen =>
+      'Bu düello artık katılıma veya değişikliğe açık değil.';
+
+  @override
+  String get errorAlreadyMember => 'Zaten bu düellodasın.';
+
+  @override
+  String get errorRemoved => 'Bu düelloya yeniden katılamazsın.';
+
+  @override
+  String get errorUseModeratorInvite => 'Önce hakemlik davetini yanıtla.';
+
+  @override
+  String get errorInviteNotFound => 'Bu davet artık geçerli değil.';
+
+  @override
+  String get errorTermsChanged => 'Şartlar değişti, yeniden incele.';
+
+  @override
+  String get errorNotFriends => 'Bu kişi artık davet edilemiyor.';
+
+  @override
+  String get errorInvalidDates => 'Tarihler artık uygun değil, yeniden seç.';
+
+  @override
+  String get errorInvalidSettings => 'Bu ayar kabul edilmedi, kontrol et.';
+
+  @override
+  String get errorCategoryInactive =>
+      'Bu kategori artık kullanılmıyor, başka birini seç.';
+
+  @override
+  String get errorModeratorUnavailable =>
+      'Bu kişi hakem olamıyor, başka birini seç.';
 }
