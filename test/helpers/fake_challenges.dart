@@ -79,8 +79,9 @@ class FakeChallengeRepository implements ChallengeRepository {
   List<Result<List<Challenge>>> finishedPages = [const Success([])];
   Result<ChallengePreview>? previewResult;
 
-  /// The outcome of the next writes; success once used up.
-  final failures = <Failure>[];
+  /// The outcome of the next writes: `null` is a success, as is every write
+  /// once these are used up.
+  final failures = <Failure?>[];
   Map<String, ChallengeErrorCode?> inviteOutcome = const {};
   Completer<void>? pending;
   final calls = <String>[];
@@ -115,7 +116,8 @@ class FakeChallengeRepository implements ChallengeRepository {
     calls.add(call);
     final p = pending;
     if (p != null) await p.future;
-    return failures.isEmpty ? Success(value) : Err(failures.removeAt(0));
+    final failure = failures.isEmpty ? null : failures.removeAt(0);
+    return failure == null ? Success(value) : Err(failure);
   }
 
   @override

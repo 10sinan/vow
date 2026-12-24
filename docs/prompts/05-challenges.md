@@ -272,13 +272,13 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 
 ### Doğrulananlar
-- `flutter analyze` ve `dart format` temiz; `flutter test` 523/523. Android dev derlemesi geçti.
+- `flutter analyze` ve `dart format` temiz; `flutter test` 524/524. Android dev derlemesi geçti.
 - Security Rules: 640/640.
 - Functions: birim 195/195, emulator 127/127, `test:e2e` geçti (taslak → yayın → davet → kod → başlatma → hesap silme).
 - Son yer için paralel katılımda tam bir kişi kabul ediliyor; başlatmayla çakışan düzenleme reddediliyor (emulator).
 - Dart'ın yazdığı taslak ve başlangıç kategorileri gerçek kurallardan geçiyor (`rules-tests`).
 - **Manuel akış (§5, 11 adım):** Android 15 sanal cihazı ve Firebase emulator'ları, `ef9e1da` commit'i, uygulama İngilizce. Tek cihaz vardı. A'nın adımları uygulamada yapıldı; B'nin rozeti, önizlemesi, kabulü ve "Şartlar değişti" bandı ile H'nin 11. adımdaki ekranları aynı cihazda hesap değiştirilerek görüldü.
-- **Çevrimdışı (cihazda):** hem taslak yazımı hem Function çağrısı 2 saniyede ağ hatası gösteriyor, girilenler duruyor. Bağlantı dönerken bir kez taslak yazıldı ama yayınlama düştü; yeniden deneme aynı taslağı yayınladı, ikinci düello oluşmadı. O andaki mesaj görülmedi.
+- **Çevrimdışı (cihazda):** hem taslak yazımı hem Function çağrısı 2 saniyede ağ hatası gösteriyor, girilenler duruyor. Bağlantı dönerken yapılan ilk yayınlama denemesinde taslak yazıldı ama düello yayınlanmadı. O andaki mesaj görülmedi, nedeni belirlenemedi. Yeniden deneme aynı taslağı yayınladı, ikinci düello oluşmadı; senaryonun tekrarında ilk deneme başarılı oldu. "Taslak yazıldı, yayınlama ağ hatası verdi" yolu widget testinde ayrıca denetleniyor.
 
 **Manuel akışta betikle yapılanlar:** A'nın 3. ve 4. adımdaki ceza değişiklikleri; H'nin reddi ve kodla katılması; C'nin bütün işlemleri; B'nin ad değişikliği ve ayrılması. Ad değişikliği dışındakiler kişinin kendi oturumuyla callable üzerinden, ad değişikliği doğrudan veritabanına yazılarak yapıldı. H'nin davet rozeti görülmedi, daveti sunucudan doğrulandı.
 
@@ -291,7 +291,7 @@ D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 ### Bulunan ve düzeltilen hatalar
 - **Sunucu incelemesi:** saat dilimi adlarının cihaz ve sunucuda farklı kabul edilmesi; geç gelen reddin aynı kişinin yeni rol davetini reddetmesi; başlamış düelloyu düzenlerken yanlış hata; çıkarılmış ama hakemliğe çağrılmış kişinin daveti görememesi.
 - **Arayüz incelemesi:** ayrılınca ekranın "erişimin yok"ta kalması; yayın yanıtı kaybolduktan sonra atılan değişikliklerin "kaydedildi" denmesi; sunucunun reddinin sihirbazı kilitlemesi; artık arkadaş olmayan davetlinin gizli kalıp her yayını düşürmesi; biten düellolar yenilenemeyince yakalanmayan hata; davet yanıtlanınca aynı özetin iki kez açılması; reddeden hakemin "Yanıt bekleniyor" görünmesi; %200 yazıda kesilen sekme adı; yerel saatin yaz saati geçişinden sonra yanlış kalması.
-- **Manuel akış:** uygulamada hata çıkmadı.
+- **Manuel akış:** düzeltme gerektiren bir hata çıkmadı; nedeni belirlenemeyen tek durum yukarıdaki yayınlama denemesi.
 
 ### Kararlar ve sapmalar
 - **Taslağı atanan hakem okuyabilir.** Uygulama taslağı hakeme göstermez ama kural okumaya izin verir (K11, BR-05). §5'teki "yalnızca A'da görünür" arayüz için geçerlidir.

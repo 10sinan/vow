@@ -258,6 +258,27 @@ void main() {
     expect(tester.byKey('challenge'), findsOne);
   });
 
+  testWidgets('the draft gets through but publishing does not', (tester) async {
+    fakes.challenges.failures.addAll([null, const Failure.network()]);
+    final l10n = await tester.openApp('/challenges/new', fakes);
+    await fill(tester);
+    await tester.tapKey('invitee-u2');
+    await tester.tapKey('wizard-submit');
+    expect(find.text(l10n.errorNetwork), findsOne);
+    expect(find.text(l10n.wizardPublished), findsNothing);
+    expectStep(l10n, WizardStep.people);
+    fakes.challenges.put(challenge(id: 'new1'));
+    await tester.tapKey('wizard-submit');
+    expect(fakes.challenges.calls.where((c) => c.contains('new')), [
+      'saveDraft:new1',
+      'publish:new1:u2',
+      'saveDraft:new1',
+      'publish:new1:u2',
+    ]);
+    expect(find.text(l10n.wizardPublished), findsOne);
+    expect(tester.byKey('challenge'), findsOne);
+  });
+
   group('the server rejects', () {
     Future<AppLocalizations> submit(
       WidgetTester tester,
@@ -389,13 +410,14 @@ void main() {
     Future<AppLocalizations> lose(WidgetTester tester) async {
       fakes.challenges
         ..put(draft)
-        ..failures.add(const Failure.network());
+        ..failures.addAll([null, const Failure.network()]);
       final l10n = await tester.openApp(
         '/challenges/c1/edit?step=people',
         fakes,
       );
       await tester.tapKey('wizard-submit');
       expect(find.text(l10n.errorNetwork), findsOne);
+      expect(fakes.challenges.calls, contains('publish:c1:'));
       fakes.challenges.alreadyPublished = true;
       return l10n;
     }
