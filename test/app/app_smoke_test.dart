@@ -283,6 +283,25 @@ void main() {
       expect(find.text('Bora'), findsOne);
     });
 
+    testWidgets('saving closes the edit screen although the profile changes '
+        'at the same moment', (tester) async {
+      await start(tester);
+      await tester.tap(find.byKey(const Key('nav-profile')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile-edit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('edit-display-name')), 'Ada');
+      fakes.profiles.pending = Completer();
+      await tester.tap(find.byKey(const Key('edit-save')));
+      await tester.pump();
+      // The live document arrives together with the result of the write.
+      users.emit(appUser(displayName: 'Ada'));
+      fakes.profiles.pending!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('edit-profile')), findsNothing);
+      expect(find.text('Ada'), findsOne);
+    });
+
     testWidgets('the new routes need a session', (tester) async {
       auth = FakeAuthRepository();
       await start(tester);

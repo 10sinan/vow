@@ -9,6 +9,9 @@ import 'package:vow/core/firebase/online_write.dart';
 /// snapshot therefore counts as "still loading" and, if the server does not
 /// answer within [timeout], as a network failure. Later snapshots still come
 /// through.
+///
+/// Once the server has answered, going offline changes nothing: what is known
+/// stays as it is.
 Stream<S> serverConfirmed<S>(
   Stream<S> snapshots, {
   required bool Function(S snapshot) unconfirmed,
@@ -17,10 +20,12 @@ Stream<S> serverConfirmed<S>(
   late final StreamController<S> controller;
   StreamSubscription<S>? subscription;
   Timer? timer;
+  var confirmed = false;
   controller = StreamController<S>(
     onListen: () => subscription = snapshots.listen(
       (snapshot) {
         if (unconfirmed(snapshot)) {
+          if (confirmed) return;
           timer ??= Timer(
             timeout,
             () => controller.addError(
@@ -29,6 +34,7 @@ Stream<S> serverConfirmed<S>(
           );
           return;
         }
+        confirmed = true;
         timer?.cancel();
         timer = null;
         controller.add(snapshot);

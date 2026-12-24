@@ -39,6 +39,17 @@ void main() {
     expect(seen.last, 'server: there');
   });
 
+  test(
+    'going offline later does not turn a known answer into an error',
+    () async {
+      source.add('server: empty');
+      await wait(5);
+      source.add('cache: empty');
+      await wait(60);
+      expect(seen, ['server: empty']);
+    },
+  );
+
   test('cancelling stops the timer and the source', () async {
     source.add('cache: missing');
     await wait(5);

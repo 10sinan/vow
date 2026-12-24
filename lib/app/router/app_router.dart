@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/app/router/app_routes.dart';
@@ -28,13 +29,27 @@ part 'app_router.g.dart';
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  // Re-runs the guard whenever the session, the user document or the
-  // onboarding flag changes (modules/auth §8.3).
+  // Re-runs the guard whenever something it looks at changes (modules/auth
+  // §8.3). Not on every change of the user document: a refresh undoes a pop
+  // that happens at the same moment, so saving the profile would leave the
+  // edit screen open.
   final refresh = _RefreshNotifier();
   void notify(Object? _, Object? _) => refresh.ping();
   ref
     ..listen(authStateProvider, notify)
-    ..listen(currentAppUserProvider, notify)
+    ..listen(
+      currentAppUserProvider.select((user) {
+        final u = user.value;
+        return (
+          user.isLoading,
+          user.hasError,
+          u?.uid,
+          u?.status,
+          u?.isProfileComplete,
+        );
+      }),
+      notify,
+    )
     ..listen(onboardingSeenProvider, notify);
 
   final router = GoRouter(
