@@ -122,6 +122,9 @@ it("the starter categories (functions/scripts/categories.json) are valid documen
   expect(categories).toHaveLength(9);
   for (const [order, starter] of categories.entries()) {
     const data = { ...starter, suggestedRules: [], order: order + 1, isActive: true, ...stamps() };
-    await assertSucceeds(setDoc(doc(as("root"), `challengeCategories/${starter.slug as string}`), data));
+    const ref = doc(as("root"), `challengeCategories/${starter.slug as string}`);
+    // The test world already has one of them, which would make this an update.
+    await deleteDoc(ref);
+    await assertSucceeds(setDoc(ref, data));
   }
 });
