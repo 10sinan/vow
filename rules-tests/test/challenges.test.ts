@@ -1,4 +1,6 @@
 /** challenges (docs/02 §3, docs/06 §2.2 "Düello"). */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from "firebase/firestore";
 import { as, challengeInput, Data, daysFromNow, hoursFromNow, omit, patch, seed, stamps, touch, useWorld } from "./helpers/world";
@@ -354,4 +356,23 @@ describe("admin update", () => {
 it("nobody deletes a challenge", async () => {
   await assertFails(deleteDoc(doc(as("olivia"), "challenges/c2")));
   await assertFails(deleteDoc(doc(as("root"), "challenges/c2")));
+});
+
+describe("the draft the app writes", () => {
+  // challenges_data_test.dart checks that the app writes exactly this file.
+  const file = resolve(__dirname, "../../test/fixtures/challenge_draft.json");
+  const written = JSON.parse(readFileSync(file, "utf8")) as Data;
+  const draft = {
+    ...written,
+    startDate: new Date(written.startDate as string),
+    endDate: new Date(written.endDate as string),
+  };
+
+  it("is created, saved again and deleted", async () => {
+    await assertSucceeds(create("olivia", { ...draft, ...stamps() }));
+    // What an update sends: no ownerId, status, scoring, visibility.
+    const again = omit(draft, "ownerId", "status", "moderatorAccepted", "scoring", "visibility");
+    await assertSucceeds(update("olivia", "new1", { ...again, title: "Evening run", moderatorId: "alice" }));
+    await assertSucceeds(update("olivia", "new1", { status: "cancelled" }));
+  });
 });

@@ -1,6 +1,7 @@
 import 'package:cloud_functions/cloud_functions.dart'
     show FirebaseFunctionsException;
 import 'package:vow/core/errors/auth_error_code.dart';
+import 'package:vow/core/errors/callable_failure_mapper.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/firebase_failure_mapper.dart';
 import 'package:vow/core/result/result.dart';
@@ -56,10 +57,6 @@ class UserRepositoryImpl implements UserRepository {
           AuthErrorCode.emailNotVerified,
           message: message,
         ),
-        'invalid-argument' => Failure.validation(message: message),
-        'unauthenticated' => Failure.permission(message: message),
-        'unavailable' ||
-        'deadline-exceeded' => Failure.network(message: message),
-        _ => Failure.unknown(message: message),
+        _ => mapCallableCode(code, message),
       };
 }
