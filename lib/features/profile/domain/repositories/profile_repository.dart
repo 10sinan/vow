@@ -9,6 +9,9 @@ abstract interface class AvatarUpload {
   /// ends, successfully or not.
   Stream<double> get progress;
 
+  /// Whether the file has replaced the previous one, whose URL is dead then.
+  bool get isStored;
+
   /// The download URL, or `Failure.cancelled` after [cancel].
   Future<Result<String>> get result;
 

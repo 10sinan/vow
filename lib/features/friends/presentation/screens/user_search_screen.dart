@@ -141,6 +141,7 @@ class _Results extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       itemCount: found.length,
       itemBuilder: (_, i) => UserTile(
+        showFriends: true,
         user: found[i],
         uid: found[i].uid,
         relation: relationOf(found[i].uid),

@@ -189,7 +189,7 @@ Ek seçenekler:
 ```bash
 dart format --set-exit-if-changed . && flutter analyze && flutter test
 (cd functions && npm run lint && npm run build && npm test)
-(cd functions && npm run test:emulator)   # completeProfile + auth trigger'ları (Firestore emulator)
+(cd functions && npm run test:emulator)   # completeProfile + auth trigger'ları (Firestore + Storage emulator)
 (cd functions && npm run test:e2e)        # kayıt → profil → silme, emülatörlerin tamamıyla
 (cd rules-tests && npm ci && npm run test:emulator)   # Security Rules
 ```
@@ -204,4 +204,5 @@ Emulator kullanan komutlar Java 25+ ister.
 | Proje kurulumu (Flutter + Firebase) | ✅ Tamamlandı (Prompt 01) |
 | Auth modülü (e-posta/şifre) | ✅ Tamamlandı (Prompt 02) |
 | Google ile giriş | ⏳ Firebase projesi bekleniyor (Prompt 02b) |
-| Firestore Security Rules | 🟡 Auth koleksiyonları yazıldı (Prompt 02); kalanlar Prompt 03 |
+| Firestore ve Storage Security Rules | ✅ Tamamlandı (Prompt 03) |
+| Profil ve arkadaşlık | 🔵 Kod ve testler tamam, son CI sonucu bekleniyor (Prompt 04) |

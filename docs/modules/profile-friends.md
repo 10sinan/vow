@@ -42,7 +42,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 | ID | Rol | Hikâye | Kabul kriteri |
 |---|---|---|---|
 | US-01 | Kullanıcı | Profilimi düzenlemek istiyorum. | Görünen ad, bio ve saat dilimi kaydedilir; değişiklik Profil sekmesinde hemen görünür. |
-| US-02 | Kullanıcı | Profil fotoğrafı eklemek, değiştirmek veya kaldırmak istiyorum. | Fotoğraf kırpılıp küçültülür, ilerleme gösterilir, yükleme iptal edilebilir. Hata olursa eski fotoğraf kalır. |
+| US-02 | Kullanıcı | Profil fotoğrafı eklemek, değiştirmek veya kaldırmak istiyorum. | Fotoğraf kırpılıp küçültülür, ilerleme gösterilir, yükleme iptal edilebilir. Dosya yüklenmeden hata veya iptal olursa eski fotoğraf kalır; sonrasında §11 geçerlidir. |
 | US-03 | Kullanıcı | Arkadaşımı kullanıcı adıyla bulmak istiyorum. | En az 3 karakter yazınca adı öyle başlayan kullanıcılar listelenir. |
 | US-04 | Kullanıcı | Arkadaşlık isteği göndermek ve gerekirse geri çekmek istiyorum. | İstek karşı tarafın İstekler sekmesinde anında görünür; geri çekilince kaybolur. |
 | US-05 | Kullanıcı | Gelen isteği kabul veya reddetmek istiyorum. | Kabulde iki tarafın listesine de eklenir. Rette gönderen yeniden istek atamaz. |
@@ -77,7 +77,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
   - Engel arkadaşlığı bitirir. Yalnızca engelleyen kaldırabilir; kaldırınca ilişki "yok" olur.
   - Daha önce hiç ilişki kurulmamış biri de engellenebilir (D1).
   - Engellenen kişi engelleyeni aramada görmez, profilini açarsa "Kullanıcı bulunamadı" görür (D3). Bu yalnızca arayüz davranışıdır; `users` dokümanı teknik olarak okunabilir kalır.
-- **BR-08 Kullanıcı eylemleri çevrimdışı kuyruğa girmez.** Bu modüldeki bütün Firestore yazmaları `runTransaction` ile ve 10 sn zaman aşımıyla yapılır. Normal `set`/`update` çevrimdışıyken sonuç döndürmez ve yazmayı sonraya bırakır; buton döner kalır, istek beklenmedik bir anda gönderilir.
+- **BR-08 Kullanıcı eylemleri çevrimdışı kuyruğa girmez.** Bu modüldeki bütün Firestore yazmaları `runTransaction` ile yapılır. 10 sn içinde sunucuya ulaşılamazsa hata verilir ve sonradan hiçbir şey yazılmaz; yazma bu sürede gönderildiyse gerçek sonucu için 20 sn daha beklenir. Normal `set`/`update` çevrimdışıyken sonuç döndürmez ve yazmayı sonraya bırakır; buton döner kalır, istek beklenmedik bir anda gönderilir.
 - **BR-09 Değişen durum:** Eylem sırasında kayıt karşı tarafça değiştirildiyse (`permission-denied`) "Durum değişti" mesajı gösterilir; güncel durum akıştan gelir.
 - **BR-10 Silinmiş veya engelli kullanıcı:** `users/{uid}` yoksa ya da `active` değilse listede "Kullanılamayan kullanıcı" olarak görünür; ilişkiyi kaldırma eylemi açık kalır.
 - **BR-11 Dil ve tema:**
@@ -123,7 +123,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 | `none` | yok | Arkadaş ekle | Engelle, Bildir |
 | `outgoing` | `pending`, isteyen ben | İsteği geri çek | Engelle, Bildir |
 | `incoming` | `pending`, istenen ben | Kabul et / Reddet | Engelle, Bildir |
-| `friends` | `accepted` | Arkadaşsınız | Arkadaşlıktan çıkar, Engelle, Bildir |
+| `friends` | `accepted` | Arkadaşsınız (arkadaş listesinde gösterilmez) | Arkadaşlıktan çıkar, Engelle, Bildir |
 | `declinedByMe` | `declined`, istenen ben | Arkadaş ekle (BR-06) | Engelle, Bildir |
 | `declinedByThem` | `declined`, isteyen ben | "İstek gönderilemiyor" (pasif) | Bildir |
 | `blockedByMe` | `blocked`, engelleyen ben | Engeli kaldır | Bildir |
@@ -160,7 +160,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 - Data source'lar: `AvatarStorageDataSource`, `FriendshipFirestoreDataSource`; mevcut `UserFirestoreDataSource` arama ve güncelleme ile genişler.
 - DTO: `FriendshipDto`; `AppUserDto` yeni alanlarla genişler.
 - Görsel seçme ve işleme, testte değiştirilebilir bir `AvatarPicker` arayüzünün arkasındadır.
-- Hatalar: `mapFirebaseFailure` Storage kodlarıyla genişler (`canceled`, `retry-limit-exceeded`, `quota-exceeded`).
+- Hatalar: `mapFirebaseFailure` Storage kodlarıyla genişler (`canceled`, `retry-limit-exceeded`).
 
 ### 8.3 Presentation
 - **Provider'lar:** `friendshipsProvider` (oturumdaki uid'e bağlı tek akış), ondan türeyen `usersByRelationProvider`, `incomingRequestCountProvider`, `relationWithProvider(uid)`; satır başına `userProfileProvider(uid)`; `themeModeSettingProvider`, `languageSettingProvider`, `languageSyncProvider`.
@@ -214,7 +214,7 @@ Parametrelerde uid, kullanıcı adı veya serbest metin gönderilmez.
 - **İki kişi aynı anda birbirine istek gönderir.** Tek doküman olduğu için ikinci yazma reddedilir. BR-09 mesajı gösterilir, akış gelen isteği gösterir.
 - **Reddeden kişi yeniden eklemek ister.** Silme ve oluşturma iki ayrı transaction'dır; aynı transaction'da kural bunu güncelleme sayar ve reddeder. İkincisi başarısız olursa ilişki "yok" kalır, kullanıcı tekrar dener.
 - **Avatar değişince eski URL geçersiz kalabilir.** Aynı yola yeniden yükleme indirme token'ını değiştirir (emulator'da eski adres 403 döndü). Açık ekranlar `users` akışından yeni URL'yi alır; eski URL baş harfe düşer. Snapshot'ların güncellenmesi Prompt 05'tedir.
-- **Dosya yüklendi ama `photoUrl` yazılamadı.** Hata gösterilir; "Tekrar dene" yalnızca doküman adımını yineler.
+- **Dosya yüklendi ama `photoUrl` yazılamadı.** Hata gösterilir; "Tekrar dene" yalnızca doküman adımını yineler. Dosya eskisinin üzerine yazıldığı için, kayıt tamamlanana kadar başkaları baş harfi görür.
 - **Kamera veya galeri izni verilmedi.** Açıklayıcı mesaj gösterilir, uygulama çökmez.
 - **Android, seçim sırasında uygulamayı kapatır.** Açılışta `retrieveLostData` ile kurtarılır.
 - **Çıkış yapılırken akışlar açıktır.** Çıkış Firestore'u `terminate()` ettiği için bütün akışlar oturumdaki uid'e bağlı olmalı ve çıkıştan önce kapanmalıdır.

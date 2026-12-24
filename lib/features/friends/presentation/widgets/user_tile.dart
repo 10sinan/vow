@@ -18,8 +18,12 @@ class UserTile extends StatelessWidget {
     required this.user,
     required this.uid,
     required this.relation,
+    this.showFriends = false,
     super.key,
   });
+
+  /// Whether to say that someone is a friend; pointless in the friends list.
+  final bool showFriends;
 
   /// `null` if the account is gone or closed (BR-10).
   final AppUser? user;
@@ -54,7 +58,7 @@ class UserTile extends StatelessWidget {
                     style: user == null ? muted : theme.textTheme.titleMedium,
                   ),
                   if (user != null) Text('@${user.username}', style: muted),
-                  if (relation != FriendRelation.friends)
+                  if (showFriends || relation != FriendRelation.friends)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.xxs),
                       // A tap on a disabled button must not open the profile.

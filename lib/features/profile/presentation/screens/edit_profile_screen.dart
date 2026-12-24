@@ -45,6 +45,13 @@ class _FormState extends ConsumerState<_Form> {
   final _nameFocus = FocusNode();
   final _bioFocus = FocusNode();
   late String _timezone = widget.user.timezone;
+  late final AppUser _original;
+
+  @override
+  void initState() {
+    super.initState();
+    _original = widget.user;
+  }
 
   @override
   void dispose() {
@@ -72,7 +79,12 @@ class _FormState extends ConsumerState<_Form> {
     if (!valid) return;
     final saved = await ref
         .read(editProfileControllerProvider.notifier)
-        .save(displayName: _name.text, bio: _bio.text, timezone: _timezone);
+        .save(
+          original: _original,
+          displayName: _name.text,
+          bio: _bio.text,
+          timezone: _timezone,
+        );
     if (!mounted || !saved) return;
     showSnack(context, l10n.profileSaved);
     Navigator.of(context).pop();

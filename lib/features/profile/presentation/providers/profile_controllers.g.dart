@@ -42,7 +42,7 @@ final class EditProfileControllerProvider
 }
 
 String _$editProfileControllerHash() =>
-    r'f9d757602c85dec59ac5ccb5ec007c793dfb9e7f';
+    r'583a9c53ff98d535967c2052db248757686d7d9e';
 
 abstract class _$EditProfileController extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

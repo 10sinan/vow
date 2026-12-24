@@ -116,7 +116,11 @@ class SetupProfileController extends _$SetupProfileController
         uid,
         ProfileUpdate(photoUrl: (value: photoUrl)),
       );
-      if (!photo.isSuccess) onPhotoFailed?.call();
+      if (photo.isSuccess) {
+        await analytics.log('avatar_updated', {'action': 'set'});
+      } else {
+        onPhotoFailed?.call();
+      }
     }
     await analytics.log('profile_completed');
     return r;

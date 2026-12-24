@@ -73,7 +73,7 @@ final class AvatarControllerProvider
   }
 }
 
-String _$avatarControllerHash() => r'875415a17e01e403d422a2f0c0b195c6e365c30d';
+String _$avatarControllerHash() => r'767b33b62601313a42162e9406f8fe3fa2dcc779';
 
 /// Picks and uploads the signed-in user's avatar (BR-02).
 ///

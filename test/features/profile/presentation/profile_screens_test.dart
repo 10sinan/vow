@@ -122,6 +122,41 @@ void main() {
       expect(fakes.analytics.events, ['profile_updated']);
     });
 
+    testWidgets('does not undo a change made on another device', (
+      tester,
+    ) async {
+      await open(tester);
+      users.emit(appUser(displayName: 'Veli', bio: 'Merhaba'));
+      await tester.pumpAndSettle();
+      await tester.enterText(key('edit-bio'), 'Yeni');
+      await tester.scrollAndTap('edit-save');
+      final update = fakes.profiles.updates.single;
+      expect(update.bio, (value: 'Yeni'));
+      expect(update.displayName, isNull);
+    });
+
+    testWidgets('shows that it is saving', (tester) async {
+      await open(tester);
+      fakes.profiles.pending = Completer();
+      await tester.enterText(key('edit-display-name'), 'Ada');
+      await tester.scrollUntilVisible(
+        key('edit-save'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(key('edit-save'));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: key('edit-save'),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsOne,
+      );
+      fakes.profiles.pending!.complete();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('validates the name and the bio', (tester) async {
       final l10n = await trL10n();
       await open(tester);
@@ -204,6 +239,23 @@ void main() {
       expect(fakes.profiles.uploads, hasLength(1));
       expect(fakes.profiles.updates, hasLength(2));
       expect(key('photo-error'), findsNothing);
+    });
+
+    testWidgets('backing out keeps an unsaved photo and its retry', (
+      tester,
+    ) async {
+      fakes.profiles.updateResults.add(const Err(Failure.network()));
+      await pump(tester, const EditProfileScreen());
+      await choose(tester, 'gallery');
+      await tester.pumpAndSettle();
+      fakes.picker.result = const Success(null);
+      await choose(tester, 'gallery');
+      await tester.pumpAndSettle();
+      expect(key('photo-error'), findsOne);
+      await tester.tap(key('photo-retry'));
+      await tester.pumpAndSettle();
+      expect(fakes.profiles.uploads, hasLength(1));
+      expect(fakes.profiles.updates.last.photoUrl, (value: 'https://photo/1'));
     });
 
     testWidgets('a denied permission and an unreadable file are explained', (
@@ -379,7 +431,7 @@ void main() {
       expect(fakes.profiles.updates.single.photoUrl, (
         value: 'https://photo/1',
       ));
-      expect(fakes.analytics.events, ['profile_completed']);
+      expect(fakes.analytics.events, ['avatar_updated', 'profile_completed']);
       expect(tester.takeException(), isNull);
     });
 
@@ -432,6 +484,57 @@ void main() {
       expect(fakes.profiles.updates.single.photoUrl, (
         value: 'https://photo/1',
       ));
+    });
+
+    testWidgets('a photo that replaced the first one but failed afterwards '
+        'never saves the dead URL', (tester) async {
+      await pump(tester, const SetupProfileScreen());
+      await pick(tester);
+      fakes.profiles.autoUpload = false;
+      await pick(tester);
+      fakes.profiles.uploads.last
+        ..isStored = true
+        ..finish(const Err(Failure.network()));
+      await tester.pumpAndSettle();
+      expect(key('photo-retry'), findsOne);
+      // Backing out of the picker does not hide the problem.
+      fakes.picker.result = const Success(null);
+      await pick(tester);
+      expect(key('photo-retry'), findsOne);
+
+      fakes.profiles.autoUpload = true;
+      await tester.tap(key('photo-retry'));
+      await tester.pumpAndSettle();
+      expect(key('photo-retry'), findsNothing);
+      await fill(tester);
+      await tester.scrollAndTap('setup-submit');
+      expect(fakes.profiles.updates.single.photoUrl, (
+        value: 'https://photo/3',
+      ));
+      expect(fakes.analytics.events, ['avatar_updated', 'profile_completed']);
+    });
+
+    testWidgets('no new photo until the removed file is gone', (tester) async {
+      await pump(tester, const SetupProfileScreen());
+      await pick(tester);
+      fakes.profiles.discarding = Completer();
+      await tester.tap(key('photo-change'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('photo-remove'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('confirm-action'));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      final element = tester.element(find.byType(SetupProfileScreen));
+      final provider = avatarControllerProvider(attach: false);
+      final container = ProviderScope.containerOf(element);
+      expect(container.read(provider).isBusy, isTrue);
+      await container.read(provider.notifier).pick(AvatarSource.gallery);
+      expect(fakes.profiles.uploads, hasLength(1));
+      fakes.profiles.discarding!.complete();
+      await tester.pumpAndSettle();
+      expect(container.read(provider).isBusy, isFalse);
     });
 
     testWidgets('a removed photo is deleted and not saved', (tester) async {

@@ -219,7 +219,7 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 **Durum:** Kod, testler, bağımsız inceleme ve manuel akış tamam. CI sonucu aşağıda.
 
 ### Doğrulananlar
-- `flutter analyze` ve `dart format` temiz; `flutter test` 326/326.
+- `flutter analyze` ve `dart format` temiz; `flutter test` 334/334.
 - Security Rules 636/636. D1 ve D2 koşullarına tek tek 11 bozulma uygulandı, testler hepsini yakaladı.
 - Functions: birim 27/27, emulator 20/20, `test:e2e` geçti (avatar ve arkadaşlık temizliği dahil).
 - **Manuel akış (§5, 9 adım):** Android 15 sanal cihazı ve Firebase emulator'ları. Tek cihaz vardı: A uygulamadaydı, B'nin işlemleri kendi oturumuyla, kurallardan geçen bir betikle yapıldı. Alan tarafın ekranları (rozet, kabul) roller değiştirilerek, B'nin arkadaş listesi aynı cihazda hesap değiştirilerek görüldü. Adım 9'da A'nın hesabı betikle silindi, B'nin açık listesinden anında düştü; uygulamadan silme B'nin hesabıyla denendi.
@@ -234,6 +234,7 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 
 ### Bulunan ve düzeltilen hatalar
 - **İnceleme:** kurulumda vazgeçilen fotoğrafın yine de yayınlanması; satır listeden kalkınca onaylanan engellemenin kaybolması; bildirim tercihi ve dil yazımlarının birbirini ezmesi; kurtarılan fotoğrafın başka hesaba geçebilmesi; çevrimdışıyken arkadaşın silinmiş görünmesi; bucket ayarı yoksa hesap temizliğinin hiç çalışmaması; iptalin yok sayılabilmesi; büyük yazıda taşan pencereler.
+- **İkinci inceleme (düzeltmeler ve dokümanlar):** yarım kalan yüklemeden sonra profile geçersiz fotoğraf adresi yazılabilmesi; geciken silmenin yeni fotoğrafı silebilmesi; düzenleme formunun başka cihazda yapılan değişikliği geri alması; açılış ekranında "Tekrar dene"nin tepkisiz görünmesi. Bunlar manuel akıştan sonra düzeltildi; yalnızca testlerle doğrulandı.
 - **Manuel akış:** (1) Örnek Firebase anahtarının biçimi geçersizdi, Android SDK'sı `completeProfile` çağrısını göndermeden reddediyordu. (2) Profil kaydedilince düzenleme ekranı kapanmıyordu (router yenilemesi). (3) Çevrimdışı kalınca bilinen boş liste ağ hatasına dönüyordu.
 
 ### Kararlar ve sapmalar

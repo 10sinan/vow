@@ -72,7 +72,8 @@ class _FirebaseUpload implements AvatarUpload {
   }
 
   final UploadTask _task;
-  bool _stored = false;
+  @override
+  bool isStored = false;
 
   @override
   late final Future<Result<String>> result;
@@ -80,7 +81,7 @@ class _FirebaseUpload implements AvatarUpload {
   Future<Result<String>> _finish(Future<String> Function() downloadUrl) async {
     try {
       await _task;
-      _stored = true;
+      isStored = true;
       return Success(await downloadUrl());
     } on Object catch (e) {
       return Err(mapFirebaseFailure(e));
@@ -98,6 +99,6 @@ class _FirebaseUpload implements AvatarUpload {
   Future<void> cancel() async {
     // Not remembered: the plugin ignores a cancel that comes too early, and
     // the user may have to tap again.
-    if (!_stored) await _task.cancel();
+    if (!isStored) await _task.cancel();
   }
 }

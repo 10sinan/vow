@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/core/analytics/analytics.dart';
 import 'package:vow/core/errors/failure.dart';
+import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/domain/entities/notification_prefs.dart';
 import 'package:vow/features/auth/presentation/providers/action_state.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
@@ -16,15 +17,19 @@ class EditProfileController extends _$EditProfileController {
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
+  /// [original] is what the form was filled with. The live profile may have
+  /// changed since on another device; fields the user did not touch must not
+  /// undo that (BR-01).
   Future<bool> save({
+    required AppUser original,
     required String displayName,
     required String bio,
     required String timezone,
   }) async {
     final user = ref.read(activeUserProvider);
-    if (state.isLoading || user == null) return false;
+    if (state.isLoading || user?.uid != original.uid) return false;
     final update = ProfileUpdate.diff(
-      user,
+      original,
       displayName: displayName,
       bio: bio,
       timezone: timezone,
@@ -34,7 +39,7 @@ class EditProfileController extends _$EditProfileController {
     state = const AsyncLoading();
     final result = await ref
         .read(profileRepositoryProvider)
-        .updateProfile(user.uid, update);
+        .updateProfile(original.uid, update);
     if (ref.mounted) state = asyncFromResult(result);
     if (result.isSuccess) await analytics.log('profile_updated');
     return result.isSuccess;

@@ -295,6 +295,25 @@ void main() {
       expect(find.text(l10n.blockedUsersEmptyTitle), findsOne);
     });
 
+    testWidgets('loading, then error with retry', (tester) async {
+      final l10n = await trL10n();
+      fakes.friendships.records = null;
+      await pump(tester, const BlockedUsersScreen());
+      await tester.pump(const Duration(milliseconds: 301));
+      expect(find.byType(Skeleton), findsWidgets);
+      await tester.pumpWidget(const SizedBox());
+
+      fakes.friendships.streamFailure = const Failure.network();
+      await pump(tester, const BlockedUsersScreen());
+      expect(find.byType(AppErrorView), findsOne);
+      fakes.friendships
+        ..streamFailure = null
+        ..records = [friendshipFor(FriendRelation.blockedByMe, 'u2')!];
+      await tester.tap(find.text(l10n.retry));
+      await tester.pumpAndSettle();
+      expect(find.text('Bora'), findsOne);
+    });
+
     testWidgets('lists only those I blocked, and unblocks', (tester) async {
       fakes.friendships.records = [
         friendshipFor(FriendRelation.blockedByMe, 'u2')!,
@@ -367,6 +386,8 @@ void main() {
       fakes.friendships.records = null;
       await pump(tester, const UserProfileScreen(uid: 'u2'));
       expect(find.text('Bora'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 301));
+      expect(find.byType(Skeleton), findsWidgets);
       fakes.friendships.emit([
         friendshipFor(FriendRelation.blockedByThem, 'u2')!,
       ]);
@@ -521,6 +542,16 @@ void main() {
       await tester.tap(key('friend-add-u2'));
       await tester.pumpAndSettle();
       expect(fakes.friendships.calls.last, 'add:u1:u2');
+    });
+
+    testWidgets('says who is a friend already', (tester) async {
+      final l10n = await trL10n();
+      fakes.friendships.records = [friendshipWith('u2')];
+      fakes.search.result = Success([_user('u2', 'Bora')]);
+      await pump(tester, const UserSearchScreen());
+      await type(tester, 'bora');
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.friendAlready), findsOne);
     });
 
     testWidgets('shows nobody until the blocks are known', (tester) async {

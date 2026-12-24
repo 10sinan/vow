@@ -329,7 +329,12 @@ class FakeAvatarUpload implements AvatarUpload {
   final completer = Completer<Result<String>>();
   bool cancelled = false;
 
+  /// Set for a failure after the bytes were stored; success implies it.
+  @override
+  bool isStored = false;
+
   void finish(Result<String> r) {
+    isStored = isStored || r.isSuccess;
     completer.complete(r);
     unawaited(progressController.close());
   }
@@ -363,8 +368,13 @@ class FakeProfileRepository implements ProfileRepository {
   /// Files deleted without touching the profile.
   int discarded = 0;
 
+  Completer<void>? discarding;
+
   @override
-  Future<void> discardAvatar(String uid) async => discarded++;
+  Future<void> discardAvatar(String uid) async {
+    discarded++;
+    await discarding?.future;
+  }
 
   @override
   Future<Result<void>> updateProfile(String uid, ProfileUpdate update) async {

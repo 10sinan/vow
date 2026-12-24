@@ -23,6 +23,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _timer;
   var _timedOut = false;
 
+  /// Providers keep their old error while they reload.
+  var _retrying = false;
+
   @override
   void initState() {
     super.initState();
@@ -38,7 +41,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer(widget.timeout, () {
-      if (mounted) setState(() => _timedOut = true);
+      if (!mounted) return;
+      setState(() {
+        _timedOut = true;
+        _retrying = false;
+      });
     });
   }
 
@@ -46,17 +53,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     ref
       ..invalidate(authStateProvider)
       ..invalidate(currentAppUserProvider);
-    setState(() => _timedOut = false);
+    setState(() {
+      _timedOut = false;
+      _retrying = true;
+    });
     _startTimer();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final failed =
-        _timedOut ||
+    final hasError =
         ref.watch(authStateProvider).hasError ||
         ref.watch(currentAppUserProvider).hasError;
+    final failed = _timedOut || (hasError && !_retrying);
 
     return Scaffold(
       key: const Key('splash'),

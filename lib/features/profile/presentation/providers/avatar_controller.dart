@@ -46,6 +46,9 @@ class AvatarState {
   bool get isBusy => phase != AvatarPhase.idle;
 }
 
+/// A photo, and its URL if it is uploaded already.
+typedef _Unfinished = (Uint8List, String?);
+
 /// Picks and uploads the signed-in user's avatar (BR-02).
 ///
 /// With [attach] the photo is saved to the profile straight away. Profile setup
@@ -56,11 +59,16 @@ class AvatarController extends _$AvatarController {
   AvatarUpload? _upload;
 
   /// What to go back to when the user backs out, cancels or an upload fails:
-  /// the last photo that made it.
+  /// the last photo whose file was stored. If saving that one failed, the
+  /// error and [_settledRetry] are part of it: its file replaced the old one.
   AvatarState _settled = const AvatarState();
+  _Unfinished? _settledRetry;
 
-  /// The photo `retry` continues with, and its URL if it is uploaded already.
-  (Uint8List, String?)? _unfinished;
+  /// What `retry` continues with.
+  _Unfinished? _unfinished;
+
+  /// A file was stored that no profile points to yet (profile setup).
+  bool _hasLooseFile = false;
 
   @override
   AvatarState build({required bool attach}) => const AvatarState();
@@ -73,9 +81,9 @@ class AvatarController extends _$AvatarController {
       case Success(value: final photo?):
         await _send(photo);
       case Success():
-        _set(_settled);
+        _goBack();
       case Err(:final failure):
-        _fail(failure);
+        _goBack(failure);
     }
   });
 
@@ -96,13 +104,14 @@ class AvatarController extends _$AvatarController {
     final uid = _uid;
     if (uid == null) return _set(const AvatarState());
     if (!attach) {
-      final uploaded = _settled.url != null;
-      _set(_settled = const AvatarState());
-      // Otherwise the file could still be downloaded.
-      if (uploaded) {
+      // Otherwise the file could still be downloaded. Busy until it is gone:
+      // a late delete would hit the next photo, which has the same path.
+      if (_hasLooseFile) {
+        _set(const AvatarState(phase: AvatarPhase.saving));
         await ref.read(profileRepositoryProvider).discardAvatar(uid);
+        _hasLooseFile = false;
       }
-      return;
+      return _settle(const AvatarState());
     }
     final analytics = ref.read(analyticsProvider);
     final repository = ref.read(profileRepositoryProvider);
@@ -110,10 +119,10 @@ class AvatarController extends _$AvatarController {
     final result = await repository.removeAvatar(uid);
     switch (result) {
       case Success():
-        _set(_settled = const AvatarState());
+        _settle(const AvatarState());
         await analytics.log('avatar_updated', {'action': 'remove'});
       case Err(:final failure):
-        _fail(failure);
+        _goBack(failure);
     }
   });
 
@@ -141,20 +150,22 @@ class AvatarController extends _$AvatarController {
     // Not awaited: some streams only finish cancelling once they are done.
     unawaited(progress.cancel());
     _upload = null;
+    if (upload.isStored) _hasLooseFile = !attach;
     switch (result) {
       case Success(value: final url):
         await _save(photo, url);
       case Err(failure: CancelledFailure()):
-        _set(_settled);
+        _goBack();
+      case Err(:final failure) when upload.isStored:
+        _settleFailed(failure, (photo, null));
       case Err(:final failure):
-        _unfinished = (photo, null);
-        _fail(failure, canRetry: true);
+        _goBack(failure, (photo, null));
     }
   }
 
   Future<void> _save(Uint8List photo, String url) async {
     if (!attach) {
-      return _set(_settled = AvatarState(photo: photo, url: url));
+      return _settle(AvatarState(photo: photo, url: url));
     }
     final uid = _uid;
     if (uid == null) return _set(const AvatarState());
@@ -165,23 +176,38 @@ class AvatarController extends _$AvatarController {
         .updateProfile(uid, ProfileUpdate(photoUrl: (value: url)));
     switch (result) {
       case Success():
-        _set(_settled = AvatarState(photo: photo, url: url));
+        _settle(AvatarState(photo: photo, url: url));
         await analytics.log('avatar_updated', {'action': 'set'});
       case Err(:final failure):
-        // The file has replaced the old one, so there is no way back.
-        _unfinished = (photo, url);
-        _set(AvatarState(photo: photo, failure: failure, canRetry: true));
+        _settleFailed(failure, (photo, url));
     }
   }
 
-  void _fail(Failure failure, {bool canRetry = false}) => _set(
-    AvatarState(
-      photo: _settled.photo,
-      url: _settled.url,
-      failure: failure,
-      canRetry: canRetry,
-    ),
+  void _settle(AvatarState next, [_Unfinished? retry]) {
+    _settled = next;
+    _settledRetry = _unfinished = retry;
+    _set(next);
+  }
+
+  /// The file is stored, but the profile does not show it. There is no way back
+  /// to the photo before it.
+  void _settleFailed(Failure failure, _Unfinished retry) => _settle(
+    AvatarState(photo: retry.$1, failure: failure, canRetry: true),
+    retry,
   );
+
+  /// Shows the settled photo again, with [failure] if something went wrong.
+  void _goBack([Failure? failure, _Unfinished? retry]) {
+    _unfinished = retry ?? _settledRetry;
+    _set(
+      AvatarState(
+        photo: _settled.photo,
+        url: _settled.url,
+        failure: failure ?? _settled.failure,
+        canRetry: _unfinished != null,
+      ),
+    );
+  }
 
   void _set(AvatarState next) {
     if (ref.mounted) state = next;
