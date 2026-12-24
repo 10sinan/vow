@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı, çalıştırılmadı; D1–D14 onay bekliyor |
+| Durum | 🔵 Çalıştırılıyor |
 | Tarih | 2026-12-24 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 04 |
@@ -55,9 +55,7 @@ Düelloyu kurulumdan başlangıcına kadar Firebase Emulator üzerinde uçtan uc
 - **Callable hataları:** `completeProfile`, hata kodlarını kendi içinde çeviriyor. Yeni callable'lar aynı yolu ortak bir çeviriciyle kullanmalı.
 - **Deep link tuzağı (şimdi yapılmayacak, D11):** `vow://join/ABC123` adresinde `join` yol değil host'tur ve `auth_redirect.dart` içindeki `_isSafe` şemalı adresi reddeder; giriş gerektiğinde bağlantı kaybolur.
 
-### 2.3 Kararlar (onay bekliyor)
-
-**Öneri** sütunu varsayılandır; prompt başlatılmadan önce onaylanır veya değiştirilir.
+### 2.3 Kararlar (D1–D14 önerildiği gibi onaylandı, 2026-12-24)
 
 **Ürün davranışını etkileyenler**
 

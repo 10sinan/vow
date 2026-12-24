@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Onay bekliyor (D1–D14, bkz. [Prompt 05](../prompts/05-challenges.md) §2.3) |
+| Durum | ✅ Onaylandı (v1) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-24 |
 | İlgili gereksinimler | FR-CH-01 … FR-CH-11 (FR-CH-12 hariç) |

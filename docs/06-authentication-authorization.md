@@ -59,7 +59,7 @@ Açıklama: ✅ izinli · ❌ yasak · 🔸 koşullu (dipnot)
 | Düelloyu iptal etme | ❌ | ❌ | ❌ | 🔸³ | ✅ |
 | Düelloyu dondurma | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Davet koduyla katılma | 🔸⁴ | — | — | — | — |
-| Düellodan ayrılma | — | ✅ | ❌⁵ | — | — |
+| Düellodan ayrılma | — | ✅⁵ | ❌⁵ | 🔸⁵ | — |
 
 #### Check-in, İnceleme ve Ceza
 
@@ -93,10 +93,10 @@ Açıklama: ✅ izinli · ❌ yasak · 🔸 koşullu (dipnot)
 **Dipnotlar**
 
 1. `status == active` olan her kullanıcı.
-2. Yalnızca geçerli davet kodu ile önizleme (callable `previewChallengeByCode` üzerinden; doğrudan okuma yok).
-3. Yalnızca `status in [draft, pending]` iken.
-4. Callable `joinChallengeByCode` ile; doğrudan `challengeParticipants` yazımı yok. Kapasite ve durum kontrolü sunucuda.
-5. Hakem ayrılamaz (aynı zamanda oynuyorsa da); sahip başlamadan önce hakemi değiştirebilir.
+2. Yalnızca geçerli davet kodu veya bekleyen davetle önizleme (callable `previewChallenge` üzerinden; doğrudan okuma yok).
+3. Yalnızca `status in [draft, pending]` iken. Taslağı istemci yazar; yayınlama, `pending` düelloyu düzenleme, davet ve çıkarma callable ile yapılır. İptal her iki durumda Rules'tan geçer.
+4. Callable `joinChallengeByCode` ile; doğrudan `challengeParticipants` yazımı yok. Kapasite, durum, engel ve çıkarılmış olma kontrolü sunucuda.
+5. Callable `leaveChallenge` ile, düello `pending` veya `active` iken. Hakemliği kabul etmiş kişi ayrılamaz (aynı zamanda oynuyorsa da); sahip başlamadan önce hakemi değiştirebilir. Sahip başlamadan ayrılamaz, iptal eder; başladıktan sonra oyuncuysa ve hakem değilse ayrılabilir.
 6. Düello `active`, katılımcı `status == active`, `role == player`, doküman ID'si `{cid}_{uid}_{dayKey}` ile eşleşiyor ve `dayKey` bugünün anahtarı. Rules günü kabaca, `onCheckInCreate` kesin olarak denetler (§3.4).
 7. `allowModeratorAsPlayer == true` ise hakemin katılımcı kaydı `role: player` olur (`{cid}_{uid}` ID'si tek rol tutar); hakemlik yetkisi `challenges.moderatorId`'den gelir. **Kendi** check-in'ini inceleyemez.
 8. Yalnızca `status == submitted | pending_review` henüz hakem kararı yokken (`lastReviewId` boş ve `checkInReviews/{checkInId}` yok) ve check-in'in günü geçmemişken (§3.4'teki kaba gün denetimiyle). `needs_more_proof` durumunda, kararın üzerinden 12 saat geçmeden, yalnızca `mediaIds` listesinin sonuna ekleme yapılır; toplam en fazla 6.
@@ -152,9 +152,10 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 | `roles/*` | aktif kullanıcı | admin | admin; `isSystem` değişmez | admin (`isSystem == false`) |
 | `challengeCategories/*` | aktif kullanıcı | admin | admin | admin |
 | `badges/*` | aktif kullanıcı | admin | admin | admin |
-| `challenges/{cid}` | üye \| sahip \| atanmış hakem \| admin | `ownerId == uid`, `status == draft`, `moderatorAccepted == false`, hakemle arada engel yok; sunucu alanları gönderilmez | sahip: draft/pending iken ayarlar ve `draft→pending`, `draft/pending→cancelled`; hakem değişirse `moderatorAccepted = false`. Admin: yalnızca `status` (`draft/pending/active/frozen→cancelled`, `active↔frozen`) | ❌ (iptal = status) |
-| `challengeParticipants/{id}` | kendi kaydı \| aynı düellonun üyesi, sahibi, hakemi \| admin | ❌ (Function / callable) | kendisi: yalnızca `status: active→left`; hakem olamaz, düello `pending/active` | ❌ |
-| `challengeInvites/{id}` | davet eden \| davetli | düello sahibi, düello `draft/pending`; hakem daveti yalnızca `moderatorId`'ye; aralarında engel yok | davetli: yalnızca `pending→accepted/declined`, düello `draft/pending`; değiştirilen eski hakem yalnızca reddedebilir | düello sahibi |
+| `challenges/{cid}` | üye (`memberIds` veya katılımcı kaydı) \| sahip \| atanmış hakem \| admin | `ownerId == uid`, `status == draft`, `moderatorAccepted == false`, hakemle arada engel yok; sunucu alanları gönderilmez | sahip: yalnızca `draft` iken ayarlar ve `draft→cancelled` (hakem değişirse `moderatorAccepted = false`); `pending` iken yalnızca `status` ile `pending→cancelled`. Yayınlama ve `pending` düzenlemesi Function'dadır. Admin: yalnızca `status` (`draft/pending/active/frozen→cancelled`, `active↔frozen`) | ❌ (iptal = status) |
+| `challengeParticipants/{id}` | kendi kaydı \| aynı düellonun üyesi, sahibi, hakemi \| admin | ❌ (Function / callable) | ❌ (Function / callable) | ❌ |
+| `challengeInvites/{id}` | davet eden \| davetli | ❌ (callable) | ❌ (callable) | ❌ |
+| `inviteCodes/{kod}` | ❌ | ❌ (Function) | ❌ | ❌ |
 | `dailyCheckIns/{cid_uid_day}` | `isMember(cid)` \| admin; kullanıcı kendi olmayan dokümanını `get` edebilir | §3.4 | sahibi, düello `active`: düzenleme ve ek kanıt (dipnot 8), itiraz (dipnot 11) | sahibi, dipnot 8'deki düzenleme koşullarıyla |
 | `proofMedia/{id}` | `isMember(challengeId)` \| admin | `ownerId == uid`, `isPlayer`, düello `active` (ceza kanıtında `active/completed`), `storagePath` docs/03 §4.3 ile aynı; check-in yok ya da karara bağlanmamış (ek kanıtta `needs_more_proof`, ceza kanıtında ceza `pending`) | ❌ | sahibi; check-in yok, ya da karara bağlanmamış ve fotoğraf artık `mediaIds` içinde değil; ceza kanıtında ceza `pending` |
 | `checkInReviews/{id}` | `isMember` \| admin | §3.5 | ❌ | ❌ |
@@ -219,7 +220,8 @@ allow update, delete: if false;
 
 - Callable Function'lar `context.auth` ve App Check token'ını doğrular.
 - `setUserRole`: çağıranın `role == admin` claim'i olmalı; kendi admin yetkisini kaldıramaz (son admin koruması).
-- `joinChallengeByCode`: kod geçerli, düello `pending`, kapasite dolu değil, kullanıcı zaten üye değil, engellenmiş değil.
+- Düello callable'ları (modules/challenges §8.4): çağıranın e-postası doğrulanmış; `users` dokümanı var, `active` ve profil kurulumu bitmiş. Hepsi yazmayla aynı transaction içinde denetlenir.
+- `joinChallengeByCode`: kod geçerli, düello `pending` ve başlangıcı gelmemiş, yer var, kullanıcı zaten üye değil, sahiple arasında engel yok, düellodan çıkarılmamış.
 - Trigger Function'lar Admin SDK ile Rules'u bypass eder; bu nedenle her trigger kendi iş kuralı doğrulamasını yapar ve idempotenttir.
 
 ## 6. Test Gereksinimleri
