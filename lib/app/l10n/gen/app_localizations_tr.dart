@@ -1104,6 +1104,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizardPublished => 'Düello yayınlandı!';
 
   @override
+  String get wizardAlreadyPublished =>
+      'Düello daha önce yayınlanmış, son değişikliklerin kaydedilmedi. Özetten düzenleyebilirsin.';
+
+  @override
   String get wizardUpdated => 'Değişiklikler kaydedildi.';
 
   @override

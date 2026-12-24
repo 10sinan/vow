@@ -17,6 +17,7 @@ import 'package:vow/core/widgets/confirm_dialog.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
 import 'package:vow/features/auth/presentation/widgets/submit_button.dart';
+import 'package:vow/features/auth/presentation/widgets/validators.dart';
 import 'package:vow/features/challenges/data/challenges_data_providers.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_category.dart';
@@ -29,6 +30,9 @@ import 'package:vow/features/challenges/presentation/screens/challenge_screen.da
 import 'package:vow/features/challenges/presentation/widgets/challenge_actions.dart';
 import 'package:vow/features/challenges/presentation/widgets/setting_messages.dart';
 import 'package:vow/features/challenges/presentation/widgets/wizard_steps.dart';
+import 'package:vow/features/friends/domain/entities/friend_relation.dart'
+    show FriendRelation;
+import 'package:vow/features/friends/presentation/providers/friends_providers.dart';
 
 /// S09: creates a challenge, continues a draft or changes a pending challenge.
 class ChallengeWizardScreen extends ConsumerWidget {
@@ -139,6 +143,9 @@ class _WizardState extends ConsumerState<_Wizard> {
   final _serverErrors = <SettingField, String>{};
   var _inviteeErrors = <String, String>{};
 
+  /// What the last attempt tried to publish.
+  (ChallengeSettings, String)? _sent;
+
   final Map<SettingField, FocusNode> _nodes = {
     for (final f in SettingField.values) f: FocusNode(debugLabel: f.name),
   };
@@ -153,6 +160,17 @@ class _WizardState extends ConsumerState<_Wizard> {
     super.dispose();
   }
 
+  /// Without those who stopped being friends while this screen is open: they
+  /// have no row any more, and the server would refuse them.
+  Set<String> get _friendInvitees {
+    final friends = ref
+        .read(usersByRelationProvider)
+        .value?[FriendRelation.friends];
+    return friends == null
+        ? _invitees
+        : _invitees.where(friends.contains).toSet();
+  }
+
   bool get _dirty => _settings != _initial || _invitees.isNotEmpty;
 
   ChallengeCategory? get _category => ref
@@ -161,6 +179,8 @@ class _WizardState extends ConsumerState<_Wizard> {
       ?.where((c) => c.id == _settings.categoryId)
       .firstOrNull;
 
+  /// What keeps [step] from being complete. Not what the server objected to:
+  /// another step may have solved that, so it only gets shown.
   Map<SettingField, String> _errorsOf(AppLocalizations l10n, WizardStep step) {
     final errors = validateSettings(
       _settings,
@@ -176,8 +196,6 @@ class _WizardState extends ConsumerState<_Wizard> {
           _settings.categoryId.isNotEmpty &&
           _category == null)
         SettingField.categoryId: l10n.settingChooseCategory,
-      for (final MapEntry(:key, :value) in _serverErrors.entries)
-        if (key.step == step) key: value,
     };
   }
 
@@ -248,23 +266,35 @@ class _WizardState extends ConsumerState<_Wizard> {
     if (!WizardStep.values.every(_check)) return;
     final settings = _settings.normalized();
     final category = _category;
-    final invitees = _invitees.toList();
-    setState(() => _inviteeErrors = {});
+    final invitees = _friendInvitees.toList()..sort();
+    setState(() {
+      _inviteeErrors = {};
+      _serverErrors.clear();
+    });
+    final attempt = (settings, invitees.join(','));
+    final repeated = attempt == _sent;
+    if (publish) _sent = attempt;
     final result = await ChallengeActionRunner.of(context, _id).run<Object?>(
       (controller) => _published
           ? controller.updateSettings(settings)
           : publish
           ? controller.publish(settings, category, invitees)
           : controller.saveDraft(settings, category),
-      done: _published
-          ? l10n.wizardUpdated
-          : publish
-          ? l10n.wizardPublished
-          : l10n.wizardDraftSaved,
     );
     if (!mounted) return;
     switch (result) {
-      case Success():
+      case Success(:final value):
+        showSnack(
+          context,
+          _published
+              ? l10n.wizardUpdated
+              // An earlier attempt had published it, with what it was given.
+              : value == false && !(publish && repeated)
+              ? l10n.wizardAlreadyPublished
+              : publish
+              ? l10n.wizardPublished
+              : l10n.wizardDraftSaved,
+        );
         // Editing starts at the summary, which is still there.
         if (widget.current != null && context.canPop()) {
           context.pop();
@@ -292,7 +322,8 @@ class _WizardState extends ConsumerState<_Wizard> {
     final field = switch (failure.code) {
       ChallengeErrorCode.invalidDates => SettingField.firstDay,
       ChallengeErrorCode.categoryInactive => SettingField.categoryId,
-      ChallengeErrorCode.challengeFull => SettingField.maxParticipants,
+      // Whoever moderates now takes a seat, or gives the owner one (§6.3).
+      ChallengeErrorCode.challengeFull ||
       ChallengeErrorCode.moderatorUnavailable ||
       ChallengeErrorCode.notFriends ||
       ChallengeErrorCode.inviteDeclined ||
@@ -301,10 +332,7 @@ class _WizardState extends ConsumerState<_Wizard> {
       _ => null,
     };
     if (field == null) return;
-    setState(() {
-      _serverErrors[field] = message;
-      _checked.add(field.step);
-    });
+    setState(() => _serverErrors[field] = message);
     _goTo(field.step, problem: field);
   }
 
@@ -312,10 +340,15 @@ class _WizardState extends ConsumerState<_Wizard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final busy = ref.watch(challengeControllerProvider(_id)).isLoading;
-    ref.watch(categoriesProvider);
+    ref
+      ..watch(categoriesProvider)
+      ..watch(usersByRelationProvider);
     final form = WizardForm(
       settings: _settings,
-      errors: _checked.contains(_step) ? _errorsOf(l10n, _step) : const {},
+      errors: {
+        ..._serverErrors,
+        if (_checked.contains(_step)) ..._errorsOf(l10n, _step),
+      },
       nodes: _nodes,
       onChanged: _change,
     );
@@ -386,7 +419,7 @@ class _WizardState extends ConsumerState<_Wizard> {
                             WizardStep.rules => RulesStep(form: form),
                             WizardStep.people => PeopleStep(
                               form: form,
-                              invitees: _published ? null : _invitees,
+                              invitees: _published ? null : _friendInvitees,
                               inviteeErrors: _inviteeErrors,
                               onInvitees: (v) => setState(() {
                                 _invitees = v;

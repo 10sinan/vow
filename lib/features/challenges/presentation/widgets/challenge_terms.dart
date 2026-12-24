@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/theme/app_spacing.dart';
+import 'package:vow/core/time/clock.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_settings.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
@@ -33,7 +34,7 @@ class ChallengeTerms extends ConsumerWidget {
         InfoRow(Icons.access_time_rounded, [
           '${l10n.termsWindow}: ${format.window(s.checkInWindow)}',
           s.timezone,
-          ?format.windowIn(s, mine),
+          ?format.windowIn(s, mine, now: ref.watch(clockProvider)()),
         ]),
         SectionHeader(l10n.termsRules),
         Text(s.rules),

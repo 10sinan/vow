@@ -26,6 +26,17 @@ LocalWindow? localWindow(
   );
 }
 
+/// The day whose window matters at [now]: today, within the challenge.
+CalendarDay windowDay(ChallengeSettings settings, DateTime now) {
+  if (!TimeZones.isKnown(settings.timezone)) return settings.firstDay;
+  final today = CalendarDay.at(now, settings.timezone);
+  return today < settings.firstDay
+      ? settings.firstDay
+      : today > settings.lastDay
+      ? settings.lastDay
+      : today;
+}
+
 /// Whether clocks in both zones show the same at [instant].
 bool sameClock(DateTime instant, String a, String b) =>
     TimeZones.offsetAt(instant, a) == TimeZones.offsetAt(instant, b);

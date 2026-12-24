@@ -102,8 +102,9 @@ Set<StartBlocker> startBlockers(
 
 /// The assigned moderator will not accept any more: they declined, or their
 /// account is gone together with the invite (§6.3). [invites] are all invites
-/// of the challenge, which only the owner can read.
-bool needsNewModerator(Challenge challenge, List<ChallengeInvite> invites) =>
+/// of the challenge, which only the owner can read; `null` if not known.
+bool needsNewModerator(Challenge challenge, List<ChallengeInvite>? invites) =>
+    invites != null &&
     challenge.status == ChallengeStatus.pending &&
     !challenge.moderatorAccepted &&
     !invites.any(

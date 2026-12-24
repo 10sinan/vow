@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/router/app_shell.dart';
+import 'package:vow/features/auth/domain/entities/auth_user.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 
 import '../features/challenges/challenge_samples.dart';
@@ -76,17 +77,39 @@ void main() {
     final auth = FakeAuthRepository(initial: verifiedUser);
     final fakes = fakesWithFriends();
     fakes.challenges
-      ..current.emit([challenge(status: ChallengeStatus.active)])
+      ..current.emit([challenge()])
       ..put(challenge(), members: [participant('u1')]);
-    await tester.openApp('/challenges', fakes, auth: auth);
+    await tester.openApp('/home', fakes, auth: auth);
     await tester.tapKey('challenge-c1');
     expect(tester.byKey('challenge'), findsOne);
+    await tester.tapKey('challenge-menu');
+    await tester.tapKey('challenge-edit');
     expect(fakes.challenges.hasListeners, isTrue);
+    expect(fakes.categories.live.hasListener, isTrue);
 
     auth.emit(null);
     await tester.settle();
     expect(fakes.challenges.hasListeners, isFalse);
     expect(fakes.categories.live.hasListener, isFalse);
+    expect(find.text('Sabah koşusu'), findsNothing);
+  });
+
+  testWidgets('another account never sees the challenges of the last one', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(initial: verifiedUser);
+    final fakes = fakesWithFriends();
+    fakes.challenges.current.emit([challenge(status: ChallengeStatus.active)]);
+    await tester.openApp('/challenges', fakes, auth: auth);
+    expect(find.text('Sabah koşusu'), findsOne);
+
+    auth.emit(const AuthUser(uid: 'u2', email: 'b@b.co', emailVerified: true));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Sabah koşusu'), findsNothing, reason: 'frame $i');
+    }
+    fakes.challenges.othersCurrent.emit(const []);
+    await tester.settle();
     expect(find.text('Sabah koşusu'), findsNothing);
   });
 }

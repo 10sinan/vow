@@ -333,6 +333,7 @@
   "wizardSaveDraft": "Save as draft",
   "wizardDraftSaved": "Draft saved.",
   "wizardPublished": "Challenge published!",
+  "wizardAlreadyPublished": "The challenge had already been published and your last changes were not saved. You can edit it from the summary.",
   "wizardUpdated": "Changes saved.",
   "wizardLeaveTitle": "Discard your changes?",
   "wizardLeaveBody": "What you entered will not be saved.",

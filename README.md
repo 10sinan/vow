@@ -103,12 +103,15 @@ docs/
 │   ├── challenges.md
 │   ├── checkins-review.md
 │   ├── leaderboard-penalties.md
-│   └── notifications.md
+│   ├── notifications.md
+│   └── profile-friends.md
 └── prompts/                          # PDD prompt kayıtları
     ├── README.md                     # yol haritası: tüm adımlar ve durumları
     ├── 01-project-setup.md
     ├── 02-auth-implementation.md
-    └── 03-database-rules.md
+    ├── 03-database-rules.md
+    ├── 04-profile-friends.md
+    └── 05-challenges.md
 ```
 
 ## Başlarken
@@ -166,6 +169,14 @@ Linki açtıktan sonra uygulamada **Doğruladım** butonuna bas. Şifre sıfırl
 
 Bir kullanıcıyı engelli durumuna almak için Emulator UI → **Firestore** → `users/{uid}` dokümanında `status` alanını `banned` ya da `suspended` yap; açık oturum hemen `/blocked` ekranına geçer.
 
+**Kategoriler:** Düello kurmak için kategori gerekir ve emülatör boş başlar. Emülatörler açıkken başka bir terminalde bir kez çalıştır:
+
+```bash
+(cd functions && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed:categories)
+```
+
+Var olan kategorilere dokunmaz. Gerçek projeye yazmak için: `npm run seed:categories -- --project vow-dev`.
+
 ### 4. Uygulamayı çalıştırma
 
 `dev` flavor'ı varsayılan olarak emülatörlere bağlanır. Android emülatöründe host olarak `10.0.2.2` kullanılır.
@@ -184,13 +195,21 @@ Ek seçenekler:
 
 **Arkadaşlığı iki kullanıcıyla denemek:** İki emülatör aç (ya da bir emülatör ve bir fiziksel cihaz), her birinde ayrı bir hesapla kayıt ol. Birinde Arkadaşlar → Arkadaş Bul ile diğerinin kullanıcı adını ara ve istek gönder; istek diğer cihazda rozetle görünür. Tek cihazda da olur: çıkış yapıp diğer hesapla gir. Emülatör uygulama açılınca kapanıyorsa `-gpu swangle` ile başlat ve `flutter run`'a `--enable-software-rendering` ekle.
 
+**Düelloyu başlatmak:** Düello en erken yarın başlar ve başlatan zamanlayıcı emülatörde kendiliğinden çalışmaz. Aynı işi istediğin an için elle çalıştırırsın; saat UTC'dir (İstanbul'da gece yarısı = önceki gün 21:00Z):
+
+```bash
+(cd functions && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run tick -- --at 2027-01-10T21:00:00Z)
+```
+
+Hakemi kabul etmiş ve en az iki oyunculu düellolar başlar, diğerleri iptal olur.
+
 ### 5. Kontroller
 
 ```bash
 dart format --set-exit-if-changed . && flutter analyze && flutter test
 (cd functions && npm run lint && npm run build && npm test)
-(cd functions && npm run test:emulator)   # completeProfile + auth trigger'ları (Firestore + Storage emulator)
-(cd functions && npm run test:e2e)        # kayıt → profil → silme, emülatörlerin tamamıyla
+(cd functions && npm run test:emulator)   # callable'lar, trigger'lar, zamanlayıcı (Firestore + Storage emulator)
+(cd functions && npm run test:e2e)        # kayıt → profil → düello → silme, emülatörlerin tamamıyla
 (cd rules-tests && npm ci && npm run test:emulator)   # Security Rules
 ```
 
@@ -206,3 +225,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Google ile giriş | ⏳ Firebase projesi bekleniyor (Prompt 02b) |
 | Firestore ve Storage Security Rules | ✅ Tamamlandı (Prompt 03) |
 | Profil ve arkadaşlık | ✅ Tamamlandı (Prompt 04) |
+| Düellolar: kurma, davet, katılma, başlama | ✅ Tamamlandı (Prompt 05) |

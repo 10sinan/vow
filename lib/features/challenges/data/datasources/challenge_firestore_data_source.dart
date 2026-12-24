@@ -121,8 +121,9 @@ class ChallengeFirestoreDataSource {
   String newId() => _challenges.doc().id;
 
   /// Creates or updates the draft, depending on what an earlier attempt left
-  /// behind (modules/challenges §11).
-  Future<void> saveDraft(
+  /// behind (modules/challenges §11). `false` if that already published it, so
+  /// that nothing was written.
+  Future<bool> saveDraft(
     String id, {
     required String ownerId,
     required ChallengeSettings settings,
@@ -138,7 +139,7 @@ class ChallengeFirestoreDataSource {
       'updatedAt': FieldValue.serverTimestamp(),
     };
     if (!await _exists(ref)) {
-      return await onlineWrite(
+      await onlineWrite<void>(
         _firestore,
         // The rules hide a missing challenge, so the own profile stands in as
         // the read that proves there is a connection.
@@ -157,17 +158,19 @@ class ChallengeFirestoreDataSource {
           'createdAt': FieldValue.serverTimestamp(),
         }),
       );
+      return true;
     }
-    await onlineWrite<void>(
+    return await onlineWrite(
       _firestore,
       read: ref,
       write: (tx, snap) {
         switch (snap.data()?['status']) {
           case 'draft':
             tx.update(ref, fields);
+            return true;
           case 'pending':
             // An earlier attempt got through, only its answer was lost.
-            break;
+            return false;
           default:
             // ignore: only_throw_errors, the repository passes it on
             throw const Failure.challenge(ChallengeErrorCode.notOpen);

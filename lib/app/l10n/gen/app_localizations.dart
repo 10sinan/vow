@@ -2096,6 +2096,12 @@ abstract class AppLocalizations {
   /// **'Düello yayınlandı!'**
   String get wizardPublished;
 
+  /// The answer to an earlier attempt got lost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello daha önce yayınlanmış, son değişikliklerin kaydedilmedi. Özetten düzenleyebilirsin.'**
+  String get wizardAlreadyPublished;
+
   /// Snackbar.
   ///
   /// In tr, this message translates to:

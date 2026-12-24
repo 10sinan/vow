@@ -67,10 +67,15 @@ class ChallengeFormat {
   String window(CheckInWindow w) =>
       _l10n.timeRange(minute(w.startMinute), minute(w.endMinute));
 
-  /// The window on the clock in [zone]; `null` if it shows the same.
-  String? windowIn(ChallengeSettings settings, String? zone) {
+  /// The window on the clock in [zone]; `null` if it shows the same. Of today
+  /// while the challenge runs: a clock change moves it.
+  String? windowIn(
+    ChallengeSettings settings,
+    String? zone, {
+    required DateTime now,
+  }) {
     if (zone == null) return null;
-    final local = localWindow(settings, settings.firstDay, zone);
+    final local = localWindow(settings, windowDay(settings, now), zone);
     if (local == null) return null;
     final end = _time(TimeOfDay.fromDateTime(local.end));
     return _l10n.yourTime(

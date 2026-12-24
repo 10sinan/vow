@@ -46,6 +46,26 @@ void main() {
     );
   });
 
+  test('the window of today, within the challenge', () {
+    // Berlin leaves summer time on 31 October 2027, Istanbul has none.
+    final settings = sampleSettings.copyWith(
+      firstDay: CalendarDay(2027, 10, 20),
+      lastDay: CalendarDay(2027, 11, 10),
+    );
+    CalendarDay at(int month, int day) =>
+        windowDay(settings, DateTime.utc(2027, month, day, 12));
+    expect(at(9, 1), settings.firstDay);
+    expect(at(11, 5), CalendarDay(2027, 11, 5));
+    expect(at(12, 1), settings.lastDay);
+    int start(CalendarDay day) =>
+        localWindow(settings, day, 'Europe/Berlin')!.start.hour;
+    expect((start(at(9, 1)), start(at(11, 5))), (4, 3));
+    expect(
+      windowDay(settings.copyWith(timezone: 'x'), DateTime.utc(2027, 11)),
+      settings.firstDay,
+    );
+  });
+
   test('a window that starts at midnight', () {
     final settings = sampleSettings.copyWith(
       checkInWindow: const CheckInWindow(startMinute: 0, endMinute: 60),

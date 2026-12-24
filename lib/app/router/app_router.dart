@@ -139,13 +139,17 @@ GoRouter appRouter(Ref ref) {
       GoRoute(path: AppRoutes.join, builder: (_, _) => const JoinScreen()),
       GoRoute(
         path: AppRoutes.joinCodePattern,
-        builder: (_, state) =>
-            ChallengePreviewScreen.byCode(state.pathParameters['code']!),
+        builder: (_, state) => ChallengePreviewScreen.byCode(
+          state.pathParameters['code']!,
+          fromSummary: AppRoutes.isFromSummary(state.uri),
+        ),
       ),
       GoRoute(
         path: AppRoutes.invitePattern,
-        builder: (_, state) =>
-            ChallengePreviewScreen.byInvite(state.pathParameters['id']!),
+        builder: (_, state) => ChallengePreviewScreen.byInvite(
+          state.pathParameters['id']!,
+          fromSummary: AppRoutes.isFromSummary(state.uri),
+        ),
       ),
       GoRoute(
         path: AppRoutes.userSearch,

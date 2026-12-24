@@ -40,9 +40,9 @@ abstract interface class ChallengeRepository {
   String newId();
 
   /// Creates or updates a draft. If an earlier attempt already published it,
-  /// nothing is written and publishing returns its code. [category] is the
-  /// chosen one; `null` leaves the stored copy alone.
-  Future<Result<void>> saveDraft(
+  /// nothing is written, the result is `false`, and publishing returns its
+  /// code. [category] is the chosen one; `null` leaves the stored copy alone.
+  Future<Result<bool>> saveDraft(
     String id, {
     required String ownerId,
     required ChallengeSettings settings,

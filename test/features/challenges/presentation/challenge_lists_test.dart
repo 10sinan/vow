@@ -87,7 +87,10 @@ void main() {
       await tester.tapKey('challenges-finished-tab');
       expect(fakes.challenges.calls, isNot(contains('finished:1')));
 
-      final list = find.byType(Scrollable).last;
+      final list = find.descendant(
+        of: find.byKey(const PageStorageKey('challenges-finished')),
+        matching: find.byType(Scrollable),
+      );
       await tester.scrollUntilVisible(
         find.byKey(const Key('finished-retry')),
         500,
@@ -107,6 +110,36 @@ void main() {
         scrollable: list,
       );
       expect(tester.byKey('challenge-last'), findsOne);
+    });
+
+    testWidgets('a failed refresh says so and keeps the list', (tester) async {
+      fakes.challenges.finishedPages = [
+        Success([challenge(id: 'x1', status: ChallengeStatus.completed)]),
+      ];
+      final l10n = await tester.openApp('/challenges', fakes);
+      await tester.tapKey('challenges-finished-tab');
+      fakes.challenges.finishedPages = [const Err(Failure.network())];
+      await tester.fling(
+        tester.byKey('challenge-x1'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.settle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.errorNetwork), findsOne);
+      expect(tester.byKey('challenge-x1'), findsOne);
+    });
+
+    testWidgets('large tab labels are not cut off', (tester) async {
+      tester.useLargeText();
+      final l10n = await tester.openApp('/challenges', fakes);
+      final label = tester.renderObject<RenderBox>(
+        find.text(l10n.challengesTabPending),
+      );
+      expect(
+        label.size.width,
+        greaterThanOrEqualTo(label.getMaxIntrinsicWidth(double.infinity)),
+      );
     });
 
     testWidgets('fits at 200% text size', (tester) async {

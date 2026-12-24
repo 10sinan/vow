@@ -71,7 +71,7 @@ class ChallengeRepositoryImpl implements ChallengeRepository {
   String newId() => _store.newId();
 
   @override
-  Future<Result<void>> saveDraft(
+  Future<Result<bool>> saveDraft(
     String id, {
     required String ownerId,
     required ChallengeSettings settings,
@@ -87,7 +87,7 @@ class ChallengeRepositoryImpl implements ChallengeRepository {
     );
     // The settings were checked first, so a denial means that the moderator
     // or the category has become unavailable meanwhile.
-    return result is Err<void> && result.failure is PermissionFailure
+    return result is Err<bool> && result.failure is PermissionFailure
         ? const Err(Failure.conflict())
         : result;
   }

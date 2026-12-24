@@ -1139,6 +1139,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wizardPublished => 'Challenge published!';
 
   @override
+  String get wizardAlreadyPublished =>
+      'The challenge had already been published and your last changes were not saved. You can edit it from the summary.';
+
+  @override
   String get wizardUpdated => 'Changes saved.';
 
   @override

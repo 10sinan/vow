@@ -71,7 +71,15 @@ class ChallengeScreen extends ConsumerWidget {
             .firstOrNull,
         now: ref.watch(clockProvider)(),
       );
-      actions = [_Menu(view: view)];
+      actions = [
+        _Menu(
+          view: view,
+          // The menu itself may be gone: leaving also ends the access.
+          onGone: () {
+            if (context.mounted) closeOrShowChallenges(context);
+          },
+        ),
+      ];
       body = _Summary(view: view);
     } else if ((!challenge.hasValue && challenge.hasError && failure != null) ||
         (!participants.hasValue &&
@@ -146,9 +154,12 @@ class _View {
 }
 
 class _Menu extends ConsumerWidget {
-  const new({required this.view});
+  const new({required this.view, required this.onGone});
 
   final _View view;
+
+  /// The challenge is not for this user any more.
+  final VoidCallback onGone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -210,9 +221,7 @@ class _Menu extends ConsumerWidget {
           ),
           done: l10n.draftDeleted,
         );
-        if ((result?.isSuccess ?? false) && context.mounted) {
-          closeOrShowChallenges(context);
-        }
+        if (result?.isSuccess ?? false) onGone();
       case ChallengeAction.leave:
         final result = await runner.run(
           (controller) => controller.leave(c.status),
@@ -225,9 +234,7 @@ class _Menu extends ConsumerWidget {
           ),
           done: l10n.challengeLeft,
         );
-        if ((result?.isSuccess ?? false) && context.mounted) {
-          closeOrShowChallenges(context);
-        }
+        if (result?.isSuccess ?? false) onGone();
       case _:
         break;
     }
@@ -295,7 +302,8 @@ class _Summary extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           FilledButton(
             key: const Key('challenge-join'),
-            onPressed: () => context.push(AppRoutes.joinCode(code)),
+            onPressed: () =>
+                context.push(AppRoutes.joinCode(code, fromSummary: true)),
             child: Text(l10n.previewJoin),
           ),
         ],
@@ -354,7 +362,10 @@ class _Summary extends ConsumerWidget {
     final notes = [
       if (c.moderatorId == c.ownerId) l10n.roleOwner,
       if (c.settings.allowModeratorAsPlayer) l10n.roleModeratorPlays,
-      if (c.status == ChallengeStatus.pending && !c.moderatorAccepted)
+      // Whoever declined is not waited for; the notice above says so.
+      if (c.status == ChallengeStatus.pending &&
+          !c.moderatorAccepted &&
+          !needsNewModerator(c, view.invites))
         l10n.moderatorWaiting,
       if (record?.status == ParticipantStatus.left) l10n.participantLeft,
     ];
@@ -366,7 +377,6 @@ class _Summary extends ConsumerWidget {
   List<Widget> _notices(BuildContext context, AppLocalizations l10n) {
     final c = view.challenge;
     final mine = view.mine;
-    final invites = view.invites;
     return [
       if (c.status == ChallengeStatus.draft)
         NoticeCard(icon: Icons.visibility_off_rounded, body: l10n.draftBody),
@@ -382,9 +392,7 @@ class _Summary extends ConsumerWidget {
             null => l10n.cancelReasonOther,
           },
         ),
-      if (view.can(ChallengeAction.edit) &&
-          invites != null &&
-          needsNewModerator(c, invites))
+      if (view.can(ChallengeAction.edit) && needsNewModerator(c, view.invites))
         NoticeCard(
           key: const Key('moderator-needed'),
           icon: Icons.gavel_rounded,
@@ -403,7 +411,8 @@ class _Summary extends ConsumerWidget {
               : l10n.inviteAsPlayer,
           body: l10n.askedToModerateBody,
           actionLabel: l10n.answerInvite,
-          onAction: () => context.push(AppRoutes.invite(c.id)),
+          onAction: () =>
+              context.push(AppRoutes.invite(c.id, fromSummary: true)),
         ),
       if (c.status == ChallengeStatus.pending &&
           mine != null &&

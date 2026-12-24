@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/core/errors/challenge_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
+import 'package:vow/core/result/result.dart';
 import 'package:vow/core/widgets/skeleton.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_member.dart';
@@ -79,6 +82,7 @@ void main() {
     );
     final l10n = await tester.openApp('/challenges/c1', fakes);
     expect(tester.byKey('moderator-needed'), findsOne);
+    expect(find.text(l10n.moderatorWaiting), findsNothing);
     await tester.tap(find.text(l10n.moderatorNeededTitle).last);
     await tester.settle();
     // Straight to the step with the moderator.
@@ -168,6 +172,55 @@ void main() {
     expect(tester.byKey('challenges'), findsOne);
   });
 
+  testWidgets('a draft closes even if its new status arrives first', (
+    tester,
+  ) async {
+    fakes.challenges.put(challenge(status: ChallengeStatus.draft));
+    await tester.openApp('/challenges/c1', fakes);
+    await menu(tester, 'deleteDraft');
+    fakes.challenges.pending = Completer();
+    await tester.tapKey('confirm-action');
+    fakes.challenges.participants['c1']!.clear();
+    fakes.challenges
+        .live('c1')
+        .emit(challenge(status: ChallengeStatus.cancelled));
+    await tester.settle();
+    expect(tester.byKey('challenge-menu'), findsNothing);
+    fakes.challenges.pending!.complete();
+    await tester.settle();
+    expect(tester.byKey('challenges'), findsOne);
+  });
+
+  testWidgets('answering from the summary goes back to it, once', (
+    tester,
+  ) async {
+    final asked = invite('u1', inviterId: 'u2', role: ChallengeRole.moderator);
+    fakes.challenges
+      ..current.emit([challenge(ownerId: 'u2')])
+      ..put(challenge(ownerId: 'u2'), members: members)
+      ..pendingInvites.emit([asked])
+      ..previewResult = Success(
+        preview(inviteRole: ChallengeRole.moderator, isMember: true),
+      );
+    await tester.openApp('/challenges', fakes);
+    await tester.tapKey('challenges-pending-tab');
+    await tester.tapKey('challenge-c1');
+    await tester.tap(
+      find.descendant(
+        of: tester.byKey('invite-open'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    await tester.settle();
+    await tester.tapKey('preview-accept');
+    expect(tester.byKey('challenge-preview'), findsNothing);
+    expect(tester.byKey('challenge'), findsOne);
+    await tester.tap(find.byType(BackButton));
+    await tester.settle();
+    expect(tester.byKey('challenge'), findsNothing);
+    expect(tester.byKey('challenges'), findsOne);
+  });
+
   testWidgets('leaving explains the difference and closes the screen', (
     tester,
   ) async {
@@ -182,6 +235,21 @@ void main() {
     expect(fakes.challenges.calls, contains('leave:c1'));
     expect(fakes.analytics.events, contains('challenge_left'));
     expect(fakes.analytics.parameters.last, {'status': 'active'});
+    expect(tester.byKey('challenges'), findsOne);
+  });
+
+  testWidgets('leaving closes the screen even if the access ends first', (
+    tester,
+  ) async {
+    fakes.challenges.put(challenge(ownerId: 'u2'), members: members);
+    await tester.openApp('/challenges/c1', fakes);
+    await menu(tester, 'leave');
+    fakes.challenges.pending = Completer();
+    await tester.tapKey('confirm-action');
+    fakes.challenges.live('c1').fail(const Failure.permission());
+    await tester.settle();
+    fakes.challenges.pending!.complete();
+    await tester.settle();
     expect(tester.byKey('challenges'), findsOne);
   });
 

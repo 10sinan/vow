@@ -29,7 +29,7 @@ class ChallengeController extends _$ChallengeController {
   Future<Result<T>?> _run<T>(
     Future<Result<T>> Function(ChallengeRepository repository, String uid)
     action, {
-    _Event? event,
+    _Event? Function(T value)? event,
     bool membershipChanges = false,
   }) async {
     final uid = ref.read(activeUidProvider);
@@ -50,15 +50,19 @@ class ChallengeController extends _$ChallengeController {
       state = asyncFromResult(result);
     }
     link.close();
-    if (result.isSuccess && event != null) {
-      await analytics.log(event.$1, event.$2);
+    if (result case Success(:final value)) {
+      if (event?.call(value) case (final name, final parameters)) {
+        await analytics.log(name, parameters);
+      }
     }
     return result;
   }
 
   // ---- Owner --------------------------------------------------------------
 
-  Future<Result<void>?> saveDraft(
+  /// `false` if an earlier attempt already published the challenge: nothing
+  /// was saved then.
+  Future<Result<bool>?> saveDraft(
     ChallengeSettings settings,
     ChallengeCategory? category,
   ) => _run(
@@ -68,13 +72,14 @@ class ChallengeController extends _$ChallengeController {
       settings: settings,
       category: category,
     ),
-    event: const ('challenge_draft_saved', {}),
+    event: (saved) => saved ? const ('challenge_draft_saved', {}) : null,
     membershipChanges: true,
   );
 
   /// Saves the draft, then publishes it. Trying again after a failure picks up
-  /// where the last attempt stopped (§11).
-  Future<Result<String>?> publish(
+  /// where the last attempt stopped (§11): `false` if that had published the
+  /// challenge already, with what it was given.
+  Future<Result<bool>?> publish(
     ChallengeSettings settings,
     ChallengeCategory? category,
     List<String> inviteeIds,
@@ -86,12 +91,14 @@ class ChallengeController extends _$ChallengeController {
         settings: settings,
         category: category,
       );
-      return switch (saved) {
+      if (!saved.isSuccess) return saved;
+      final published = await repository.publish(challengeId, inviteeIds);
+      return switch (published) {
+        Success() => saved,
         Err(:final failure) => Err(failure),
-        Success() => await repository.publish(challengeId, inviteeIds),
       };
     },
-    event: (
+    event: (_) => (
       'challenge_published',
       {
         'days': settings.schedule.days,
@@ -115,7 +122,7 @@ class ChallengeController extends _$ChallengeController {
           ref.invalidate(finishedChallengesOfProvider(uid));
         }
         return result;
-      }, event: isDraft ? null : const ('challenge_cancelled', {}));
+      }, event: (_) => isDraft ? null : const ('challenge_cancelled', {}));
 
   Future<Result<Map<String, ChallengeErrorCode?>>?> invite(String userId) =>
       _run((repository, _) => repository.invite(challengeId, [userId]));
@@ -134,13 +141,13 @@ class ChallengeController extends _$ChallengeController {
   }) => _run(
     (repository, _) =>
         repository.acceptInvite(challengeId, termsVersion: termsVersion),
-    event: ('challenge_joined', {'method': 'invite', 'role': role.name}),
+    event: (_) => ('challenge_joined', {'method': 'invite', 'role': role.name}),
     membershipChanges: true,
   );
 
   Future<Result<void>?> declineInvite(ChallengeRole role) => _run(
     (repository, _) => repository.declineInvite(challengeId, role),
-    event: ('challenge_invite_declined', {'role': role.name}),
+    event: (_) => ('challenge_invite_declined', {'role': role.name}),
   );
 
   Future<Result<String>?> joinByCode(
@@ -148,12 +155,13 @@ class ChallengeController extends _$ChallengeController {
     required int termsVersion,
   }) => _run(
     (repository, _) => repository.joinByCode(code, termsVersion: termsVersion),
-    event: const ('challenge_joined', {'method': 'code', 'role': 'player'}),
+    event: (_) =>
+        const ('challenge_joined', {'method': 'code', 'role': 'player'}),
     membershipChanges: true,
   );
 
   Future<Result<void>?> leave(ChallengeStatus status) => _run(
     (repository, _) => repository.leave(challengeId),
-    event: ('challenge_left', {'status': status.name}),
+    event: (_) => ('challenge_left', {'status': status.name}),
   );
 }

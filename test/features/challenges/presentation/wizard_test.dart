@@ -352,6 +352,77 @@ void main() {
     expect(fakes.challenges.calls, contains('publish:c1:'));
   });
 
+  testWidgets('no seat for the new moderator: that can be undone', (
+    tester,
+  ) async {
+    fakes.challenges
+      ..put(challenge())
+      ..failures.add(const Failure.challenge(ChallengeErrorCode.challengeFull));
+    final l10n = await tester.openApp('/challenges/c1/edit?step=people', fakes);
+    await tester.tapKey('wizard-moderator-plays');
+    await tester.tapKey('wizard-submit');
+    expect(find.text(l10n.errorChallengeFull), findsNWidgets(2));
+    // The way back and forth stays open, once the snack bar is gone.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.settle();
+    await tester.tapKey('wizard-back');
+    await tester.tapKey('wizard-next');
+    await tester.tapKey('wizard-moderator-plays');
+    await tester.tapKey('wizard-submit');
+    expect(fakes.challenges.saved!.allowModeratorAsPlayer, isFalse);
+    expect(find.text(l10n.wizardUpdated), findsOne);
+  });
+
+  testWidgets('somebody who is no longer a friend is not invited', (
+    tester,
+  ) async {
+    fakes.challenges.put(draft);
+    await tester.openApp('/challenges/c1/edit?step=people', fakes);
+    await tester.tapKey('invitee-u2');
+    await tester.tapKey('invitee-u3');
+    fakes.friendships.emit([friendshipWith('mod'), friendshipWith('u3')]);
+    await tester.tapKey('wizard-submit');
+    expect(fakes.challenges.calls, contains('publish:c1:u3'));
+  });
+
+  group('an earlier attempt had published it, but its answer was lost', () {
+    Future<AppLocalizations> lose(WidgetTester tester) async {
+      fakes.challenges
+        ..put(draft)
+        ..failures.add(const Failure.network());
+      final l10n = await tester.openApp(
+        '/challenges/c1/edit?step=people',
+        fakes,
+      );
+      await tester.tapKey('wizard-submit');
+      expect(find.text(l10n.errorNetwork), findsOne);
+      fakes.challenges.alreadyPublished = true;
+      return l10n;
+    }
+
+    testWidgets('the same again is simply published', (tester) async {
+      final l10n = await lose(tester);
+      await tester.tapKey('wizard-submit');
+      expect(find.text(l10n.wizardPublished), findsOne);
+      expect(tester.byKey('challenge'), findsOne);
+    });
+
+    testWidgets('changes made since are not called saved', (tester) async {
+      final l10n = await lose(tester);
+      await tester.tapKey('invitee-u2');
+      await tester.tapKey('wizard-submit');
+      expect(find.text(l10n.wizardAlreadyPublished), findsOne);
+      expect(tester.byKey('challenge'), findsOne);
+    });
+
+    testWidgets('it is not a draft any more', (tester) async {
+      final l10n = await lose(tester);
+      await tester.tapKey('wizard-save-draft');
+      expect(find.text(l10n.wizardAlreadyPublished), findsOne);
+      expect(fakes.analytics.events, isNot(contains('challenge_draft_saved')));
+    });
+  });
+
   testWidgets('a pending challenge is updated, without inviting here', (
     tester,
   ) async {
@@ -411,6 +482,8 @@ void main() {
     await tester.settle();
     expect(find.text(l10n.errorNetwork), findsOne);
     fakes.categories.live.emit(const []);
+    await tester.ensureVisible(find.text(l10n.retry));
+    await tester.tap(find.text(l10n.retry));
     await tester.settle();
     expect(find.text(l10n.categoriesFailed), findsOne);
     fakes.categories.live.emit(categories);

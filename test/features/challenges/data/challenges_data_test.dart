@@ -82,7 +82,7 @@ void main() {
   final fitnessCategory = categories.first;
 
   group('drafts', () {
-    Future<Result<void>> save([ChallengeSettings? settings]) => repo.saveDraft(
+    Future<Result<bool>> save([ChallengeSettings? settings]) => repo.saveDraft(
       'c1',
       ownerId: 'olivia',
       settings: settings ?? draftSettings,
@@ -91,7 +91,7 @@ void main() {
 
     // rules-tests writes the same file through the real rules.
     test('writes exactly the fields of the shared fixture', () async {
-      expect((await save()).isSuccess, isTrue);
+      expect(value(await save()), isTrue);
       final data = (await stored())!;
       expect(data.remove('createdAt'), isA<Timestamp>());
       expect(data.remove('updatedAt'), isA<Timestamp>());
@@ -123,7 +123,7 @@ void main() {
 
     test('does not touch what an earlier attempt published (§11)', () async {
       await firestore.doc('challenges/c1').set({'status': 'pending'});
-      expect((await save()).isSuccess, isTrue);
+      expect(value(await save()), isFalse);
       expect(await stored(), {'status': 'pending'});
     });
 

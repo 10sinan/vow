@@ -27,11 +27,19 @@ import 'package:vow/features/challenges/presentation/widgets/person_row.dart';
 /// S11: what somebody gets into, before they join with a code or answer an
 /// invite (US-05).
 class ChallengePreviewScreen extends ConsumerWidget {
-  const new byCode(String this._code, {super.key}) : _challengeId = null;
-  const new byInvite(String this._challengeId, {super.key}) : _code = null;
+  const new byCode(String this._code, {this.fromSummary = false, super.key})
+    : _challengeId = null;
+  const new byInvite(
+    String this._challengeId, {
+    this.fromSummary = false,
+    super.key,
+  }) : _code = null;
 
   final String? _code;
   final String? _challengeId;
+
+  /// Whether the summary of the challenge is the screen below this one.
+  final bool fromSummary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,6 +79,7 @@ class ChallengePreviewScreen extends ConsumerWidget {
       body = _Preview(
         preview: preview.requireValue,
         code: _code,
+        fromSummary: fromSummary,
         onReload: reload,
         refreshing: preview.isLoading,
       );
@@ -86,10 +95,20 @@ class ChallengePreviewScreen extends ConsumerWidget {
   /// (BR-13).
   void _redirect(BuildContext context, ChallengePreview preview) {
     if (_code != null && preview.inviteRole == ChallengeRole.moderator) {
-      context.pushReplacement(AppRoutes.invite(preview.challengeId));
+      context.pushReplacement(
+        AppRoutes.invite(preview.challengeId, fromSummary: fromSummary),
+      );
     } else if (preview.isMember && preview.inviteRole == null) {
-      context.pushReplacement(AppRoutes.challenge(preview.challengeId));
+      _showSummary(context, preview.challengeId, isBelow: fromSummary);
     }
+  }
+}
+
+void _showSummary(BuildContext context, String id, {required bool isBelow}) {
+  if (isBelow && context.canPop()) {
+    context.pop();
+  } else {
+    context.pushReplacement(AppRoutes.challenge(id));
   }
 }
 
@@ -97,12 +116,14 @@ class _Preview extends ConsumerWidget {
   const new({
     required this.preview,
     required this.code,
+    required this.fromSummary,
     required this.onReload,
     required this.refreshing,
   });
 
   final ChallengePreview preview;
   final String? code;
+  final bool fromSummary;
   final VoidCallback onReload;
   final bool refreshing;
 
@@ -237,11 +258,11 @@ class _Preview extends ConsumerWidget {
           Err(
             failure: ChallengeFailure(code: ChallengeErrorCode.alreadyMember),
           ):
-        context.pushReplacement(AppRoutes.challenge(id));
+        _showSummary(context, id, isBelow: fromSummary);
       case Err(
         failure: ChallengeFailure(code: ChallengeErrorCode.useModeratorInvite),
       ):
-        context.pushReplacement(AppRoutes.invite(id));
+        context.pushReplacement(AppRoutes.invite(id, fromSummary: fromSummary));
       // Whatever the server objects to, the preview is out of date.
       case Err(failure: ChallengeFailure()):
         onReload();

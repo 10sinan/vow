@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/theme/app_spacing.dart';
+import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/core/widgets/app_loading_view.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
+import 'package:vow/features/auth/presentation/widgets/validators.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/presentation/providers/challenges_providers.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
@@ -31,6 +33,9 @@ class ChallengesScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.navChallenges),
           bottom: TabBar(
+            // Labels do not wrap: with large text they need more than a third.
+            isScrollable: true,
+            tabAlignment: TabAlignment.center,
             tabs: [
               Tab(text: l10n.challengesTabActive),
               Tab(
@@ -185,7 +190,17 @@ class _FinishedTab extends ConsumerWidget {
     }
     // A page at a time, so finished challenges are not live: pull to refresh.
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(provider.future),
+      onRefresh: () async {
+        try {
+          ref.invalidate(provider);
+          await ref.read(provider.future);
+        } on Failure catch (failure) {
+          // The list that is already there stays (docs/05 L5).
+          if (context.mounted) {
+            showSnack(context, failureMessage(l10n, failure));
+          }
+        }
+      },
       child: ListView.builder(
         key: const PageStorageKey('challenges-finished'),
         physics: const AlwaysScrollableScrollPhysics(),

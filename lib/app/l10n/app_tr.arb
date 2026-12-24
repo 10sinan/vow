@@ -666,6 +666,8 @@
   "@wizardDraftSaved": {"description": "Snackbar."},
   "wizardPublished": "Düello yayınlandı!",
   "@wizardPublished": {"description": "Snackbar."},
+  "wizardAlreadyPublished": "Düello daha önce yayınlanmış, son değişikliklerin kaydedilmedi. Özetten düzenleyebilirsin.",
+  "@wizardAlreadyPublished": {"description": "The answer to an earlier attempt got lost."},
   "wizardUpdated": "Değişiklikler kaydedildi.",
   "@wizardUpdated": {"description": "Snackbar."},
   "wizardLeaveTitle": "Değişikliklerden vazgeçilsin mi?",

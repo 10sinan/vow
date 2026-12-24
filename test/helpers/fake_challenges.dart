@@ -36,9 +36,12 @@ class FakeLive<T> {
   void fail(Failure failure) {
     _value = null;
     _failure = failure;
-    for (final c in _controllers) {
+    // Like a Firestore listener, which does not come back after an error.
+    for (final c in _controllers.toList()) {
       c.addError(failure);
+      unawaited(c.close());
     }
+    _controllers.clear();
   }
 
   Stream<T> watch() {
@@ -63,6 +66,9 @@ class FakeLive<T> {
 /// keep loading until they are given a value.
 class FakeChallengeRepository implements ChallengeRepository {
   final current = FakeLive<List<Challenge>>(const []);
+
+  /// What everybody but `u1` gets. Loads until it is given a value.
+  final othersCurrent = FakeLive<List<Challenge>>();
   final drafts = FakeLive<List<Challenge>>(const []);
   final pendingInvites = FakeLive<List<ChallengeInvite>>(const []);
   final byId = <String, FakeLive<Challenge>>{};
@@ -78,6 +84,9 @@ class FakeChallengeRepository implements ChallengeRepository {
   Map<String, ChallengeErrorCode?> inviteOutcome = const {};
   Completer<void>? pending;
   final calls = <String>[];
+
+  /// As if the answer to an earlier publishing had been lost.
+  bool alreadyPublished = false;
   ChallengeSettings? saved;
   ChallengeCategory? savedCategory;
 
@@ -110,7 +119,8 @@ class FakeChallengeRepository implements ChallengeRepository {
   }
 
   @override
-  Stream<List<Challenge>> watchCurrent(String uid) => current.watch();
+  Stream<List<Challenge>> watchCurrent(String uid) =>
+      (uid == 'u1' ? current : othersCurrent).watch();
 
   @override
   Stream<List<Challenge>> watchDrafts(String uid) => drafts.watch();
@@ -153,7 +163,7 @@ class FakeChallengeRepository implements ChallengeRepository {
   String newId() => 'new${++_ids}';
 
   @override
-  Future<Result<void>> saveDraft(
+  Future<Result<bool>> saveDraft(
     String id, {
     required String ownerId,
     required ChallengeSettings settings,
@@ -161,7 +171,7 @@ class FakeChallengeRepository implements ChallengeRepository {
   }) {
     saved = settings;
     savedCategory = category;
-    return _do('saveDraft:$id', null);
+    return _do('saveDraft:$id', !alreadyPublished);
   }
 
   @override
