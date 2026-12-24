@@ -4,7 +4,7 @@
 |---|---|
 | Durum | ✅ Onaylandı (v1) |
 | Sahip | _TBD_ |
-| Son güncelleme | 2026-12-22 |
+| Son güncelleme | 2026-12-24 |
 | İlgili gereksinimler | FR-AUTH-04 (avatar), FR-AUTH-05 (düzenleme), FR-SOC-01 … FR-SOC-04 |
 | İlgili koleksiyonlar | `users`, `friendships`, `reports`; Storage `avatars/` |
 | İlgili ekranlar | S06 (yalnızca avatar), S18, S19, S20, S22, alt gezinme çubuğu |
@@ -146,24 +146,24 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 ## 8. Katman Tasarımı
 
 ### 8.1 Domain
-- **`features/auth/domain`:** `AppUser`'a `photoUrl`, `bio`, `notificationPrefs`, `stats` eklenir. İkinci bir kullanıcı entity'si oluşturulmaz.
+- **`features/auth/domain`:** `AppUser`'a `photoUrl`, `bio`, `notificationPrefs`, `stats` eklenir. İkinci bir kullanıcı entity'si oluşturulmaz. `NotificationPrefs`, `UserStats` ve `DisplayName` da buradadır; `profile`'da olsalar iki modül birbirine bağımlı olurdu.
 - **`features/profile/domain`:**
-  - Entity / value object: `ProfileUpdate` (yalnızca değişen alanlar), `NotificationPrefs`, `UserStats`, `Bio`, `DisplayName`.
-  - Repository: `ProfileRepository` — `updateProfile`, `uploadAvatar` (ilerleme akışı ve iptal), `attachAvatar`, `removeAvatar`.
+  - Entity / value object: `ProfileUpdate` (yalnızca değişen alanlar), `Bio`.
+  - Repository: `ProfileRepository` — `updateProfile` (`photoUrl` dahil), `uploadAvatar` (ilerleme akışı ve iptal), `removeAvatar`, `discardAvatar` (profile hiç bağlanmamış dosyayı siler).
 - **`features/friends/domain`:**
-  - Entity: `Friendship`, `FriendRelation` (§6'daki sekiz durum).
+  - Entity: `Friendship`, `FriendRelation` (§6'daki sekiz durum), `FriendAction`.
   - Saf fonksiyonlar: `friendshipId(a, b)`, `relationOf(friendship, me)`, `allowedActions(relation)`.
-  - Repository'ler: `FriendshipRepository` — `watchAll(uid)`, `sendRequest`, `withdraw`, `accept`, `decline`, `remove`, `block`, `unblock`; `UserSearchRepository` — `searchByUsername`.
+  - Repository'ler: `FriendshipRepository` — `watchAll(uid)`, `perform(action, me, other)`: her eylem önce kaydın güncel hâlini okur; `UserSearchRepository` — `searchByUsername`.
 - **`features/reports/domain`:** `ReportRepository.create(targetType, targetId, reason)`; check-in ve yorum bildirme de bunu kullanır.
 
 ### 8.2 Data
-- Data source'lar: `AvatarStorageDataSource`, `FriendshipFirestoreDataSource`, `ReportFirestoreDataSource`; mevcut `UserFirestoreDataSource` arama ve güncelleme ile genişler.
+- Data source'lar: `AvatarStorageDataSource`, `FriendshipFirestoreDataSource`; mevcut `UserFirestoreDataSource` arama ve güncelleme ile genişler.
 - DTO: `FriendshipDto`; `AppUserDto` yeni alanlarla genişler.
-- Görsel seçme ve işleme, testte değiştirilebilir bir `ImagePickerService` arayüzünün arkasındadır.
+- Görsel seçme ve işleme, testte değiştirilebilir bir `AvatarPicker` arayüzünün arkasındadır.
 - Hatalar: `mapFirebaseFailure` Storage kodlarıyla genişler (`canceled`, `retry-limit-exceeded`, `quota-exceeded`).
 
 ### 8.3 Presentation
-- **Provider'lar:** `friendshipsProvider` (oturumdaki uid'e bağlı tek akış), ondan türeyen `friendsProvider`, `incomingRequestsProvider`, `outgoingRequestsProvider`, `blockedUsersProvider`, `relationWithProvider(uid)`; satır başına `userProvider(uid)`; `themeModeProvider`, `appLocaleProvider`.
+- **Provider'lar:** `friendshipsProvider` (oturumdaki uid'e bağlı tek akış), ondan türeyen `usersByRelationProvider`, `incomingRequestCountProvider`, `relationWithProvider(uid)`; satır başına `userProfileProvider(uid)`; `themeModeSettingProvider`, `languageSettingProvider`, `languageSyncProvider`.
 - **Ekranlar:**
 
 | Ekran | Rota | Gezinme |
@@ -176,7 +176,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 | Ayarlar (S22) | `/settings` | tam ekran; Profil'in üst çubuğundan |
 | Engellenenler | `/settings/blocked` | tam ekran |
 
-- **Ortak widget'lar:** `UserAvatar` (URL → baş harf), `UserTile`, `FriendActionButton`.
+- **Ortak widget'lar:** `UserAvatar` (URL → baş harf), `UserTile`, `FriendActionButtons`. Eylemler `FriendActionRunner` ile çalışır: onaylanan bir engelleme, satır o sırada listeden kalksa da uygulanır.
 - Ayarlar ikonu Ana Sayfa'dan Profil'e taşınır (docs/05 §4.1).
 
 ### 8.4 Cloud Functions
@@ -213,22 +213,24 @@ Parametrelerde uid, kullanıcı adı veya serbest metin gönderilmez.
 
 - **İki kişi aynı anda birbirine istek gönderir.** Tek doküman olduğu için ikinci yazma reddedilir. BR-09 mesajı gösterilir, akış gelen isteği gösterir.
 - **Reddeden kişi yeniden eklemek ister.** Silme ve oluşturma iki ayrı transaction'dır; aynı transaction'da kural bunu güncelleme sayar ve reddeder. İkincisi başarısız olursa ilişki "yok" kalır, kullanıcı tekrar dener.
-- **Avatar değişince eski URL geçersiz kalabilir.** Aynı yola yeniden yükleme indirme token'ını değiştirebilir. Açık ekranlar `users` akışından yeni URL'yi alır; eski URL baş harfe düşer. Snapshot'ların güncellenmesi Prompt 05'tedir.
+- **Avatar değişince eski URL geçersiz kalabilir.** Aynı yola yeniden yükleme indirme token'ını değiştirir (emulator'da eski adres 403 döndü). Açık ekranlar `users` akışından yeni URL'yi alır; eski URL baş harfe düşer. Snapshot'ların güncellenmesi Prompt 05'tedir.
 - **Dosya yüklendi ama `photoUrl` yazılamadı.** Hata gösterilir; "Tekrar dene" yalnızca doküman adımını yineler.
 - **Kamera veya galeri izni verilmedi.** Açıklayıcı mesaj gösterilir, uygulama çökmez.
 - **Android, seçim sırasında uygulamayı kapatır.** Açılışta `retrieveLostData` ile kurtarılır.
 - **Çıkış yapılırken akışlar açıktır.** Çıkış Firestore'u `terminate()` ettiği için bütün akışlar oturumdaki uid'e bağlı olmalı ve çıkıştan önce kapanmalıdır.
+- **Profil kaydedilirken canlı doküman değişir.** Router yenilenirse aynı andaki geri dönüş geri alınır ve düzenleme ekranı açık kalır. Bu yüzden router yalnızca yönlendirmeyi etkileyen alanlarda (hesap durumu, kurulumun bitmesi) yenilenir.
+- **Çevrimdışı kalınca bilinen veri değişmez.** Hiç sunucu yanıtı gelmediyse 10 saniye sonra ağ hatası gösterilir.
 - **Kullanıcı kendini arar veya kendi profil bağlantısını açar.** Aramada görünmez; `/users/<kendi uid'i>` `/profile`'a gider.
 
 ## 12. Test Planı
 
-- [ ] **Birim:** `friendshipId` (sıralama), `relationOf` ve `allowedActions` (sekiz durumun tamamı), `Bio`, `DisplayName`, arama girdisinin normalleştirilmesi, `ProfileUpdate`'in yalnızca değişen alanları vermesi.
-- [ ] **Data:** `FriendshipRepository` her eylem için; arama filtreleri; avatar yükleme (başarı, iptal, doküman adımının başarısızlığı); hata eşlemesi.
-- [ ] **Widget:** §9'daki her ekran için loading, error, empty ve data; onay diyalogları; ilişki tablosundaki her durum için doğru buton.
-- [ ] **Uygulama:** alt çubuk, sekme durumunun korunması, `/users/<ben>` yönlendirmesi, çıkışta akışların kapanması, dil ve temanın kalıcılığı.
-- [ ] **Security Rules:** D1 (ilişkisiz engelleme) ve D2 (`photoUrl`); mevcut testlerin tamamı.
-- [ ] **Functions (emulator):** `onUserDelete` arkadaşlıkları ve avatarı siler; ikinci çalıştırma hata vermez; başkalarının kayıtlarına dokunmaz.
-- [ ] **Uçtan uca (manuel, emulator):** iki kullanıcıyla Prompt 04 §5'teki akış.
+- [x] **Birim:** `friendshipId` (sıralama), `relationOf` ve `allowedActions` (sekiz durumun tamamı), `Bio`, `DisplayName`, arama girdisinin normalleştirilmesi, `ProfileUpdate`'in yalnızca değişen alanları vermesi.
+- [x] **Data:** `FriendshipRepository` her eylem için; arama filtreleri; avatar yükleme (başarı, iptal, doküman adımının başarısızlığı); hata eşlemesi.
+- [x] **Widget:** §9'daki her ekran için loading, error, empty ve data; onay diyalogları; ilişki tablosundaki her durum için doğru buton.
+- [x] **Uygulama:** alt çubuk, sekme durumunun korunması, `/users/<ben>` yönlendirmesi, çıkışta akışların kapanması, dil ve temanın kalıcılığı.
+- [x] **Security Rules:** D1 (ilişkisiz engelleme) ve D2 (`photoUrl`); mevcut testlerin tamamı.
+- [x] **Functions (emulator):** `onUserDelete` arkadaşlıkları ve avatarı siler; ikinci çalıştırma hata vermez; başkalarının kayıtlarına dokunmaz.
+- [x] **Uçtan uca (manuel, emulator):** iki kullanıcıyla Prompt 04 §5'teki akış.
 
 ## 13. Açık Sorular
 

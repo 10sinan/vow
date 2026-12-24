@@ -323,7 +323,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pendingRequestsLabel(int count) {
-    return '$count pending requests';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending requests',
+      one: '1 pending request',
+    );
+    return '$_temp0';
   }
 
   @override

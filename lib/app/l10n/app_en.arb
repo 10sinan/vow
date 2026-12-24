@@ -93,7 +93,7 @@
   "navProfile": "Profile",
   "friendsRequestsTab": "Requests",
   "friendsRequestsTabCount": "Requests ({count})",
-  "pendingRequestsLabel": "{count} pending requests",
+  "pendingRequestsLabel": "{count, plural, =1{1 pending request} other{{count} pending requests}}",
   "friendsFind": "Find Friends",
   "friendsEmptyTitle": "Rivals wanted!",
   "friendsEmptyBody": "Find your friends by username and add them.",

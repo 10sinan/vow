@@ -132,6 +132,8 @@ docs/
 for f in dev staging prod; do cp lib/firebase_options.example.dart lib/firebase_options_$f.dart; done
 ```
 
+2026-12-24'ten önce kopyaladıysan komutu yeniden çalıştır: eski şablondaki anahtar yüzünden Android'de profil kurulumu tamamlanamıyordu.
+
 **Gerçek Firebase projeleriyle:**
 
 ```bash
@@ -179,6 +181,8 @@ VS Code'da aynı ayarlar Run & Debug menüsünde hazırdır (`.vscode/launch.jso
 Ek seçenekler:
 - `--dart-define=USE_EMULATOR=false`: emülatörü kapatır.
 - `--dart-define=EMULATOR_HOST=192.168.x.x`: fiziksel cihazı ağdaki emülatöre bağlar. Bunun için `firebase.json`'daki host ayarı da `0.0.0.0` olmalı.
+
+**Arkadaşlığı iki kullanıcıyla denemek:** İki emülatör aç (ya da bir emülatör ve bir fiziksel cihaz), her birinde ayrı bir hesapla kayıt ol. Birinde Arkadaşlar → Arkadaş Bul ile diğerinin kullanıcı adını ara ve istek gönder; istek diğer cihazda rozetle görünür. Tek cihazda da olur: çıkış yapıp diğer hesapla gir. Emülatör uygulama açılınca kapanıyorsa `-gpu swangle` ile başlat ve `flutter run`'a `--enable-software-rendering` ekle.
 
 ### 5. Kontroller
 

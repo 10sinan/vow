@@ -41,11 +41,11 @@
 | S15 | İnceleme Karar Sayfası | `/check-ins/:id/review` | Moderator | Tam ekran kanıt, Onayla / Reddet (gerekçe) / Ek kanıt iste |
 | S16 | Liderlik Tablosu | `/challenges/:id/leaderboard` | Üye | Sıra, puan, streak, ceza sayısı |
 | S17 | Cezalar | `/challenges/:id/penalties` | Üye | Ceza listesi; oyuncu: kanıt yükle, hakem: tamamla/affet |
-| S18 | Arkadaşlar | `/friends` | Kullanıcı | Liste, istekler, kullanıcı arama |
+| S18 | Arkadaşlar | `/friends`, `/friends/search` | Kullanıcı | Liste, istekler, kullanıcı arama |
 | S19 | Kullanıcı Profili | `/users/:uid` | Kullanıcı | İstatistik, rozetler, ortak düellolar, arkadaş ekle |
-| S20 | Profilim & Rozetler | `/profile` | Kullanıcı | Kendi istatistikleri, rozet vitrini, global streak |
+| S20 | Profilim & Rozetler | `/profile`, `/profile/edit` | Kullanıcı | Kendi istatistikleri, rozet vitrini, global streak; profil düzenleme |
 | S21 | Bildirimler | `/notifications` | Kullanıcı | Liste, okundu işaretleme, deep link |
-| S22 | Ayarlar | `/settings` | Kullanıcı | Profil düzenle, bildirim tercihleri, tema, dil, hesap sil, çıkış |
+| S22 | Ayarlar | `/settings`, `/settings/blocked` | Kullanıcı | Bildirim tercihleri, tema, dil, engellenenler, çıkış, hesap sil |
 | S23 | Admin Paneli | `/admin` | Admin | Özet metrikler, rapor kuyruğu |
 | S24 | Admin – Kategoriler & Rozetler | `/admin/categories`, `/admin/badges` | Admin | CRUD |
 | S25 | Admin – Kullanıcı Moderasyonu | `/admin/users/:uid` | Admin | Askıya al / yasakla / rol ata |
@@ -73,6 +73,8 @@ Splash
                                    └ Check-in Detay ─► İnceleme Kararı (mod)
 ```
 
+- **Alt çubuk aşamalı açılır**: Prompt 04'te Ana Sayfa, Arkadaşlar ve Profil vardır; Düellolar ve (+) Prompt 05'te eklenir. Arkadaşlar sekmesinde bekleyen istek sayısı rozet olarak görünür.
+- **Ayarlar**: Profil'in üst çubuğundaki dişli ikonundan açılır.
 - **Bildirimler**: App bar'daki zil ikonu (okunmamış rozeti ile) → S21.
 - **(+) butonu**: Alt sayfa (bottom sheet) açar: "Düello Oluştur" / "Kodla Katıl".
 - **Admin**: Yalnızca `role == admin` claim'i olanlar için Ayarlar'da görünür; rota guard ile korunur.

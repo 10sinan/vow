@@ -159,23 +159,23 @@ KURALLAR
 
 ## 4. Beklenen Çıktılar
 
-- [ ] `lib/features/{profile,friends,reports}/{domain,data,presentation}/`
-- [ ] `lib/features/auth/`: genişletilmiş `AppUser`, S06'da avatar
-- [ ] `lib/features/settings/`: bildirim, görünüm, dil, engellenenler
-- [ ] `lib/app/router/`: alt çubuk ve yeni rotalar; `lib/app/app.dart`: tema ve dil seçimi
-- [ ] `lib/core/widgets/`: `UserAvatar`, skeleton
-- [ ] `firestore.rules` (D1, D2) ve `rules-tests/`
-- [ ] `functions/src/triggers/onUserDelete.ts`, emulator ve uçtan uca testleri
-- [ ] iOS ve Android izin tanımları; TR + EN ARB anahtarları
-- [ ] Güncellenmiş dokümanlar (madde 1 ve 10)
+- [x] `lib/features/{profile,friends,reports}/{domain,data,presentation}/`
+- [x] `lib/features/auth/`: genişletilmiş `AppUser`, S06'da avatar
+- [x] `lib/features/settings/`: bildirim, görünüm, dil, engellenenler
+- [x] `lib/app/router/`: alt çubuk ve yeni rotalar; `lib/app/app.dart`: tema ve dil seçimi
+- [x] `lib/core/widgets/`: `UserAvatar`, skeleton
+- [x] `firestore.rules` (D1, D2) ve `rules-tests/`
+- [x] `functions/src/triggers/onUserDelete.ts`, emulator ve uçtan uca testleri
+- [x] iOS ve Android izin tanımları; TR + EN ARB anahtarları
+- [x] Güncellenmiş dokümanlar (madde 1 ve 10)
 
 ## 5. Kabul Kriterleri
 
-- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
-- [ ] `functions/` ve `rules-tests/` testlerinin tamamı geçiyor
-- [ ] İlişki tablosunun sekiz durumu birim ve widget testleriyle doğrulanmış
-- [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Emulator'da iki kullanıcıyla (A ve B) manuel akış çalışıyor:
+- [x] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [x] `functions/` ve `rules-tests/` testlerinin tamamı geçiyor
+- [x] İlişki tablosunun sekiz durumu birim ve widget testleriyle doğrulanmış
+- [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
+- [x] Emulator'da iki kullanıcıyla (A ve B) manuel akış çalışıyor:
   1. A, avatarla kayıt olur; B avatarsız kayıt olur
   2. A, B'yi kullanıcı adıyla bulur ve istek gönderir; B'de rozet görünür
   3. B kabul eder; ikisinin listesi de güncellenir
@@ -216,20 +216,25 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod ve otomatik testler yazıldı. Manuel akış yapılmadı, bağımsız inceleme bitmedi; prompt tamamlanmış sayılmaz.
+**Durum:** Kod, testler, bağımsız inceleme ve manuel akış tamam. CI sonucu aşağıda.
 
-### Doğrulananlar (yerel)
-- `flutter analyze` temiz, `dart format` temiz, `flutter test` 304/304.
-- Security Rules 636/636 (3 parça hâlinde).
+### Doğrulananlar
+- `flutter analyze` ve `dart format` temiz; `flutter test` 326/326.
+- Security Rules 636/636. D1 ve D2 koşullarına tek tek 11 bozulma uygulandı, testler hepsini yakaladı.
 - Functions: birim 27/27, emulator 20/20, `test:e2e` geçti (avatar ve arkadaşlık temizliği dahil).
-- Android `dev` debug APK derlendi; kamera veya galeri için yeni izin eklenmedi.
+- **Manuel akış (§5, 9 adım):** Android 15 sanal cihazı ve Firebase emulator'ları. Tek cihaz vardı: A uygulamadaydı, B'nin işlemleri kendi oturumuyla, kurallardan geçen bir betikle yapıldı. Alan tarafın ekranları (rozet, kabul) roller değiştirilerek, B'nin arkadaş listesi aynı cihazda hesap değiştirilerek görüldü. Adım 9'da A'nın hesabı betikle silindi, B'nin açık listesinden anında düştü; uygulamadan silme B'nin hesabıyla denendi.
+- **JPEG çıktısı (cihazda):** EXIF'inde GPS ve 90° dönüş olan fotoğraf 512×512, dik ve EXIF'siz yüklendi.
+- **Açık akışlarla çıkış (cihazda):** `terminate()` + `clearPersistence()` hatasız; ardından giren B yalnızca kendi verisini gördü.
 
 ### Doğrulanmayanlar
-- [ ] §5'teki iki kullanıcılı manuel akış. Android sanal cihazı açılışta çöktü (çıkış kodu 139, boş bellek azdı); hiçbir adım denenmedi.
-- [ ] Gerçek cihazda JPEG çıktısı: `flutter_image_compress` testlerde çalışmaz. EXIF yönü, kırpma ve meta verinin düşmesi yalnızca PNG aşamasında test edildi.
-- [ ] Açık akışlarla gerçek `terminate()` + `clearPersistence()`; testte yalnızca akışların kapandığı doğrulandı.
-- [ ] iOS derlemesi ve `InfoPlist.strings` (CI'da doğrulanacak).
-- [ ] `photoUrl` kuralı gerçek projede: `request.auth.token.aud` Rules dokümanında geçmiyor. Yoksa bucket sabitlenmez, yalnızca yol denetlenir.
+- [ ] iOS'ta çalışma: CI yalnızca derler. İzin metinlerinin Türkçe/İngilizce görünmesi cihazda denenmedi.
+- [ ] Kamerayla çekim ve izin reddi: cihazda yalnızca galeri denendi, kalanı birim ve widget testinde.
+- [ ] Uygulamanın GPU ile çizimi: bu bilgisayarda Android emulator'ı uygulama açılınca çöktüğü için yazılımla çizim kullanıldı. Çökme emulator sürecinde (SIGILL/SIGSEGV), uygulamada değil.
+- [ ] `photoUrl` kuralı gerçek projede (`request.auth.token.aud`, bkz. docs/06 §3.3).
+
+### Bulunan ve düzeltilen hatalar
+- **İnceleme:** kurulumda vazgeçilen fotoğrafın yine de yayınlanması; satır listeden kalkınca onaylanan engellemenin kaybolması; bildirim tercihi ve dil yazımlarının birbirini ezmesi; kurtarılan fotoğrafın başka hesaba geçebilmesi; çevrimdışıyken arkadaşın silinmiş görünmesi; bucket ayarı yoksa hesap temizliğinin hiç çalışmaması; iptalin yok sayılabilmesi; büyük yazıda taşan pencereler.
+- **Manuel akış:** (1) Örnek Firebase anahtarının biçimi geçersizdi, Android SDK'sı `completeProfile` çağrısını göndermeden reddediyordu. (2) Profil kaydedilince düzenleme ekranı kapanmıyordu (router yenilemesi). (3) Çevrimdışı kalınca bilinen boş liste ağ hatasına dönüyordu.
 
 ### Kararlar ve sapmalar
 - **Uzunluk sayımı:** Kurallar UTF-16 birimi sayıyor (emoji = 2). `completeProfile` kod noktası sayıyordu; 21–40 emojili bir ad kabul ediliyor, sonra hiçbir profil alanı güncellenemiyordu. Function, uygulama ve kurallar aynı sayıma getirildi.
@@ -239,11 +244,8 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 - **Arkadaşlık eylemleri:** Repository'de ayrı metotlar yerine tek `perform(FriendAction)` var.
 - **Geçiş animasyonu:** Splash ve alt çubuk kabuğu animasyonsuz; hızlı geçişte aynı `GlobalKey` iki kez ağaca giriyordu.
 
-### Kalan işler
-1. Manuel akış (§5) ve bulunan hataların düzeltilmesi.
-2. Bağımsız kod incelemesi (yarıda durduruldu, bulguları işlenmedi).
-3. Kararların docs/02 (FR-SOC-03), docs/03 §4.2 ve paketler, docs/05 §3–4, `modules/auth.md` ve README'ye işlenmesi.
-4. CI sonucu.
+### CI
+Sonuç bekleniyor.
 
 ## 8. Revizyon Geçmişi
 
@@ -251,3 +253,4 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 |---|---|
 | 2026-12-22 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D8) birlikte yazıldı |
 | 2026-12-22 | Uygulandı; doğrulama ve doküman işleri §7'deki listeyle açık |
+| 2026-12-24 | İnceleme bulguları düzeltildi, manuel akış yapıldı, kararlar dokümanlara işlendi |

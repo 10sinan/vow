@@ -166,6 +166,8 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 | `notifications/{id}` | `userId == uid` | ❌ (Function) | alıcı: yalnızca `isRead` | alıcı |
 | `reports/{id}` | admin | `reporterId == uid`, `status == open` | admin: `open→resolved/dismissed`, `resolvedBy`, `action` | ❌ |
 
+**Avatar adresi:** Serbest bir adres, profili açan herkesin IP adresini toplamaya yarar. Bu yüzden yeni `photoUrl` yalnızca sahibin kendi `avatars/{uid}/avatar.jpg` dosyasını gösterebilir; değişmeyen değer yeniden denetlenmez. Kural, bucket'ı `request.auth.token.aud` (proje kimliği) ile sabitler. Bu alan Rules dokümanında geçmediği için ilk gerçek projede doğrulanmalıdır; yoksa yalnızca dosya yolu denetlenir.
+
 ### 3.4 Check-in Oluşturma Kuralı
 
 Check-in'i istemci oluşturur (docs/04 §5). Kural şunları denetler:
