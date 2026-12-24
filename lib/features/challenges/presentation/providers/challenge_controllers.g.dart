@@ -74,7 +74,7 @@ final class ChallengeControllerProvider
 }
 
 String _$challengeControllerHash() =>
-    r'1cb4a00305f0f3c8c367919c177dd919ad91b591';
+    r'f5281f9fc2c32c80d38f1e6d7f6e18b7cf1919a8';
 
 /// Everything the user can do with one challenge, one action at a time.
 ///

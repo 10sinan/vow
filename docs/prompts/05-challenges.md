@@ -206,23 +206,23 @@ KURALLAR
 
 ## 4. Beklenen Çıktılar
 
-- [ ] `firestore.rules`, `firestore.indexes.json`, `rules-tests/`
-- [ ] `functions/src/{domain,callable,triggers,scheduled}/`: 9 callable, 2 yeni trigger, `dailyChallengeTick`, genişletilmiş `onUserDelete`
-- [ ] `functions/scripts/`: `seed-categories`, `run-tick`, genişletilmiş `backend-e2e.mjs`
-- [ ] `lib/features/challenges/{domain,data,presentation}/`
-- [ ] `lib/app/router/`: beş öğeli alt çubuk ve yeni rotalar; `lib/features/home/`; S19'da ortak düellolar
-- [ ] TR + EN ARB anahtarları
-- [ ] Güncellenmiş dokümanlar (madde 1 ve 10)
+- [x] `firestore.rules`, `firestore.indexes.json`, `rules-tests/`
+- [x] `functions/src/{domain,callable,triggers,scheduled}/`: 9 callable, 2 yeni trigger, `dailyChallengeTick`, genişletilmiş `onUserDelete`
+- [x] `functions/scripts/`: `seed-categories`, `run-tick`, genişletilmiş `backend-e2e.mjs`
+- [x] `lib/features/challenges/{domain,data,presentation}/`
+- [x] `lib/app/router/`: beş öğeli alt çubuk ve yeni rotalar; `lib/features/home/`; S19'da ortak düellolar
+- [x] TR + EN ARB anahtarları
+- [x] Güncellenmiş dokümanlar (madde 1 ve 10)
 
 ## 5. Kabul Kriterleri
 
-- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
-- [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
-- [ ] Modül §6.2 ve §6.3'ün her satırı test edilmiş
-- [ ] İstemci `challengeParticipants` ve `challengeInvites`'a hiçbir şey yazamıyor; yayınlanmış düelloda yalnızca iptal yapabiliyor
-- [ ] Son yer için paralel katılımda tam bir kişi kabul ediliyor
-- [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Emulator'da üç arkadaş hesabıyla (A sahip, B oyuncu, H hakem) ve A ile arkadaş olmayan C ile manuel akış çalışıyor:
+- [x] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [x] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
+- [x] Modül §6.2 ve §6.3'ün her satırı test edilmiş
+- [x] İstemci `challengeParticipants` ve `challengeInvites`'a hiçbir şey yazamıyor; yayınlanmış düelloda yalnızca iptal yapabiliyor
+- [x] Son yer için paralel katılımda tam bir kişi kabul ediliyor
+- [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
+- [x] Emulator'da üç arkadaş hesabıyla (A sahip, B oyuncu, H hakem) ve A ile arkadaş olmayan C ile manuel akış çalışıyor:
   1. A dört adımı doldurur, taslak kaydeder; taslak yalnızca A'da görünür
   2. A taslağı açar, B'yi davetli olarak seçip yayınlar; B ve H'de davet rozeti belirir
   3. B önizlemeyi açar; o sırada A cezayı değiştirir; B kabul edince uyarı alır, yeni şartları görüp kabul eder
@@ -267,14 +267,50 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 
 ## 7. Sonuç ve Notlar
 
-_Prompt çalıştırılmadı._
+**Durum:** Kod, testler, bağımsız inceleme ve manuel akış tamam. CI sonucu bekleniyor.
 
-**Metin incelemesi:** Tutarlılık, yarış durumları ve uygulanabilirlik açısından üç bağımsız inceleme ve bir doğrulama turu yapıldı; doğrulanan bulgular metne işlendi.
+D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 
-**Yazım sırasında yapılan denemeler (2026-12-24, emulator, geçici kod):** §2.2'deki `memberIds` ve davet sorguları, gün başlangıcı hesabı. Emulator'ın zamanlanmış Function davranışı kaynak koddan okundu, çalıştırılmadı.
+### Doğrulananlar
+- `flutter analyze` ve `dart format` temiz; `flutter test` 523/523. Android dev derlemesi geçti.
+- Security Rules: 640/640.
+- Functions: birim 195/195, emulator 127/127, `test:e2e` geçti (taslak → yayın → davet → kod → başlatma → hesap silme).
+- Son yer için paralel katılımda tam bir kişi kabul ediliyor; başlatmayla çakışan düzenleme reddediliyor (emulator).
+- Dart'ın yazdığı taslak ve başlangıç kategorileri gerçek kurallardan geçiyor (`rules-tests`).
+- **Manuel akış (§5, 11 adım):** Android 15 sanal cihazı ve Firebase emulator'ları, `ef9e1da` commit'i, uygulama İngilizce. Tek cihaz vardı. A'nın adımları uygulamada yapıldı; B'nin rozeti, önizlemesi, kabulü ve "Şartlar değişti" bandı ile H'nin 11. adımdaki ekranları aynı cihazda hesap değiştirilerek görüldü.
+- **Çevrimdışı (cihazda):** hem taslak yazımı hem Function çağrısı 2 saniyede ağ hatası gösteriyor, girilenler duruyor. Bağlantı dönerken bir kez taslak yazıldı ama yayınlama düştü; yeniden deneme aynı taslağı yayınladı, ikinci düello oluşmadı. O andaki mesaj görülmedi.
+
+**Manuel akışta betikle yapılanlar:** A'nın 3. ve 4. adımdaki ceza değişiklikleri; H'nin reddi ve kodla katılması; C'nin bütün işlemleri; B'nin ad değişikliği ve ayrılması. Ad değişikliği dışındakiler kişinin kendi oturumuyla callable üzerinden, ad değişikliği doğrudan veritabanına yazılarak yapıldı. H'nin davet rozeti görülmedi, daveti sunucudan doğrulandı.
+
+### Doğrulanmayanlar
+- [ ] iOS'ta çalışma: CI yalnızca derler. Çevrimdışı callable'ın iOS'ta da ağ hatası verdiği denenmedi.
+- [ ] Zamanlayıcının gerçekten 15 dakikada bir çalışması ve bileşik indeksler: emulator ikisini de uygulamaz, ilk gerçek projede denenmeli.
+- [ ] Paylaşma penceresi ve panoya kopyalama: yalnızca widget testinde.
+- [ ] Uygulamanın GPU ile çizimi: Prompt 04'teki emulator çökmesi yüzünden yazılımla çizim kullanıldı.
+
+### Bulunan ve düzeltilen hatalar
+- **Sunucu incelemesi:** saat dilimi adlarının cihaz ve sunucuda farklı kabul edilmesi; geç gelen reddin aynı kişinin yeni rol davetini reddetmesi; başlamış düelloyu düzenlerken yanlış hata; çıkarılmış ama hakemliğe çağrılmış kişinin daveti görememesi.
+- **Arayüz incelemesi:** ayrılınca ekranın "erişimin yok"ta kalması; yayın yanıtı kaybolduktan sonra atılan değişikliklerin "kaydedildi" denmesi; sunucunun reddinin sihirbazı kilitlemesi; artık arkadaş olmayan davetlinin gizli kalıp her yayını düşürmesi; biten düellolar yenilenemeyince yakalanmayan hata; davet yanıtlanınca aynı özetin iki kez açılması; reddeden hakemin "Yanıt bekleniyor" görünmesi; %200 yazıda kesilen sekme adı; yerel saatin yaz saati geçişinden sonra yanlış kalması.
+- **Manuel akış:** uygulamada hata çıkmadı.
+
+### Kararlar ve sapmalar
+- **Taslağı atanan hakem okuyabilir.** Uygulama taslağı hakeme göstermez ama kural okumaya izin verir (K11, BR-05). §5'teki "yalnızca A'da görünür" arayüz için geçerlidir.
+- **Değişen Rules testleri (D1):** Yayınlanmış düelloyu düzenleme, `draft→pending`, ayrılma ve davet oluşturma/yanıtlama/silme testleri "istemci yazamaz" testlerine dönüştü. Düzenleme durumları taslağa taşındı. "Üyeden az kontenjan" kuralda anlamsızlaştığı için silindi, Function'da test ediliyor.
+- **Hata kodları:** Yetkisiz işlem için `not-allowed` eklendi. Kapalı kod, katılmada da `invalid-code` döner.
+- **Davet reddi rolü taşır** (`role`); modül §8.4 ve §11'e işlendi.
+- **Saat dilimleri:** Sunucu yalnızca uygulamanın veri setindeki adları kabul eder; `functions/src/domain/timezones.json` Dart paketinden üretildi, bir test iki listeyi karşılaştırır.
+- **Yeni düellonun varsayılanları:** yarından başlayan 28 gün, 10 oyuncu, 5 ceza puanı.
+- **Davetli sınırı** (yayında 20) sihirbazda da denetlenir. Ana Sayfa en çok 3 bekleyen düello gösterir. Biten sekmesi canlı değildir, çekerek yenilenir.
+- **Trigger'lar** hata alınca yeniden denenir (`retry: true`); ilk deploy'da `firebase deploy` onay ister.
+
+### Sonraki prompt'lara kalanlar
+- **Prompt 06:** check-in ve inceleme; `dailyChallengeTick`'e otomatik onay; oyuncu-hakemin kanıtları için 48 saat kuralı; hesabı silinen hakemin yerine yenisi (modül §13).
+- **Prompt 07:** kaçırılan günler (`startedAt` esas alınır), puan, düello bitişi; oyuncu sayısı 1'e düşerse ne olacağı (modül §13).
+- **Prompt 09:** davet, hakemlik ve şart değişikliği bildirimleri.
 
 ## 8. Revizyon Geçmişi
 
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-24 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D14) birlikte yazıldı |
+| 2026-12-24 | D1–D14 onaylandı ve uygulandı; iki bağımsız incelemenin bulguları düzeltildi, manuel akış yapıldı |

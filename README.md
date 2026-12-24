@@ -225,4 +225,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Google ile giriş | ⏳ Firebase projesi bekleniyor (Prompt 02b) |
 | Firestore ve Storage Security Rules | ✅ Tamamlandı (Prompt 03) |
 | Profil ve arkadaşlık | ✅ Tamamlandı (Prompt 04) |
-| Düellolar: kurma, davet, katılma, başlama | ✅ Tamamlandı (Prompt 05) |
+| Düellolar: kurma, davet, katılma, başlama | 🔵 Çalıştırıldı, CI bekleniyor (Prompt 05) |

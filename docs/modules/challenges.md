@@ -259,7 +259,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 
 - **Ana Sayfa (S07):** bekleyen davet sayısı, aktif ve en yakın bekleyen düellolar. Check-in kartları Prompt 06'da gelir.
 - **Alt çubuk:** Ana Sayfa, Düellolar, (+), Arkadaşlar, Profil. (+) bir sekme değildir; "Düello Oluştur" / "Kodla Katıl" alt sayfasını açar. Düellolar'da bekleyen davet sayısı rozet olur.
-- **Saatler:** Pencere ve başlangıç, düellonun saat diliminde gösterilir; kullanıcınınki farklıysa yanında yerel karşılığı da yazar (docs/05 §6).
+- **Saatler:** Pencere ve başlangıç, düellonun saat diliminde gösterilir; kullanıcınınki farklıysa yanında yerel karşılığı da yazar (docs/05 §6). Yerel karşılık bugüne göre (düello başlamadıysa ilk güne göre) hesaplanır; yaz saati geçişinde değişebilir.
 - **Kategori ikonu:** Flutter ikonu adından bulamaz. Desteklenen adlar için sabit bir eşleme tutulur, bilinmeyen ad genel ikona düşer.
 
 ### 8.4 Cloud Functions
@@ -332,11 +332,13 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 - **Taslak yazıldı, yayınlama başarısız oldu.** Sihirbaz düello ID'sini baştan üretir, bu yüzden ikinci düello oluşmaz. "Tekrar dene" önce düelloyu okur:
   - `permission-denied`: taslak hiç yazılmamış, oluşturulur.
   - `draft`: `createdAt` değiştirilmeden güncellenir, sonra yayınlanır.
-  - `pending`: önceki yayınlama başarılı olmuş; taslak yazılmaz, yalnızca `publishChallenge` çağrılır.
+  - `pending`: önceki yayınlama başarılı olmuş; taslak yazılmaz, yalnızca `publishChallenge` çağrılır. İlk denemeden sonra bir şey değiştirildiyse uygulama "yayınlandı" demez; değişikliklerin kaydedilmediğini söyler ve özeti açar.
 - **Callable yanıtı kayboldu.** Tekrar edilen çağrı zararsızdır: yayınlanmış düelloyu sahibi yeniden yayınlarsa aynı kod döner; üye olan `already-member` alır. Reddedilmiş daveti yeniden reddetmek ve ayrılmış düellodan yeniden ayrılmak hatasız döner. Ret, kişinin gördüğü rolü taşır: aynı kayıt bu arada başka rol için yenilendiyse o davet reddedilmiş olmaz, `terms-changed` döner ve önizleme yenilenir.
 - **İki kişi son yeri aynı anda ister.** Transaction yalnızca birini kabul eder.
 - **Sahip düzenlerken düello başlar.** `challenge-not-open` döner; canlı akış yeni durumu gösterir.
 - **Üyelik biterken ekran açık.** Çıkarılan kişinin akışı `permission-denied` verir; "Bu düelloya erişimin yok" gösterilir, uygulama çökmez.
+- **Sunucu sihirbazın bir alanını reddeder.** Neden alanın altında gösterilir ama ilerlemeyi engellemez: çözüm başka bir adımda olabilir. Hakem değişikliği yüzünden dönen `challenge-full` hakem adımında gösterilir.
+- **Davet için seçilen kişi arkadaşlıktan çıkar.** Listeden düşer ve davet edilmez.
 - **Olmayan düello.** Kural onu da `permission-denied` ile reddeder; iki durum aynı mesajı alır.
 - **Zamanlayıcı gecikir.** Düello geç başlar. `startedAt`, Prompt 07'de kaçırılan günlerin haksız yazılmamasını sağlar.
 - **Bir düellonun başlatılması hata verir.** Diğerleri etkilenmez; Function hatayı bildirir ve sonraki turda yeniden dener.
@@ -345,14 +347,14 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 
 ## 12. Test Planı
 
-- [ ] **Birim (Dart):** `allowedActions` (§6.2'nin her hücresi), `startBlockers`, `validateSettings` sınırları, `ChallengeSchedule` (yaz saati geçişi, gece yarısı atlayan bölge, 3/90/91 gün, tam hafta), `InviteCode`.
-- [ ] **Birim (TS):** `calendar` aynı bölge ve tarihlerle, `challengeSettings`, `membership` (§6.3'ün her satırı), kod üretimi.
-- [ ] **Data:** DTO'lar, taslağın yazdığı alanların tam kümesi, sorgular, her hata kodunun eşlenmesi.
-- [ ] **Widget:** §9'daki her ekran için loading, error, empty ve data; sihirbazın adımları; onay diyalogları; %200 yazı boyutu.
-- [ ] **Uygulama:** beş öğeli alt çubukta doğru sekme, (+) alt sayfası, sekme durumunun korunması, çıkışta düello akışlarının kapanması.
-- [ ] **Security Rules:** kapanan yazma yolları, `memberIds` okuması ve sorguları, taslak dışında düzenleme reddi, `inviteCodes`.
-- [ ] **Functions (emulator):** her callable için başarı ve bütün ret nedenleri; son yer için eşzamanlı katılım; tick'in iki kez çalışması; BR-20'nin her satırı.
-- [ ] **Uçtan uca:** `test:e2e` içinde yayınla → davet → kabul → kodla katıl → başlat; Prompt 05 §5'teki manuel akış.
+- [x] **Birim (Dart):** `allowedActions` (§6.2'nin her hücresi), `startBlockers`, `validateSettings` sınırları, `ChallengeSchedule` (yaz saati geçişi, gece yarısı atlayan bölge, 3/90/91 gün, tam hafta), `InviteCode`.
+- [x] **Birim (TS):** `calendar` aynı bölge ve tarihlerle, `challengeSettings`, `membership` (§6.3'ün her satırı), kod üretimi.
+- [x] **Data:** DTO'lar, taslağın yazdığı alanların tam kümesi, sorgular, her hata kodunun eşlenmesi.
+- [x] **Widget:** §9'daki her ekran için loading, error, empty ve data; sihirbazın adımları; onay diyalogları; %200 yazı boyutu.
+- [x] **Uygulama:** beş öğeli alt çubukta doğru sekme, (+) alt sayfası, sekme durumunun korunması, çıkışta düello akışlarının kapanması.
+- [x] **Security Rules:** kapanan yazma yolları, `memberIds` okuması ve sorguları, taslak dışında düzenleme reddi, `inviteCodes`.
+- [x] **Functions (emulator):** her callable için başarı ve bütün ret nedenleri; son yer için eşzamanlı katılım; tick'in iki kez çalışması; BR-20'nin her satırı.
+- [x] **Uçtan uca:** `test:e2e` içinde yayınla → davet → kabul → kodla katıl → başlat; Prompt 05 §5'teki manuel akış.
 
 ## 13. Açık Sorular
 
