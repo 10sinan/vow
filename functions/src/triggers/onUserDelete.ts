@@ -2,6 +2,7 @@ import { Firestore, getFirestore } from "firebase-admin/firestore";
 import { getStorage, Storage } from "firebase-admin/storage";
 import * as functionsV1 from "firebase-functions/v1";
 import { REGION } from "../config";
+import { deleteInvites, detachFromChallenges } from "../data/accountCleanup";
 import { avatarPrefix, userPath, userPrivatePath, usernamePath } from "../paths";
 
 type Bucket = ReturnType<Storage["bucket"]>;
@@ -50,9 +51,10 @@ export async function deleteAvatar(bucket: () => Bucket, uid: string): Promise<v
 }
 
 /**
- * Everything onUserDelete does (modules/profile-friends BR-12). The user
- * document goes first: friend requests and avatar uploads need it, so nothing
- * new can appear while the rest is being removed. A failing step does not stop
+ * Everything onUserDelete does (modules/profile-friends BR-12, modules/
+ * challenges BR-20). The user document goes first: friend requests, avatar
+ * uploads and every challenge callable need it, so nothing new can appear while
+ * the rest is being removed. A failing step does not stop
  * the others, but the function still fails so that it shows up in the logs.
  */
 export async function deleteUserData(db: Firestore, bucket: () => Bucket, uid: string): Promise<void> {
@@ -62,8 +64,12 @@ export async function deleteUserData(db: Firestore, bucket: () => Bucket, uid: s
       errors.push(error);
     });
   await attempt(deleteUserDocuments(db, uid));
-  await Promise.all([attempt(deleteFriendships(db, uid)), attempt(deleteAvatar(bucket, uid))]);
-  // TODO(prompt-05): challengeParticipants / owned challenges (docs/04 §6).
+  await Promise.all([
+    attempt(deleteFriendships(db, uid)),
+    attempt(deleteAvatar(bucket, uid)),
+    // One after the other: both touch the invites of the same challenges.
+    attempt(detachFromChallenges(db, uid)).then(() => attempt(deleteInvites(db, uid))),
+  ]);
   // TODO(prompt-06): dailyCheckIns, proofMedia.
   // TODO(prompt-09): notifications.
   if (errors.length > 0) throw new AggregateError(errors, `cleanup failed: ${errors.map(String).join("; ")}`);

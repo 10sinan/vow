@@ -31,16 +31,16 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 | ID | Gereksinim | Öncelik |
 |---|---|---|
 | FR-CH-01 | Kullanıcı başlık, açıklama, kategori, kural metni ile düello oluşturabilmeli | P0 |
-| FR-CH-02 | Başlangıç ve bitiş tarihi seçilmeli (min 3, max 90 gün) | P0 |
+| FR-CH-02 | İlk ve son gün seçilmeli (3–90 gün). İlk gün en erken yarın, en geç 90 gün sonradır | P0 |
 | FR-CH-03 | Günlük check-in zaman penceresi tanımlanabilmeli (ör. 05:00–23:59) | P0 |
-| FR-CH-04 | Haftalık sıklık seçilebilmeli (her gün / haftada X gün) | P1 |
+| FR-CH-04 | Haftalık sıklık seçilebilmeli (her gün / haftada 1–6 gün). Haftalık düello tam hafta sürer (7–84 gün), haftalar ilk günden sayılır | P1 |
 | FR-CH-05 | Ceza kuralı tanımlanabilmeli: puan cezası ve/veya serbest metin sosyal ceza | P0 |
 | FR-CH-06 | Bir hakem atanmalı; hakem daveti kabul etmeden düello başlayamaz | P0 |
-| FR-CH-07 | Katılımcı sayısı 2–20 arasında olmalı | P0 |
-| FR-CH-08 | Arkadaş daveti ve 6 haneli davet kodu ile katılım desteklenmeli | P0 |
+| FR-CH-07 | Oyuncu sayısı 2–20 arasında olmalı. Yalnızca oynayanlar sayılır; oynamayan hakem sayılmaz | P0 |
+| FR-CH-08 | Arkadaş daveti ve 6 karakterli davet kodu (harf ve rakam) ile katılım desteklenmeli. Yalnızca arkadaşlar davet edilir ve hakem olur; diğerleri kodla katılır | P0 |
 | FR-CH-09 | Sahip, düello başlamadan ayarları düzenleyebilmeli, katılımcı çıkarabilmeli, iptal edebilmeli | P0 |
 | FR-CH-10 | Düello başladıktan sonra kurallar değiştirilemez | P0 |
-| FR-CH-11 | Katılımcı düellodan ayrılabilmeli (ayrılan kişi tabloda "ayrıldı" olarak kalır) | P1 |
+| FR-CH-11 | Oyuncu düellodan ayrılabilmeli. Başlamadan ayrılanın kaydı silinir; başladıktan sonra ayrılan tabloda "ayrıldı" olarak kalır. Sahip başlamadan ayrılamaz, iptal eder | P1 |
 | FR-CH-12 | Düello şablondan oluşturulabilmeli (kategori önerileri) | P2 |
 
 ### 3.2 Düello Yaşam Döngüsü
@@ -54,8 +54,8 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 | Durum | Açıklama | Geçiş tetikleyicisi |
 |---|---|---|
 | `draft` | Sahip düzenliyor | Sahip "Yayınla" der → `pending` |
-| `pending` | Davetler gönderildi, başlangıç bekleniyor | `startDate` geldi + hakem kabul etti + ≥2 oyuncu → `active` (Function) |
-| `active` | Check-in'ler alınıyor | `endDate` + inceleme süresi bitti → `completed` (Function) |
+| `pending` | Davetler gönderildi, başlangıç bekleniyor | `startDate` geldi + hakem kabul etti + ≥2 oyuncu → `active`; koşullar eksikse `cancelled` (Function) |
+| `active` | Check-in'ler alınıyor | `endDate` (son günün ertesinin başlangıcı) + inceleme süresi bitti → `completed` (Function) |
 | `completed` | Sonuçlar kesinleşti, rozetler dağıtıldı | — |
 | `cancelled` | Sahip iptal etti veya başlangıçta koşullar sağlanmadı | — |
 | `frozen` | Admin moderasyonu nedeniyle donduruldu | Admin kararı |

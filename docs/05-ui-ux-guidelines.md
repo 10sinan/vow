@@ -30,11 +30,11 @@
 | S04 | Kayıt | `/register` | Misafir | E-posta, şifre, şifre tekrar, KVKK onayı |
 | S05 | Şifremi Unuttum | `/forgot-password` | Misafir | Sıfırlama e-postası |
 | S06 | Profil Kurulumu | `/setup-profile` | Yeni kullanıcı | Kullanıcı adı, görünen ad, avatar, zaman dilimi |
-| S07 | Ana Sayfa (Dashboard) | `/home` | Player/Mod | Bugünkü check-in kartları, aktif düellolar, bekleyen incelemeler |
+| S07 | Ana Sayfa (Dashboard) | `/home` | Player/Mod | Bekleyen davetler, aktif ve yaklaşan düellolar (Prompt 05); bugünkü check-in kartları, bekleyen incelemeler (Prompt 06) |
 | S08 | Düellolarım | `/challenges` | Player/Mod | Sekmeler: Aktif · Bekleyen · Biten |
-| S09 | Düello Oluştur (Wizard) | `/challenges/new` | Kullanıcı | 4 adım: Temel bilgi → Takvim & pencere → Kurallar & ceza → Hakem & davet |
-| S10 | Düello Detay | `/challenges/:id` | Üye | Özet, ilerleme takvimi, akış, liderlik sekmesi |
-| S11 | Düelloya Katıl | `/join` , `/join/:code` | Kullanıcı | Davet kodu girişi, düello önizleme, kabul |
+| S09 | Düello Oluştur / Düzenle (Wizard) | `/challenges/new`, `/challenges/:id/edit` | Kullanıcı | 4 adım: Temel bilgi → Takvim & pencere → Kurallar & ceza → Hakem & davet |
+| S10 | Düello Detay | `/challenges/:id`, `/challenges/:id/invite` | Üye | Özet ve arkadaş daveti (Prompt 05); ilerleme takvimi, akış, liderlik sekmesi (Prompt 06–07) |
+| S11 | Düelloya Katıl | `/join`, `/join/:code`, `/invites/:challengeId` | Kullanıcı | Davet kodu girişi; kod ve davet için ortak önizleme, kabul |
 | S12 | Check-in Yükle | `/challenges/:id/check-in` | Player | Kamera/galeri, not, önizleme, gönder |
 | S13 | Check-in Detay | `/check-ins/:id` | Üye | Fotoğraflar, not, durum, karar geçmişi, yorumlar, itiraz |
 | S14 | Hakem İnceleme Kuyruğu | `/challenges/:id/review` | Moderator | Bekleyen check-in'ler, kaydırarak onay/ret |
@@ -73,7 +73,7 @@ Splash
                                    └ Check-in Detay ─► İnceleme Kararı (mod)
 ```
 
-- **Alt çubuk aşamalı açılır**: Prompt 04'te Ana Sayfa, Arkadaşlar ve Profil vardır; Düellolar ve (+) Prompt 05'te eklenir. Arkadaşlar sekmesinde bekleyen istek sayısı rozet olarak görünür.
+- **Alt çubuk** beş öğelidir. (+) bir sekme değildir, seçili sekmeyi değiştirmez. Arkadaşlar'da bekleyen istek, Düellolar'da bekleyen davet sayısı rozet olarak görünür.
 - **Ayarlar**: Profil'in üst çubuğundaki dişli ikonundan açılır.
 - **Bildirimler**: App bar'daki zil ikonu (okunmamış rozeti ile) → S21.
 - **(+) butonu**: Alt sayfa (bottom sheet) açar: "Düello Oluştur" / "Kodla Katıl".
@@ -94,7 +94,7 @@ Kurallar yukarıdan aşağıya sırayla değerlendirilir; ilk eşleşen uygulan�
 
 ### 4.3 Deep Link
 
-- `vow://join/ABC123` ve `https://<domain>/join/ABC123` → S11
+- `vow://join/ABC123` ve `https://<domain>/join/ABC123` → S11. **Ertelendi:** alan adı alınınca ayrı bir prompt olur; o zamana kadar kod, paylaşım menüsüyle metin olarak gönderilir.
 - Bildirim `data.route` alanı doğrudan go_router rotasıdır.
 
 ## 5. Durum (State) Kuralları

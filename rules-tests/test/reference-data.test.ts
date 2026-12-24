@@ -1,6 +1,8 @@
 /** roles, challengeCategories, badges (docs/06 §3.3). */
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { as, category, Data, hoursFromNow, omit, seed as seedRaw, stamps, touch, useWorld } from "./helpers/world";
 
 useWorld();
@@ -112,4 +114,17 @@ describe("system roles", () => {
     await assertFails(deleteDoc(doc(as("root"), "roles/admin")));
     await assertFails(updateDoc(doc(as("root"), "roles/admin"), { isSystem: false, ...touch() }));
   });
+});
+
+it("the starter categories (functions/scripts/categories.json) are valid documents", async () => {
+  const file = resolve(__dirname, "../../functions/scripts/categories.json");
+  const categories = JSON.parse(readFileSync(file, "utf8")) as Data[];
+  expect(categories).toHaveLength(9);
+  for (const [order, starter] of categories.entries()) {
+    const data = { ...starter, suggestedRules: [], order: order + 1, isActive: true, ...stamps() };
+    const ref = doc(as("root"), `challengeCategories/${starter.slug as string}`);
+    // The test world already has one of them, which would make this an update.
+    await deleteDoc(ref);
+    await assertSucceeds(setDoc(ref, data));
+  }
 });

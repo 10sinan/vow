@@ -1,0 +1,22 @@
+{
+  "title": "Morning run",
+  "description": null,
+  "categoryId": "fitness",
+  "categorySnapshot": { "name": { "tr": "Spor", "en": "Fitness" }, "icon": "fitness_center" },
+  "rules": "Show the app",
+  "ownerId": "olivia",
+  "moderatorId": "mert",
+  "moderatorAccepted": false,
+  "allowModeratorAsPlayer": true,
+  "status": "draft",
+  "startDate": "2027-09-05T04:00:00.000Z",
+  "endDate": "2027-09-12T03:00:00.000Z",
+  "timezone": "America/Santiago",
+  "frequency": { "type": "weekly", "timesPerWeek": 3 },
+  "checkInWindow": { "startMinute": 300, "endMinute": 1439 },
+  "proofRequirements": { "minPhotos": 1, "maxPhotos": 3, "noteRequired": true, "cameraOnly": false },
+  "penaltyRule": { "type": "social", "points": 0, "socialText": "Coffee", "escalation": false },
+  "scoring": { "approvedPoints": 10, "streakBonusCap": 10, "perfectBonus": 50 },
+  "maxParticipants": 10,
+  "visibility": "private"
+}

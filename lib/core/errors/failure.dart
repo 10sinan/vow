@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vow/core/errors/auth_error_code.dart';
+import 'package:vow/core/errors/challenge_error_code.dart';
 
 part 'failure.freezed.dart';
 
@@ -23,5 +24,15 @@ sealed class Failure with _$Failure {
 
   /// Authentication / account failures (modules/auth BR-10).
   const factory auth(AuthErrorCode code, {String? message}) = AuthFailure;
+
+  /// A challenge rule said no (modules/challenges §11): which setting, whose
+  /// account or which challenge it is about, if the server named one.
+  const factory challenge(
+    ChallengeErrorCode code, {
+    String? field,
+    String? userId,
+    String? challengeId,
+    String? message,
+  }) = ChallengeFailure;
   const factory unknown({String? message}) = UnknownFailure;
 }

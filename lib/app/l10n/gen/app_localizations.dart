@@ -1183,6 +1183,1278 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Birini engellersen buradan geri alabilirsin.'**
   String get blockedUsersEmptyBody;
+
+  /// Challenges tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düellolar'**
+  String get navChallenges;
+
+  /// The (+) button in the bottom bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni'**
+  String get navCreate;
+
+  /// Opens the wizard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello Oluştur'**
+  String get challengeCreate;
+
+  /// Opens the code entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodla Katıl'**
+  String get challengeJoinWithCode;
+
+  /// Screen reader text of the badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} bekleyen davet'**
+  String pendingInvitesLabel(int count);
+
+  /// Challenges tab bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get challengesTabActive;
+
+  /// Challenges tab bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen'**
+  String get challengesTabPending;
+
+  /// Challenges tab bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biten'**
+  String get challengesTabFinished;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir düellon yok'**
+  String get challengesActiveEmptyTitle;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir düello kur ya da arkadaşının koduyla katıl.'**
+  String get challengesActiveEmptyBody;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen düello yok'**
+  String get challengesPendingEmptyTitle;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davetlerin, taslakların ve başlamamış düelloların burada görünür.'**
+  String get challengesPendingEmptyBody;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz biten düellon yok'**
+  String get challengesFinishedEmptyTitle;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlanan ve iptal edilen düellolar burada görünür.'**
+  String get challengesFinishedEmptyBody;
+
+  /// End of the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsi bu kadar'**
+  String get challengesEnd;
+
+  /// List header.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davetler'**
+  String get sectionInvites;
+
+  /// Header on the home screen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davetler ({count})'**
+  String sectionInvitesCount(int count);
+
+  /// List header.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslaklar'**
+  String get sectionDrafts;
+
+  /// List header.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlayacaklar'**
+  String get sectionUpcoming;
+
+  /// Header on the home screen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif düellolar'**
+  String get sectionActive;
+
+  /// Header on somebody's profile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortak düellolar'**
+  String get sectionShared;
+
+  /// Home empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk düellonu kur'**
+  String get homeEmptyTitle;
+
+  /// Home empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlarını davet et, bir hakem seç ve başlayın.'**
+  String get homeEmptyBody;
+
+  /// Challenge status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak'**
+  String get statusDraft;
+
+  /// Challenge status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlamadı'**
+  String get statusPending;
+
+  /// Challenge status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get statusActive;
+
+  /// Challenge status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Donduruldu'**
+  String get statusFrozen;
+
+  /// Challenge status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get statusCompleted;
+
+  /// Challenge status.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal edildi'**
+  String get statusCancelled;
+
+  /// Why a challenge was cancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıçta kabul etmiş bir hakem olmadığı için iptal oldu.'**
+  String get cancelReasonModerator;
+
+  /// Why a challenge was cancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıçta en az iki oyuncu olmadığı için iptal oldu.'**
+  String get cancelReasonPlayers;
+
+  /// Why a challenge was cancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düellonun sahibi hesabını sildiği için iptal oldu.'**
+  String get cancelReasonOwner;
+
+  /// Cancelled by the owner or an admin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düello iptal edildi.'**
+  String get cancelReasonOther;
+
+  /// Banner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düello inceleme için donduruldu.'**
+  String get frozenBody;
+
+  /// Date range.
+  ///
+  /// In tr, this message translates to:
+  /// **'{first} – {last}'**
+  String challengeDates(String first, String last);
+
+  /// Length.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün'**
+  String challengeDays(int count);
+
+  /// Number of players.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} oyuncu'**
+  String challengePlayers(int count);
+
+  /// Players and seats.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} / {max} oyuncu'**
+  String challengePlayersOf(int count, int max);
+
+  /// Kind of invite.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu daveti'**
+  String get inviteAsPlayer;
+
+  /// Kind of invite.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakemlik daveti'**
+  String get inviteAsModerator;
+
+  /// Who sent the invite.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} davet etti'**
+  String inviteFrom(String name);
+
+  /// Name of a deleted account.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silinmiş kullanıcı'**
+  String get deletedUser;
+
+  /// Error state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düelloya erişimin yok'**
+  String get challengeNoAccess;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri dön'**
+  String get goBack;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlama koşulları'**
+  String get startConditions;
+
+  /// Explains the start.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} tarihinde otomatik başlar. Koşullar eksikse iptal olur.'**
+  String startsAt(String date);
+
+  /// Between the start and the scheduler.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç zamanı geldi, düello birazdan başlatılacak.'**
+  String get startingSoon;
+
+  /// Start condition.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem kabul etti'**
+  String get conditionModerator;
+
+  /// Start condition.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az iki oyuncu var'**
+  String get conditionPlayers;
+
+  /// Screen reader text.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get conditionMet;
+
+  /// Screen reader text.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eksik'**
+  String get conditionMissing;
+
+  /// Banner for the owner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni hakem seç'**
+  String get moderatorNeededTitle;
+
+  /// Banner for the owner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğin hakem daveti kabul etmedi. Yeni bir hakem olmadan düello başlamaz.'**
+  String get moderatorNeededBody;
+
+  /// Banner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şartlar değişti'**
+  String get termsChangedTitle;
+
+  /// Banner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahip, sen katıldıktan sonra ayarları değiştirdi. Aşağıdan incele; istersen ayrılabilirsin.'**
+  String get termsChangedBody;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daveti yanıtla'**
+  String get answerInvite;
+
+  /// Banner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düellonun hakemi olman isteniyor.'**
+  String get askedToModerateBody;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdilik tek oyuncu sensin. Arkadaşlarını davet et.'**
+  String get onlyPlayerBody;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu'**
+  String get inviteCodeTitle;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu paylaş'**
+  String get inviteCodeShare;
+
+  /// Tooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu kopyala'**
+  String get inviteCodeCopy;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod kopyalandı.'**
+  String get inviteCodeCopied;
+
+  /// Shared text.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vow\'da \"{title}\" düellosuna katıl! Düellolar > Kodla Katıl bölümüne bu kodu yaz: {code}'**
+  String inviteCodeMessage(String title, String code);
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takvim'**
+  String get termsSchedule;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt saatleri'**
+  String get termsWindow;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar'**
+  String get termsRules;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza'**
+  String get termsPenalty;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt'**
+  String get termsProof;
+
+  /// Local equivalent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senin saatinle {time}'**
+  String yourTime(String time);
+
+  /// A time on the following day.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} (ertesi gün)'**
+  String nextDay(String time);
+
+  /// Time range.
+  ///
+  /// In tr, this message translates to:
+  /// **'{start}–{end}'**
+  String timeRange(String start, String end);
+
+  /// Frequency.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün'**
+  String get frequencyDaily;
+
+  /// Frequency.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada {count} gün'**
+  String frequencyWeekly(int count);
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada birkaç gün'**
+  String get frequencyWeeklyOption;
+
+  /// Proof.
+  ///
+  /// In tr, this message translates to:
+  /// **'1–3 fotoğraf'**
+  String get proofPhotos;
+
+  /// Proof setting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca kamera'**
+  String get proofCameraOnly;
+
+  /// Proof setting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden fotoğraf seçilemez.'**
+  String get proofCameraOnlyBody;
+
+  /// Proof setting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not zorunlu'**
+  String get proofNoteRequired;
+
+  /// Proof setting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her kanıta kısa bir not eklenir.'**
+  String get proofNoteRequiredBody;
+
+  /// Penalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaçırılan her kanıt için {points} puan düşer'**
+  String penaltyPoints(int points);
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan'**
+  String get penaltyTypePoints;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sosyal ceza'**
+  String get penaltyTypeSocial;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'İkisi de'**
+  String get penaltyTypeBoth;
+
+  /// Role.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahip'**
+  String get roleOwner;
+
+  /// Role.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem'**
+  String get roleModerator;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncular'**
+  String get rolePlayers;
+
+  /// Shown with the moderator.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem de oynuyor'**
+  String get roleModeratorPlays;
+
+  /// The moderator has not accepted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıt bekleniyor'**
+  String get moderatorWaiting;
+
+  /// Status in the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıldı'**
+  String get participantLeft;
+
+  /// The user in a list.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} (sen)'**
+  String youLabel(String name);
+
+  /// Action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get challengeEdit;
+
+  /// Button on a draft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle ve yayınla'**
+  String get draftContinue;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu taslağı yalnızca sen görüyorsun.'**
+  String get draftBody;
+
+  /// Action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düelloyu iptal et'**
+  String get challengeCancel;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello iptal edilsin mi?'**
+  String get challengeCancelTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılanlar için de iptal olur. Bu işlem geri alınamaz.'**
+  String get challengeCancelBody;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello iptal edildi.'**
+  String get challengeCancelled;
+
+  /// Action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslağı sil'**
+  String get draftDelete;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak silinsin mi?'**
+  String get draftDeleteTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz.'**
+  String get draftDeleteBody;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak silindi.'**
+  String get draftDeleted;
+
+  /// Action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düellodan ayrıl'**
+  String get challengeLeave;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düellodan ayrılınsın mı?'**
+  String get challengeLeaveTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlamadan önce kodla yeniden katılabilirsin.'**
+  String get challengeLeavePendingBody;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede \"ayrıldı\" olarak görünürsün ve geri dönemezsin.'**
+  String get challengeLeaveActiveBody;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düellodan ayrıldın.'**
+  String get challengeLeft;
+
+  /// Action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncuyu çıkar'**
+  String get playerRemove;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu çıkarılsın mı?'**
+  String get playerRemoveTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kodla geri dönemez. İstersen yeniden davet edebilirsin.'**
+  String playerRemoveBody(String name);
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu çıkarıldı.'**
+  String get playerRemoved;
+
+  /// Title and button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaş davet et'**
+  String get inviteFriends;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet et'**
+  String get inviteSend;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri çek'**
+  String get inviteWithdraw;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet gönderildi.'**
+  String get inviteSent;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet geri çekildi.'**
+  String get inviteWithdrawn;
+
+  /// State in the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katıldı'**
+  String get inviteStateJoined;
+
+  /// State in the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet edildi'**
+  String get inviteStatePending;
+
+  /// State in the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakemlik daveti gönderildi'**
+  String get inviteStateModerator;
+
+  /// State in the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daveti reddetti'**
+  String get inviteStateDeclined;
+
+  /// State in the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet sınırı doldu'**
+  String get inviteStateLimit;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet edecek arkadaşın kalmadı'**
+  String get inviteEmptyTitle;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu paylaşarak başkalarını da çağırabilirsin.'**
+  String get inviteEmptyBody;
+
+  /// Screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodla katıl'**
+  String get joinTitle;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşının gönderdiği 6 karakterli kodu yaz.'**
+  String get joinBody;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu'**
+  String get joinCodeLabel;
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod 6 harf veya rakamdan oluşur.'**
+  String get joinCodeInvalid;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düelloyu göster'**
+  String get joinShow;
+
+  /// Screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düelloya bak'**
+  String get previewTitle;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katıl'**
+  String get previewJoin;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul et'**
+  String get previewAccept;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakemliği kabul et'**
+  String get previewAcceptModerator;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get previewDecline;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet reddedilsin mi?'**
+  String get previewDeclineTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı rol için yeniden davet edilemezsin.'**
+  String get previewDeclineBody;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düelloya katıldın!'**
+  String get previewJoined;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet reddedildi.'**
+  String get previewDeclined;
+
+  /// Explains the mode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem de oynar. Kendi kanıtlarını inceleyemez; bunlar 48 saat sonra otomatik onaylanır.'**
+  String get previewModeratorPlays;
+
+  /// Screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni düello'**
+  String get wizardNew;
+
+  /// Screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düelloyu düzenle'**
+  String get wizardEdit;
+
+  /// Progress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım {step} / {count}: {title}'**
+  String wizardStepOf(int step, int count, String title);
+
+  /// Step.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temel bilgi'**
+  String get wizardStepBasics;
+
+  /// Step.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takvim ve saatler'**
+  String get wizardStepSchedule;
+
+  /// Step.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar ve ceza'**
+  String get wizardStepRules;
+
+  /// Step.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem ve davet'**
+  String get wizardStepPeople;
+
+  /// Step when nobody can be invited here.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem'**
+  String get wizardStepModerator;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get wizardBack;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleri'**
+  String get wizardNext;
+
+  /// Tooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get wizardClose;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayınla'**
+  String get wizardPublish;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak olarak kaydet'**
+  String get wizardSaveDraft;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak kaydedildi.'**
+  String get wizardDraftSaved;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello yayınlandı!'**
+  String get wizardPublished;
+
+  /// The answer to an earlier attempt got lost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello daha önce yayınlanmış, son değişikliklerin kaydedilmedi. Özetten düzenleyebilirsin.'**
+  String get wizardAlreadyPublished;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklikler kaydedildi.'**
+  String get wizardUpdated;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişikliklerden vazgeçilsin mi?'**
+  String get wizardLeaveTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girdiklerin kaydedilmeyecek.'**
+  String get wizardLeaveBody;
+
+  /// Dialog button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çık'**
+  String get wizardLeave;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get fieldTitle;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (isteğe bağlı)'**
+  String get fieldDescription;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori'**
+  String get fieldCategory;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla oyuncu'**
+  String get fieldMaxParticipants;
+
+  /// Tooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Azalt'**
+  String get decrease;
+
+  /// Tooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Artır'**
+  String get increase;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıklık'**
+  String get fieldFrequency;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada kaç gün?'**
+  String get fieldTimesPerWeek;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalar ilk günden sayılır, süre tam hafta olur.'**
+  String get fieldWeeksHint;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk gün'**
+  String get fieldFirstDay;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gün'**
+  String get fieldLastDay;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt başlangıcı'**
+  String get fieldWindowStart;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt bitişi'**
+  String get fieldWindowEnd;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar'**
+  String get fieldRules;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne sayılır, fotoğrafta ne görünmeli?'**
+  String get fieldRulesHint;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza türü'**
+  String get fieldPenalty;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaçırılan her kanıt için düşen puan'**
+  String get fieldPoints;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sosyal ceza'**
+  String get fieldSocialText;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ör. herkese kahve ısmarlar'**
+  String get fieldSocialTextHint;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem'**
+  String get fieldModerator;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem kanıtları inceler. Kabul edene kadar düello başlamaz.'**
+  String get fieldModeratorHint;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem ben olayım'**
+  String get moderatorMe;
+
+  /// Switch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem de oynasın'**
+  String get moderatorPlays;
+
+  /// Warning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem kendi kanıtlarını inceleyemez; bunlar 48 saat sonra otomatik onaylanır.'**
+  String get moderatorPlaysWarning;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu seçimle yalnızca hakem olursun, oynamazsın.'**
+  String get moderatorMeNotPlaying;
+
+  /// Section title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlarını davet et'**
+  String get fieldInvitees;
+
+  /// Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davetliler taslakta saklanmaz, yayınlarken seçilir.'**
+  String get fieldInviteesDraft;
+
+  /// Shown once that many are chosen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek seferde en fazla {count} kişi davet edebilirsin.'**
+  String inviteesLimit(int count);
+
+  /// Shown in the last step.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz arkadaşın yok'**
+  String get noFriendsTitle;
+
+  /// Shown in the last step.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem sen olabilir, sonra kodu paylaşabilirsin.'**
+  String get noFriendsBody;
+
+  /// Error state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler yüklenemedi.'**
+  String get categoriesFailed;
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az {count} karakter yaz.'**
+  String settingTooShort(int count);
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {count} karakter yazabilirsin.'**
+  String settingTooLong(int count);
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'{min} ile {max} arasında olmalı.'**
+  String settingRange(int min, int max);
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu saat dilimi desteklenmiyor, başka birini seç.'**
+  String get settingUnknownZone;
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello en erken yarın başlayabilir.'**
+  String get settingTooEarly;
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello en geç {count} gün sonra başlayabilir.'**
+  String settingTooLate(int count);
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre {min}–{max} gün olmalı.'**
+  String settingDays(int min, int max);
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık düello tam hafta sürmeli.'**
+  String get settingFullWeeks;
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş saati başlangıçtan sonra olmalı.'**
+  String get settingWindowOrder;
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir kategori seç.'**
+  String get settingChooseCategory;
+
+  /// Validation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir hakem seç.'**
+  String get settingChooseModerator;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod geçersiz.'**
+  String get errorInvalidCode;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello dolu.'**
+  String get errorChallengeFull;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düello artık katılıma veya değişikliğe açık değil.'**
+  String get errorChallengeNotOpen;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaten bu düellodasın.'**
+  String get errorAlreadyMember;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düelloya yeniden katılamazsın.'**
+  String get errorRemoved;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce hakemlik davetini yanıtla.'**
+  String get errorUseModeratorInvite;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu davet artık geçerli değil.'**
+  String get errorInviteNotFound;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şartlar değişti, yeniden incele.'**
+  String get errorTermsChanged;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişi artık davet edilemiyor.'**
+  String get errorNotFriends;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarihler artık uygun değil, yeniden seç.'**
+  String get errorInvalidDates;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ayar kabul edilmedi, kontrol et.'**
+  String get errorInvalidSettings;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kategori artık kullanılmıyor, başka birini seç.'**
+  String get errorCategoryInactive;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişi hakem olamıyor, başka birini seç.'**
+  String get errorModeratorUnavailable;
 }
 
 class _AppLocalizationsDelegate

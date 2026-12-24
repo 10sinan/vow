@@ -92,7 +92,7 @@ extension FailurePatterns on Failure {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( PermissionFailure value)?  permission,TResult Function( NotFoundFailure value)?  notFound,TResult Function( ValidationFailure value)?  validation,TResult Function( ConflictFailure value)?  conflict,TResult Function( CancelledFailure value)?  cancelled,TResult Function( PhotoAccessFailure value)?  photoAccess,TResult Function( AuthFailure value)?  auth,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( PermissionFailure value)?  permission,TResult Function( NotFoundFailure value)?  notFound,TResult Function( ValidationFailure value)?  validation,TResult Function( ConflictFailure value)?  conflict,TResult Function( CancelledFailure value)?  cancelled,TResult Function( PhotoAccessFailure value)?  photoAccess,TResult Function( AuthFailure value)?  auth,TResult Function( ChallengeFailure value)?  challenge,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
@@ -103,7 +103,8 @@ return validation(_that);case ConflictFailure() when conflict != null:
 return conflict(_that);case CancelledFailure() when cancelled != null:
 return cancelled(_that);case PhotoAccessFailure() when photoAccess != null:
 return photoAccess(_that);case AuthFailure() when auth != null:
-return auth(_that);case UnknownFailure() when unknown != null:
+return auth(_that);case ChallengeFailure() when challenge != null:
+return challenge(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return orElse();
 
@@ -122,7 +123,7 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( PermissionFailure value)  permission,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( ValidationFailure value)  validation,required TResult Function( ConflictFailure value)  conflict,required TResult Function( CancelledFailure value)  cancelled,required TResult Function( PhotoAccessFailure value)  photoAccess,required TResult Function( AuthFailure value)  auth,required TResult Function( UnknownFailure value)  unknown,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( PermissionFailure value)  permission,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( ValidationFailure value)  validation,required TResult Function( ConflictFailure value)  conflict,required TResult Function( CancelledFailure value)  cancelled,required TResult Function( PhotoAccessFailure value)  photoAccess,required TResult Function( AuthFailure value)  auth,required TResult Function( ChallengeFailure value)  challenge,required TResult Function( UnknownFailure value)  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure():
@@ -133,7 +134,8 @@ return validation(_that);case ConflictFailure():
 return conflict(_that);case CancelledFailure():
 return cancelled(_that);case PhotoAccessFailure():
 return photoAccess(_that);case AuthFailure():
-return auth(_that);case UnknownFailure():
+return auth(_that);case ChallengeFailure():
+return challenge(_that);case UnknownFailure():
 return unknown(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -148,7 +150,7 @@ return unknown(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( PermissionFailure value)?  permission,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( ValidationFailure value)?  validation,TResult? Function( ConflictFailure value)?  conflict,TResult? Function( CancelledFailure value)?  cancelled,TResult? Function( PhotoAccessFailure value)?  photoAccess,TResult? Function( AuthFailure value)?  auth,TResult? Function( UnknownFailure value)?  unknown,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( PermissionFailure value)?  permission,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( ValidationFailure value)?  validation,TResult? Function( ConflictFailure value)?  conflict,TResult? Function( CancelledFailure value)?  cancelled,TResult? Function( PhotoAccessFailure value)?  photoAccess,TResult? Function( AuthFailure value)?  auth,TResult? Function( ChallengeFailure value)?  challenge,TResult? Function( UnknownFailure value)?  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
@@ -159,7 +161,8 @@ return validation(_that);case ConflictFailure() when conflict != null:
 return conflict(_that);case CancelledFailure() when cancelled != null:
 return cancelled(_that);case PhotoAccessFailure() when photoAccess != null:
 return photoAccess(_that);case AuthFailure() when auth != null:
-return auth(_that);case UnknownFailure() when unknown != null:
+return auth(_that);case ChallengeFailure() when challenge != null:
+return challenge(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return null;
 
@@ -177,7 +180,7 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? message)?  permission,TResult Function( String? message)?  notFound,TResult Function( String? message)?  validation,TResult Function( String? message)?  conflict,TResult Function( String? message)?  cancelled,TResult Function( String? message)?  photoAccess,TResult Function( AuthErrorCode code,  String? message)?  auth,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? message)?  permission,TResult Function( String? message)?  notFound,TResult Function( String? message)?  validation,TResult Function( String? message)?  conflict,TResult Function( String? message)?  cancelled,TResult Function( String? message)?  photoAccess,TResult Function( AuthErrorCode code,  String? message)?  auth,TResult Function( ChallengeErrorCode code,  String? field,  String? userId,  String? challengeId,  String? message)?  challenge,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that.message);case PermissionFailure() when permission != null:
@@ -187,7 +190,8 @@ return validation(_that.message);case ConflictFailure() when conflict != null:
 return conflict(_that.message);case CancelledFailure() when cancelled != null:
 return cancelled(_that.message);case PhotoAccessFailure() when photoAccess != null:
 return photoAccess(_that.message);case AuthFailure() when auth != null:
-return auth(_that.code,_that.message);case UnknownFailure() when unknown != null:
+return auth(_that.code,_that.message);case ChallengeFailure() when challenge != null:
+return challenge(_that.code,_that.field,_that.userId,_that.challengeId,_that.message);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return orElse();
 
@@ -206,7 +210,7 @@ return unknown(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? message)  permission,required TResult Function( String? message)  notFound,required TResult Function( String? message)  validation,required TResult Function( String? message)  conflict,required TResult Function( String? message)  cancelled,required TResult Function( String? message)  photoAccess,required TResult Function( AuthErrorCode code,  String? message)  auth,required TResult Function( String? message)  unknown,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? message)  permission,required TResult Function( String? message)  notFound,required TResult Function( String? message)  validation,required TResult Function( String? message)  conflict,required TResult Function( String? message)  cancelled,required TResult Function( String? message)  photoAccess,required TResult Function( AuthErrorCode code,  String? message)  auth,required TResult Function( ChallengeErrorCode code,  String? field,  String? userId,  String? challengeId,  String? message)  challenge,required TResult Function( String? message)  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure():
 return network(_that.message);case PermissionFailure():
@@ -216,7 +220,8 @@ return validation(_that.message);case ConflictFailure():
 return conflict(_that.message);case CancelledFailure():
 return cancelled(_that.message);case PhotoAccessFailure():
 return photoAccess(_that.message);case AuthFailure():
-return auth(_that.code,_that.message);case UnknownFailure():
+return auth(_that.code,_that.message);case ChallengeFailure():
+return challenge(_that.code,_that.field,_that.userId,_that.challengeId,_that.message);case UnknownFailure():
 return unknown(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -231,7 +236,7 @@ return unknown(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? message)?  permission,TResult? Function( String? message)?  notFound,TResult? Function( String? message)?  validation,TResult? Function( String? message)?  conflict,TResult? Function( String? message)?  cancelled,TResult? Function( String? message)?  photoAccess,TResult? Function( AuthErrorCode code,  String? message)?  auth,TResult? Function( String? message)?  unknown,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? message)?  permission,TResult? Function( String? message)?  notFound,TResult? Function( String? message)?  validation,TResult? Function( String? message)?  conflict,TResult? Function( String? message)?  cancelled,TResult? Function( String? message)?  photoAccess,TResult? Function( AuthErrorCode code,  String? message)?  auth,TResult? Function( ChallengeErrorCode code,  String? field,  String? userId,  String? challengeId,  String? message)?  challenge,TResult? Function( String? message)?  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that.message);case PermissionFailure() when permission != null:
@@ -241,7 +246,8 @@ return validation(_that.message);case ConflictFailure() when conflict != null:
 return conflict(_that.message);case CancelledFailure() when cancelled != null:
 return cancelled(_that.message);case PhotoAccessFailure() when photoAccess != null:
 return photoAccess(_that.message);case AuthFailure() when auth != null:
-return auth(_that.code,_that.message);case UnknownFailure() when unknown != null:
+return auth(_that.code,_that.message);case ChallengeFailure() when challenge != null:
+return challenge(_that.code,_that.field,_that.userId,_that.challengeId,_that.message);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return null;
 
@@ -789,6 +795,82 @@ class _$AuthFailureCopyWithImpl<$Res>
   return _then(AuthFailure(
 null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as AuthErrorCode,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ChallengeFailure implements Failure {
+  const ChallengeFailure(this.code, {this.field, this.userId, this.challengeId, this.message});
+  
+
+ final  ChallengeErrorCode code;
+ final  String? field;
+ final  String? userId;
+ final  String? challengeId;
+@override final  String? message;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ChallengeFailureCopyWith<ChallengeFailure> get copyWith => _$ChallengeFailureCopyWithImpl<ChallengeFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChallengeFailure&&(identical(other.code, code) || other.code == code)&&(identical(other.field, field) || other.field == field)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.challengeId, challengeId) || other.challengeId == challengeId)&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code,field,userId,challengeId,message);
+}
+
+@override
+String toString() {
+    return 'Failure.challenge(code: $code, field: $field, userId: $userId, challengeId: $challengeId, message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ChallengeFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory $ChallengeFailureCopyWith(ChallengeFailure value, $Res Function(ChallengeFailure) _then) = _$ChallengeFailureCopyWithImpl;
+@override @useResult
+$Res call({
+ ChallengeErrorCode code, String? field, String? userId, String? challengeId, String? message
+});
+
+
+
+
+}
+/// @nodoc
+class _$ChallengeFailureCopyWithImpl<$Res>
+    implements $ChallengeFailureCopyWith<$Res> {
+  _$ChallengeFailureCopyWithImpl(this._self, this._then);
+
+  final ChallengeFailure _self;
+  final $Res Function(ChallengeFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? field = freezed,Object? userId = freezed,Object? challengeId = freezed,Object? message = freezed,}) {
+  return _then(ChallengeFailure(
+null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as ChallengeErrorCode,field: freezed == field ? _self.field : field // ignore: cast_nullable_to_non_nullable
+as String?,userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String?,challengeId: freezed == challengeId ? _self.challengeId : challengeId // ignore: cast_nullable_to_non_nullable
+as String?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

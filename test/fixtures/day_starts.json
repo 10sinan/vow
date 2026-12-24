@@ -1,0 +1,20 @@
+[
+  { "zone": "Europe/Istanbul", "day": "20270115", "start": "2027-01-14T21:00:00Z", "why": "no clock changes" },
+  { "zone": "UTC", "day": "20280229", "start": "2028-02-29T00:00:00Z", "why": "leap day" },
+  { "zone": "Europe/Berlin", "day": "20270328", "start": "2027-03-27T23:00:00Z", "why": "23-hour day" },
+  { "zone": "Europe/Berlin", "day": "20270329", "start": "2027-03-28T22:00:00Z", "why": "the day after" },
+  { "zone": "Europe/Berlin", "day": "20271031", "start": "2027-10-30T22:00:00Z", "why": "25-hour day" },
+  { "zone": "Europe/Berlin", "day": "20271101", "start": "2027-10-31T23:00:00Z", "why": "the day after" },
+  { "zone": "America/Santiago", "day": "20270905", "start": "2027-09-05T04:00:00Z", "why": "starts at 01:00" },
+  { "zone": "America/Santiago", "day": "20270404", "start": "2027-04-04T04:00:00Z", "why": "23:00 comes twice the day before" },
+  { "zone": "Africa/Cairo", "day": "20270430", "start": "2027-04-29T22:00:00Z", "why": "starts at 01:00" },
+  { "zone": "Africa/Cairo", "day": "20271029", "start": "2027-10-28T22:00:00Z", "why": "23:00 comes twice the day before" },
+  { "zone": "America/Havana", "day": "20270314", "start": "2027-03-14T05:00:00Z", "why": "starts at 01:00" },
+  { "zone": "America/Havana", "day": "20271107", "start": "2027-11-07T04:00:00Z", "why": "00:00 comes twice, the first one counts" },
+  { "zone": "America/Havana", "day": "20271108", "start": "2027-11-08T05:00:00Z", "why": "the day after" },
+  { "zone": "Asia/Kathmandu", "day": "20270601", "start": "2027-05-31T18:15:00Z", "why": "UTC+5:45" },
+  { "zone": "Australia/Lord_Howe", "day": "20270405", "start": "2027-04-04T13:30:00Z", "why": "changes by half an hour" },
+  { "zone": "Pacific/Kiritimati", "day": "20270101", "start": "2026-12-31T10:00:00Z", "why": "UTC+14" },
+  { "zone": "Pacific/Pago_Pago", "day": "20270101", "start": "2027-01-01T11:00:00Z", "why": "UTC-11" },
+  { "zone": "Etc/GMT+12", "day": "20270101", "start": "2027-01-01T12:00:00Z", "why": "UTC-12" }
+]

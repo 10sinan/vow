@@ -20,6 +20,36 @@ abstract final class AppRoutes {
   static const userPattern = '/users/:uid';
   static String user(String uid) => '/users/${Uri.encodeComponent(uid)}';
 
+  static const challenges = '/challenges';
+  static const newChallenge = '/challenges/new';
+  static const challengePattern = '/challenges/:id';
+  static const editChallengePattern = '/challenges/:id/edit';
+  static const inviteFriendsPattern = '/challenges/:id/invite';
+  static const join = '/join';
+  static const joinCodePattern = '/join/:code';
+
+  /// The invite of the signed-in user to one challenge.
+  static const invitePattern = '/invites/:id';
+
+  static String challenge(String id) =>
+      '/challenges/${Uri.encodeComponent(id)}';
+
+  /// [moderator] opens the last step, where the moderator is chosen.
+  static String editChallenge(String id, {bool moderator = false}) =>
+      '${challenge(id)}/edit${moderator ? '?step=people' : ''}';
+  static String inviteFriends(String id) => '${challenge(id)}/invite';
+
+  /// [fromSummary]: opened on top of the summary of the same challenge, so
+  /// joining goes back to it instead of opening it twice.
+  static String joinCode(String code, {bool fromSummary = false}) =>
+      '/join/${Uri.encodeComponent(code)}${_from(summary: fromSummary)}';
+  static String invite(String id, {bool fromSummary = false}) =>
+      '/invites/${Uri.encodeComponent(id)}${_from(summary: fromSummary)}';
+  static String _from({required bool summary}) =>
+      summary ? '?from=summary' : '';
+  static bool isFromSummary(Uri uri) =>
+      uri.queryParameters['from'] == 'summary';
+
   /// Reachable only while signed out (modules/auth §6).
   static const Set<String> guestOnly = {
     onboarding,

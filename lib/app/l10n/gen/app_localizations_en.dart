@@ -608,4 +608,739 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get blockedUsersEmptyBody =>
       'If you block someone, you can undo it here.';
+
+  @override
+  String get navChallenges => 'Challenges';
+
+  @override
+  String get navCreate => 'New';
+
+  @override
+  String get challengeCreate => 'Create Challenge';
+
+  @override
+  String get challengeJoinWithCode => 'Join with Code';
+
+  @override
+  String pendingInvitesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending invites',
+      one: '1 pending invite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get challengesTabActive => 'Active';
+
+  @override
+  String get challengesTabPending => 'Pending';
+
+  @override
+  String get challengesTabFinished => 'Finished';
+
+  @override
+  String get challengesActiveEmptyTitle => 'No challenges yet';
+
+  @override
+  String get challengesActiveEmptyBody =>
+      'Create one, or join with a friend\'s code.';
+
+  @override
+  String get challengesPendingEmptyTitle => 'Nothing pending';
+
+  @override
+  String get challengesPendingEmptyBody =>
+      'Your invites, drafts and challenges that have not started show up here.';
+
+  @override
+  String get challengesFinishedEmptyTitle => 'No finished challenges yet';
+
+  @override
+  String get challengesFinishedEmptyBody =>
+      'Completed and cancelled challenges show up here.';
+
+  @override
+  String get challengesEnd => 'That is all';
+
+  @override
+  String get sectionInvites => 'Invites';
+
+  @override
+  String sectionInvitesCount(int count) {
+    return 'Invites ($count)';
+  }
+
+  @override
+  String get sectionDrafts => 'Drafts';
+
+  @override
+  String get sectionUpcoming => 'Upcoming';
+
+  @override
+  String get sectionActive => 'Active challenges';
+
+  @override
+  String get sectionShared => 'Challenges together';
+
+  @override
+  String get homeEmptyTitle => 'Start your first challenge';
+
+  @override
+  String get homeEmptyBody => 'Invite friends, pick a moderator and get going.';
+
+  @override
+  String get statusDraft => 'Draft';
+
+  @override
+  String get statusPending => 'Not started';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusFrozen => 'Frozen';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get cancelReasonModerator =>
+      'Cancelled because no moderator had accepted by the start.';
+
+  @override
+  String get cancelReasonPlayers =>
+      'Cancelled because there were fewer than two players at the start.';
+
+  @override
+  String get cancelReasonOwner =>
+      'Cancelled because the owner deleted their account.';
+
+  @override
+  String get cancelReasonOther => 'This challenge was cancelled.';
+
+  @override
+  String get frozenBody => 'This challenge is frozen for review.';
+
+  @override
+  String challengeDates(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String challengeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengePlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengePlayersOf(int count, int max) {
+    return '$count / $max players';
+  }
+
+  @override
+  String get inviteAsPlayer => 'Invited to play';
+
+  @override
+  String get inviteAsModerator => 'Invited to moderate';
+
+  @override
+  String inviteFrom(String name) {
+    return 'Invited by $name';
+  }
+
+  @override
+  String get deletedUser => 'Deleted user';
+
+  @override
+  String get challengeNoAccess => 'You do not have access to this challenge';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get startConditions => 'Needed to start';
+
+  @override
+  String startsAt(String date) {
+    return 'Starts automatically on $date. It is cancelled if something is missing.';
+  }
+
+  @override
+  String get startingSoon =>
+      'The start time has come. The challenge will begin shortly.';
+
+  @override
+  String get conditionModerator => 'The moderator has accepted';
+
+  @override
+  String get conditionPlayers => 'There are at least two players';
+
+  @override
+  String get conditionMet => 'Done';
+
+  @override
+  String get conditionMissing => 'Missing';
+
+  @override
+  String get moderatorNeededTitle => 'Choose a new moderator';
+
+  @override
+  String get moderatorNeededBody =>
+      'The moderator you chose did not accept. The challenge cannot start without one.';
+
+  @override
+  String get termsChangedTitle => 'The terms have changed';
+
+  @override
+  String get termsChangedBody =>
+      'The owner changed the settings after you joined. Have a look below; you are free to leave.';
+
+  @override
+  String get answerInvite => 'Answer the invite';
+
+  @override
+  String get askedToModerateBody => 'You are asked to moderate this challenge.';
+
+  @override
+  String get onlyPlayerBody =>
+      'You are the only player so far. Invite your friends.';
+
+  @override
+  String get inviteCodeTitle => 'Invite code';
+
+  @override
+  String get inviteCodeShare => 'Share the code';
+
+  @override
+  String get inviteCodeCopy => 'Copy the code';
+
+  @override
+  String get inviteCodeCopied => 'Code copied.';
+
+  @override
+  String inviteCodeMessage(String title, String code) {
+    return 'Join the challenge \"$title\" on Vow! Enter this code under Challenges > Join with Code: $code';
+  }
+
+  @override
+  String get termsSchedule => 'Schedule';
+
+  @override
+  String get termsWindow => 'Check-in window';
+
+  @override
+  String get termsRules => 'Rules';
+
+  @override
+  String get termsPenalty => 'Penalty';
+
+  @override
+  String get termsProof => 'Proof';
+
+  @override
+  String yourTime(String time) {
+    return '$time your time';
+  }
+
+  @override
+  String nextDay(String time) {
+    return '$time (next day)';
+  }
+
+  @override
+  String timeRange(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get frequencyDaily => 'Every day';
+
+  @override
+  String frequencyWeekly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days a week',
+      one: '1 day a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get frequencyWeeklyOption => 'Some days a week';
+
+  @override
+  String get proofPhotos => '1–3 photos';
+
+  @override
+  String get proofCameraOnly => 'Camera only';
+
+  @override
+  String get proofCameraOnlyBody => 'Photos cannot be picked from the gallery.';
+
+  @override
+  String get proofNoteRequired => 'Note required';
+
+  @override
+  String get proofNoteRequiredBody => 'Each proof comes with a short note.';
+
+  @override
+  String penaltyPoints(int points) {
+    return '$points points off for every missed check-in';
+  }
+
+  @override
+  String get penaltyTypePoints => 'Points';
+
+  @override
+  String get penaltyTypeSocial => 'Social penalty';
+
+  @override
+  String get penaltyTypeBoth => 'Both';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleModerator => 'Moderator';
+
+  @override
+  String get rolePlayers => 'Players';
+
+  @override
+  String get roleModeratorPlays => 'The moderator plays too';
+
+  @override
+  String get moderatorWaiting => 'Waiting for an answer';
+
+  @override
+  String get participantLeft => 'Left';
+
+  @override
+  String youLabel(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get challengeEdit => 'Edit';
+
+  @override
+  String get draftContinue => 'Edit and publish';
+
+  @override
+  String get draftBody => 'Only you can see this draft.';
+
+  @override
+  String get challengeCancel => 'Cancel the challenge';
+
+  @override
+  String get challengeCancelTitle => 'Cancel this challenge?';
+
+  @override
+  String get challengeCancelBody =>
+      'It is cancelled for everybody. This cannot be undone.';
+
+  @override
+  String get challengeCancelled => 'Challenge cancelled.';
+
+  @override
+  String get draftDelete => 'Delete the draft';
+
+  @override
+  String get draftDeleteTitle => 'Delete this draft?';
+
+  @override
+  String get draftDeleteBody => 'This cannot be undone.';
+
+  @override
+  String get draftDeleted => 'Draft deleted.';
+
+  @override
+  String get challengeLeave => 'Leave the challenge';
+
+  @override
+  String get challengeLeaveTitle => 'Leave this challenge?';
+
+  @override
+  String get challengeLeavePendingBody =>
+      'You can join again with the code before it starts.';
+
+  @override
+  String get challengeLeaveActiveBody =>
+      'You are shown as \"left\" and cannot come back.';
+
+  @override
+  String get challengeLeft => 'You left the challenge.';
+
+  @override
+  String get playerRemove => 'Remove the player';
+
+  @override
+  String get playerRemoveTitle => 'Remove this player?';
+
+  @override
+  String playerRemoveBody(String name) {
+    return '$name cannot come back with the code. You can invite them again.';
+  }
+
+  @override
+  String get playerRemoved => 'Player removed.';
+
+  @override
+  String get inviteFriends => 'Invite friends';
+
+  @override
+  String get inviteSend => 'Invite';
+
+  @override
+  String get inviteWithdraw => 'Withdraw';
+
+  @override
+  String get inviteSent => 'Invite sent.';
+
+  @override
+  String get inviteWithdrawn => 'Invite withdrawn.';
+
+  @override
+  String get inviteStateJoined => 'Joined';
+
+  @override
+  String get inviteStatePending => 'Invited';
+
+  @override
+  String get inviteStateModerator => 'Asked to moderate';
+
+  @override
+  String get inviteStateDeclined => 'Declined the invite';
+
+  @override
+  String get inviteStateLimit => 'No more invites possible';
+
+  @override
+  String get inviteEmptyTitle => 'No friends left to invite';
+
+  @override
+  String get inviteEmptyBody => 'Share the code to bring in others.';
+
+  @override
+  String get joinTitle => 'Join with a code';
+
+  @override
+  String get joinBody => 'Enter the 6-character code from your friend.';
+
+  @override
+  String get joinCodeLabel => 'Invite code';
+
+  @override
+  String get joinCodeInvalid => 'A code has 6 letters or digits.';
+
+  @override
+  String get joinShow => 'Show the challenge';
+
+  @override
+  String get previewTitle => 'Challenge preview';
+
+  @override
+  String get previewJoin => 'Join';
+
+  @override
+  String get previewAccept => 'Accept';
+
+  @override
+  String get previewAcceptModerator => 'Accept as moderator';
+
+  @override
+  String get previewDecline => 'Decline';
+
+  @override
+  String get previewDeclineTitle => 'Decline this invite?';
+
+  @override
+  String get previewDeclineBody =>
+      'You cannot be invited for the same role again.';
+
+  @override
+  String get previewJoined => 'You are in!';
+
+  @override
+  String get previewDeclined => 'Invite declined.';
+
+  @override
+  String get previewModeratorPlays =>
+      'The moderator plays too. They cannot review their own proofs, which are approved automatically after 48 hours.';
+
+  @override
+  String get wizardNew => 'New challenge';
+
+  @override
+  String get wizardEdit => 'Edit the challenge';
+
+  @override
+  String wizardStepOf(int step, int count, String title) {
+    return 'Step $step of $count: $title';
+  }
+
+  @override
+  String get wizardStepBasics => 'Basics';
+
+  @override
+  String get wizardStepSchedule => 'Schedule';
+
+  @override
+  String get wizardStepRules => 'Rules and penalty';
+
+  @override
+  String get wizardStepPeople => 'Moderator and invites';
+
+  @override
+  String get wizardStepModerator => 'Moderator';
+
+  @override
+  String get wizardBack => 'Back';
+
+  @override
+  String get wizardNext => 'Next';
+
+  @override
+  String get wizardClose => 'Close';
+
+  @override
+  String get wizardPublish => 'Publish';
+
+  @override
+  String get wizardSaveDraft => 'Save as draft';
+
+  @override
+  String get wizardDraftSaved => 'Draft saved.';
+
+  @override
+  String get wizardPublished => 'Challenge published!';
+
+  @override
+  String get wizardAlreadyPublished =>
+      'The challenge had already been published and your last changes were not saved. You can edit it from the summary.';
+
+  @override
+  String get wizardUpdated => 'Changes saved.';
+
+  @override
+  String get wizardLeaveTitle => 'Discard your changes?';
+
+  @override
+  String get wizardLeaveBody => 'What you entered will not be saved.';
+
+  @override
+  String get wizardLeave => 'Leave';
+
+  @override
+  String get fieldTitle => 'Title';
+
+  @override
+  String get fieldDescription => 'Description (optional)';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldMaxParticipants => 'Maximum players';
+
+  @override
+  String get decrease => 'Decrease';
+
+  @override
+  String get increase => 'Increase';
+
+  @override
+  String get fieldFrequency => 'Frequency';
+
+  @override
+  String get fieldTimesPerWeek => 'How many days a week?';
+
+  @override
+  String get fieldWeeksHint =>
+      'Weeks count from the first day, and the challenge lasts whole weeks.';
+
+  @override
+  String get fieldFirstDay => 'First day';
+
+  @override
+  String get fieldLastDay => 'Last day';
+
+  @override
+  String get fieldWindowStart => 'Check-in from';
+
+  @override
+  String get fieldWindowEnd => 'Check-in until';
+
+  @override
+  String get fieldRules => 'Rules';
+
+  @override
+  String get fieldRulesHint => 'What counts, and what should the photo show?';
+
+  @override
+  String get fieldPenalty => 'Kind of penalty';
+
+  @override
+  String get fieldPoints => 'Points off per missed check-in';
+
+  @override
+  String get fieldSocialText => 'Social penalty';
+
+  @override
+  String get fieldSocialTextHint => 'E.g. buys everybody coffee';
+
+  @override
+  String get fieldModerator => 'Moderator';
+
+  @override
+  String get fieldModeratorHint =>
+      'The moderator reviews the proofs. The challenge cannot start until they accept.';
+
+  @override
+  String get moderatorMe => 'I will moderate';
+
+  @override
+  String get moderatorPlays => 'The moderator plays too';
+
+  @override
+  String get moderatorPlaysWarning =>
+      'The moderator cannot review their own proofs. They are approved automatically after 48 hours.';
+
+  @override
+  String get moderatorMeNotPlaying =>
+      'With this choice you only moderate and do not play.';
+
+  @override
+  String get fieldInvitees => 'Invite friends';
+
+  @override
+  String get fieldInviteesDraft =>
+      'Invitees are not kept in drafts. Choose them when you publish.';
+
+  @override
+  String inviteesLimit(int count) {
+    return 'You can invite up to $count people at once.';
+  }
+
+  @override
+  String get noFriendsTitle => 'No friends yet';
+
+  @override
+  String get noFriendsBody =>
+      'You can moderate yourself and share the code later.';
+
+  @override
+  String get categoriesFailed => 'The categories could not be loaded.';
+
+  @override
+  String settingTooShort(int count) {
+    return 'Enter at least $count characters.';
+  }
+
+  @override
+  String settingTooLong(int count) {
+    return 'You can enter up to $count characters.';
+  }
+
+  @override
+  String settingRange(int min, int max) {
+    return 'Must be between $min and $max.';
+  }
+
+  @override
+  String get settingUnknownZone =>
+      'This time zone is not supported. Choose another one.';
+
+  @override
+  String get settingTooEarly =>
+      'A challenge can start tomorrow at the earliest.';
+
+  @override
+  String settingTooLate(int count) {
+    return 'A challenge can start in $count days at the latest.';
+  }
+
+  @override
+  String settingDays(int min, int max) {
+    return 'It must last $min–$max days.';
+  }
+
+  @override
+  String get settingFullWeeks => 'A weekly challenge must last whole weeks.';
+
+  @override
+  String get settingWindowOrder => 'The end must be after the start.';
+
+  @override
+  String get settingChooseCategory => 'Choose a category.';
+
+  @override
+  String get settingChooseModerator => 'Choose a moderator.';
+
+  @override
+  String get errorInvalidCode => 'This code is not valid.';
+
+  @override
+  String get errorChallengeFull => 'The challenge is full.';
+
+  @override
+  String get errorChallengeNotOpen =>
+      'This challenge is no longer open to joining or changes.';
+
+  @override
+  String get errorAlreadyMember => 'You are already in this challenge.';
+
+  @override
+  String get errorRemoved => 'You cannot join this challenge again.';
+
+  @override
+  String get errorUseModeratorInvite => 'Answer the invite to moderate first.';
+
+  @override
+  String get errorInviteNotFound => 'This invite is no longer valid.';
+
+  @override
+  String get errorTermsChanged =>
+      'The terms have changed. Please have another look.';
+
+  @override
+  String get errorNotFriends => 'This person can no longer be invited.';
+
+  @override
+  String get errorInvalidDates => 'These dates no longer work. Choose again.';
+
+  @override
+  String get errorInvalidSettings =>
+      'This setting was not accepted. Please check it.';
+
+  @override
+  String get errorCategoryInactive =>
+      'This category is no longer available. Choose another one.';
+
+  @override
+  String get errorModeratorUnavailable =>
+      'This person cannot moderate. Choose somebody else.';
 }

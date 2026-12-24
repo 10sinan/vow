@@ -18,7 +18,7 @@
 | 2 | Roles | `roles` | `admin`, `moderator`, `player` | Yalnızca Admin |
 | 3 | Challenges | `challenges` | auto | Sahip + Function |
 | 4 | ChallengeCategories | `challengeCategories` | slug | Yalnızca Admin |
-| 5 | ChallengeParticipants | `challengeParticipants` | `{challengeId}_{userId}` | Function (+ kullanıcı kısıtlı) |
+| 5 | ChallengeParticipants | `challengeParticipants` | `{challengeId}_{userId}` | Yalnızca Function |
 | 6 | DailyCheckIns | `dailyCheckIns` | `{challengeId}_{userId}_{dayKey}` | Oyuncu + Function |
 | 7 | ProofMedia | `proofMedia` | auto | Oyuncu |
 | 8 | CheckInReviews | `checkInReviews` | ilk karar: `{checkInId}`; sonrakiler auto | Hakem (append-only) |
@@ -30,7 +30,8 @@
 | 14 | Friendships | `friendships` | `{uidA}_{uidB}` (alfabetik) | İlgili kullanıcılar |
 | 15 | Notifications | `notifications` | auto | Yalnızca Function |
 | 16 | Reports *(ek)* | `reports` | auto | Kullanıcı (create), Admin |
-| 17 | ChallengeInvites *(ek)* | `challengeInvites` | auto | Sahip + Function |
+| 17 | ChallengeInvites *(ek)* | `challengeInvites` | `{challengeId}_{inviteeUid}` | Yalnızca Function |
+| 18 | InviteCodes *(ek)* | `inviteCodes` | davet kodu | Yalnızca Function; istemciye kapalı |
 
 ## 3. Koleksiyon Detayları
 
@@ -82,18 +83,22 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `moderatorId` | string | ✓ | → `users` |
 | `moderatorAccepted` | bool | ✓ | Hakem daveti kabul edildi mi |
 | `allowModeratorAsPlayer` | bool | ✓ | Varsayılan `false` |
-| `status` | string | ✓ | `draft` \| `pending` \| `active` \| `completed` \| `cancelled` \| `frozen` |
-| `startDate` | timestamp | ✓ | Gün başlangıcı (düello TZ) |
-| `endDate` | timestamp | ✓ | |
+| `status` | string | ✓ | `draft` \| `pending` \| `active` \| `completed` \| `cancelled` \| `frozen`. Taslağı sahip yazar; sonrası Function (sahip yalnızca iptal eder) |
+| `startDate` | timestamp | ✓ | İlk günün başlangıcı (düello TZ) |
+| `endDate` | timestamp | ✓ | Son günün **ertesinin** başlangıcı (düello TZ); düelloya dahil değildir |
 | `timezone` | string | ✓ | IANA |
 | `frequency` | map | ✓ | `{ type: "daily" \| "weekly", timesPerWeek?: int }` |
 | `checkInWindow` | map | ✓ | `{ startMinute: 300, endMinute: 1439 }` (gün içi dakika) |
 | `proofRequirements` | map | ✓ | `{ minPhotos: 1, maxPhotos: 3, noteRequired: false, cameraOnly: false }` |
 | `penaltyRule` | map | ✓ | `{ type: "points"\|"social"\|"both", points: 5, socialText?: string, escalation: bool }` |
 | `scoring` | map | ✓ | `{ approvedPoints: 10, streakBonusCap: 10, perfectBonus: 50 }` |
-| `maxParticipants` | int | ✓ | 2–20 |
-| `participantCount` | int | ✓ | Function; istemci oluştururken göndermez |
-| `inviteCode` | string | ✓ | 6 hane, benzersiz. Function üretir; istemci göndermez |
+| `maxParticipants` | int | ✓ | 2–20; yalnızca oynayanlar |
+| `participantCount` | int | ✓ | Aktif oyuncu sayısı (oynamayan hakem hariç). Function; istemci oluştururken göndermez |
+| `memberIds` | array<string> | | Aktif katılımcılar: oyuncular ve kabul etmiş hakem. Function; taslakta yoktur |
+| `inviteCode` | string | ✓ | 6 karakter (harf ve rakam; `I`, `O`, `0`, `1` yok), benzersiz. Yayınlanınca Function üretir; istemci göndermez |
+| `termsVersion` | int | | Function. Yayınlanınca 1, şartlar değişince artar (modules/challenges BR-15) |
+| `startedAt` | timestamp? | | Function. Gerçek başlama anı |
+| `cancelReason` | string? | | Function. `moderator_missing` \| `not_enough_players` \| `owner_deleted`; sahip veya admin iptal ettiyse yoktur |
 | `visibility` | string | ✓ | `private` (MVP) |
 | `winnerIds` | array<string> | | Düello bitince Function |
 | `categorySnapshot` | map | | `{ name, icon }` |
@@ -101,6 +106,8 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 > **ID:** Yalnızca harf ve rakam (Firestore otomatik ID'si). ID; bileşik ID'lerin, Storage yollarının ve kural desenlerinin parçasıdır.
 >
 > **`penaltyRule` sınırları:** `points` 0–100, `socialText` 1–200 karakter (`social` ve `both` için zorunlu). `rules` en fazla 1000 karakterdir. `scoring` sabittir (docs/02 §6.1).
+>
+> **İndeksler:** `memberIds CONTAINS, status ASC, startDate ASC` (aktif ve bekleyen), `memberIds CONTAINS, status ASC, endDate DESC` (biten), `status ASC, startDate ASC` (başlatılacaklar).
 
 ### 3.4 ChallengeCategories — `challengeCategories/{slug}`
 
@@ -132,9 +139,10 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `penaltyCount` | int | Function |
 | `rank` | int? | Function (liderlik tablosu) |
 | `lastCheckInDayKey` | string? | |
-| `userSnapshot` | map | `{ username, displayName, photoUrl }` |
+| `acceptedTermsVersion` | int | Kişinin kabul ettiği `termsVersion` |
+| `userSnapshot` | map | `{ username, displayName, photoUrl }`. `onUserUpdate` güncel tutar; hesap silinince `{ null, "", null }` |
 
-İndeks: `challengeId ASC, role ASC, score DESC, longestStreak DESC` (liderlik tablosu), `userId ASC, status ASC` (kullanıcının düelloları).
+İndeks: `challengeId ASC, role ASC, score DESC, longestStreak DESC` (liderlik tablosu), kullanıcının düelloları `challenges.memberIds` ile listelenir.
 
 ### 3.6 DailyCheckIns — `dailyCheckIns/{challengeId}_{userId}_{dayKey}`
 
@@ -292,7 +300,8 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 ### 3.16 Ek Koleksiyonlar
 
 - **Reports** — `reports/{id}`: `{ reporterId, targetType: "user"|"checkin"|"comment", targetId, challengeId?, reason, status: "open"|"resolved"|"dismissed", resolvedBy, action }`
-- **ChallengeInvites** — `challengeInvites/{id}`: `{ challengeId, inviterId, inviteeId, role: "player"|"moderator", status: "pending"|"accepted"|"declined"|"expired" }`
+- **ChallengeInvites** — `challengeInvites/{challengeId}_{inviteeUid}`: `{ challengeId, inviterId, inviteeId, role: "player"|"moderator", status: "pending"|"accepted"|"declined"|"expired", sendCount, declinedRoles, challengeSnapshot: { title, categorySnapshot, startDate, endDate, timezone } }`. Alanların anlamı: modules/challenges §5
+- **InviteCodes** — `inviteCodes/{kod}`: `{ challengeId }`. Düello `pending`'den çıkınca silinir
 - **Usernames** — `usernames/{username}`: `{ uid }`
 
 ## 4. İlişki Diyagramı
@@ -348,5 +357,6 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 
 ## 6. Veri Saklama ve Silme
 
-- Hesap silindiğinde: `users`, `private`, `friendships`, `notifications`, `userBadges`, Storage medyaları silinir; düello geçmişindeki kayıtlar `userSnapshot` → "Silinmiş kullanıcı" olarak anonimleştirilir.
+- Hesap silindiğinde: `users`, `private`, `friendships`, `notifications`, `userBadges`, Storage medyaları silinir; düello geçmişindeki kayıtlar `userSnapshot = { username: null, displayName: "", photoUrl: null }` ile anonimleştirilir, arayüz "Silinmiş kullanıcı" yazar.
+- Silinen hesabın düelloları: kendi taslakları silinir, sahibi olduğu bekleyen düello iptal olur, aktif düello sürer. Bütün satırlar: modules/challenges BR-20.
 - `notifications` 90 gün sonra TTL politikası ile silinir.

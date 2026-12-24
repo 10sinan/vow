@@ -14,6 +14,13 @@ import 'package:vow/features/auth/presentation/screens/register_screen.dart';
 import 'package:vow/features/auth/presentation/screens/setup_profile_screen.dart';
 import 'package:vow/features/auth/presentation/screens/splash_screen.dart';
 import 'package:vow/features/auth/presentation/screens/verify_email_screen.dart';
+import 'package:vow/features/challenges/domain/services/validate_settings.dart';
+import 'package:vow/features/challenges/presentation/screens/challenge_preview_screen.dart';
+import 'package:vow/features/challenges/presentation/screens/challenge_screen.dart';
+import 'package:vow/features/challenges/presentation/screens/challenge_wizard_screen.dart';
+import 'package:vow/features/challenges/presentation/screens/challenges_screen.dart';
+import 'package:vow/features/challenges/presentation/screens/invite_friends_screen.dart';
+import 'package:vow/features/challenges/presentation/screens/join_screen.dart';
 import 'package:vow/features/friends/presentation/screens/blocked_users_screen.dart';
 import 'package:vow/features/friends/presentation/screens/friends_screen.dart';
 import 'package:vow/features/friends/presentation/screens/user_profile_screen.dart';
@@ -98,6 +105,7 @@ GoRouter appRouter(Ref ref) {
         branches: [
           for (final (path, screen) in const [
             (AppRoutes.home, HomeScreen()),
+            (AppRoutes.challenges, ChallengesScreen()),
             (AppRoutes.friends, FriendsScreen()),
             (AppRoutes.profile, ProfileScreen()),
           ])
@@ -105,6 +113,43 @@ GoRouter appRouter(Ref ref) {
               routes: [GoRoute(path: path, builder: (_, _) => screen)],
             ),
         ],
+      ),
+      // Before the pattern, which would take "new" for an ID.
+      GoRoute(
+        path: AppRoutes.newChallenge,
+        builder: (_, _) => const ChallengeWizardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.challengePattern,
+        builder: (_, state) => ChallengeScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.editChallengePattern,
+        builder: (_, state) => ChallengeWizardScreen(
+          id: state.pathParameters['id'],
+          firstStep: WizardStep.values
+              .asNameMap()[state.uri.queryParameters['step']],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.inviteFriendsPattern,
+        builder: (_, state) =>
+            InviteFriendsScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.join, builder: (_, _) => const JoinScreen()),
+      GoRoute(
+        path: AppRoutes.joinCodePattern,
+        builder: (_, state) => ChallengePreviewScreen.byCode(
+          state.pathParameters['code']!,
+          fromSummary: AppRoutes.isFromSummary(state.uri),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.invitePattern,
+        builder: (_, state) => ChallengePreviewScreen.byInvite(
+          state.pathParameters['id']!,
+          fromSummary: AppRoutes.isFromSummary(state.uri),
+        ),
       ),
       GoRoute(
         path: AppRoutes.userSearch,

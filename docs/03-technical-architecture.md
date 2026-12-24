@@ -34,6 +34,8 @@
 | Bildirim | `firebase_messaging`, `flutter_local_notifications` | Push + yerel hatırlatma |
 | Gözlem | `firebase_crashlytics`, `firebase_analytics` | Hata ve kullanım takibi |
 | Lokalizasyon | `flutter_localizations`, ARB / `intl` | TR + EN |
+| Saat dilimi | `timezone` (bütün bölgeler), `flutter_timezone` | Düello günlerinin düellonun saat diliminde hesabı (saf Dart, domain'de kullanılabilir) |
+| Paylaşım | `share_plus` | Davet kodunu paylaşma menüsüyle gönderme |
 | Test | `flutter_test`, `mocktail`, `fake_cloud_firestore`, Firebase Emulator Suite | Birim, widget, entegrasyon |
 | Lint | `very_good_analysis` + `riverpod_lint` (analyzer plugin) | Kod tutarlılığı |
 
@@ -118,7 +120,7 @@ firebase.json / .firebaserc       # emulator + proje alias'ları (dev, staging, 
 - Koleksiyon tasarımı: [`04-database-design.md`](04-database-design.md)
 - Offline persistence açık.
 - Sayaç ve skor alanları yalnızca Functions tarafından yazılır (Admin SDK).
-- Liste ekranlarında sayfalama: `limit` + `startAfterDocument` (sayfa boyutu 20). İstisna: arkadaşlık kayıtları sayfalanmaz, tek canlı akıştır; ilişki ve engel bilgisi her ekranda tam liste ister.
+- Liste ekranlarında sayfalama: `limit` + `startAfterDocument` (sayfa boyutu 20). İstisna: arkadaşlık kayıtları sayfalanmaz, tek canlı akıştır; ilişki ve engel bilgisi her ekranda tam liste ister. Kullanıcının aktif ve bekleyen düelloları da tek canlı akıştır; biten düellolar sayfalanır.
 - Kullanıcının beklediği yazmalar `onlineWrite` (transaction) ile yapılır: çevrimdışıyken hata verir, sıraya girip sonradan gönderilmez.
 - Çevrimdışıyken önbellekte olmayan doküman "yok" görünür. `serverConfirmed`, sunucu doğrulamadan bunu "silinmiş" ya da "boş liste" saymaz.
 - Bileşik indeksler `firestore.indexes.json` içinde versiyonlanır.
@@ -145,13 +147,18 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
-| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası. Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
+| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
-| `joinChallengeByCode` | Callable | Davet koduyla güvenli katılım |
+| `publishChallenge`, `updateChallenge` | Callable | Taslağı yayınlama, bekleyen düelloyu düzenleme (modules/challenges §8.4) |
+| `inviteToChallenge`, `withdrawInvite`, `respondToInvite` | Callable | Davet gönderme, geri çekme, yanıtlama |
+| `previewChallenge`, `joinChallengeByCode` | Callable | Katılmadan önce önizleme, davet koduyla güvenli katılım |
+| `leaveChallenge`, `removeParticipant` | Callable | Ayrılma, oyuncu çıkarma |
+| `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu kapatma |
+| `onUserUpdate` | Firestore trigger | Ad, kullanıcı adı ve avatarı `userSnapshot` alanlarına yayma |
 | `onCheckInCreate` | Firestore trigger | Zaman penceresi doğrulama, hakeme bildirim |
 | `onReviewCreate` | Firestore trigger | Check-in durumu, puan, streak, ceza güncelleme |
-| `dailyChallengeTick` | Scheduled (saatlik) | Zaman dilimine göre `missed` üretme, `auto_approved`, durum geçişleri |
+| `dailyChallengeTick` | Scheduled (15 dakikada bir) | Başlangıcı gelen düelloyu başlatma veya iptal etme (Prompt 05). `missed`, `auto_approved` ve bitiş Prompt 06–07'de eklenir |
 | `sendCheckInReminders` | Scheduled (saatlik) | Hatırlatma bildirimi |
 | `onChallengeComplete` | Firestore trigger | Sonuçları kesinleştirme, rozet dağıtma |
 | `onNotificationCreate` | Firestore trigger | FCM push gönderimi |

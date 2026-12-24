@@ -6,19 +6,24 @@ import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
 
-/// Searchable bottom sheet of IANA time zones. Returns the chosen id.
-Future<String?> showTimezonePicker(BuildContext context, {String? selected}) =>
-    showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _TimezoneSheet(selected: selected),
-    );
+/// Searchable bottom sheet of IANA time zones. Returns the chosen id. Zones
+/// that [supported] rejects are left out.
+Future<String?> showTimezonePicker(
+  BuildContext context, {
+  String? selected,
+  bool Function(String zone)? supported,
+}) => showModalBottomSheet<String>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _TimezoneSheet(selected: selected, supported: supported),
+);
 
 class _TimezoneSheet extends ConsumerStatefulWidget {
-  const new({this.selected});
+  const new({this.selected, this.supported});
 
   final String? selected;
+  final bool Function(String zone)? supported;
 
   @override
   ConsumerState<_TimezoneSheet> createState() => _TimezoneSheetState();
@@ -52,6 +57,7 @@ class _TimezoneSheetState extends ConsumerState<_TimezoneSheet> {
               AsyncData(:final value) => () {
                 final filtered = value
                     .where((z) => z.toLowerCase().contains(_query))
+                    .where(widget.supported ?? (_) => true)
                     .toList();
                 if (filtered.isEmpty) {
                   return AppEmptyView(

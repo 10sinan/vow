@@ -9,6 +9,8 @@ module.exports = {
   roots: ["<rootDir>/src"],
   testMatch: ["**/*.emulator.test.ts"],
   testTimeout: 20000,
+  // The files share one emulator and clear it before each test.
+  maxWorkers: 1,
   // See test-stubs/jwks-rsa.js.
   moduleNameMapper: { "^jwks-rsa$": "<rootDir>/test-stubs/jwks-rsa.js" },
 };
