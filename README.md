@@ -205,4 +205,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Auth modülü (e-posta/şifre) | ✅ Tamamlandı (Prompt 02) |
 | Google ile giriş | ⏳ Firebase projesi bekleniyor (Prompt 02b) |
 | Firestore ve Storage Security Rules | ✅ Tamamlandı (Prompt 03) |
-| Profil ve arkadaşlık | 🔵 Kod ve testler tamam, son CI sonucu bekleniyor (Prompt 04) |
+| Profil ve arkadaşlık | ✅ Tamamlandı (Prompt 04) |

@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Kod yazıldı, doğrulama eksik (bkz. §7) |
+| Durum | ✅ Tamamlandı (doğrulanmayanlar için bkz. §7) |
 | Tarih | 2026-12-22 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 02, 03 |
@@ -185,7 +185,7 @@ KURALLAR
   7. A çevrimdışıyken istek göndermeyi dener: ağ hatası görür, bağlantı gelince istek **gitmez**
   8. A temayı ve dili değiştirir, uygulamayı yeniden açar; seçimler korunur
   9. A hesabını siler; B'nin listesinden ve Storage'dan silinir
-- [ ] CI'daki tüm job'lar geçiyor
+- [x] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
 
@@ -216,13 +216,13 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod, testler, bağımsız inceleme ve manuel akış tamam. CI sonucu aşağıda.
+**Durum:** Kod, testler, bağımsız inceleme ve manuel akış tamam; CI geçti.
 
 ### Doğrulananlar
 - `flutter analyze` ve `dart format` temiz; `flutter test` 334/334.
 - Security Rules 636/636. D1 ve D2 koşullarına tek tek 11 bozulma uygulandı, testler hepsini yakaladı.
 - Functions: birim 27/27, emulator 20/20, `test:e2e` geçti (avatar ve arkadaşlık temizliği dahil).
-- **Manuel akış (§5, 9 adım):** Android 15 sanal cihazı ve Firebase emulator'ları. Tek cihaz vardı: A uygulamadaydı, B'nin işlemleri kendi oturumuyla, kurallardan geçen bir betikle yapıldı. Alan tarafın ekranları (rozet, kabul) roller değiştirilerek, B'nin arkadaş listesi aynı cihazda hesap değiştirilerek görüldü. Adım 9'da A'nın hesabı betikle silindi, B'nin açık listesinden anında düştü; uygulamadan silme B'nin hesabıyla denendi.
+- **Manuel akış (§5, 9 adım):** Android 15 sanal cihazı ve Firebase emulator'ları. Tek cihaz vardı: A uygulamadaydı, B'nin işlemleri kendi oturumuyla, kurallardan geçen bir betikle yapıldı. Alan tarafın ekranları (rozet, kabul) roller değiştirilerek, B'nin arkadaş listesi aynı cihazda hesap değiştirilerek görüldü. Adım 9'da A'nın hesabı betikle silindi, B'nin açık listesinden anında düştü; uygulamadan silme B'nin hesabıyla denendi. Akış, `30b145a` commit'indeki düzeltmelerden önce yapıldı.
 - **JPEG çıktısı (cihazda):** EXIF'inde GPS ve 90° dönüş olan fotoğraf 512×512, dik ve EXIF'siz yüklendi.
 - **Açık akışlarla çıkış (cihazda):** `terminate()` + `clearPersistence()` hatasız; ardından giren B yalnızca kendi verisini gördü.
 
@@ -246,7 +246,7 @@ iOS derlemesi yalnızca CI'da doğrulanır; kamera izni metinleri gerçek cihazd
 - **Geçiş animasyonu:** Splash ve alt çubuk kabuğu animasyonsuz; hızlı geçişte aynı `GlobalKey` iki kez ağaca giriyordu.
 
 ### CI
-Sonuç bekleniyor.
+`30b145a` commit'inde 7 job'ın hepsi geçti: Flutter, Android, iOS (dev, staging, prod), Functions, Security Rules. Sonraki kapanış commit'i yalnızca doküman değiştirir.
 
 ## 8. Revizyon Geçmişi
 
@@ -255,3 +255,4 @@ Sonuç bekleniyor.
 | 2026-12-22 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D8) birlikte yazıldı |
 | 2026-12-22 | Uygulandı; doğrulama ve doküman işleri §7'deki listeyle açık |
 | 2026-12-24 | İnceleme bulguları düzeltildi, manuel akış yapıldı, kararlar dokümanlara işlendi |
+| 2026-12-24 | İkinci incelemenin bulguları düzeltildi, CI geçti, prompt kapatıldı |
