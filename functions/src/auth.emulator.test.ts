@@ -1,9 +1,10 @@
 /**
- * Runs against the Firestore emulator: `npm run test:emulator`.
+ * Runs against the Firestore and Storage emulators: `npm run test:emulator`.
  * Covers completeProfile (BR-04) and the onUserCreate / onUserDelete triggers.
  */
 import { deleteApp, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
 import functionsTest from "firebase-functions-test";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
@@ -13,17 +14,18 @@ import {
   ERR_PROFILE_COMPLETED,
 } from "./callable/completeProfile";
 import { createUserDocuments } from "./triggers/onUserCreate";
-import { deleteUserDocuments } from "./triggers/onUserDelete";
+import { deleteFriendships, deleteUserData, deleteUserDocuments } from "./triggers/onUserDelete";
 
 const PROJECT = "demo-vow";
 
-if (!process.env.FIRESTORE_EMULATOR_HOST) {
-  throw new Error("Run with `npm run test:emulator` (needs the Firestore emulator).");
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_STORAGE_EMULATOR_HOST) {
+  throw new Error("Run with `npm run test:emulator` (needs the Firestore and Storage emulators).");
 }
 
 const fft = functionsTest({ projectId: PROJECT });
-initializeApp({ projectId: PROJECT });
+initializeApp({ projectId: PROJECT, storageBucket: `${PROJECT}.appspot.com` });
 const db = getFirestore();
+const bucket = getStorage().bucket();
 
 const verified = (uid: string) => ({ uid, token: { email_verified: true } as never });
 const unverified = (uid: string) => ({ uid, token: { email_verified: false } as never });
@@ -168,6 +170,53 @@ describe("onUserDelete", () => {
   });
 
   it("is a no-op for an unknown user", async () => {
-    await expect(deleteUserDocuments(db, "ghost")).resolves.toBeUndefined();
+    await expect(deleteUserData(db, () => bucket, "ghost")).resolves.toBeUndefined();
+  });
+
+  describe("friendships and avatar (modules/profile-friends BR-12)", () => {
+    const friendship = (a: string, b: string, status = "accepted") =>
+      db.doc(`friendships/${a}_${b}`).set({ userIds: [a, b], requesterId: a, addresseeId: b, status });
+    const ids = async () => (await db.collection("friendships").get()).docs.map((d) => d.id).sort();
+    const avatar = (uid: string) => bucket.file(`avatars/${uid}/avatar.jpg`);
+    const upload = (uid: string) => avatar(uid).save(Buffer.from("jpg"), { contentType: "image/jpeg" });
+    const exists = async (uid: string) => (await avatar(uid).exists())[0];
+
+    beforeEach(async () => {
+      await createUserDocuments(db, { uid: "u1", email: "a@b.co" });
+      await bucket.deleteFiles();
+    });
+
+    it("removes them whatever their status, on either side of the pair", async () => {
+      await friendship("u1", "u2");
+      await friendship("a0", "u1", "pending");
+      await friendship("u1", "u3", "blocked");
+      await friendship("u2", "u3");
+      await Promise.all([upload("u1"), upload("u2"), upload("u12")]);
+
+      await deleteUserData(db, () => bucket, "u1");
+
+      expect(await ids()).toEqual(["u2_u3"]);
+      expect((await db.doc("users/u1").get()).exists).toBe(false);
+      expect(await Promise.all(["u1", "u2", "u12"].map(exists))).toEqual([false, true, true]);
+      // Running again changes nothing.
+      await expect(deleteUserData(db, () => bucket, "u1")).resolves.toBeUndefined();
+      expect(await ids()).toEqual(["u2_u3"]);
+    });
+
+    it("pages through more friendships than one batch holds", async () => {
+      await Promise.all(["a", "b", "c", "d", "e"].map((other) => friendship(other, "u1")));
+      expect(await deleteFriendships(db, "u1", 2)).toBe(5);
+      expect(await ids()).toEqual([]);
+    });
+
+    it("a failing step does not stop the others but is reported", async () => {
+      await friendship("u1", "u2");
+      const broken = () => {
+        throw new Error("no bucket");
+      };
+      await expect(deleteUserData(db, broken, "u1")).rejects.toThrow("no bucket");
+      expect(await ids()).toEqual([]);
+      expect((await db.doc("users/u1").get()).exists).toBe(false);
+    });
   });
 });

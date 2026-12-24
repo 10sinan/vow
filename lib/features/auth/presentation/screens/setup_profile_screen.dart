@@ -6,6 +6,7 @@ import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/core/result/result.dart';
+import 'package:vow/features/auth/domain/value_objects/display_name.dart';
 import 'package:vow/features/auth/domain/value_objects/username.dart';
 import 'package:vow/features/auth/presentation/providers/auth_controllers.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
@@ -13,6 +14,8 @@ import 'package:vow/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:vow/features/auth/presentation/widgets/submit_button.dart';
 import 'package:vow/features/auth/presentation/widgets/timezone_picker.dart';
 import 'package:vow/features/auth/presentation/widgets/validators.dart';
+import 'package:vow/features/profile/presentation/providers/avatar_controller.dart';
+import 'package:vow/features/profile/presentation/widgets/avatar_editor.dart';
 
 /// S06: username, display name and time zone (BR-03, BR-04). On success the
 /// `users/{uid}` stream changes and the route guard opens /home.
@@ -68,12 +71,18 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
       Err() => null,
     };
     if (username == null) return;
+    // Outlives this screen, which closes as soon as the profile is complete.
+    final messenger = ScaffoldMessenger.of(context);
     await ref
         .read(setupProfileControllerProvider.notifier)
         .submit(
           username: username,
           displayName: _displayName.text,
           timezone: _effectiveTimezone(),
+          photoUrl: ref.read(avatarControllerProvider(attach: false)).url,
+          onPhotoFailed: () => messenger.showSnackBar(
+            SnackBar(content: Text(l10n.setupPhotoFailed)),
+          ),
         );
   }
 
@@ -90,6 +99,9 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
       }
     });
     final loading = ref.watch(setupProfileControllerProvider).isLoading;
+    final photoBusy = ref.watch(
+      avatarControllerProvider(attach: false).select((s) => s.isBusy),
+    );
     final deviceZone = ref.watch(deviceTimezoneProvider).value;
     final zone = _timezone ?? deviceZone ?? defaultTimezone;
 
@@ -97,6 +109,16 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
       title: l10n.setupProfileTitle,
       subtitle: l10n.setupProfileSubtitle,
       children: [
+        // The initial follows the name as it is typed.
+        ListenableBuilder(
+          listenable: _displayName,
+          builder: (_, _) => AvatarEditor(
+            name: _displayName.text,
+            attach: false,
+            enabled: !loading,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         Form(
           key: _form,
           child: Column(
@@ -127,7 +149,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
                 controller: _displayName,
                 focusNode: _displayNameFocus,
                 enabled: !loading,
-                maxLength: AuthValidators.displayNameMax,
+                maxLength: DisplayName.maxLength,
                 textCapitalization: TextCapitalization.words,
                 autofillHints: const [AutofillHints.name],
                 textInputAction: TextInputAction.done,
@@ -153,7 +175,8 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
           key: const Key('setup-submit'),
           label: l10n.setupProfileSubmit,
           loading: loading,
-          onPressed: _submit,
+          // Wait for a photo on its way; it can be cancelled.
+          onPressed: photoBusy ? null : _submit,
         ),
       ],
     );

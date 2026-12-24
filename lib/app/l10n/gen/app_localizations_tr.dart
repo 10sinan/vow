@@ -187,9 +187,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hesap bilgilerin yüklenemedi. Bağlantını kontrol edip tekrar dene.';
 
   @override
-  String get homeSettingsTooltip => 'Ayarlar';
-
-  @override
   String get settingsTitle => 'Ayarlar';
 
   @override
@@ -292,4 +289,311 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorPermission => 'Bu işlem için yetkin yok.';
+
+  @override
+  String get errorConflict =>
+      'Durum değişti, liste güncellendi. Gerekirse tekrar dene.';
+
+  @override
+  String get errorPhotoAccess =>
+      'Kamera veya fotoğraf izni verilmedi. Cihaz ayarlarından izin verebilirsin.';
+
+  @override
+  String get navHome => 'Ana Sayfa';
+
+  @override
+  String get navFriends => 'Arkadaşlar';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String get friendsRequestsTab => 'İstekler';
+
+  @override
+  String friendsRequestsTabCount(int count) {
+    return 'İstekler ($count)';
+  }
+
+  @override
+  String pendingRequestsLabel(int count) {
+    return '$count bekleyen istek';
+  }
+
+  @override
+  String get friendsFind => 'Arkadaş Bul';
+
+  @override
+  String get friendsEmptyTitle => 'Rakip arıyoruz!';
+
+  @override
+  String get friendsEmptyBody =>
+      'Arkadaşlarını kullanıcı adlarıyla bul ve ekle.';
+
+  @override
+  String get requestsEmptyTitle => 'Bekleyen istek yok';
+
+  @override
+  String get requestsEmptyBody =>
+      'Birine istek gönderdiğinde ya da sana istek geldiğinde burada görünür.';
+
+  @override
+  String get requestsIncoming => 'Gelen istekler';
+
+  @override
+  String get requestsOutgoing => 'Gönderilen istekler';
+
+  @override
+  String get searchHint => 'Kullanıcı adı ara';
+
+  @override
+  String get searchClear => 'Aramayı temizle';
+
+  @override
+  String get searchPromptTitle => 'Kimi arıyorsun?';
+
+  @override
+  String get searchPromptBody =>
+      'Kullanıcı adının en az ilk 3 karakterini yaz.';
+
+  @override
+  String get searchEmptyTitle => 'Bu adla başlayan kimse yok';
+
+  @override
+  String get searchEmptyBody =>
+      'Yazımı kontrol et ya da arkadaşından kullanıcı adını iste.';
+
+  @override
+  String get friendAdd => 'Arkadaş ekle';
+
+  @override
+  String get friendWithdraw => 'İsteği geri çek';
+
+  @override
+  String get friendAccept => 'Kabul et';
+
+  @override
+  String get friendDecline => 'Reddet';
+
+  @override
+  String get friendAlready => 'Arkadaşsınız';
+
+  @override
+  String get friendRequestUnavailable => 'İstek gönderilemiyor';
+
+  @override
+  String get friendRemove => 'Arkadaşlıktan çıkar';
+
+  @override
+  String get friendRemoveTitle => 'Arkadaşlıktan çıkarılsın mı?';
+
+  @override
+  String friendRemoveBody(String name) {
+    return '$name arkadaş listenden çıkarılacak. İstersen sonra yeniden ekleyebilirsin.';
+  }
+
+  @override
+  String get userBlock => 'Engelle';
+
+  @override
+  String get userBlockTitle => 'Bu kişi engellensin mi?';
+
+  @override
+  String userBlockBody(String name) {
+    return '$name seni bulamayacak, sana istek veya davet gönderemeyecek. Arkadaşsanız arkadaşlığınız biter. Engellendiği söylenmez.';
+  }
+
+  @override
+  String get userUnblock => 'Engeli kaldır';
+
+  @override
+  String get userReport => 'Bildir';
+
+  @override
+  String get userReportTitle => 'Kullanıcıyı bildir';
+
+  @override
+  String get userReportBody =>
+      'Sorunu kısaca anlat. Bildirdiğin kişiye haber verilmez.';
+
+  @override
+  String get userReportReason => 'Gerekçe';
+
+  @override
+  String get userReportSend => 'Gönder';
+
+  @override
+  String get userReportSent => 'Bildirimin alındı. Teşekkürler.';
+
+  @override
+  String get userMenu => 'Diğer işlemler';
+
+  @override
+  String get userUnavailable => 'Kullanılamayan kullanıcı';
+
+  @override
+  String get userLoadFailed => 'Kullanıcı yüklenemedi';
+
+  @override
+  String get userNotFound => 'Kullanıcı bulunamadı';
+
+  @override
+  String get userNotFoundBody =>
+      'Bu profil silinmiş ya da artık görüntülenemiyor olabilir.';
+
+  @override
+  String get friendSnackSent => 'İstek gönderildi.';
+
+  @override
+  String get friendSnackWithdrawn => 'İstek geri çekildi.';
+
+  @override
+  String get friendSnackAccepted => 'Artık arkadaşsınız!';
+
+  @override
+  String get friendSnackDeclined => 'İstek reddedildi.';
+
+  @override
+  String get friendSnackRemoved => 'Arkadaşlıktan çıkarıldı.';
+
+  @override
+  String get friendSnackBlocked => 'Kullanıcı engellendi.';
+
+  @override
+  String get friendSnackUnblocked => 'Engel kaldırıldı.';
+
+  @override
+  String avatarOf(String name) {
+    return '$name profil fotoğrafı';
+  }
+
+  @override
+  String get statJoined => 'Katıldığı düello';
+
+  @override
+  String get statWon => 'Kazandığı düello';
+
+  @override
+  String get statApproved => 'Onaylı kanıt';
+
+  @override
+  String get statScore => 'Toplam puan';
+
+  @override
+  String get profileEdit => 'Profili düzenle';
+
+  @override
+  String get profileBioEmpty => 'Kendinden bahset';
+
+  @override
+  String get bioLabel => 'Hakkında';
+
+  @override
+  String get validationBioLength => 'En fazla 160 karakter yazabilirsin.';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get profileSaved => 'Profilin güncellendi.';
+
+  @override
+  String get photoAdd => 'Fotoğraf ekle';
+
+  @override
+  String get photoChange => 'Fotoğrafı değiştir';
+
+  @override
+  String get photoCamera => 'Fotoğraf çek';
+
+  @override
+  String get photoGallery => 'Galeriden seç';
+
+  @override
+  String get photoRemove => 'Fotoğrafı kaldır';
+
+  @override
+  String get photoRemoveTitle => 'Fotoğraf kaldırılsın mı?';
+
+  @override
+  String get photoRemoveBody => 'Yerine adının baş harfi görünecek.';
+
+  @override
+  String get photoPreparing => 'Fotoğraf hazırlanıyor…';
+
+  @override
+  String photoUploading(int percent) {
+    return 'Yükleniyor: %$percent';
+  }
+
+  @override
+  String get photoSaving => 'Kaydediliyor…';
+
+  @override
+  String get photoInvalid => 'Bu dosya açılamadı. Başka bir fotoğraf seç.';
+
+  @override
+  String get setupPhotoFailed =>
+      'Profilin hazır, ama fotoğraf eklenemedi. Profil sekmesinden tekrar ekleyebilirsin.';
+
+  @override
+  String get settingsNotificationsSection => 'Bildirimler';
+
+  @override
+  String get prefReminders => 'Hatırlatmalar';
+
+  @override
+  String get prefRemindersBody => 'Günlük kanıtını yüklemeyi unutma';
+
+  @override
+  String get prefReviews => 'Hakem kararları';
+
+  @override
+  String get prefReviewsBody => 'Onay, ret ve inceleme istekleri';
+
+  @override
+  String get prefSocial => 'Sosyal';
+
+  @override
+  String get prefSocialBody => 'Arkadaşlık istekleri, davetler ve yorumlar';
+
+  @override
+  String get prefPenalties => 'Cezalar';
+
+  @override
+  String get prefPenaltiesBody => 'Yeni cezalar ve sonuçları';
+
+  @override
+  String get settingsAppearanceSection => 'Görünüm ve dil';
+
+  @override
+  String get themeLabel => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get languageLabel => 'Dil';
+
+  @override
+  String get languageDevice => 'Cihaz dili';
+
+  @override
+  String get settingsPrivacySection => 'Gizlilik';
+
+  @override
+  String get blockedUsers => 'Engellenenler';
+
+  @override
+  String get blockedUsersEmptyTitle => 'Engellediğin kimse yok';
+
+  @override
+  String get blockedUsersEmptyBody =>
+      'Birini engellersen buradan geri alabilirsin.';
 }

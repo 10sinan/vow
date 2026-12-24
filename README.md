@@ -132,6 +132,8 @@ docs/
 for f in dev staging prod; do cp lib/firebase_options.example.dart lib/firebase_options_$f.dart; done
 ```
 
+2026-12-24'ten önce kopyaladıysan komutu yeniden çalıştır: eski şablondaki anahtar yüzünden Android'de profil kurulumu tamamlanamıyordu.
+
 **Gerçek Firebase projeleriyle:**
 
 ```bash
@@ -180,12 +182,14 @@ Ek seçenekler:
 - `--dart-define=USE_EMULATOR=false`: emülatörü kapatır.
 - `--dart-define=EMULATOR_HOST=192.168.x.x`: fiziksel cihazı ağdaki emülatöre bağlar. Bunun için `firebase.json`'daki host ayarı da `0.0.0.0` olmalı.
 
+**Arkadaşlığı iki kullanıcıyla denemek:** İki emülatör aç (ya da bir emülatör ve bir fiziksel cihaz), her birinde ayrı bir hesapla kayıt ol. Birinde Arkadaşlar → Arkadaş Bul ile diğerinin kullanıcı adını ara ve istek gönder; istek diğer cihazda rozetle görünür. Tek cihazda da olur: çıkış yapıp diğer hesapla gir. Emülatör uygulama açılınca kapanıyorsa `-gpu swangle` ile başlat ve `flutter run`'a `--enable-software-rendering` ekle.
+
 ### 5. Kontroller
 
 ```bash
 dart format --set-exit-if-changed . && flutter analyze && flutter test
 (cd functions && npm run lint && npm run build && npm test)
-(cd functions && npm run test:emulator)   # completeProfile + auth trigger'ları (Firestore emulator)
+(cd functions && npm run test:emulator)   # completeProfile + auth trigger'ları (Firestore + Storage emulator)
 (cd functions && npm run test:e2e)        # kayıt → profil → silme, emülatörlerin tamamıyla
 (cd rules-tests && npm ci && npm run test:emulator)   # Security Rules
 ```
@@ -200,4 +204,5 @@ Emulator kullanan komutlar Java 25+ ister.
 | Proje kurulumu (Flutter + Firebase) | ✅ Tamamlandı (Prompt 01) |
 | Auth modülü (e-posta/şifre) | ✅ Tamamlandı (Prompt 02) |
 | Google ile giriş | ⏳ Firebase projesi bekleniyor (Prompt 02b) |
-| Firestore Security Rules | 🟡 Auth koleksiyonları yazıldı (Prompt 02); kalanlar Prompt 03 |
+| Firestore ve Storage Security Rules | ✅ Tamamlandı (Prompt 03) |
+| Profil ve arkadaşlık | ✅ Tamamlandı (Prompt 04) |

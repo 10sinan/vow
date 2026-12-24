@@ -19,5 +19,7 @@ String failureMessage(AppLocalizations l10n, Object error) => switch (error) {
   },
   NetworkFailure() => l10n.errorNetwork,
   PermissionFailure() => l10n.errorPermission,
+  ConflictFailure() => l10n.errorConflict,
+  PhotoAccessFailure() => l10n.errorPhotoAccess,
   _ => l10n.genericError,
 };

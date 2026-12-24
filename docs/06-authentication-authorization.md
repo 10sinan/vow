@@ -146,7 +146,7 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 
 | Koleksiyon | read | create | update | delete |
 |---|---|---|---|---|
-| `users/{uid}` | signedIn | ❌ (Function) | sahibi; yalnızca `displayName, photoUrl, bio, timezone, locale, notificationPrefs` | ❌ (Function) |
+| `users/{uid}` | signedIn | ❌ (Function) | sahibi; yalnızca `displayName, photoUrl, bio, timezone, locale, notificationPrefs`; değişen `photoUrl` `null` veya kendi avatar dosyasının Storage adresi olmalı | ❌ (Function) |
 | `users/{uid}/private/data` | sahibi \| admin | ❌ | sahibi; `fcmTokens` | ❌ |
 | `usernames/{name}` | signedIn | ❌ (Function: `completeProfile`, bkz. modules/auth BR-04) | ❌ | ❌ (Function: `onUserDelete`) |
 | `roles/*` | aktif kullanıcı | admin | admin; `isSystem` değişmez | admin (`isSystem == false`) |
@@ -162,9 +162,11 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 | `streaks/*` | `scope == global`: aktif kullanıcı; `scope == challenge`: sahibi \| üye \| admin | ❌ | ❌ | ❌ |
 | `userBadges/*` | aktif kullanıcı | ❌ | ❌ | ❌ |
 | `comments/{id}` | `isMember(challengeId)` \| admin | üye \| admin, `authorId == uid`, 1–300 karakter, check-in aynı düelloda | yazar: `visible→deleted`; hakem/admin: `visible→hidden`, `hiddenBy == uid` | ❌ |
-| `friendships/{a_b}` | `uid in userIds`; taraflar olmayan dokümanı `get` edebilir | `requesterId == uid`, ID = sıralı(a,b), `status == pending` | addressee: `pending → accepted/declined`; iki taraf: `→ blocked`, `blockedBy == uid` (reddedilen istek sahibi hariç) | `pending/accepted`: iki taraf; `declined`: addressee; `blocked`: `blockedBy` |
+| `friendships/{a_b}` | `uid in userIds`; taraflar olmayan dokümanı `get` edebilir | `requesterId == uid`, ID = sıralı(a,b), `status == pending`; ilişki yokken `status == blocked` ve `blockedBy == uid` | addressee: `pending → accepted/declined`; iki taraf: `→ blocked`, `blockedBy == uid` (reddedilen istek sahibi hariç) | `pending/accepted`: iki taraf; `declined`: addressee; `blocked`: `blockedBy` |
 | `notifications/{id}` | `userId == uid` | ❌ (Function) | alıcı: yalnızca `isRead` | alıcı |
 | `reports/{id}` | admin | `reporterId == uid`, `status == open` | admin: `open→resolved/dismissed`, `resolvedBy`, `action` | ❌ |
+
+**Avatar adresi:** Serbest bir adres, profili açan herkesin IP adresini toplamaya yarar. Bu yüzden yeni `photoUrl` yalnızca sahibin kendi `avatars/{uid}/avatar.jpg` dosyasını gösterebilir; değişmeyen değer yeniden denetlenmez. Kural, bucket'ı `request.auth.token.aud` (proje kimliği) ile sabitler. Bu alan Rules dokümanında geçmediği için ilk gerçek projede doğrulanmalıdır; yoksa yalnızca dosya yolu denetlenir.
 
 ### 3.4 Check-in Oluşturma Kuralı
 

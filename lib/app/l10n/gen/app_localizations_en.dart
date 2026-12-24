@@ -189,9 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t load your account. Check your connection and try again.';
 
   @override
-  String get homeSettingsTooltip => 'Settings';
-
-  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -298,4 +295,317 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPermission => 'You don\'t have permission to do this.';
+
+  @override
+  String get errorConflict =>
+      'Something changed in the meantime. The list is up to date now; try again if needed.';
+
+  @override
+  String get errorPhotoAccess =>
+      'Camera or photo access is off. You can allow it in the device settings.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navFriends => 'Friends';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get friendsRequestsTab => 'Requests';
+
+  @override
+  String friendsRequestsTabCount(int count) {
+    return 'Requests ($count)';
+  }
+
+  @override
+  String pendingRequestsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending requests',
+      one: '1 pending request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsFind => 'Find Friends';
+
+  @override
+  String get friendsEmptyTitle => 'Rivals wanted!';
+
+  @override
+  String get friendsEmptyBody => 'Find your friends by username and add them.';
+
+  @override
+  String get requestsEmptyTitle => 'No pending requests';
+
+  @override
+  String get requestsEmptyBody => 'Requests you send or receive show up here.';
+
+  @override
+  String get requestsIncoming => 'Received';
+
+  @override
+  String get requestsOutgoing => 'Sent';
+
+  @override
+  String get searchHint => 'Search by username';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get searchPromptTitle => 'Who are you looking for?';
+
+  @override
+  String get searchPromptBody =>
+      'Type at least the first 3 characters of the username.';
+
+  @override
+  String get searchEmptyTitle => 'Nobody\'s username starts with that';
+
+  @override
+  String get searchEmptyBody =>
+      'Check the spelling or ask your friend for their username.';
+
+  @override
+  String get friendAdd => 'Add friend';
+
+  @override
+  String get friendWithdraw => 'Withdraw request';
+
+  @override
+  String get friendAccept => 'Accept';
+
+  @override
+  String get friendDecline => 'Decline';
+
+  @override
+  String get friendAlready => 'You\'re friends';
+
+  @override
+  String get friendRequestUnavailable => 'Can\'t send a request';
+
+  @override
+  String get friendRemove => 'Remove friend';
+
+  @override
+  String get friendRemoveTitle => 'Remove this friend?';
+
+  @override
+  String friendRemoveBody(String name) {
+    return '$name will be removed from your friends. You can add them again later.';
+  }
+
+  @override
+  String get userBlock => 'Block';
+
+  @override
+  String get userBlockTitle => 'Block this person?';
+
+  @override
+  String userBlockBody(String name) {
+    return '$name won\'t be able to find you or send you requests or invites. If you\'re friends, that ends. They won\'t be told.';
+  }
+
+  @override
+  String get userUnblock => 'Unblock';
+
+  @override
+  String get userReport => 'Report';
+
+  @override
+  String get userReportTitle => 'Report user';
+
+  @override
+  String get userReportBody =>
+      'Briefly describe the problem. The person won\'t be notified.';
+
+  @override
+  String get userReportReason => 'Reason';
+
+  @override
+  String get userReportSend => 'Send';
+
+  @override
+  String get userReportSent => 'Thanks, we received your report.';
+
+  @override
+  String get userMenu => 'More actions';
+
+  @override
+  String get userUnavailable => 'Unavailable user';
+
+  @override
+  String get userLoadFailed => 'Couldn\'t load this user';
+
+  @override
+  String get userNotFound => 'User not found';
+
+  @override
+  String get userNotFoundBody =>
+      'This profile may have been deleted or is no longer available.';
+
+  @override
+  String get friendSnackSent => 'Request sent.';
+
+  @override
+  String get friendSnackWithdrawn => 'Request withdrawn.';
+
+  @override
+  String get friendSnackAccepted => 'You\'re friends now!';
+
+  @override
+  String get friendSnackDeclined => 'Request declined.';
+
+  @override
+  String get friendSnackRemoved => 'Friend removed.';
+
+  @override
+  String get friendSnackBlocked => 'User blocked.';
+
+  @override
+  String get friendSnackUnblocked => 'User unblocked.';
+
+  @override
+  String avatarOf(String name) {
+    return 'Profile photo of $name';
+  }
+
+  @override
+  String get statJoined => 'Duels joined';
+
+  @override
+  String get statWon => 'Duels won';
+
+  @override
+  String get statApproved => 'Approved proofs';
+
+  @override
+  String get statScore => 'Total score';
+
+  @override
+  String get profileEdit => 'Edit profile';
+
+  @override
+  String get profileBioEmpty => 'Tell others about yourself';
+
+  @override
+  String get bioLabel => 'About';
+
+  @override
+  String get validationBioLength => 'Use at most 160 characters.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get profileSaved => 'Your profile has been updated.';
+
+  @override
+  String get photoAdd => 'Add photo';
+
+  @override
+  String get photoChange => 'Change photo';
+
+  @override
+  String get photoCamera => 'Take a photo';
+
+  @override
+  String get photoGallery => 'Choose from gallery';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoRemoveTitle => 'Remove your photo?';
+
+  @override
+  String get photoRemoveBody =>
+      'The first letter of your name will be shown instead.';
+
+  @override
+  String get photoPreparing => 'Preparing photo…';
+
+  @override
+  String photoUploading(int percent) {
+    return 'Uploading: $percent%';
+  }
+
+  @override
+  String get photoSaving => 'Saving…';
+
+  @override
+  String get photoInvalid =>
+      'This file couldn\'t be opened. Choose another photo.';
+
+  @override
+  String get setupPhotoFailed =>
+      'Your profile is ready, but the photo couldn\'t be added. You can add it from the Profile tab.';
+
+  @override
+  String get settingsNotificationsSection => 'Notifications';
+
+  @override
+  String get prefReminders => 'Reminders';
+
+  @override
+  String get prefRemindersBody => 'Don\'t forget your daily proof';
+
+  @override
+  String get prefReviews => 'Moderator decisions';
+
+  @override
+  String get prefReviewsBody => 'Approvals, rejections and review requests';
+
+  @override
+  String get prefSocial => 'Social';
+
+  @override
+  String get prefSocialBody => 'Friend requests, invites and comments';
+
+  @override
+  String get prefPenalties => 'Penalties';
+
+  @override
+  String get prefPenaltiesBody => 'New penalties and their outcome';
+
+  @override
+  String get settingsAppearanceSection => 'Appearance and language';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get languageDevice => 'Device language';
+
+  @override
+  String get settingsPrivacySection => 'Privacy';
+
+  @override
+  String get blockedUsers => 'Blocked users';
+
+  @override
+  String get blockedUsersEmptyTitle => 'You haven\'t blocked anyone';
+
+  @override
+  String get blockedUsersEmptyBody =>
+      'If you block someone, you can undo it here.';
 }

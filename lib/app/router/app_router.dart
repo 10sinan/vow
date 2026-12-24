@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/app/router/app_routes.dart';
+import 'package:vow/app/router/app_shell.dart';
 import 'package:vow/app/router/auth_redirect.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/screens/blocked_screen.dart';
@@ -12,7 +14,13 @@ import 'package:vow/features/auth/presentation/screens/register_screen.dart';
 import 'package:vow/features/auth/presentation/screens/setup_profile_screen.dart';
 import 'package:vow/features/auth/presentation/screens/splash_screen.dart';
 import 'package:vow/features/auth/presentation/screens/verify_email_screen.dart';
+import 'package:vow/features/friends/presentation/screens/blocked_users_screen.dart';
+import 'package:vow/features/friends/presentation/screens/friends_screen.dart';
+import 'package:vow/features/friends/presentation/screens/user_profile_screen.dart';
+import 'package:vow/features/friends/presentation/screens/user_search_screen.dart';
 import 'package:vow/features/home/presentation/home_screen.dart';
+import 'package:vow/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:vow/features/profile/presentation/screens/profile_screen.dart';
 import 'package:vow/features/settings/presentation/settings_screen.dart';
 
 export 'package:vow/app/router/app_routes.dart';
@@ -21,13 +29,27 @@ part 'app_router.g.dart';
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  // Re-runs the guard whenever the session, the user document or the
-  // onboarding flag changes (modules/auth §8.3).
+  // Re-runs the guard whenever something it looks at changes (modules/auth
+  // §8.3). Not on every change of the user document: a refresh undoes a pop
+  // that happens at the same moment, so saving the profile would leave the
+  // edit screen open.
   final refresh = _RefreshNotifier();
   void notify(Object? _, Object? _) => refresh.ping();
   ref
     ..listen(authStateProvider, notify)
-    ..listen(currentAppUserProvider, notify)
+    ..listen(
+      currentAppUserProvider.select((user) {
+        final u = user.value;
+        return (
+          user.isLoading,
+          user.hasError,
+          u?.uid,
+          u?.status,
+          u?.isProfileComplete,
+        );
+      }),
+      notify,
+    )
     ..listen(onboardingSeenProvider, notify);
 
   final router = GoRouter(
@@ -36,7 +58,13 @@ GoRouter appRouter(Ref ref) {
     redirect: (_, state) =>
         authRedirect(state: readAuthSnapshot(ref), location: state.uri),
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      // No transitions between splash and shell: the shell has a global key, so
+      // it must not come back while its old page is still animating out.
+      GoRoute(
+        path: AppRoutes.splash,
+        pageBuilder: (_, state) =>
+            NoTransitionPage(key: state.pageKey, child: const SplashScreen()),
+      ),
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingScreen(),
@@ -62,10 +90,46 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.blocked,
         builder: (_, _) => const BlockedScreen(),
       ),
-      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+      StatefulShellRoute.indexedStack(
+        pageBuilder: (_, state, shell) => NoTransitionPage(
+          key: state.pageKey,
+          child: AppShell(shell: shell),
+        ),
+        branches: [
+          for (final (path, screen) in const [
+            (AppRoutes.home, HomeScreen()),
+            (AppRoutes.friends, FriendsScreen()),
+            (AppRoutes.profile, ProfileScreen()),
+          ])
+            StatefulShellBranch(
+              routes: [GoRoute(path: path, builder: (_, _) => screen)],
+            ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.userSearch,
+        builder: (_, _) => const UserSearchScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.userPattern,
+        redirect: (_, state) =>
+            state.pathParameters['uid'] == ref.read(activeUidProvider)
+            ? AppRoutes.profile
+            : null,
+        builder: (_, state) =>
+            UserProfileScreen(uid: state.pathParameters['uid']!),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
       GoRoute(
         path: AppRoutes.settings,
         builder: (_, _) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.blockedUsers,
+        builder: (_, _) => const BlockedUsersScreen(),
       ),
     ],
   );

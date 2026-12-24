@@ -1,9 +1,11 @@
 // Backend E2E against the emulators (npm run test:e2e): sign-up →
 // onUserCreate → verify link → completeProfile → taken name → delete →
-// onUserDelete. Talks to the emulators over REST only.
+// onUserDelete (documents, friendships, avatar). Talks to the emulators over REST only.
 const P = "demo-vow";
 const AUTH = "http://127.0.0.1:9099";
 const FS = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
+// The bucket the Functions emulator uses by default.
+const ST = `http://127.0.0.1:9199/v0/b/${P}.appspot.com/o`;
 const FN = `http://127.0.0.1:5001/${P}/europe-west1`;
 const owner = { Authorization: "Bearer owner" };
 const log = (...a) => console.log("•", ...a);
@@ -85,11 +87,33 @@ log("7) unauthenticated call");
 r = await call("completeProfile", null, { username: "zzz", displayName: "x", timezone: "UTC" });
 check(r.body.error?.status === "UNAUTHENTICATED", JSON.stringify(r.body.error));
 
-log("8) delete a@x.co → onUserDelete");
+log("8) avatar and friendship of a@x.co");
+const [first, second] = [a.localId, b.localId].sort();
+const friendship = `friendships/${first}_${second}`;
+const str = (v) => ({ stringValue: v });
+await fetch(`${FS}/${friendship}`, {
+  method: "PATCH",
+  headers: { ...owner, "content-type": "application/json" },
+  body: JSON.stringify({ fields: { userIds: { arrayValue: { values: [str(first), str(second)] } }, status: str("accepted") } }),
+});
+check(!!(await doc(friendship)), "friendship seeded");
+const avatarUrl = `${ST}/${encodeURIComponent(`avatars/${a.localId}/avatar.jpg`)}`;
+const up = await fetch(`${ST}?name=${encodeURIComponent(`avatars/${a.localId}/avatar.jpg`)}`, {
+  method: "POST",
+  headers: { Authorization: `Firebase ${aToken}`, "content-type": "image/jpeg" },
+  body: "jpg",
+});
+check(up.status === 200, `avatar uploaded through the rules: ${up.status}`);
+check((await fetch(avatarUrl, { headers: owner })).status === 200, "avatar is there");
+
+log("9) delete a@x.co → onUserDelete");
 await idt("accounts:delete", { idToken: aToken });
 await waitFor(async () => !(await doc(`users/${a.localId}`)), "users doc deleted");
 check(!(await doc(`users/${a.localId}/private/data`)), "private/data deleted");
 check(!(await doc("usernames/ayse")), "usernames/ayse released");
+await waitFor(async () => !(await doc(friendship)), "friendship deleted");
+await waitFor(async () => (await fetch(avatarUrl, { headers: owner })).status === 404, "avatar deleted");
+check(true, "friendship and avatar deleted");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");
 process.exit(failures ? 1 : 0);

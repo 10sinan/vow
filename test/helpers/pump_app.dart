@@ -7,11 +7,29 @@ import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/core/analytics/analytics.dart';
 import 'package:vow/core/storage/preferences_provider.dart';
 import 'package:vow/features/auth/data/auth_data_providers.dart';
+import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
+import 'package:vow/features/friends/data/friends_data_providers.dart';
+import 'package:vow/features/profile/data/profile_data_providers.dart';
+import 'package:vow/features/reports/data/reports_data_providers.dart';
+import 'package:vow/features/settings/presentation/providers/appearance_providers.dart';
 
 import 'fakes.dart';
 
 extension PumpApp on WidgetTester {
+  /// Scrolls the screen's list until the widget with [key] shows, then taps it.
+  Future<void> scrollAndTap(String key) async {
+    await scrollUntilVisible(
+      find.byKey(Key(key)),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await ensureVisible(find.byKey(Key(key)));
+    await pumpAndSettle();
+    await tap(find.byKey(Key(key)));
+    await pumpAndSettle();
+  }
+
   /// Pumps [widget] inside a localized MaterialApp (Turkish by default).
   Future<void> pumpLocalized(
     Widget widget, {
@@ -33,9 +51,11 @@ extension PumpApp on WidgetTester {
     Widget screen, {
     FakeAuthRepository? auth,
     FakeUserRepository? users,
+    Fakes? fakes,
+    Map<String, Object> preferences = const {},
     List<Override> extraOverrides = const [],
   }) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(preferences);
     final prefs = await SharedPreferences.getInstance();
     await pumpWidget(
       ProviderScope(
@@ -44,6 +64,7 @@ extension PumpApp on WidgetTester {
             auth: auth ?? FakeAuthRepository(),
             users: users ?? FakeUserRepository(),
             prefs: prefs,
+            fakes: fakes,
           ),
           ...extraOverrides,
         ],
@@ -67,16 +88,42 @@ List<Override> fakeOverrides({
   required FakeAuthRepository auth,
   required FakeUserRepository users,
   required SharedPreferences prefs,
-}) => [
-  authRepositoryProvider.overrideWithValue(auth),
-  userRepositoryProvider.overrideWithValue(users),
-  sharedPreferencesProvider.overrideWithValue(prefs),
-  analyticsProvider.overrideWithValue(NoopAnalytics()),
-  deviceTimezoneProvider.overrideWith((_) async => 'Europe/Istanbul'),
-  availableTimezonesProvider.overrideWith(
-    (_) async => const ['America/New_York', 'Europe/Istanbul', 'UTC'],
-  ),
-];
+  Fakes? fakes,
+}) {
+  final f = fakes ?? Fakes();
+  return [
+    authRepositoryProvider.overrideWithValue(auth),
+    userRepositoryProvider.overrideWithValue(users),
+    sharedPreferencesProvider.overrideWithValue(prefs),
+    analyticsProvider.overrideWithValue(f.analytics),
+    friendshipRepositoryProvider.overrideWithValue(f.friendships),
+    userSearchRepositoryProvider.overrideWithValue(f.search),
+    profileRepositoryProvider.overrideWithValue(f.profiles),
+    avatarPickerProvider.overrideWithValue(f.picker),
+    reportRepositoryProvider.overrideWithValue(f.reports),
+    deviceLanguageProvider.overrideWithValue(AppLanguage.tr),
+    deviceTimezoneProvider.overrideWith((_) async => 'Europe/Istanbul'),
+    availableTimezonesProvider.overrideWith(
+      (_) async => const ['America/New_York', 'Europe/Istanbul', 'UTC'],
+    ),
+  ];
+}
+
+/// The fakes behind profile, friends and reports.
+class Fakes {
+  final friendships = FakeFriendshipRepository();
+  final search = FakeUserSearchRepository();
+  final profiles = FakeProfileRepository();
+  final picker = FakeAvatarPicker();
+  final reports = FakeReportRepository();
+  final analytics = NoopAnalytics();
+}
+
+/// `u1`, signed in with a complete profile.
+(FakeAuthRepository, FakeUserRepository) signedIn([AppUser? user]) => (
+  FakeAuthRepository(initial: verifiedUser),
+  FakeUserRepository()..current = user ?? appUser(),
+);
 
 class NoopAnalytics implements Analytics {
   final events = <String>[];

@@ -22,7 +22,7 @@ Kullanıcı kaydını, e-posta/şifre ve Google ile girişi, e-posta doğrulamay
 - E-posta/şifre ile kayıt (KVKK onayıyla) ve giriş.
 - E-posta doğrulama. Doğrulanmamış hesap uygulamanın içine giremez.
 - Şifre sıfırlama e-postası.
-- İlk profil kurulumu (S06): benzersiz kullanıcı adı, görünen ad, saat dilimi.
+- İlk profil kurulumu (S06): benzersiz kullanıcı adı, görünen ad, saat dilimi; isteğe bağlı avatar (kuralları modules/profile-friends'te).
 - Oturum durumuna göre yönlendirme (go_router guard'ları).
 - `banned` ve `suspended` kullanıcıların engellenmesi.
 - Çıkış ve hesap silme. Silme, yeniden kimlik doğrulama gerektirir.
@@ -57,7 +57,7 @@ Kullanıcı kaydını, e-posta/şifre ve Google ile girişi, e-posta doğrulamay
   - Benzersizlik `usernames/{username}` dokümanıyla sağlanır.
   - Kullanıcı adı bir kez belirlenir; MVP'de değiştirilemez.
 - **BR-04 Profil kurulumu sunucuda yapılır.**
-  - `completeProfile` callable Function'ı tek transaction içinde `usernames/{username}`'ı oluşturur ve `users/{uid}`'e `username`, `displayName` ve `timezone` yazar.
+  - `completeProfile` callable Function'ı tek transaction içinde `usernames/{username}`'ı oluşturur ve `users/{uid}`'e `username`, `displayName` ve `timezone` yazar. `displayName` 1–40 UTF-16 birimidir (emoji 2 sayılır); Function, uygulama ve Security Rules aynı sayımı kullanır.
   - İstemci bu alanları doğrudan yazamaz.
   - **Karar:** docs/06 §3.3 `usernames` yazımını "sahibi" olarak öngörüyordu. Kurulumun atomik olması ve kullanıcı adının değiştirilememesi için yazma yalnızca Function'a bırakıldı; docs/06 buna göre güncellendi.
 - **BR-05 Kullanıcı dokümanı:** `onUserCreate` (Auth trigger), `users/{uid}`'i şu varsayılanlarla oluşturur:
@@ -129,7 +129,7 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
 ## 8. Katman Tasarımı
 
 ### 8.1 Domain (`lib/features/auth/domain`, saf Dart)
-- **Entities:** `AuthUser { uid, email, emailVerified }`, `AppUser { uid, username?, displayName, status, globalRole, timezone, locale }`, `UserStatus` enum.
+- **Entities:** `AuthUser { uid, email, emailVerified }`, `AppUser { uid, username?, displayName, photoUrl?, bio?, status, globalRole, timezone, locale, notificationPrefs, stats }`, `UserStatus` enum.
 - **Value objects:** `Username` (BR-03 doğrulaması), `Password` (BR-01).
 - **Repository arayüzleri:**
   - `AuthRepository`: `authStateChanges`, `signUp`, `signIn`, `sendEmailVerification`, `reloadUser`, `sendPasswordReset`, `reauthenticate`, `signOut`, `deleteAccount`
@@ -147,7 +147,7 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
 ### 8.3 Presentation (`lib/features/auth/presentation`)
 - **Provider'lar:** `authStateProvider` (stream), `currentAppUserProvider` (stream), `authRedirectProvider` (go_router `refreshListenable`), ekran başına `AsyncNotifier` controller'lar.
 - **Ekranlar:** Splash (S01), Onboarding (S02, 3 adım), Login (S03), Register (S04), ForgotPassword (S05), SetupProfile (S06), VerifyEmail, Blocked, Settings içinde "Hesap" bölümü (çıkış, hesabı sil).
-- **Route guard:** `app/router/auth_redirect.dart` içindeki saf `authRedirect(state, location)` fonksiyonu. Router, `authStateProvider`, `currentAppUserProvider` ve `onboardingSeenProvider` değiştikçe `refreshListenable` ile yeniden değerlendirilir. Doğrulanmış ama `users/{uid}` dokümanı henüz gelmemiş kullanıcı `/splash`'te bekler; gidilmek istenen rota `?from=` ile korunur. `from` yalnızca uygulama içi, giriş akışı dışındaki yollar için kabul edilir.
+- **Route guard:** `app/router/auth_redirect.dart` içindeki saf `authRedirect(state, location)` fonksiyonu. Router, `authStateProvider`, `onboardingSeenProvider` ve `currentAppUserProvider`'ın yönlendirmeyi etkileyen alanları (uid, `status`, kurulumun bitmesi) değiştikçe `refreshListenable` ile yeniden değerlendirilir. Doğrulanmış ama `users/{uid}` dokümanı henüz gelmemiş kullanıcı `/splash`'te bekler; gidilmek istenen rota `?from=` ile korunur. `from` yalnızca uygulama içi, giriş akışı dışındaki yollar için kabul edilir.
 - **Diğer:** Onboarding'in görüldüğü `shared_preferences`'ta (`onboarding_seen`) tutulur. Profil kurulumundaki varsayılan saat dilimi `flutter_timezone` ile cihazdan alınır; liste aranabilir bir alt sayfadan seçilir.
 
 ### 8.4 Cloud Functions (`functions/src`)

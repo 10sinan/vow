@@ -12,6 +12,15 @@ sealed class Failure with _$Failure {
   const factory notFound({String? message}) = NotFoundFailure;
   const factory validation({String? message}) = ValidationFailure;
 
+  /// The record changed in the meantime, so the action no longer applies.
+  const factory conflict({String? message}) = ConflictFailure;
+
+  /// The user stopped the operation; not shown as an error.
+  const factory cancelled({String? message}) = CancelledFailure;
+
+  /// The camera or the photo library cannot be used without permission.
+  const factory photoAccess({String? message}) = PhotoAccessFailure;
+
   /// Authentication / account failures (modules/auth BR-10).
   const factory auth(AuthErrorCode code, {String? message}) = AuthFailure;
   const factory unknown({String? message}) = UnknownFailure;

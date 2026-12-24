@@ -21,7 +21,7 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 |---|---|---|
 | FR-SOC-01 | Kullanıcı adı ile kullanıcı aranabilmeli | P0 |
 | FR-SOC-02 | Arkadaşlık isteği gönderilebilmeli, kabul/ret edilebilmeli, geri çekilebilmeli | P0 |
-| FR-SOC-03 | Arkadaş listeden çıkarılabilmeli, kullanıcı engellenebilmeli | P1 |
+| FR-SOC-03 | Arkadaş listeden çıkarılabilmeli; herhangi bir kullanıcı, önceden ilişki olmasa da engellenebilmeli. Engellenen kişiye engellendiği söylenmez | P1 |
 | FR-SOC-04 | Kullanıcı veya içerik (check-in, yorum) raporlanabilmeli | P1 |
 
 ## 3. Düello Oluşturma ve Yönetimi (CH)

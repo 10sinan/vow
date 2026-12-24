@@ -1,4 +1,7 @@
-/** Tests that need the Firestore emulator (`npm run test:emulator`). */
+/**
+ * Tests that need the Firestore and Storage emulators (`npm run test:emulator`).
+ * The Storage SDK loads modules with import(), hence --experimental-vm-modules.
+ */
 /** @type {import('jest').Config} */
 module.exports = {
   preset: "ts-jest",

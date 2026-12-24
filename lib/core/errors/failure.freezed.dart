@@ -92,14 +92,17 @@ extension FailurePatterns on Failure {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( PermissionFailure value)?  permission,TResult Function( NotFoundFailure value)?  notFound,TResult Function( ValidationFailure value)?  validation,TResult Function( AuthFailure value)?  auth,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( PermissionFailure value)?  permission,TResult Function( NotFoundFailure value)?  notFound,TResult Function( ValidationFailure value)?  validation,TResult Function( ConflictFailure value)?  conflict,TResult Function( CancelledFailure value)?  cancelled,TResult Function( PhotoAccessFailure value)?  photoAccess,TResult Function( AuthFailure value)?  auth,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that);case PermissionFailure() when permission != null:
 return permission(_that);case NotFoundFailure() when notFound != null:
 return notFound(_that);case ValidationFailure() when validation != null:
-return validation(_that);case AuthFailure() when auth != null:
+return validation(_that);case ConflictFailure() when conflict != null:
+return conflict(_that);case CancelledFailure() when cancelled != null:
+return cancelled(_that);case PhotoAccessFailure() when photoAccess != null:
+return photoAccess(_that);case AuthFailure() when auth != null:
 return auth(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return orElse();
@@ -119,14 +122,17 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( PermissionFailure value)  permission,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( ValidationFailure value)  validation,required TResult Function( AuthFailure value)  auth,required TResult Function( UnknownFailure value)  unknown,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( PermissionFailure value)  permission,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( ValidationFailure value)  validation,required TResult Function( ConflictFailure value)  conflict,required TResult Function( CancelledFailure value)  cancelled,required TResult Function( PhotoAccessFailure value)  photoAccess,required TResult Function( AuthFailure value)  auth,required TResult Function( UnknownFailure value)  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure():
 return network(_that);case PermissionFailure():
 return permission(_that);case NotFoundFailure():
 return notFound(_that);case ValidationFailure():
-return validation(_that);case AuthFailure():
+return validation(_that);case ConflictFailure():
+return conflict(_that);case CancelledFailure():
+return cancelled(_that);case PhotoAccessFailure():
+return photoAccess(_that);case AuthFailure():
 return auth(_that);case UnknownFailure():
 return unknown(_that);}
 }
@@ -142,14 +148,17 @@ return unknown(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( PermissionFailure value)?  permission,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( ValidationFailure value)?  validation,TResult? Function( AuthFailure value)?  auth,TResult? Function( UnknownFailure value)?  unknown,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( PermissionFailure value)?  permission,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( ValidationFailure value)?  validation,TResult? Function( ConflictFailure value)?  conflict,TResult? Function( CancelledFailure value)?  cancelled,TResult? Function( PhotoAccessFailure value)?  photoAccess,TResult? Function( AuthFailure value)?  auth,TResult? Function( UnknownFailure value)?  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that);case PermissionFailure() when permission != null:
 return permission(_that);case NotFoundFailure() when notFound != null:
 return notFound(_that);case ValidationFailure() when validation != null:
-return validation(_that);case AuthFailure() when auth != null:
+return validation(_that);case ConflictFailure() when conflict != null:
+return conflict(_that);case CancelledFailure() when cancelled != null:
+return cancelled(_that);case PhotoAccessFailure() when photoAccess != null:
+return photoAccess(_that);case AuthFailure() when auth != null:
 return auth(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return null;
@@ -168,13 +177,16 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? message)?  permission,TResult Function( String? message)?  notFound,TResult Function( String? message)?  validation,TResult Function( AuthErrorCode code,  String? message)?  auth,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? message)?  permission,TResult Function( String? message)?  notFound,TResult Function( String? message)?  validation,TResult Function( String? message)?  conflict,TResult Function( String? message)?  cancelled,TResult Function( String? message)?  photoAccess,TResult Function( AuthErrorCode code,  String? message)?  auth,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that.message);case PermissionFailure() when permission != null:
 return permission(_that.message);case NotFoundFailure() when notFound != null:
 return notFound(_that.message);case ValidationFailure() when validation != null:
-return validation(_that.message);case AuthFailure() when auth != null:
+return validation(_that.message);case ConflictFailure() when conflict != null:
+return conflict(_that.message);case CancelledFailure() when cancelled != null:
+return cancelled(_that.message);case PhotoAccessFailure() when photoAccess != null:
+return photoAccess(_that.message);case AuthFailure() when auth != null:
 return auth(_that.code,_that.message);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return orElse();
@@ -194,13 +206,16 @@ return unknown(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? message)  permission,required TResult Function( String? message)  notFound,required TResult Function( String? message)  validation,required TResult Function( AuthErrorCode code,  String? message)  auth,required TResult Function( String? message)  unknown,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? message)  permission,required TResult Function( String? message)  notFound,required TResult Function( String? message)  validation,required TResult Function( String? message)  conflict,required TResult Function( String? message)  cancelled,required TResult Function( String? message)  photoAccess,required TResult Function( AuthErrorCode code,  String? message)  auth,required TResult Function( String? message)  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure():
 return network(_that.message);case PermissionFailure():
 return permission(_that.message);case NotFoundFailure():
 return notFound(_that.message);case ValidationFailure():
-return validation(_that.message);case AuthFailure():
+return validation(_that.message);case ConflictFailure():
+return conflict(_that.message);case CancelledFailure():
+return cancelled(_that.message);case PhotoAccessFailure():
+return photoAccess(_that.message);case AuthFailure():
 return auth(_that.code,_that.message);case UnknownFailure():
 return unknown(_that.message);}
 }
@@ -216,13 +231,16 @@ return unknown(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? message)?  permission,TResult? Function( String? message)?  notFound,TResult? Function( String? message)?  validation,TResult? Function( AuthErrorCode code,  String? message)?  auth,TResult? Function( String? message)?  unknown,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? message)?  permission,TResult? Function( String? message)?  notFound,TResult? Function( String? message)?  validation,TResult? Function( String? message)?  conflict,TResult? Function( String? message)?  cancelled,TResult? Function( String? message)?  photoAccess,TResult? Function( AuthErrorCode code,  String? message)?  auth,TResult? Function( String? message)?  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network(_that.message);case PermissionFailure() when permission != null:
 return permission(_that.message);case NotFoundFailure() when notFound != null:
 return notFound(_that.message);case ValidationFailure() when validation != null:
-return validation(_that.message);case AuthFailure() when auth != null:
+return validation(_that.message);case ConflictFailure() when conflict != null:
+return conflict(_that.message);case CancelledFailure() when cancelled != null:
+return cancelled(_that.message);case PhotoAccessFailure() when photoAccess != null:
+return photoAccess(_that.message);case AuthFailure() when auth != null:
 return auth(_that.code,_that.message);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return null;
@@ -496,6 +514,210 @@ class _$ValidationFailureCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
   return _then(ValidationFailure(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ConflictFailure implements Failure {
+  const ConflictFailure({this.message});
+  
+
+@override final  String? message;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConflictFailureCopyWith<ConflictFailure> get copyWith => _$ConflictFailureCopyWithImpl<ConflictFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConflictFailure&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
+    return 'Failure.conflict(message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ConflictFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory $ConflictFailureCopyWith(ConflictFailure value, $Res Function(ConflictFailure) _then) = _$ConflictFailureCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class _$ConflictFailureCopyWithImpl<$Res>
+    implements $ConflictFailureCopyWith<$Res> {
+  _$ConflictFailureCopyWithImpl(this._self, this._then);
+
+  final ConflictFailure _self;
+  final $Res Function(ConflictFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(ConflictFailure(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class CancelledFailure implements Failure {
+  const CancelledFailure({this.message});
+  
+
+@override final  String? message;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CancelledFailureCopyWith<CancelledFailure> get copyWith => _$CancelledFailureCopyWithImpl<CancelledFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelledFailure&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
+    return 'Failure.cancelled(message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CancelledFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory $CancelledFailureCopyWith(CancelledFailure value, $Res Function(CancelledFailure) _then) = _$CancelledFailureCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class _$CancelledFailureCopyWithImpl<$Res>
+    implements $CancelledFailureCopyWith<$Res> {
+  _$CancelledFailureCopyWithImpl(this._self, this._then);
+
+  final CancelledFailure _self;
+  final $Res Function(CancelledFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(CancelledFailure(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class PhotoAccessFailure implements Failure {
+  const PhotoAccessFailure({this.message});
+  
+
+@override final  String? message;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PhotoAccessFailureCopyWith<PhotoAccessFailure> get copyWith => _$PhotoAccessFailureCopyWithImpl<PhotoAccessFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PhotoAccessFailure&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
+    return 'Failure.photoAccess(message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PhotoAccessFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory $PhotoAccessFailureCopyWith(PhotoAccessFailure value, $Res Function(PhotoAccessFailure) _then) = _$PhotoAccessFailureCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class _$PhotoAccessFailureCopyWithImpl<$Res>
+    implements $PhotoAccessFailureCopyWith<$Res> {
+  _$PhotoAccessFailureCopyWithImpl(this._self, this._then);
+
+  final PhotoAccessFailure _self;
+  final $Res Function(PhotoAccessFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(PhotoAccessFailure(
 message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

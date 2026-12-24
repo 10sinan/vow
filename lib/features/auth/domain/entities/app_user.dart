@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:vow/features/auth/domain/entities/notification_prefs.dart';
+import 'package:vow/features/auth/domain/entities/user_stats.dart';
 import 'package:vow/features/auth/domain/entities/user_status.dart';
 
 part 'app_user.freezed.dart';
@@ -14,6 +16,10 @@ abstract class AppUser with _$AppUser {
     required GlobalRole globalRole,
     required String timezone,
     required String locale,
+    String? photoUrl,
+    String? bio,
+    @Default(NotificationPrefs()) NotificationPrefs notificationPrefs,
+    @Default(UserStats()) UserStats stats,
   }) = _AppUser;
 
   const new _();

@@ -13,7 +13,7 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import { as, checkInDoc, checkInId, Data, patch, seed, snapshotOf, stamps, touch, useWorld } from "./helpers/world";
+import { as, checkInDoc, checkInId, Data, omit, patch, seed, snapshotOf, stamps, touch, useWorld } from "./helpers/world";
 
 useWorld();
 
@@ -232,6 +232,51 @@ describe("friendships", () => {
     }
     await seed(PATH, friendship({ status: "declined" }));
     await assertSucceeds(update("bob", { status: "blocked", blockedBy: "bob" }));
+  });
+
+  describe("D1: blocking someone without a prior relationship", () => {
+    const block = (overrides: Data = {}) => friendship({ status: "blocked", blockedBy: "alice", ...overrides });
+
+    it("either side can do it, and only the blocker lifts it", async () => {
+      await assertSucceeds(create("alice", block()));
+      await assertFails(create("bob", friendship({ requesterId: "bob", addresseeId: "alice" })));
+      await assertFails(remove("bob"));
+      await assertSucceeds(remove("alice"));
+      await assertSucceeds(create("bob", block({ requesterId: "bob", addresseeId: "alice", blockedBy: "bob" })));
+    });
+
+    it.each([
+      ["in the other person's name", { blockedBy: "bob" }],
+      ["with a forged requester", { requesterId: "bob", addresseeId: "alice" }],
+      ["for two strangers", { requesterId: "zed", blockedBy: "zed" }],
+      ["with unsorted userIds", { userIds: ["bob", "alice"] }],
+      ["with an unknown field", { respondedAt: null }],
+      ["as accepted", { status: "accepted" }],
+      ["as declined", { status: "declined" }],
+      ["without blockedBy", { blockedBy: undefined }],
+    ] as [string, Data][])("rejects it %s", async (_label, change) => {
+      const data = block(change);
+      await assertFails(create("alice", change.blockedBy === undefined && "blockedBy" in change ? omit(data, "blockedBy") : data));
+    });
+
+    it("rejects guests, banned users, unknown users, client timestamps and other IDs", async () => {
+      await assertFails(create(null, block()));
+      await assertFails(create("zed", block()));
+      await assertFails(create("alice", block(), "friendships/bob_alice"));
+      await assertFails(
+        create("alice", block({ userIds: ["alice", "ghost"], addresseeId: "ghost" }), "friendships/alice_ghost"),
+      );
+      await assertFails(setDoc(doc(as("alice"), PATH), { ...block(), ...stamps(), createdAt: new Date(0) }));
+      await patch("users/alice", { status: "banned" });
+      await assertFails(create("alice", block()));
+    });
+
+    it("cannot overwrite a declined request (K7) or the other side's block (K9)", async () => {
+      await seed(PATH, friendship({ status: "declined" }));
+      await assertFails(create("alice", block()));
+      await seed(PATH, friendship({ status: "blocked", blockedBy: "bob" }));
+      await assertFails(create("alice", block()));
+    });
   });
 
   it("K9: only the blocker lifts the block, by deleting it", async () => {

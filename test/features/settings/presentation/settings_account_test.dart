@@ -24,16 +24,14 @@ void main() {
 
   testWidgets('signs out', (tester) async {
     await tester.pumpScreen(const SettingsScreen(), auth: auth);
-    await tester.tap(find.byKey(const Key('settings-sign-out')));
-    await tester.pumpAndSettle();
+    await tester.scrollAndTap('settings-sign-out');
     expect(auth.calls, ['signOut']);
   });
 
   testWidgets('delete: re-auth → confirm → delete (BR-09)', (tester) async {
     final l10n = await trL10n();
     await tester.pumpScreen(const SettingsScreen(), auth: auth);
-    await tester.tap(find.byKey(const Key('settings-delete-account')));
-    await tester.pumpAndSettle();
+    await tester.scrollAndTap('settings-delete-account');
     expect(find.text(l10n.deleteAccountReauthTitle), findsOne);
 
     await enterPassword(tester, 'secret123');
@@ -55,8 +53,7 @@ void main() {
       const Failure.auth(AuthErrorCode.invalidCredentials),
     );
     await tester.pumpScreen(const SettingsScreen(), auth: auth);
-    await tester.tap(find.byKey(const Key('settings-delete-account')));
-    await tester.pumpAndSettle();
+    await tester.scrollAndTap('settings-delete-account');
     await enterPassword(tester, 'wrong123');
     await tester.tap(find.byKey(const Key('reauth-continue')));
     await tester.pumpAndSettle();
@@ -69,8 +66,7 @@ void main() {
   testWidgets('cancelling the confirmation deletes nothing', (tester) async {
     final l10n = await trL10n();
     await tester.pumpScreen(const SettingsScreen(), auth: auth);
-    await tester.tap(find.byKey(const Key('settings-delete-account')));
-    await tester.pumpAndSettle();
+    await tester.scrollAndTap('settings-delete-account');
     await enterPassword(tester, 'secret123');
     await tester.tap(find.byKey(const Key('reauth-continue')));
     await tester.pumpAndSettle();
@@ -85,8 +81,7 @@ void main() {
       const Failure.auth(AuthErrorCode.invalidCredentials),
     );
     await tester.pumpScreen(const SettingsScreen(), auth: auth);
-    await tester.tap(find.byKey(const Key('settings-delete-account')));
-    await tester.pumpAndSettle();
+    await tester.scrollAndTap('settings-delete-account');
     await enterPassword(tester, 'wrong123');
     await tester.tap(find.byKey(const Key('reauth-continue')));
     await tester.pumpAndSettle();
@@ -105,8 +100,7 @@ void main() {
       const Failure.auth(AuthErrorCode.invalidCredentials),
     );
     await tester.pumpScreen(const SettingsScreen(), auth: auth);
-    await tester.tap(find.byKey(const Key('settings-delete-account')));
-    await tester.pumpAndSettle();
+    await tester.scrollAndTap('settings-delete-account');
     await enterPassword(tester, 'wrong123');
     await tester.tap(find.byKey(const Key('reauth-continue')));
     await tester.pumpAndSettle();

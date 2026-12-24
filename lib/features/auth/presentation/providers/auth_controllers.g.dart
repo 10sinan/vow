@@ -253,7 +253,7 @@ final class SetupProfileControllerProvider
 }
 
 String _$setupProfileControllerHash() =>
-    r'18b65631187b5ea2967572136360cc7e59755ff7';
+    r'6f8a97daae17639abb32479f8a6106bc95af537a';
 
 abstract class _$SetupProfileController extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

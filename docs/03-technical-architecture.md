@@ -29,7 +29,7 @@
 | Model | `freezed` + `json_serializable` | Immutable modeller, `copyWith`, union tipler |
 | Auth | `firebase_auth`, `google_sign_in` | Yönetilen kimlik doğrulama (Apple MVP dışı, bkz. docs/06 §1) |
 | DB | `cloud_firestore` | Gerçek zamanlı akış, offline cache |
-| Medya | `firebase_storage`, `image_picker`, `flutter_image_compress` | Kanıt fotoğrafları |
+| Medya | `firebase_storage`, `image_picker`, `flutter_image_compress` | Kanıt ve profil fotoğrafları |
 | Sunucu | Cloud Functions for Firebase (TypeScript, Node LTS) | Güvenilir hesaplama, zamanlanmış görevler |
 | Bildirim | `firebase_messaging`, `flutter_local_notifications` | Push + yerel hatırlatma |
 | Gözlem | `firebase_crashlytics`, `firebase_analytics` | Hata ve kullanım takibi |
@@ -74,12 +74,14 @@ lib/
 │   ├── result/                  # Result<T> / Either
 │   ├── utils/                   # tarih/zaman dilimi, validator
 │   ├── widgets/                 # AppLoading, AppErrorView, AppEmptyView ...
-│   └── firebase/                # provider'lar: auth, firestore, storage instance
+│   └── firebase/                # provider'lar (auth, firestore, storage instance), onlineWrite, serverConfirmed
 └── features/
     ├── auth/
     │   ├── data/  domain/  presentation/
     ├── profile/
     ├── friends/
+    ├── reports/                 # bildirme (kullanıcı; check-in ve yorum sonra)
+    ├── settings/
     ├── challenges/
     ├── checkins/
     ├── reviews/
@@ -116,7 +118,9 @@ firebase.json / .firebaserc       # emulator + proje alias'ları (dev, staging, 
 - Koleksiyon tasarımı: [`04-database-design.md`](04-database-design.md)
 - Offline persistence açık.
 - Sayaç ve skor alanları yalnızca Functions tarafından yazılır (Admin SDK).
-- Liste ekranlarında sayfalama: `limit` + `startAfterDocument` (sayfa boyutu 20).
+- Liste ekranlarında sayfalama: `limit` + `startAfterDocument` (sayfa boyutu 20). İstisna: arkadaşlık kayıtları sayfalanmaz, tek canlı akıştır; ilişki ve engel bilgisi her ekranda tam liste ister.
+- Kullanıcının beklediği yazmalar `onlineWrite` (transaction) ile yapılır: çevrimdışıyken hata verir, sıraya girip sonradan gönderilmez.
+- Çevrimdışıyken önbellekte olmayan doküman "yok" görünür. `serverConfirmed`, sunucu doğrulamadan bunu "silinmiş" ya da "boş liste" saymaz.
 - Bileşik indeksler `firestore.indexes.json` içinde versiyonlanır.
 
 ### 4.3 Firebase Storage
@@ -141,7 +145,7 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
-| `onUserDelete` | Auth trigger (v1) | `users/{uid}`, `private/data`, `usernames/{ad}` temizliği; diğer koleksiyonlar ilgili prompt'larda eklenir |
+| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası. Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
 | `joinChallengeByCode` | Callable | Davet koduyla güvenli katılım |
@@ -151,7 +155,6 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | `sendCheckInReminders` | Scheduled (saatlik) | Hatırlatma bildirimi |
 | `onChallengeComplete` | Firestore trigger | Sonuçları kesinleştirme, rozet dağıtma |
 | `onNotificationCreate` | Firestore trigger | FCM push gönderimi |
-| `onUserDelete` | Auth trigger | KVKK veri temizliği |
 
 > Tüm skor/streak/ceza yazmaları **idempotent** olmalı ve **transaction** içinde yapılmalıdır (aynı review iki kez işlenmemeli).
 
