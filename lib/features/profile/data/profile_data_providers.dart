@@ -1,9 +1,10 @@
-import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/core/firebase/firebase_providers.dart';
 import 'package:vow/features/auth/data/auth_data_providers.dart';
+import 'package:vow/features/auth/data/photo_desk_provider.dart';
 import 'package:vow/features/profile/data/datasources/avatar_storage_data_source.dart';
 import 'package:vow/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:vow/features/profile/data/services/avatar_image_picker.dart';
 import 'package:vow/features/profile/data/services/image_avatar_picker.dart';
 import 'package:vow/features/profile/domain/repositories/profile_repository.dart';
 import 'package:vow/features/profile/domain/services/avatar_picker.dart';
@@ -17,4 +18,12 @@ ProfileRepository profileRepository(Ref ref) => ProfileRepositoryImpl(
 );
 
 @Riverpod(keepAlive: true)
-AvatarPicker avatarPicker(Ref ref) => ImageAvatarPicker(ImagePicker());
+AvatarPicker avatarPicker(Ref ref) {
+  final auth = ref.watch(authRepositoryProvider);
+  return ImageAvatarPicker(
+    AvatarImagePicker(
+      ref.watch(photoDeskProvider),
+      () async => (await auth.authStateChanges().first)?.uid,
+    ),
+  );
+}

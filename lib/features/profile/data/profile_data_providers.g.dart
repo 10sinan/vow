@@ -95,4 +95,4 @@ final class AvatarPickerProvider
   }
 }
 
-String _$avatarPickerHash() => r'02b2c1eb1b47a1ae1ffa37b3610d8201b47d0fca';
+String _$avatarPickerHash() => r'56b4c5a2bc97e8d46569e4e3f7afea850730e171';

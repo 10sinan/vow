@@ -179,6 +179,12 @@ class ChallengeRepositoryImpl implements ChallengeRepository {
   Future<Result<void>> removePlayer(String id, String userId) =>
       _call('removeParticipant', {'challengeId': id, 'userId': userId});
 
+  @override
+  Future<Result<void>> replaceModerator(String id, String moderatorId) => _call(
+    'replaceModerator',
+    {'challengeId': id, 'moderatorId': moderatorId},
+  );
+
   Future<Result<void>> _call(String name, Map<String, Object?> input) =>
       _try(() => _functions.call(name, input));
 
