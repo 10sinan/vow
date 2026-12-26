@@ -208,7 +208,11 @@ class _ReviewState extends ConsumerState<_Review> {
       body: Column(
         children: [
           Expanded(
-            child: CheckInDetails(checkIn: c, challenge: widget.challenge),
+            child: CheckInDetails(
+              checkIn: c,
+              challenge: widget.challenge,
+              isTextFirst: true,
+            ),
           ),
           if (busy) const LinearProgressIndicator(),
           SafeArea(

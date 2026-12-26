@@ -124,15 +124,12 @@ class _ProofGalleryState extends ConsumerState<ProofGallery> {
                   final path = c.photoPath(c.mediaIds[i]);
                   return Semantics(
                     button: true,
+                    label: label(i),
                     onTapHint: l10n.photoEnlarge,
                     child: GestureDetector(
                       key: Key('photo-${c.mediaIds[i]}'),
                       onTap: () => unawaited(_enlarge(context, path, label(i))),
-                      child: ProofImage(
-                        path,
-                        label: label(i),
-                        fit: BoxFit.contain,
-                      ),
+                      child: ProofImage(path, fit: BoxFit.contain),
                     ),
                   );
                 },

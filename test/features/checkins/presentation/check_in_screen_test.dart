@@ -64,9 +64,12 @@ void main() {
     expect(find.text(l10n.decisionAppeal), findsOne);
     expect(find.text(l10n.photoFromGallery), findsOne);
     expect(find.text(l10n.photoIndex(1, 2)), findsOne);
+    // The button itself has the name, not only the photo in it.
     expect(
-      find.bySemanticsLabel(l10n.photoLabel('Bora', '13 Oca', 1, 2)),
-      findsOne,
+      tester.getSemantics(
+        find.bySemanticsLabel(l10n.photoLabel('Bora', '13 Oca', 1, 2)),
+      ),
+      isSemantics(isButton: true, hasTapAction: true),
     );
     await tester.drag(tester.byKey('proof-gallery'), const Offset(-1000, 0));
     await tester.settle();

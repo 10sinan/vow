@@ -221,7 +221,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | Kanıt yükle (S12) | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Kamera / galeri, önizleme, not, kalan süre, ilerleme ve iptal. İlk rota yalnızca bugünün yeni kanıtı içindir. Düzenleme ve ek kanıt ikinci rotadadır; ek kanıt çoğu zaman önceki bir güne istenir, bu yüzden rota kanıtın ID'sini taşır |
 | Kanıt detayı (S13) | `/check-ins/:id` | Fotoğraflar (büyütülebilir), not, durum ve süre, karar geçmişi, §6.2'ye göre eylemler; "Bildir" mevcut bildirme penceresini açar |
 | İnceleme kuyruğu (S14) | `/challenges/:id/review` | Süresi en yakın üstte. Dokununca S15 açılır; kaydırarak karar yoktur (D10) |
-| Karar (S15) | `/check-ins/:id/review` | Tam ekran kanıt; Onayla / Reddet / Ek kanıt iste ya da itiraz gerekçesi ve İtirazı kabul et / reddet. Karardan sonra sıradaki kanıt açılır |
+| Karar (S15) | `/check-ins/:id/review` | Tam ekran kanıt; Onayla / Reddet / Ek kanıt iste ya da itiraz gerekçesi ve İtirazı kabul et / reddet. Not ve itiraz gerekçesi fotoğrafın üstündedir; altta kalırsa hakem görmeden karar verebilir. Karardan sonra sıradaki kanıt açılır |
 | Yeni hakem (S10) | — | Uyarı kartı ve arkadaş seçimi (BR-17). Davet mevcut `/invites/:challengeId` ekranında yanıtlanır |
 
 - **Provider'lar:** `myCheckInsProvider(challengeId)`, `todayCardsProvider`, `needsMyAnswerProvider`, `reviewQueueProvider(challengeId)`, `pendingReviewCountProvider`, `checkInProvider(id)`, `reviewHistoryProvider(id)`, `feedProvider(challengeId)` (sayfalı), `proofMediaProvider(checkInId)`, `proofImageProvider(path)`. Hepsi oturumdaki uid'e bağlıdır.

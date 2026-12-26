@@ -93,6 +93,23 @@ void main() {
     expect(tester.byKey('challenge'), findsOne);
   });
 
+  testWidgets('what the player wrote shows without scrolling', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1080, 2460)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.openApp('/check-ins/${second.id}/review', fakes);
+    final buttons = tester.getTopLeft(tester.byKey('decide-appealApprove')).dy;
+    for (final text in ['Bitti', 'Saat fotoğrafta görünüyor']) {
+      expect(tester.getBottomLeft(find.text(text)).dy, lessThan(buttons));
+    }
+    // And there is still enough of the photo to see that it is there.
+    expect(
+      tester.getTopLeft(tester.byKey('proof-gallery')).dy,
+      lessThan(buttons - 100),
+    );
+  });
+
   testWidgets('rejecting needs a reason', (tester) async {
     final l10n = await tester.openApp('/check-ins/${first.id}/review', fakes);
     await tester.tapKey('decide-reject');

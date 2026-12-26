@@ -21,10 +21,19 @@ import 'package:vow/features/reviews/presentation/providers/reviews_providers.da
 /// Everything there is to see about a check-in; the same for the player and
 /// for the moderator who decides.
 class CheckInDetails extends ConsumerWidget {
-  const new({required this.checkIn, required this.challenge, super.key});
+  const new({
+    required this.checkIn,
+    required this.challenge,
+    this.isTextFirst = false,
+    super.key,
+  });
 
   final CheckIn checkIn;
   final Challenge challenge;
+
+  /// Puts what the player wrote above the photos. Whoever decides must not
+  /// have to scroll to learn that there is something to read.
+  final bool isTextFirst;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,11 +48,21 @@ class CheckInDetails extends ConsumerWidget {
     final day = ChallengeFormat.of(context).shortDay(c.day);
     final note = c.note;
     final appealReason = c.appealReason;
+    final photos = [
+      ProofGallery(checkIn: c, name: name, day: day),
+      const SizedBox(height: AppSpacing.sm),
+    ];
+    final written = [
+      if (note != null) ...[SectionHeader(l10n.checkInNote), Text(note)],
+      if (appealReason != null) ...[
+        SectionHeader(l10n.checkInAppealReason),
+        Text(appealReason),
+      ],
+    ];
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        ProofGallery(checkIn: c, name: name, day: day),
-        const SizedBox(height: AppSpacing.sm),
+        if (!isTextFirst) ...photos,
         Text(
           name.isEmpty ? day : l10n.checkInOf(name, day),
           style: theme.textTheme.titleLarge,
@@ -51,11 +70,8 @@ class CheckInDetails extends ConsumerWidget {
         Text(challenge.title),
         const SizedBox(height: AppSpacing.xs),
         CheckInState(checkIn: c, challenge: challenge),
-        if (note != null) ...[SectionHeader(l10n.checkInNote), Text(note)],
-        if (appealReason != null) ...[
-          SectionHeader(l10n.checkInAppealReason),
-          Text(appealReason),
-        ],
+        ...written,
+        if (isTextFirst) ...[const SizedBox(height: AppSpacing.md), ...photos],
         _History(checkIn: c, challenge: challenge),
       ],
     );
