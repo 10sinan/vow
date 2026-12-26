@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; son commit'in CI'ı bekleniyor |
+| Durum | ✅ Tamamlandı |
 | Tarih | 2026-12-26 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 05 |
@@ -256,7 +256,7 @@ KURALLAR
   10. `tick` 49 saat sonrasıyla çalıştırılır: A'nın kanıtı "otomatik onaylandı" olur
   11. Aynı düelloda B kanıt gönderir; H hesabını siler; A, Y'yi hakemliğe çağırır; Y kabul edip B'nin kanıtını kuyrukta görür (D4 onaylandıysa)
   12. B hesabını siler; akışta sonuçlanmış kanıtı "Silinmiş kullanıcı" ve fotoğrafsız görünür
-- [ ] CI'daki tüm job'lar geçiyor
+- [x] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
 
@@ -290,7 +290,7 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod, testler, iki bağımsız inceleme ve gerçek telefondaki manuel akış tamam. Son commit'in CI'ı bekleniyor.
+**Durum:** Kod, testler, iki bağımsız inceleme ve gerçek telefondaki manuel akış tamam. CI geçti.
 
 D1–D15 kararlarının tamamı 2026-12-26'da önerildiği gibi onaylandı.
 
@@ -347,7 +347,7 @@ Emulator testleri, 8080 portu başka bir projede kullanıldığı için geçici 
 - **Davet reddi:** Düello artık açık değilse de bekleyen hakem daveti önizleme ekranından reddedilebilir (BR-17).
 
 ### CI
-`0383dcc` commit'inde 7 job'ın hepsi geçti: Flutter, Android, iOS (dev, staging, prod), Functions, Security Rules. Manuel akıştan sonraki düzeltmenin CI'ı bekleniyor.
+`53e9972` commit'inde 7 job'ın hepsi geçti: Flutter, Android, iOS (dev, staging, prod), Functions, Security Rules. Sonraki kapanış commit'i yalnızca doküman değiştirir.
 
 ### Sonraki prompt'lara kalanlar
 - **Prompt 07:**

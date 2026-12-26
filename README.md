@@ -244,4 +244,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Firestore ve Storage Security Rules | ✅ Tamamlandı (Prompt 03) |
 | Profil ve arkadaşlık | ✅ Tamamlandı (Prompt 04) |
 | Düellolar: kurma, davet, katılma, başlama | ✅ Tamamlandı (Prompt 05) |
-| Check-in ve hakem incelemesi | 🔵 Kod ve testler hazır, telefonda deneme bekleniyor (Prompt 06) |
+| Check-in ve hakem incelemesi | ✅ Tamamlandı (Prompt 06) |
