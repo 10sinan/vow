@@ -16,6 +16,7 @@ import {
   removePlayer,
   startBlocker,
   withdrawInvite,
+  replaceModerator,
 } from "./membership";
 
 const draft = { ownerId: "own", moderatorId: "mod", allowModeratorAsPlayer: false, maxParticipants: 4 };
@@ -400,4 +401,53 @@ it("BR-20: a deleted moderator has to be replaced", () => {
   const m = forgetAccount(world(), "mod");
   expect([m.moderatorAccepted, memberIdsOf(m)]).toEqual([false, ["ali", "own"]]);
   expect(forgetAccount(world(), "ali").moderatorAccepted).toBe(true);
+});
+
+describe("a new moderator for a running challenge (modules/checkins-review BR-17)", () => {
+  /** The moderator deleted their account; the record stays behind. */
+  const orphaned = (change: Partial<Membership> = {}) =>
+    withRecords({ ...world(), moderatorAccepted: false, invites: new Map(), ...change }, ["mod", record("moderator", "left")]);
+
+  it("asks a friend without a record, who only moderates", () => {
+    const m = replaceModerator(orphaned({ allowModeratorAsPlayer: true }), "eve");
+    expect([m.moderatorId, m.moderatorAccepted, m.allowModeratorAsPlayer]).toEqual(["eve", false, false]);
+    expect(m.invites.get("eve")).toMatchObject({ role: "moderator", status: "pending" });
+    const accepted = acceptInvite(m, "eve", m.termsVersion);
+    expect(accepted.moderatorAccepted).toBe(true);
+    expect(accepted.participants.get("eve")?.role).toBe("moderator");
+  });
+
+  it("changes neither the terms nor any record", () => {
+    const before = orphaned();
+    const after = replaceModerator(before, "eve");
+    expect(after.termsVersion).toBe(before.termsVersion);
+    expect(after.participants).toEqual(before.participants);
+  });
+
+  it("not while there is a moderator, and not by an owner who left", () => {
+    expect(codeOf(() => replaceModerator(world(), "eve"))).toBe("not-allowed");
+    const left = withRecords(orphaned(), ["own", record("player", "left")]);
+    expect(codeOf(() => replaceModerator(left, "eve"))).toBe("not-allowed");
+  });
+
+  it.each(["active", "left", "removed"] as const)("nobody with a record, here %s", (status) => {
+    const m = withRecords(orphaned(), ["eve", record("player", status)]);
+    expect(codeOf(() => replaceModerator(m, "eve"))).toBe("moderator-unavailable");
+  });
+
+  it("asking somebody else takes the first invite back; asking again changes nothing", () => {
+    const first = replaceModerator(orphaned(), "eve");
+    expect(replaceModerator(first, "eve")).toEqual(first);
+    const second = replaceModerator(first, "zed");
+    expect(second.invites.get("eve")?.status).toBe("expired");
+    expect(second.invites.get("zed")?.status).toBe("pending");
+    expect(codeOf(() => acceptInvite(second, "eve", second.termsVersion))).toBe("invite-not-found");
+  });
+
+  it("has the same limits as any invite", () => {
+    const declined = declineInvite(replaceModerator(orphaned(), "eve"), "eve");
+    expect(codeOf(() => replaceModerator(declined, "eve"))).toBe("invite-declined");
+    const often = withInvites(orphaned(), ["eve", invite("expired", "moderator", { sendCount: 3 })]);
+    expect(codeOf(() => replaceModerator(often, "eve"))).toBe("invite-limit");
+  });
 });

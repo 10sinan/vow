@@ -1,11 +1,11 @@
 import { Firestore, getFirestore } from "firebase-admin/firestore";
-import { getStorage, Storage } from "firebase-admin/storage";
+import { getStorage } from "firebase-admin/storage";
 import * as functionsV1 from "firebase-functions/v1";
 import { REGION } from "../config";
 import { deleteInvites, detachFromChallenges } from "../data/accountCleanup";
+import { challengesWithPhotos, deleteProofFiles, deleteProofMedia, forgetCheckIns } from "../data/checkInCleanup";
+import { BucketSource } from "../data/proofFiles";
 import { avatarPrefix, userPath, userPrivatePath, usernamePath } from "../paths";
-
-type Bucket = ReturnType<Storage["bucket"]>;
 
 /** Firestore batches hold at most 500 writes. */
 const BATCH_SIZE = 500;
@@ -45,32 +45,35 @@ export async function deleteFriendships(
   }
 }
 
-/** Takes a factory: without a configured bucket the lookup itself throws. */
-export async function deleteAvatar(bucket: () => Bucket, uid: string): Promise<void> {
+export async function deleteAvatar(bucket: BucketSource, uid: string): Promise<void> {
   await bucket().deleteFiles({ prefix: avatarPrefix(uid) });
 }
 
 /**
  * Everything onUserDelete does (modules/profile-friends BR-12, modules/
- * challenges BR-20). The user document goes first: friend requests, avatar
- * uploads and every challenge callable need it, so nothing new can appear while
- * the rest is being removed. A failing step does not stop
- * the others, but the function still fails so that it shows up in the logs.
+ * challenges BR-20, modules/checkins-review BR-18). The user document goes
+ * first: friend requests, uploads and every callable need it, so nothing new
+ * can appear while the rest is being removed. A failing step does not stop the
+ * others, but the function still fails so that it shows up in the logs.
  */
-export async function deleteUserData(db: Firestore, bucket: () => Bucket, uid: string): Promise<void> {
+export async function deleteUserData(db: Firestore, bucket: BucketSource, uid: string): Promise<void> {
   const errors: unknown[] = [];
   const attempt = (step: Promise<unknown>) =>
     step.catch((error: unknown) => {
       errors.push(error);
     });
   await attempt(deleteUserDocuments(db, uid));
+  let withPhotos: string[] = [];
+  await attempt(challengesWithPhotos(db, uid).then((ids) => (withPhotos = ids)));
   await Promise.all([
     attempt(deleteFriendships(db, uid)),
     attempt(deleteAvatar(bucket, uid)),
     // One after the other: both touch the invites of the same challenges.
     attempt(detachFromChallenges(db, uid)).then(() => attempt(deleteInvites(db, uid))),
+    attempt(deleteProofFiles(bucket, uid, withPhotos)),
+    attempt(deleteProofMedia(db, uid)),
+    attempt(forgetCheckIns(db, uid)),
   ]);
-  // TODO(prompt-06): dailyCheckIns, proofMedia.
   // TODO(prompt-09): notifications.
   if (errors.length > 0) throw new AggregateError(errors, `cleanup failed: ${errors.map(String).join("; ")}`);
 }

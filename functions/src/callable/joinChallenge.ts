@@ -1,6 +1,6 @@
 import { Firestore, Timestamp, Transaction } from "firebase-admin/firestore";
 import { ANONYMOUS, isBlockedBetween, requireAuth, requireCaller, snapshotOf, UserSnapshot } from "../data/accounts";
-import { Challenge, inTransaction, isOpen, loadChallenge, requireOpen, saveMembership } from "../data/challengeStore";
+import { Challenge, inTransaction, isOpen, loadChallenge, requireAnswerable, saveMembership } from "../data/challengeStore";
 import { ChallengeError } from "../domain/challengeError";
 import { normalizeInviteCode } from "../domain/inviteCode";
 import { awaitsModerator, isMember, joinByCode, Role } from "../domain/membership";
@@ -75,7 +75,7 @@ export const previewHandler = challengeHandler(async (db, auth, data, now): Prom
       }
       if (!byCode && !member) {
         if (!invite) throw new ChallengeError("invite-not-found");
-        requireOpen(challenge, now);
+        requireAnswerable(challenge, uid, now);
         if (!inviteRole || (await isBlockedBetween(tx, db, uid, m.ownerId))) {
           throw new ChallengeError("invite-not-found");
         }

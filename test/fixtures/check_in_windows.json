@@ -1,0 +1,14 @@
+[
+  { "why": "the first minute", "zone": "Europe/Istanbul", "startMinute": 300, "endMinute": 1380, "at": "2027-01-12T02:00:00.000Z", "day": "20270112", "minute": 300, "open": true },
+  { "why": "a moment before the first minute", "zone": "Europe/Istanbul", "startMinute": 300, "endMinute": 1380, "at": "2027-01-12T01:59:59.999Z", "day": "20270112", "minute": 299, "open": false },
+  { "why": "the last minute belongs to the window", "zone": "Europe/Istanbul", "startMinute": 300, "endMinute": 1380, "at": "2027-01-12T20:00:59.999Z", "day": "20270112", "minute": 1380, "open": true },
+  { "why": "the minute after the last one", "zone": "Europe/Istanbul", "startMinute": 300, "endMinute": 1380, "at": "2027-01-12T20:01:00.000Z", "day": "20270112", "minute": 1381, "open": false },
+  { "why": "23:59 is open until midnight", "zone": "Europe/Istanbul", "startMinute": 0, "endMinute": 1439, "at": "2027-01-12T20:59:59.999Z", "day": "20270112", "minute": 1439, "open": true },
+  { "why": "midnight is minute 0 of the next day", "zone": "Europe/Istanbul", "startMinute": 0, "endMinute": 1439, "at": "2027-01-12T21:00:00.000Z", "day": "20270113", "minute": 0, "open": true },
+  { "why": "the day is not the UTC day west of it", "zone": "America/New_York", "startMinute": 300, "endMinute": 1439, "at": "2027-01-13T03:00:00.000Z", "day": "20270112", "minute": 1320, "open": true },
+  { "why": "a zone a quarter of an hour off", "zone": "Asia/Kathmandu", "startMinute": 360, "endMinute": 720, "at": "2027-01-12T00:15:00.000Z", "day": "20270112", "minute": 360, "open": true },
+  { "why": "clocks go forward: 01:59 is followed by 03:00", "zone": "Europe/Berlin", "startMinute": 180, "endMinute": 600, "at": "2027-03-28T01:00:00.000Z", "day": "20270328", "minute": 180, "open": true },
+  { "why": "clocks go forward: a moment earlier", "zone": "Europe/Berlin", "startMinute": 180, "endMinute": 600, "at": "2027-03-28T00:59:59.999Z", "day": "20270328", "minute": 119, "open": false },
+  { "why": "clocks go back: 02:30 for the first time", "zone": "Europe/Berlin", "startMinute": 120, "endMinute": 170, "at": "2027-10-31T00:30:00.000Z", "day": "20271031", "minute": 150, "open": true },
+  { "why": "clocks go back: 02:30 for the second time", "zone": "Europe/Berlin", "startMinute": 120, "endMinute": 170, "at": "2027-10-31T01:30:00.000Z", "day": "20271031", "minute": 150, "open": true }
+]

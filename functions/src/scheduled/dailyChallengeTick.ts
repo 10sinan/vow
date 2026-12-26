@@ -5,6 +5,7 @@ import { REGION } from "../config";
 import { inTransaction, loadChallenge } from "../data/challengeStore";
 import { memberIdsOf, playersOf, startBlocker } from "../domain/membership";
 import { userPath } from "../paths";
+import { expireCheckIns, ExpiryResult } from "./expireCheckIns";
 
 const PAGE_SIZE = 100;
 
@@ -74,8 +75,16 @@ export async function runDailyChallengeTick(db: Firestore, now: number, pageSize
   return result;
 }
 
+/** Both parts run, whatever happens to the other. */
+export async function runTick(db: Firestore, now: number): Promise<TickResult & ExpiryResult> {
+  const [first, second] = await Promise.allSettled([runDailyChallengeTick(db, now), expireCheckIns(db, now)]);
+  if (first.status === "fulfilled" && second.status === "fulfilled") return { ...first.value, ...second.value };
+  const errors = [first, second].flatMap((r) => (r.status === "rejected" ? [r.reason as unknown] : []));
+  throw new AggregateError(errors, errors.map(String).join("; "));
+}
+
 /** Every 15 minutes: some zones are half or a quarter of an hour off (D3). */
 export const dailyChallengeTick = onSchedule({ schedule: "*/15 * * * *", region: REGION, timeoutSeconds: 540 }, async () => {
-  const { started, cancelled } = await runDailyChallengeTick(getFirestore(), Date.now());
-  logger.info("dailyChallengeTick", { started: started.length, cancelled: cancelled.length });
+  const result = await runTick(getFirestore(), Date.now());
+  logger.info("dailyChallengeTick", Object.fromEntries(Object.entries(result).map(([key, ids]) => [key, ids.length])));
 });

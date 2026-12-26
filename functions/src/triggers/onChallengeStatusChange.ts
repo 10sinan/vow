@@ -2,7 +2,7 @@ import { FieldValue, Firestore, getFirestore } from "firebase-admin/firestore";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { REGION } from "../config";
 import { inTransaction } from "../data/challengeStore";
-import { inviteCodePath } from "../paths";
+import { challengePath, inviteCodePath } from "../paths";
 
 /**
  * BR-18: once a challenge is no longer pending, its open invites expire and
@@ -16,7 +16,15 @@ export async function closeInvites(db: Firestore, challengeId: string, inviteCod
     const open = await tx.get(
       db.collection("challengeInvites").where("challengeId", "==", challengeId).where("status", "==", "pending"),
     );
+    const challenge = await tx.get(db.doc(challengePath(challengeId)));
+    // This may run late, when a deleted moderator is already being replaced
+    // (checkins-review BR-17); that invite is not left over from before.
+    const isReplacement = (inviteeId: string) =>
+      challenge.get("status") === "active" &&
+      challenge.get("moderatorAccepted") === false &&
+      challenge.get("moderatorId") === inviteeId;
     for (const invite of open.docs) {
+      if (invite.get("role") === "moderator" && isReplacement(invite.get("inviteeId"))) continue;
       tx.update(invite.ref, { status: "expired", updatedAt: FieldValue.serverTimestamp() });
     }
     // The code may already belong to another challenge.
