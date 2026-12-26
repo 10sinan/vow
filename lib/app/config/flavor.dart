@@ -17,7 +17,8 @@ class AppConfig {
 
   /// Builds the config for [flavor]. The emulator can be toggled with
   /// `--dart-define=USE_EMULATOR=true|false` (default: on for dev only) and
-  /// pointed at a LAN machine with `--dart-define=EMULATOR_HOST=192.168.x.x`.
+  /// reached from a phone on USB with `--dart-define=EMULATOR_HOST=127.0.0.1`
+  /// after `adb reverse` (see README).
   factory forFlavor(Flavor flavor) {
     const useEmulatorDefine = String.fromEnvironment('USE_EMULATOR');
     const hostDefine = String.fromEnvironment('EMULATOR_HOST');
