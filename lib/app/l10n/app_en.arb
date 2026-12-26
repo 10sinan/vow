@@ -407,7 +407,7 @@
   "sectionToday": "Today",
   "sectionNeedsAnswer": "Waiting for your answer",
   "sectionReviews": "Waiting for your review",
-  "reviewsWaiting": "{count} check-ins waiting",
+  "reviewsWaiting": "{count, plural, one{{count} check-in waiting} other{{count} check-ins waiting}}",
   "todayOpensAt": "Opens at {time}",
   "todayWeekComplete": "This week's target is reached",
   "todayClosed": "Today's time is up",

@@ -551,7 +551,7 @@ final class FeedOfProvider extends $AsyncNotifierProvider<FeedOf, Feed> {
   }
 }
 
-String _$feedOfHash() => r'2cf0865bb80f4140ea257b392c86b211a1d35009';
+String _$feedOfHash() => r'ab68cc665738b74d004acc7244f94cda2b0f6100';
 
 /// Everybody's check-ins in a challenge, page by page. Not live: refreshed by
 /// pulling and after every change of one's own.

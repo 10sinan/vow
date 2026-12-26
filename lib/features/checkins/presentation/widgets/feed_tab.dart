@@ -14,6 +14,8 @@ import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/widgets/validators.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/presentation/screens/challenges_screen.dart';
+import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
+import 'package:vow/features/challenges/presentation/widgets/challenge_format.dart';
 import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
 import 'package:vow/features/checkins/presentation/providers/check_ins_providers.dart';
 import 'package:vow/features/checkins/presentation/widgets/check_in_format.dart';
@@ -36,6 +38,16 @@ class FeedTab extends ConsumerWidget {
     ], onRetry: () => ref.invalidate(provider));
     if (waiting != null) return waiting;
     final (:items, :hasMore, :loadingMore, :moreFailure) = feed.requireValue;
+    Future<void> refresh() async {
+      try {
+        ref.invalidate(provider);
+        await ref.read(provider.future);
+      } on Failure catch (failure) {
+        // The list that is already there stays (docs/05 L5).
+        if (context.mounted) showSnack(context, failureMessage(l10n, failure));
+      }
+    }
+
     if (items.isEmpty) {
       final card = todayCard(
         challenge,
@@ -44,30 +56,33 @@ class FeedTab extends ConsumerWidget {
         now: ref.watch(minuteClockProvider),
       );
       final isOpen = card?.state == TodayState.open;
-      return AppEmptyView(
-        icon: Icons.photo_library_outlined,
-        title: l10n.feedEmptyTitle,
-        description: l10n.feedEmptyBody,
-        actionLabel: isOpen ? l10n.checkInAdd : null,
-        onAction: isOpen
-            ? () => unawaited(context.push(AppRoutes.addCheckIn(challenge.id)))
-            : null,
+      return RefreshIndicator(
+        onRefresh: refresh,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: AppEmptyView(
+                icon: Icons.photo_library_outlined,
+                title: l10n.feedEmptyTitle,
+                description: l10n.feedEmptyBody,
+                actionLabel: isOpen ? l10n.checkInAdd : null,
+                onAction: isOpen
+                    ? () => unawaited(
+                        context.push(AppRoutes.addCheckIn(challenge.id)),
+                      )
+                    : null,
+              ),
+            ),
+          ],
+        ),
       );
     }
     void more() => unawaited(ref.read(provider.notifier).loadMore());
     // A page at a time, so the feed is not live: pull to refresh.
     return RefreshIndicator(
-      onRefresh: () async {
-        try {
-          ref.invalidate(provider);
-          await ref.read(provider.future);
-        } on Failure catch (failure) {
-          // The list that is already there stays (docs/05 L5).
-          if (context.mounted) {
-            showSnack(context, failureMessage(l10n, failure));
-          }
-        }
-      },
+      onRefresh: refresh,
       child: ListView.builder(
         key: const PageStorageKey('challenge-feed'),
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -76,11 +91,24 @@ class FeedTab extends ConsumerWidget {
         itemBuilder: (context, i) {
           if (i < items.length) {
             final c = items[i];
-            return CheckInTile(
+            final tile = CheckInTile(
               key: Key('feed-${c.id}'),
               checkIn: c,
+              isActive: challenge.status == ChallengeStatus.active,
               onTap: () => unawaited(context.push(AppRoutes.checkIn(c.id))),
             );
+            // Grouped by day (US-08), also from one page to the next.
+            return i > 0 && items[i - 1].day == c.day
+                ? tile
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(
+                        ChallengeFormat.of(context).shortDay(c.day),
+                      ),
+                      tile,
+                    ],
+                  );
           }
           if (moreFailure != null && !loadingMore) {
             return InlineError(

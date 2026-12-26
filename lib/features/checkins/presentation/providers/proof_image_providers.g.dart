@@ -53,7 +53,7 @@ final class ProofImageCacheProvider
   }
 }
 
-String _$proofImageCacheHash() => r'd8596782b79201e0b0bcb71b92c1a230e99738e4';
+String _$proofImageCacheHash() => r'784780d6fbd44aa9ab20e867fd7bd5c768b6c8d0';
 
 /// The photo at [path], read with the rights of the signed-in user (D15).
 

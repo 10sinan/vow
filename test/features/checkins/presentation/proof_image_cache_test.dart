@@ -70,6 +70,17 @@ void main() {
       expect(fakes.proofPhotos.loads, ['a']);
     });
 
+    test('leave the memory at once, whoever asks next', () async {
+      await show('a');
+      final cache = container.read(proofImageCacheProvider);
+      auth.emit(null);
+      await pumpEventQueue();
+      expect(cache.length, 0);
+      // A download that ends after signing out.
+      cache['b'] = onePixelPng;
+      expect(cache.length, 0);
+    });
+
     test('are not kept if they do not open', () async {
       fakes.proofPhotos.loadFailures['a'] = const Failure.network();
       await show('a');

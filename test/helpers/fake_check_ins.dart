@@ -44,6 +44,9 @@ class FakeCheckInRepository with _Writes implements CheckInRepository {
   List<Result<List<CheckIn>>> feedPages = [const Success([])];
   int feedReads = 0;
 
+  /// Holds back the pages after the first one.
+  Completer<void>? morePending;
+
   /// The photos of the last write.
   List<ProofPhoto> photos = const [];
 
@@ -91,6 +94,7 @@ class FakeCheckInRepository with _Writes implements CheckInRepository {
   Future<Result<CheckInPage>> feed(String challengeId, {Object? after}) async {
     feedReads++;
     final index = after as int? ?? 0;
+    if (index > 0) await morePending?.future;
     return switch (feedPages[index]) {
       Success(value: final items) => Success((
         items: items,
@@ -252,6 +256,7 @@ class FakeProofPhotoPicker implements ProofPhotoPicker {
 
   /// The photo Android kept for one check-in.
   (String, PreparedPhoto)? lost;
+  Completer<void>? lostPending;
 
   @override
   Future<Result<PreparedPhoto?>> pick(
@@ -269,6 +274,7 @@ class FakeProofPhotoPicker implements ProofPhotoPicker {
     required String uid,
     required String checkInId,
   }) async {
+    await lostPending?.future;
     final photo = lost;
     if (photo == null || photo.$1 != checkInId) return null;
     lost = null;

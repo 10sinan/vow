@@ -179,9 +179,57 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   @override
+  void didUpdateWidget(_Form oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Not while building, as it changes a provider.
+    unawaited(Future(_closeIfSaved));
+  }
+
+  @override
   void dispose() {
     _note.dispose();
     super.dispose();
+  }
+
+  /// The server has what was sent, only its answer got lost (§11).
+  void _closeIfSaved() {
+    if (!mounted) return;
+    final form = ref.read(_provider.notifier);
+    final note = _isExtraProof ? null : _noteText;
+    for (final saved in [?widget.current, ...widget.checkIns]) {
+      if (form.settle(saved, note)) return _close(saved.userId, saved.day);
+    }
+  }
+
+  /// After the check-in was sent.
+  void _close(String? me, CalendarDay day) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.original == null
+                ? l10n.checkInSent
+                : _isExtraProof
+                ? l10n.checkInProofSent
+                : l10n.checkInEdited,
+          ),
+        ),
+      );
+    if (!_closeQuestions()) return;
+    if (context.canPop()) {
+      context.pop();
+    } else if (me != null) {
+      _open(me, day);
+    }
+  }
+
+  /// Dialogs and sheets over the form ("leave without sending?") have nothing
+  /// left to ask. Whether the form is what is on the screen then.
+  bool _closeQuestions() {
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+    return ModalRoute.of(context)?.isCurrent ?? false;
   }
 
   String? get _noteText {
@@ -254,36 +302,23 @@ class _FormState extends ConsumerState<_Form> {
     if (ref.read(_provider).photos.isEmpty || _noteProblem(l10n) != null) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
-    final result = await ref.read(_provider.notifier).send(day, _noteText);
+    final result = await ref
+        .read(_provider.notifier)
+        .send(day, _isExtraProof ? null : _noteText, current: widget.current);
     if (!mounted) return;
     final me = ref.read(activeUidProvider);
     switch (result) {
       case Success():
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                widget.original == null
-                    ? l10n.checkInSent
-                    : _isExtraProof
-                    ? l10n.checkInProofSent
-                    : l10n.checkInEdited,
-              ),
-            ),
-          );
-        if (context.canPop()) {
-          context.pop();
-        } else if (me != null) {
-          _open(me, day);
-        }
+        _close(me, day);
       case Err(failure: CheckInFailure(code: CheckInErrorCode.alreadySubmitted))
           when me != null:
-        _open(me, day);
+        if (_closeQuestions()) _open(me, day);
       case Err(failure: CheckInFailure(code: CheckInErrorCode.dayChanged)):
         ref.invalidate(minuteClockProvider);
-      case _:
+      case Err():
+        // The saved check-in may have arrived before the error.
+        _closeIfSaved();
+      case null:
         break;
     }
   }
@@ -314,9 +349,6 @@ class _FormState extends ConsumerState<_Form> {
 
   String? _photoError(AppLocalizations l10n) {
     final form = ref.read(_provider);
-    if (form.photos.isEmpty) {
-      return _wasTried ? l10n.checkInPhotoRequired : null;
-    }
     return switch (form.failure) {
       // The picker could not read it.
       ValidationFailure() => l10n.photoInvalid,
@@ -327,7 +359,7 @@ class _FormState extends ConsumerState<_Form> {
         failureMessage(l10n, form.failure!),
       CheckInFailure(code: CheckInErrorCode.invalidContent, field: 'photos') =>
         failureMessage(l10n, form.failure!),
-      _ => null,
+      _ => _wasTried && form.photos.isEmpty ? l10n.checkInPhotoRequired : null,
     };
   }
 

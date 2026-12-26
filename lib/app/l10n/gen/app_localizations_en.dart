@@ -1396,7 +1396,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reviewsWaiting(int count) {
-    return '$count check-ins waiting';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count check-ins waiting',
+      one: '$count check-in waiting',
+    );
+    return '$_temp0';
   }
 
   @override

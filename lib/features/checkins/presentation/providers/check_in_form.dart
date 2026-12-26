@@ -61,6 +61,10 @@ class CheckInForm extends _$CheckInForm {
   /// The day the files uploaded so far are named after.
   CalendarDay? _day;
 
+  /// What the last request contained. The server may have saved it although no
+  /// answer came (§11).
+  ({List<String> mediaIds, String? note})? _lastRequest;
+
   @override
   CheckInFormState build(String challengeId, CheckIn? original) =>
       CheckInFormState(photos: _initial);
@@ -93,12 +97,18 @@ class CheckInForm extends _$CheckInForm {
   Future<void> recover(CalendarDay day) => _run(() async {
     final uid = ref.read(activeUidProvider);
     if (uid == null) return;
+    // Nothing can be sent before it is in the list.
+    _set(phase: CheckInFormPhase.preparing);
     final photo = await ref
         .read(proofPhotoPickerProvider)
         .takeLost(uid: uid, checkInId: _idOf(uid, day));
-    if (photo != null && state.photos.length < CheckInLimits.maxPhotos) {
-      _set(photos: [...state.photos, _named(photo)]);
-    }
+    _set(
+      photos: [
+        ...state.photos,
+        if (photo != null && state.photos.length < CheckInLimits.maxPhotos)
+          _named(photo),
+      ],
+    );
   });
 
   void remove(String mediaId) {
@@ -122,8 +132,13 @@ class CheckInForm extends _$CheckInForm {
   ///
   /// Trying again after a failure continues where it stopped. The same photos
   /// keep their names then, so the server recognises a check-in it has saved
-  /// although the answer was lost (§11).
-  Future<Result<void>?> send(CalendarDay day, String? note) async {
+  /// although the answer was lost (§11). [current] is the check-in as it is
+  /// now, if there is one.
+  Future<Result<void>?> send(
+    CalendarDay day,
+    String? note, {
+    CheckIn? current,
+  }) async {
     Result<void>? outcome;
     await _run(() async {
       final uid = ref.read(activeUidProvider);
@@ -142,19 +157,18 @@ class CheckInForm extends _$CheckInForm {
       // Leaving the screen no longer stops it, signing out does.
       if (ref.read(activeUidProvider) != uid) return _set();
       _set(phase: CheckInFormPhase.sending);
-      final analytics = ref.read(analyticsProvider);
       final photos = state.photos;
-      final result = outcome = await _submit(day, note, photos);
+      // An own change that was saved without an answer is no reason to refuse
+      // the next one; anybody else's still is (BR-11).
+      final base = current != null && _isLastRequest(current)
+          ? current
+          : original;
+      _lastRequest = (mediaIds: _idsOf(photos), note: note);
+      final analytics = ref.read(analyticsProvider);
+      final result = outcome = await _submit(day, note, photos, base);
       switch (result) {
         case Success():
-          _set(isSent: true);
-          if (ref.mounted) {
-            ref.invalidate(feedOfProvider(uid, challengeId));
-            // It may have been asked for while there was none.
-            if (original == null) {
-              ref.invalidate(checkInOfProvider(uid, _idOf(uid, day)));
-            }
-          }
+          _finish(uid, day);
           await _log(analytics, note, photos);
         case Err(:final failure):
           _set(
@@ -173,6 +187,45 @@ class CheckInForm extends _$CheckInForm {
     });
     return outcome;
   }
+
+  /// Whether [saved] is what the form would send again: the answer to the last
+  /// request got lost, not the request. The form is done then.
+  bool settle(CheckIn saved, String? note) {
+    if (state.isBusy || state.isSent || !_isLastRequest(saved)) return false;
+    if (!listEquals(_idsOf(state.photos), _lastRequest!.mediaIds) ||
+        note != _lastRequest!.note) {
+      return false;
+    }
+    final photos = state.photos;
+    _finish(saved.userId, saved.day);
+    unawaited(_log(ref.read(analyticsProvider), note, photos));
+    return true;
+  }
+
+  bool _isLastRequest(CheckIn saved) {
+    final last = _lastRequest;
+    if (last == null) return false;
+    final ids = saved.mediaIds;
+    if (!_isExtraProof) {
+      return listEquals(ids, last.mediaIds) && saved.note == last.note;
+    }
+    final before = ids.length - last.mediaIds.length;
+    return before >= 0 && listEquals(ids.sublist(before), last.mediaIds);
+  }
+
+  void _finish(String uid, CalendarDay day) {
+    _set(isSent: true);
+    if (!ref.mounted) return;
+    ref.invalidate(feedOfProvider(uid, challengeId));
+    // It may have been asked for while there was none.
+    if (original == null) {
+      ref.invalidate(checkInOfProvider(uid, _idOf(uid, day)));
+    }
+  }
+
+  static List<String> _idsOf(List<ProofPhoto> photos) => [
+    for (final p in photos) p.mediaId,
+  ];
 
   Future<Failure?> _uploadAll(String uid, CalendarDay day) async {
     final waiting = [
@@ -223,17 +276,17 @@ class CheckInForm extends _$CheckInForm {
     CalendarDay day,
     String? note,
     List<ProofPhoto> photos,
+    CheckIn? base,
   ) {
     final repository = ref.read(checkInRepositoryProvider);
-    final original = this.original;
     final added = photos.whereType<NewPhoto>().toList();
-    return original == null
+    return original == null || base == null
         ? repository.submit(challengeId, day, note: note, photos: added)
         : _isExtraProof
-        ? repository.addProof(original.id, added)
+        ? repository.addProof(base.id, added)
         : repository.edit(
-            original.id,
-            revision: original.revision,
+            base.id,
+            revision: base.revision,
             note: note,
             photos: photos,
           );
@@ -284,10 +337,7 @@ class CheckInForm extends _$CheckInForm {
     final all = photos ?? state.photos;
     state = CheckInFormState(
       photos: all,
-      hasNewContent: !listEquals(
-        [for (final p in all) p.mediaId],
-        [for (final p in _initial) p.mediaId],
-      ),
+      hasNewContent: !listEquals(_idsOf(all), _idsOf(_initial)),
       phase: phase,
       progress: progress,
       failure: failure,

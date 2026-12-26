@@ -16,6 +16,7 @@ class CheckInTile extends ConsumerWidget {
     required this.onTap,
     this.title,
     this.showsTimeLeft = false,
+    this.isActive = true,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class CheckInTile extends ConsumerWidget {
   /// Instead of the name of the player.
   final String? title;
   final bool showsTimeLeft;
+
+  /// Whether the challenge is: nothing is settled while it is frozen (§11).
+  final bool isActive;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,7 +75,11 @@ class CheckInTile extends ConsumerWidget {
                       '${l10n.photoCount(c.mediaIds.length)}',
                     ),
                     StatusRow(
-                      statusLook(context, c.status, isOverdue: isOverdue),
+                      statusLook(
+                        context,
+                        c.status,
+                        isOverdue: isOverdue && isActive,
+                      ),
                     ),
                     if (showsTimeLeft && deadline != null && !isOverdue)
                       Text(

@@ -192,6 +192,43 @@ void main() {
       expect(tester.byKey('check-in-form'), findsOne);
     });
 
+    testWidgets('empty: can be pulled too', (tester) async {
+      final l10n = await tester.openApp(screen, fakes);
+      await openFeed(tester);
+      fakes.checkIns.feedPages = [Success(page(0, 1))];
+      await tester.fling(
+        find.text(l10n.feedEmptyTitle),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.settle();
+      expect(find.text('Bora'), findsOne);
+    });
+
+    testWidgets('is grouped by day (US-08)', (tester) async {
+      fakes.checkIns.feedPages = [
+        Success([checkIn(), checkIn(userId: 'u2')]),
+        Success([checkIn(userId: 'u3'), checkIn(day: activeDay.addDays(-1))]),
+      ];
+      tester.useTallScreen();
+      await tester.openApp(screen, fakes);
+      await openFeed(tester);
+      expect(tester.byKey('feed-c1_u3_20270113'), findsOne);
+      expect(find.text('13 Oca'), findsOne);
+      expect(find.text('12 Oca'), findsOne);
+    });
+
+    testWidgets('a frozen challenge settles nothing', (tester) async {
+      fakes = runningFakes(activeChallenge(status: ChallengeStatus.frozen));
+      fakes.checkIns.feedPages = [
+        Success([checkIn(userId: 'u2', left: Duration.zero)]),
+      ];
+      final l10n = await tester.openApp(screen, fakes);
+      await openFeed(tester);
+      expect(find.text(l10n.checkInSettling), findsNothing);
+      expect(find.text(l10n.checkInStatusInReview), findsOne);
+    });
+
     testWidgets('an error with retry', (tester) async {
       fakes.checkIns.feedPages = [const Err(Failure.network())];
       final l10n = await tester.openApp(screen, fakes);

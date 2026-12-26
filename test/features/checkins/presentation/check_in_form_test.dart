@@ -173,6 +173,121 @@ void main() {
     );
   });
 
+  group('saved, but the answer is lost (§11)', () {
+    setUp(() => fakes.checkIns.failures.add(const Failure.network()));
+
+    testWidgets('closes when the check-in arrives', (tester) async {
+      final l10n = await tester.openApp('/challenges/c1', fakes);
+      await tester.tapKey('check-in-c1');
+      await addPhoto(tester);
+      await tester.enterText(tester.byKey('check-in-note'), 'Bitti');
+      await tester.tapKey('check-in-send');
+      expect(find.text(l10n.errorNetwork), findsOne);
+      fakes.checkIns.put([
+        checkIn(mediaIds: ['new-1']),
+      ]);
+      await tester.settle();
+      expect(tester.byKey('check-in-form'), findsNothing);
+      expect(tester.byKey('challenge'), findsOne);
+      expect(find.text(l10n.checkInSent), findsOne);
+      expect(fakes.checkIns.calls, hasLength(1));
+      expect(fakes.analytics.events, ['checkin_submitted']);
+    });
+
+    testWidgets('also when it arrives before the error', (tester) async {
+      fakes.checkIns.pending = Completer();
+      final l10n = await tester.openApp(add, fakes);
+      await addPhoto(tester);
+      await tester.enterText(tester.byKey('check-in-note'), 'Bitti');
+      await tester.tapKey('check-in-send');
+      fakes.checkIns.put([
+        checkIn(mediaIds: ['new-1']),
+      ]);
+      await tester.pump();
+      expect(tester.byKey('check-in-form'), findsOne);
+      fakes.checkIns.pending!.complete();
+      await tester.settle();
+      expect(tester.byKey('check-in-form'), findsNothing);
+      expect(tester.byKey('check-in'), findsOne);
+      expect(find.text(l10n.checkInSent), findsOne);
+    });
+
+    testWidgets('extra proof', (tester) async {
+      final asked = checkIn(status: CheckInStatus.needsMoreProof);
+      fakes.checkIns.put([asked]);
+      final l10n = await tester.openApp(edit, fakes);
+      await addPhoto(tester);
+      await tester.tapKey('check-in-send');
+      expect(find.text(l10n.errorNetwork), findsOne);
+      fakes.checkIns.put([
+        asked.copyWith(
+          status: CheckInStatus.pendingReview,
+          mediaIds: [...asked.mediaIds, 'new-1'],
+          revision: 'r2',
+        ),
+      ]);
+      await tester.settle();
+      expect(tester.byKey('check-in-form'), findsNothing);
+      expect(find.text(l10n.checkInProofSent), findsOne);
+    });
+
+    testWidgets('somebody else’s photos are no answer', (tester) async {
+      final l10n = await tester.openApp(add, fakes);
+      await addPhoto(tester);
+      await tester.tapKey('check-in-send');
+      fakes.checkIns.put([checkIn()]);
+      await tester.settle();
+      expect(tester.byKey('check-in-form'), findsOne);
+      expect(find.text(l10n.errorAlreadySubmitted), findsOne);
+    });
+
+    testWidgets('a further edit builds on the saved one', (tester) async {
+      fakes.checkIns.put([checkIn()]);
+      final l10n = await tester.openApp(edit, fakes);
+      await tester.enterText(tester.byKey('check-in-note'), 'Bir');
+      await tester.tapKey('check-in-send');
+      expect(find.text(l10n.errorNetwork), findsOne);
+      await tester.enterText(tester.byKey('check-in-note'), 'İki');
+      fakes.checkIns.put([checkIn(note: 'Bir', revision: 'r2')]);
+      await tester.settle();
+      expect(tester.byKey('check-in-form'), findsOne);
+      await tester.tapKey('check-in-send');
+      expect(fakes.checkIns.calls, [
+        'edit $today r1 Bir photo-1',
+        'edit $today r2 İki photo-1',
+      ]);
+    });
+  });
+
+  testWidgets('sent while asking whether to leave: the form closes', (
+    tester,
+  ) async {
+    fakes.proofPhotos.autoUpload = false;
+    final l10n = await tester.openApp('/challenges/c1', fakes);
+    await tester.tapKey('check-in-c1');
+    await addPhoto(tester);
+    await tester.tapKey('check-in-send');
+    await tester.binding.handlePopRoute();
+    await tester.settle();
+    expect(find.text(l10n.checkInLeaveTitle), findsOne);
+    fakes.proofPhotos.uploads.single.finish();
+    await tester.settle();
+    expect(find.text(l10n.checkInLeaveTitle), findsNothing);
+    expect(tester.byKey('check-in-form'), findsNothing);
+    expect(tester.byKey('challenge'), findsOne);
+    expect(find.text(l10n.checkInSent), findsOne);
+  });
+
+  testWidgets('says why the first photo could not be added', (tester) async {
+    fakes.proofPicker.result = const Err(Failure.validation());
+    final l10n = await tester.openApp(add, fakes);
+    await addPhoto(tester);
+    expect(find.text(l10n.photoInvalid), findsOne);
+    await tester.tapKey('check-in-send');
+    expect(find.text(l10n.photoInvalid), findsOne);
+    expect(find.text(l10n.genericError), findsNothing);
+  });
+
   testWidgets('only the missing photo is uploaded again', (tester) async {
     fakes.checkIns.failures.add(
       const Failure.checkIn(CheckInErrorCode.photoMissing, mediaId: 'new-2'),
@@ -357,6 +472,26 @@ void main() {
     fakes.proofPicker.lost = (today, preparedPhoto());
     await tester.openApp(add, fakes);
     expect(tester.byKey('photo-remove-new-1'), findsOne);
+  });
+
+  testWidgets('nothing is sent before a lost photo is ready', (tester) async {
+    fakes.proofPicker
+      ..lost = (today, preparedPhoto())
+      ..lostPending = Completer();
+    fakes.checkIns.put([checkIn()]);
+    await tester.openApp('/home', fakes);
+    goTo(tester, edit);
+    // The placeholder never stops moving.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.byKey('photo-preparing'), findsOne);
+    expect(sendButton(tester).onPressed, isNull);
+    fakes.proofPicker.lostPending!.complete();
+    await tester.settle();
+    expect(tester.byKey('photo-preparing'), findsNothing);
+    await tester.tapKey('check-in-send');
+    expect(fakes.checkIns.calls, ['edit $today r1 Bitti photo-1,new-1']);
   });
 
   testWidgets('a lost photo of another check-in stays away', (tester) async {

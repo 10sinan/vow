@@ -156,6 +156,8 @@ class FeedOf extends _$FeedOf {
           loadingMore: loading,
           moreFailure: failure,
         );
+    // A refresh replaces it, and this page belongs to the list before.
+    final ref = this.ref;
     state = AsyncData(page(now.items, loading: true));
     final result = await ref
         .read(checkInRepositoryProvider)
