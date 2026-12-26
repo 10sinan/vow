@@ -1,6 +1,6 @@
 import { FieldValue, Firestore } from "firebase-admin/firestore";
 import { CheckInStatus, OPEN_STATUSES } from "../domain/checkIn";
-import { proofPrefix } from "../paths";
+import { participantPath, proofPrefix } from "../paths";
 import { inTransaction } from "./challengeStore";
 import { BucketSource } from "./proofFiles";
 
@@ -35,6 +35,21 @@ export async function challengesWithPhotos(db: Firestore, uid: string): Promise<
 /** BR-18: the files, also those that were never submitted. */
 export const deleteProofFiles = (bucket: BucketSource, uid: string, challengeIds: readonly string[]): Promise<void> =>
   forEach("proof files", challengeIds, (id) => bucket().deleteFiles({ prefix: proofPrefix(id, uid) }));
+
+/**
+ * Whoever leaves before the start has no record any more, so deleting the
+ * account would not find what they uploaded there. Nothing can have been
+ * submitted: with a record, which stays from the start on, this does nothing.
+ */
+export async function deleteFilesWithoutRecord(
+  db: Firestore,
+  bucket: BucketSource,
+  challengeId: string,
+  uid: string,
+): Promise<void> {
+  if ((await db.doc(participantPath(challengeId, uid)).get()).exists) return;
+  await deleteProofFiles(bucket, uid, [challengeId]);
+}
 
 export async function deleteProofMedia(db: Firestore, uid: string, batchSize = BATCH_SIZE): Promise<void> {
   const query = db.collection("proofMedia").where("ownerId", "==", uid).limit(batchSize);

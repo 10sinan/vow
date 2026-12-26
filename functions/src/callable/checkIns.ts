@@ -11,7 +11,7 @@ import {
   requireUnusedPhotos,
   retirePhotos,
 } from "../data/checkInStore";
-import { BucketSource, deletePhotos, findPhotos } from "../data/proofFiles";
+import { BucketSource, codeOf, deletePhotos, findPhotos } from "../data/proofFiles";
 import { dayKeyOf, isDayKey } from "../domain/calendar";
 import {
   CheckIn,
@@ -60,7 +60,7 @@ async function deleteFiles(bucket: BucketSource, checkInId: string, paths: reado
   try {
     await deletePhotos(bucket, paths);
   } catch (error) {
-    logger.error("photos could not be deleted", { checkInId, error });
+    logger.error("photos could not be deleted", { checkInId, code: codeOf(error) });
   }
 }
 

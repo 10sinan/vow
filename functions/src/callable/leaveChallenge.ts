@@ -1,7 +1,11 @@
+import { logger } from "firebase-functions/v2";
 import { requireAuth, requireCaller } from "../data/accounts";
 import { inTransaction, loadChallenge, loadOwned, requireOpen, saveMembership } from "../data/challengeStore";
+import { deleteFilesWithoutRecord } from "../data/checkInCleanup";
+import { codeOf } from "../data/proofFiles";
 import { ChallengeError } from "../domain/challengeError";
 import { isMember, leave, removePlayer } from "../domain/membership";
+import { CheckInHandler, checkInCallable } from "./checkInCallable";
 import { challengeCallable, challengeHandler, idFrom } from "./challengeCallable";
 
 /** BR-16. Allowed between the start time and the scheduler's run, too. */
@@ -36,5 +40,17 @@ export const removeParticipantHandler = challengeHandler(async (db, auth, data, 
   });
 });
 
-export const leaveChallenge = challengeCallable(leaveChallengeHandler);
+/** Leaving, and then removing photos nobody would find again. */
+export const leaveWithFilesHandler: CheckInHandler<object> = async ({ db, bucket }, auth, data, now) => {
+  const result = await leaveChallengeHandler(db, auth, data, now);
+  const challengeId = idFrom(data, "challengeId");
+  try {
+    await deleteFilesWithoutRecord(db, bucket, challengeId, requireAuth(auth));
+  } catch (error) {
+    logger.error("photos could not be deleted", { challengeId, code: codeOf(error) });
+  }
+  return result;
+};
+
+export const leaveChallenge = checkInCallable(leaveWithFilesHandler);
 export const removeParticipant = challengeCallable(removeParticipantHandler);

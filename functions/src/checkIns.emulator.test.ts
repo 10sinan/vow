@@ -19,6 +19,7 @@ import {
 } from "./callable/checkIns";
 import { respondToInviteHandler } from "./callable/invites";
 import { joinByCodeHandler, previewHandler } from "./callable/joinChallenge";
+import { leaveWithFilesHandler } from "./callable/leaveChallenge";
 import { replaceModeratorHandler } from "./callable/replaceModerator";
 import { reviewCheckInHandler } from "./callable/reviewCheckIn";
 import { BucketSource } from "./data/proofFiles";
@@ -814,6 +815,24 @@ describe("a deleted account (BR-18)", () => {
     expect((await checkIn())?.status).toBe(status);
     await deleteUserData(db, bucket, "ali");
     expect([await checkIn(), await log()]).toEqual([undefined, []]);
+  });
+
+  it("leaving before the start takes unused photos along, leaving later does not", async () => {
+    await patchChallenge({ status: "pending" });
+    await upload("a");
+    const failing: BucketSource = () => {
+      throw new Error("no bucket");
+    };
+    await upload("b", "bob");
+    await call(leaveWithFilesHandler, "bob", { challengeId: "c1" }, NOW, failing);
+    expect(await exists(pathOf("b", "bob", `c1_bob_${TODAY}`))).toBe(true);
+    // Trying again finishes it.
+    await call(leaveWithFilesHandler, "bob", { challengeId: "c1" });
+    expect(await exists(pathOf("b", "bob", `c1_bob_${TODAY}`))).toBe(false);
+    await patchChallenge({ status: "active" });
+    await call(leaveWithFilesHandler, "ali", { challengeId: "c1" });
+    expect((await get(participantPath("c1", "ali")))?.status).toBe("left");
+    expect(await exists(pathOf("a", "ali", `c1_ali_${TODAY}`))).toBe(true);
   });
 
   it.each([

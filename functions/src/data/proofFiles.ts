@@ -7,6 +7,9 @@ export type BucketSource = () => Bucket;
 /** Same limit as in storage.rules. */
 const MAX_BYTES = 5 * 1024 * 1024;
 
+/** All that is logged of a Storage error: its text may name the file. */
+export const codeOf = (error: unknown): unknown => (error as { code?: unknown } | null)?.code ?? "unknown";
+
 export interface ProofFile {
   size: number;
 }
