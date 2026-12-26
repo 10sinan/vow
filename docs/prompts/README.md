@@ -19,7 +19,7 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | 03 | [Security Rules](03-database-rules.md) | Kalan koleksiyonların Firestore + Storage kuralları ve testleri (auth koleksiyonları 02'de yazıldı) | docs/04, docs/06 §3–4 | 02 | ✅ |
 | 04 | [Profil ve arkadaşlık](04-profile-friends.md) | Profil düzenleme, avatar (S06'da da), ayarlar, kullanıcı arama, arkadaşlık istekleri, engelleme, kullanıcı bildirme, alt gezinme çubuğu | modules/profile-friends, docs/02 §1–2 | 02, 03 | ✅ |
 | 05 | [Düellolar](05-challenges.md) | Oluşturma sihirbazı (S09), listeler, detay, davet koduyla katılım (`joinChallengeByCode`), hakem atama | modules/challenges, docs/02 §3 | 04 | ✅ |
-| 06 | Check-in ve hakem incelemesi | Kanıt yükleme (fotoğraf + not), inceleme kuyruğu, onay/ret/ek kanıt, itiraz | modules/checkins-review, docs/02 §4–5 | 05 | ⏳ |
+| 06 | [Check-in ve hakem incelemesi](06-checkins-review.md) | Kanıt yükleme (fotoğraf + not), inceleme kuyruğu, onay/ret/ek kanıt, itiraz, süresi dolanların sonuçlanması; hesabı silinen hakemin yerine yenisi | modules/checkins-review, docs/02 §4–5 | 05 | 🟡 (kararlar onay bekliyor) |
 | 07 | Puan, streak, ceza, liderlik | Functions'ta skor/streak/ceza hesabı (idempotent), `dailyChallengeTick`'e düello bitişi (başlatma adımı 05'te), liderlik ve ceza ekranları | modules/leaderboard-penalties, docs/02 §6 | 06 | ⏳ |
 | 08 | Rozetler ve yorumlar | Rozet dağıtımı (`onChallengeComplete`), rozet vitrini, check-in yorumları | docs/02 §7–8 | 07 | 📄 `modules/badges-comments.md` |
 | 09 | Bildirimler | FCM token yönetimi, `onNotificationCreate`, uygulama içi bildirim listesi, hatırlatmalar | modules/notifications, docs/02 §9 | 06 | ⏳ |

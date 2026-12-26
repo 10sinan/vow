@@ -358,7 +358,7 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 
 ## 13. Açık Sorular
 
-- [ ] Aktif düelloda hakemin hesabı silinir veya yasaklanırsa yeni hakem atanabilmeli mi? Şimdilik 48 saat kuralı işler (Prompt 06).
+- [ ] Aktif düelloda hakemin hesabı silinir veya yasaklanırsa yeni hakem atanabilmeli mi? Şimdilik 48 saat kuralı işler. Hesap silme için öneri: [Prompt 06](../prompts/06-checkins-review.md) D4, onay bekliyor; yasaklama Prompt 10'da.
 - [ ] Oyuncu sayısı düello sürerken 1'e düşerse ne olur? (Prompt 07)
 - [ ] Yasaklanan üyenin düellodaki durumu (Prompt 10).
 
