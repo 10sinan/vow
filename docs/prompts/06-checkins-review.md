@@ -295,8 +295,9 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 D1–D15 kararlarının tamamı 2026-12-26'da önerildiği gibi onaylandı.
 
 ### Doğrulananlar
-`bb56695` commit'i, 2026-12-26:
-- `flutter analyze` ve `dart format` temiz; `flutter test` 721/721. Android dev derlemesi geçti.
+2026-12-26:
+- `e8936d7`: `flutter analyze` ve `dart format` temiz; `flutter test` 724/724.
+- `bb56695`: Android dev derlemesi geçti. Sonraki uygulama değişikliği yalnızca `check_in_form.dart`'tadır, derlemesini CI doğrular.
 - Security Rules: 507/507. Functions: birim 255/255, emulator 211/211, `test:e2e` geçti.
 - **Eşzamanlılık (emulator'da):** aynı günün iki gönderimi; düzenleme ile karar; hakem, oyuncu ve zamanlayıcı; ek kanıt ile zamanlayıcı. Her birinde yalnızca biri kazanıyor. Hesap silinirken gelen gönderim geride kayıt bırakmıyor.
 - **Fotoğraf:** hedef boyut, dönüş ve üst verinin silinmesi testli. Kamera açıkken kapanan uygulamanın fotoğrafı yalnızca istendiği yere gidiyor.
@@ -315,7 +316,7 @@ Emulator testleri, 8080 portu başka bir projede kullanıldığı için geçici 
 - **Arayüz incelemesi (11 bulgu, hepsi düzeltildi ve testli):**
   - Kaydedilen ama yanıtı kaybolan gönderimden sonra form kilitleniyordu. Artık gönderilen içerik sunucuda görülünce form kendiliğinden kapanır.
   - "Çıkılsın mı?" sorusu açıkken gönderim bitince form yerine soru kapanıyordu.
-  - Yanıtı kaybolan düzenlemeden sonra yapılan yeni değişiklik hep reddediliyordu.
+  - Yanıtı kaybolan düzenlemeden sonra yapılan yeni değişiklik hep reddediliyordu; düzenleme fotoğraf eklediyse fotoğraf ikinci kez gönderiliyordu.
   - İlk fotoğraf açılamayınca nedeni yazmıyordu.
   - Kurtarılan fotoğraf hazırlanırken form gönderilebiliyordu.
   - Çıkışta fotoğraflar, biri yeniden isteyene kadar bellekte kalıyordu.
