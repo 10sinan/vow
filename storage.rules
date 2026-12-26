@@ -37,31 +37,20 @@ service firebase.storage {
     }
 
     // Evidence is write-once (K10): `resource == null` rejects overwriting,
-    // whichever operation the service classifies it as.
+    // whichever operation the service classifies it as. The client cannot
+    // delete it either: Functions check the file
+    // before they accept a check-in, and a path that could be emptied afterwards
+    // would let the player swap the photo. Folders cannot be listed, because
+    // they may hold uploads that were never submitted.
     match /proofs/{challengeId}/{userId}/{checkInId}/{file} {
-      allow read: if isActiveUser() && (isAdmin() || isMember(challengeId));
+      allow get: if isActiveUser() && (isAdmin() || isMember(challengeId));
       allow create: if signedIn() && uid() == userId
         && resource == null
         && checkInId.matches('^' + challengeId + '_' + userId + '_[0-9]{8}$')
         && isPhotoName(file)
         && isJpeg(5)
         && isActiveUser() && isPlayer(challengeId);
-      allow update: if false;
-      allow delete: if signedIn() && uid() == userId
-        && isActiveUser() && isUnusedEvidence();
-
-      function checkInPath(id) { return /databases/(default)/documents/dailyCheckIns/$(id); }
-      // No check-in, or an undecided one that no longer lists the photo.
-      // Deleting a photo in use would free its path for another image.
-      function isUnusedEvidence() {
-        return !firestore.exists(checkInPath(checkInId))
-          || isUnusedIn(firestore.get(checkInPath(checkInId)).data);
-      }
-      function isUnusedIn(checkIn) {
-        return checkIn.status in ['submitted', 'pending_review']
-          && checkIn.get('lastReviewId', null) == null
-          && !(file.split('[.]')[0] in checkIn.mediaIds);
-      }
+      allow list, update, delete: if false;
     }
 
     match /penalties/{challengeId}/{userId}/{penaltyId}/{file} {

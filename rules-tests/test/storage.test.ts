@@ -79,7 +79,6 @@ describe("proofs", () => {
     await place(PATH);
     for (const uid of ["alice", "bob", "mert", "root"]) await assertSucceeds(getBytes(at(uid, PATH)));
     for (const uid of [null, "zed", "lena", "bora", "bannedroot"]) await assertFails(getBytes(at(uid, PATH)));
-    await assertFails(listAll(at("zed", DIR)));
   });
 
   it("K10: a photo is never overwritten, nor its metadata", async () => {
@@ -90,32 +89,21 @@ describe("proofs", () => {
     await assertFails(upload("alice", PATH, 20));
   });
 
-  it("K10: deletable while the check-in is missing or undecided", async () => {
+  it("nobody deletes a photo, so a checked path never becomes free again", async () => {
     await place(PATH);
-    for (const uid of [null, "bob", "mert", "root"]) await assertFails(deleteObject(at(uid, PATH)));
-    await seed(`dailyCheckIns/${ID}`, checkInDoc("alice", { status: "approved" }));
-    await assertFails(deleteObject(at("alice", PATH)));
-    await patch(`dailyCheckIns/${ID}`, { status: "pending_review", lastReviewId: "r1" });
-    await assertFails(deleteObject(at("alice", PATH)));
-    await patch(`dailyCheckIns/${ID}`, { lastReviewId: null });
-    await assertSucceeds(deleteObject(at("alice", PATH)));
-    await place(PATH);
-    await env.clearFirestore();
-    await assertFails(deleteObject(at("alice", PATH)));
+    const refused = async () => {
+      for (const uid of [null, "alice", "bob", "mert", "root"]) await assertFails(deleteObject(at(uid, PATH)));
+    };
+    await refused();
+    for (const change of [{}, { mediaIds: ["m1"] }, { mediaIds: ["m1"], status: "needs_more_proof" }]) {
+      await seed(`dailyCheckIns/${ID}`, checkInDoc("alice", change));
+      await refused();
+    }
   });
 
-  it("K10: a photo in use cannot be deleted, so its path is never reused", async () => {
+  it("folders cannot be listed, they may hold photos that were never submitted", async () => {
     await place(PATH);
-    await seed(`dailyCheckIns/${ID}`, checkInDoc("alice", { mediaIds: ["m1"] }));
-    await assertFails(deleteObject(at("alice", PATH)));
-    await assertFails(upload("alice", PATH, 20));
-    await patch(`dailyCheckIns/${ID}`, { mediaIds: ["m2"] });
-    await assertSucceeds(deleteObject(at("alice", PATH)));
-  });
-
-  it("an abandoned upload without a check-in can be deleted", async () => {
-    await place(PATH);
-    await assertSucceeds(deleteObject(at("alice", PATH)));
+    for (const uid of [null, "alice", "bob", "mert", "root"]) await assertFails(listAll(at(uid, DIR)));
   });
 
   it("membership counts per challenge", async () => {
