@@ -285,8 +285,13 @@ D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 ### Doğrulanmayanlar
 - [ ] iOS'ta çalışma: CI yalnızca derler. Çevrimdışı callable'ın iOS'ta da ağ hatası verdiği denenmedi.
 - [ ] Zamanlayıcının gerçekten 15 dakikada bir çalışması ve bileşik indeksler: emulator ikisini de uygulamaz, ilk gerçek projede denenmeli.
-- [ ] Paylaşma penceresi ve panoya kopyalama: yalnızca widget testinde.
-- [ ] Uygulamanın GPU ile çizimi: Prompt 04'teki emulator çökmesi yüzünden yazılımla çizim kullanıldı.
+
+**Sonradan gerçek telefonda doğrulananlar (2026-12-26):** Android 13 telefon, USB ile bilgisayardaki emulator'lara bağlı (PR #14), iki test hesabı.
+- [x] Panoya kopyalama ve paylaşma penceresi (deneyen kişi onayladı).
+- [x] Uygulamanın GPU ile çizimi (Impeller, OpenGLES).
+- [x] Kayıt, e-posta doğrulama, profil fotoğrafı, arkadaşlık, düello kurma ve yayınlama, hakemliği kabul, şart değişikliği, başlama. Başlangıç `run-tick` betiğiyle tetiklendi; açık ekran kendiliğinden Aktif'e geçti ve kod kayboldu.
+- "Şartlar değişti" bandının telefonda göründüğü ayrıca teyit edilmedi; sanal cihazda görülmüştü.
+- **Bulunan küçük hata:** hiç kategori yokken sihirbaz "Kategoriler yüklenemedi" diyor. Prompt 06'da düzeltilecek.
 
 ### Bulunan ve düzeltilen hatalar
 - **Sunucu incelemesi:** saat dilimi adlarının cihaz ve sunucuda farklı kabul edilmesi; geç gelen reddin aynı kişinin yeni rol davetini reddetmesi; başlamış düelloyu düzenlerken yanlış hata; çıkarılmış ama hakemliğe çağrılmış kişinin daveti görememesi.
@@ -318,3 +323,4 @@ D1–D14 kararlarının tamamı 2026-12-24'te önerildiği gibi onaylandı.
 | 2026-12-24 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D14) birlikte yazıldı |
 | 2026-12-24 | D1–D14 onaylandı ve uygulandı; iki bağımsız incelemenin bulguları düzeltildi, manuel akış yapıldı |
 | 2026-12-24 | CI geçti, prompt kapatıldı |
+| 2026-12-26 | Gerçek telefon denemesinin sonuçları eklendi |
