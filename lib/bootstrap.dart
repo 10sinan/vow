@@ -50,11 +50,26 @@ Future<void> bootstrap(Flavor flavor, FirebaseOptions firebaseOptions) async {
 Future<void> _connectToEmulators(AppConfig config) async {
   final host =
       config.emulatorHost ?? (Platform.isAndroid ? '10.0.2.2' : 'localhost');
-  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
-  await FirebaseStorage.instance.useStorageEmulator(host, 9199);
+  // The plugins would turn 127.0.0.1 into 10.0.2.2 on Android, which only
+  // exists on virtual devices. A phone on USB reaches the emulators through
+  // `adb reverse`, where 127.0.0.1 is the right address.
+  await FirebaseAuth.instance.useAuthEmulator(
+    host,
+    9099,
+    automaticHostMapping: false,
+  );
+  FirebaseFirestore.instance.useFirestoreEmulator(
+    host,
+    8080,
+    automaticHostMapping: false,
+  );
+  await FirebaseStorage.instance.useStorageEmulator(
+    host,
+    9199,
+    automaticHostMapping: false,
+  );
   FirebaseFunctions.instanceFor(region: functionsRegion)
-      .useFunctionsEmulator(host, 5001);
+      .useFunctionsEmulator(host, 5001, automaticHostMapping: false);
 }
 
 Future<void> _setUpCrashlytics(AppConfig config) async {

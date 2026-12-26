@@ -191,9 +191,18 @@ VS Code'da aynı ayarlar Run & Debug menüsünde hazırdır (`.vscode/launch.jso
 
 Ek seçenekler:
 - `--dart-define=USE_EMULATOR=false`: emülatörü kapatır.
-- `--dart-define=EMULATOR_HOST=192.168.x.x`: fiziksel cihazı ağdaki emülatöre bağlar. Bunun için `firebase.json`'daki host ayarı da `0.0.0.0` olmalı.
+- `--dart-define=EMULATOR_HOST=127.0.0.1`: USB ile bağlı Android telefonu emülatörlere bağlar (aşağıda).
 
-**Arkadaşlığı iki kullanıcıyla denemek:** İki emülatör aç (ya da bir emülatör ve bir fiziksel cihaz), her birinde ayrı bir hesapla kayıt ol. Birinde Arkadaşlar → Arkadaş Bul ile diğerinin kullanıcı adını ara ve istek gönder; istek diğer cihazda rozetle görünür. Tek cihazda da olur: çıkış yapıp diğer hesapla gir. Emülatör uygulama açılınca kapanıyorsa `-gpu swangle` ile başlat ve `flutter run`'a `--enable-software-rendering` ekle.
+**Android telefonda (USB):** Telefonda USB hata ayıklamayı aç, kabloyla bağla ve çıkan izni onayla. Emülatörler açıkken:
+
+```bash
+for p in 9099 8080 9199 5001; do adb reverse tcp:$p tcp:$p; done
+flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.0.1
+```
+
+`adb` bulunamazsa `~/Android/Sdk/platform-tools/adb` yolunu kullan. Birden fazla cihaz bağlıysa `adb`'ye `-s <cihaz>`, `flutter run`'a `-d <cihaz>` ekle. Kablo çıkarılıp takılınca ya da telefon yeniden başlayınca `adb reverse` satırını tekrar çalıştır. Telefonu Wi-Fi üzerinden bağlamak (`192.168.x.x`) desteklenmez: `dev` flavor'ı şifresiz HTTP'ye yalnızca `10.0.2.2`, `localhost` ve `127.0.0.1` için izin verir.
+
+**Arkadaşlığı iki kullanıcıyla denemek:** İki emülatör aç (ya da bir emülatör ve bir fiziksel cihaz), her birinde ayrı bir hesapla kayıt ol. Birinde Arkadaşlar → Arkadaş Bul ile diğerinin kullanıcı adını ara ve istek gönder; istek diğer cihazda rozetle görünür. Tek cihazda da olur: çıkış yapıp diğer hesapla gir. Emülatör uygulama açılınca kapanıyorsa `-gpu swangle` ile başlat ve `flutter run`'a `--enable-software-rendering --no-enable-impeller` ekle; Impeller yazılımla çizimi desteklemez, yalnız ilk bayrak uygulamayı açılışta kapatır.
 
 **Düelloyu başlatmak:** Düello en erken yarın başlar ve başlatan zamanlayıcı emülatörde kendiliğinden çalışmaz. Aynı işi istediğin an için elle çalıştırırsın; saat UTC'dir (İstanbul'da gece yarısı = önceki gün 21:00Z):
 
