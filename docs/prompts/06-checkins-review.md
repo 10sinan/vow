@@ -18,6 +18,7 @@ Aktif düelloda kanıttan karara kadar olan akışı Firebase Emulator üzerinde
 - Hakem kuyruğu; onay, ret, ek kanıt isteme
 - Ek kanıt, itiraz ve süresi dolan adımların kendiliğinden sonuçlanması
 - Ana Sayfa'da bugünkü kanıt kartları; düelloda akış ve ilerleme takvimi
+- Uygunsuz kanıtı bildirme (Prompt 04 D8 buraya bıraktı)
 - Hesabı silinen hakemin yerine yenisi; hesap silinince kanıtların temizlenmesi
 - Küçük düzeltme: kategori yokken çıkan yanıltıcı "Kategoriler yüklenemedi" mesajı
 
@@ -25,6 +26,7 @@ Aktif düelloda kanıttan karara kadar olan akışı Firebase Emulator üzerinde
 - `missed`, puan, seri, ceza, düellonun bitişi (Prompt 07)
 - Yorum ve tepki (Prompt 08), bildirim ve hatırlatma (Prompt 09)
 - Admin'e eskalasyon, yasaklanan hakem, dondurulmuş düelloda süre uzatma (Prompt 10)
+- Onay animasyonu (docs/05 §6; seri alevi ile birlikte Prompt 07)
 - Konum bilgisi (FR-CI-09), küçük resim
 
 ## 2. Bağlam
@@ -50,7 +52,9 @@ Aktif düelloda kanıttan karara kadar olan akışı Firebase Emulator üzerinde
 - **`isModerator` kabulü sormuyor.** Aktif düelloda kabul etmemiş bir hakem ilk kez bu prompt'la mümkün olur (BR-17).
 - **Emulator'ın gösteremedikleri:** zamanlanmış Function çalışmaz (`npm run tick`), eksik bileşik indeks bildirilmez. `fake_cloud_firestore` kuralları uygulamaz.
 - **Düello en erken yarın başlar.** Kanıt, sunucunun gerçek saatiyle kabul edildiği için `tick --at` yetmez; düellonun başlangıcını bugüne çeken bir betik gerekir.
-- **`retrieveLostData` tek kayıttır.** Avatar seçici de okuyor; hangi ekranın istediği bilinmezse kanıt fotoğrafı avatara düşebilir.
+- **`retrieveLostData` tek kayıttır ve bugün avatara gidiyor.** `lib/app/app.dart` açılışta `lostAvatarProvider`'ı dinliyor; önlem alınmazsa kamera açıkken kapanan uygulamanın kanıt fotoğrafı profil fotoğrafı olarak yüklenebilir.
+- **`mediaId`'yi istemci seçer** ve üyeler birbirinin ID'lerini okuyabilir. Function kaydı `set` ile yazarsa bir oyuncu başkasının kaydını ezebilir.
+- **Kullanılan dosyanın yolu hiç boşalmamalıdır.** Storage kuralı boş yola yüklemeye her zaman izin verir (düellonun durumuna bakamaz); yol boşalırsa onaylanmış fotoğraf değiştirilebilir.
 
 ### 2.3 Kararlar (onay bekliyor)
 
@@ -100,14 +104,17 @@ bitişi, yorum, tepki ve bildirim YAZMA; bunlar için boş bölüm veya sekme de
 Sırayı koru: önce kurallar ve Functions (1–6), testleri geçtikten sonra uygulama (7–9).
 
 1) Onaylanan kararları dokümanlara işle
-   - docs/02 §4–5: FR-CI-05, FR-CI-06 (D7), FR-CI-07 (D2, D8), FR-RV-04 (D1, D3), FR-RV-06 (D5);
-     durum makinesi modül §6.1 ile aynı olsun.
+   - docs/02 §4–5: FR-CI-01 (D9), FR-CI-05, FR-CI-06 (D7), FR-CI-07 (D2, D8),
+     FR-RV-04 (D1, D3), FR-RV-06 (D5); durum makinesi modül §6.1 ile aynı olsun.
    - docs/03: §4.3 küçük resim (D14); §4.4 Function tablosu (onCheckInCreate ve onReviewCreate
      çıkar, yeni callable'lar girer).
-   - docs/04: §3.6–3.8 alanlar ve indeksler, §5 yazma sırası, §6 silme.
+   - docs/04: §2 "Yazan" sütunu (satır 6–8), §3.6–3.8 alanlar ve indeksler, §5 yazma
+     sırası, §6 silme.
    - docs/05: S12–S15 satırları (D10), E7 (D6).
-   - docs/06: §2.2 dipnot 6–11, §3.1 madde 8–9, §3.3 satırları, §3.4, §3.5, §4 proofs satırı, §5.
-   - modules/challenges: BR-20 ve §13 (D4), §8.4.
+   - docs/06: §2.1 hakem satırı (D4), §2.2 dipnot 3, 5–11 ve 13, §3.1 madde 8–9, §3.2 isModerator,
+     §3.3 satırları, §3.4, §3.5, §4 proofs satırı ve altındaki maddeler, §5.
+   - modules/challenges: BR-09, BR-20, §6.2, §7, §8.4, §11 ve §13 (D4); §9 sihirbaz satırı (boş
+     kategori listesi).
    - Modül dokümanının Durum alanını "Onaylandı" yap. Karar önerildiği gibi onaylanmadıysa önce
      modül dokümanını düzelt.
 
@@ -116,11 +123,11 @@ Sırayı koru: önce kurallar ve Functions (1–6), testleri geçtikten sonra uy
      penalty_proof kuralı kalır. Okuma kuralları değişmez. Kullanılmayan yardımcıları sil.
    - isModerator'ın yetki verdiği yazmalar (penalties, comments) moderatorAccepted da ister;
      okuma için atanan hakemin mevcut hakkı değişmez (BR-17).
-   - storage.rules proofs: mediaIds içinde olmayan dosya, kanıtın durumuna bakılmadan silinebilir;
-     kullanılan dosya hiçbir durumda silinemez. create ve read değişmez.
+   - storage.rules proofs: istemci hiçbir dosyayı silemez (modül §5). create ve read değişmez.
    - rules-tests: yalnızca bu değişiklikler yüzünden anlamı değişen testleri güncelle, hangilerini
      neden değiştirdiğini §7'ye yaz. Kapanan her yol için oyuncu, hakem ve admin ile ret testi;
      modül §5'teki her istemci sorgusu için izin ve ret testi. Diğer testler değişmeden geçmeli.
+   - reports kuralı checkin hedefini zaten kabul ediyor; yalnızca testini ekle.
    - firestore.indexes.json: modül §5'teki dört bileşik indeks.
 
 3) Functions: saf mantık (functions/src/domain, birim testli)
@@ -133,6 +140,8 @@ Sırayı koru: önce kurallar ve Functions (1–6), testleri geçtikten sonra uy
      değiştirilebilsin.
    - loadChallenge/saveMembership kullanma; yalnızca gereken dokümanları oku. Haftalık düelloda
      haftanın kanıtları aynı transaction'da sorgulanır.
+   - proofMedia kaydı yalnızca create ile yazılır, silinen fotoğrafın kaydı removedAt ile kalır
+     (modül §5). Başkasının mediaId'si ve silinmiş bir mediaId ile gönderim testleri yaz.
    - storagePath'i Function kurar. Dosyanın varlığı, türü ve boyutu Storage'dan okunur.
    - Yinelenen istek modül §11'deki gibi zararsızdır.
    - Durum, statusDeadline, lastReviewId ve checkInReviews kaydı tek applyDecision fonksiyonundan
@@ -149,7 +158,9 @@ Sırayı koru: önce kurallar ve Functions (1–6), testleri geçtikten sonra uy
 5) Functions: yeni hakem (D4 onaylanmadıysa atla) — BR-17
    - replaceModerator; respondToInvite ve previewChallenge aktif düelloda YALNIZCA bekleyen
      hakem davetine açılır. Oyuncu daveti ve kod aktif düelloda kapalı kalır.
-   - onUserDelete aktif düellodaki hakem için moderatorAccepted: false yazar.
+   - Yalnızca moderatorAccepted false iken. Var olan katılımcı kayıtları değişmez.
+   - Bekleyen hakem daveti düellonun durumu ne olursa olsun reddedilebilir.
+   - onUserDelete, active ve frozen düellodaki hakem için moderatorAccepted: false yazar.
    - membership.ts'teki pending davranışı değişmemeli; mevcut testleri aynen geçmeli.
 
 6) Betikler
@@ -164,12 +175,16 @@ Sırayı koru: önce kurallar ve Functions (1–6), testleri geçtikten sonra uy
    - UI hangi eylemi göstereceğini yalnızca checkInActions'tan öğrenir.
    - Fotoğraf: hedef boyutu kendin hesapla, dönüşü (EXIF) uygula, üst veriyi bırakma. Yükleme
      ilerlemesi ve iptali; yeniden denemede modül §11'deki mediaId kuralı.
+   - Kamera kapanırsa: modül §11'deki ortak okuyucu. lostAvatarProvider doğrudan
+     retrieveLostData çağırmaz; mevcut avatar kurtarma testleri geçmeye devam etmeli.
    - Failure.checkIn(CheckInErrorCode). mapChallengeFailure ve completeProfile'ın davranışı
      değişmemeli.
 
 8) Ekranlar — modül §8.3, §9
    - S12, S13, S14, S15; Ana Sayfa bölümleri; düello ekranında Özet ve Akış sekmeleri (yalnızca
-     active ve frozen); D4 onaylandıysa yeni hakem kartı ve seçimi.
+     active ve frozen); D4 onaylandıysa yeni hakem kartı ve seçimi. Rotalar modül §8.3'teki gibi; ek kanıt, istenen
+     kanıtın ID'siyle açılır.
+   - S13'te "Bildir": mevcut ReportRepository ve report_dialog, targetType checkin.
    - /check-ins/:id/review, hakem olmayanı veya kendi kanıtını açanı detaya yönlendirir.
    - Bugün, düellonun saat dilimindedir; gün veya pencere değişince ekran kendiliğinden yenilenir.
    - "Yalnızca kamera" düelloda galeri seçeneği hiç görünmez.
@@ -222,22 +237,22 @@ KURALLAR
 - [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
 - [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
 - [ ] Modül §6.2, BR-13, BR-17, BR-18 ve §9.1'in her satırı test edilmiş
-- [ ] İstemci `dailyCheckIns` ve `checkInReviews`'a hiçbir şey yazamıyor
+- [ ] İstemci `dailyCheckIns` ve `checkInReviews`'a hiçbir şey yazamıyor; gönderilmiş bir fotoğrafı silemiyor veya değiştiremiyor
 - [ ] Hakem ile zamanlayıcı aynı kanıta aynı anda karar verince tam bir kayıt oluşuyor
 - [ ] Yüklenen fotoğrafın uzun kenarı en çok 1920 piksel, konum bilgisi yok
 - [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Gerçek Android telefonda (USB) A sahip-oyuncu, B oyuncu, H hakem hesaplarıyla manuel akış çalışıyor:
+- [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. Hesaplar: A sahip-oyuncu, B oyuncu, H hakem, Y düelloda olmayan. B, H ve Y, A'nın arkadaşı:
   1. A düelloyu kurar, B ve H kabul eder; `start-now` ile düello bugün başlar, Ana Sayfa'da "Kanıt yükle" kartı belirir
   2. A kamerayla bir, galeriden bir fotoğraf ve not gönderir; ilerleme görünür, kart "inceleme bekleniyor" olur
   3. A notu düzenler; sonra kanıtı silip yenisini gönderir
-  4. B uçak modunda göndermeyi dener: ağ hatası görür, fotoğraf ve not durur; bağlantı gelince gönderir
+  4. `adb reverse --remove-all` ile bağlantı kesilir (USB'de uçak modu yetmez). B göndermeyi dener: ağ hatası görür, fotoğraf ve not durur; portlar yeniden bağlanınca gönderir
   5. H kuyrukta ikisini görür; A'dan ek kanıt ister, B'yi gerekçeyle reddeder
   6. A ek kanıt ekler, kanıt kuyruğa döner; H onaylar
   7. B gerekçeyi okur, itiraz eder; H itirazı reddeder; B'de yeniden itiraz düğmesi yoktur
   8. Akışta, takvimde ve karar geçmişinde sonuçlar doğru görünür
-  9. "Yalnızca kamera" ve "not zorunlu" ikinci düelloda galeri görünmez, notsuz gönderilemez
-  10. `tick` 49 saat sonrasıyla çalıştırılır: bekleyen kanıt "otomatik onaylandı" olur
-  11. H hesabını siler; A yeni hakem çağırır; o kabul edip kuyruğu görür (D4 onaylandıysa)
+  9. "Yalnızca kamera" ve "not zorunlu" ikinci düello (A, B, H) `start-now` ile başlar; galeri görünmez, notsuz gönderilemez. A bir kanıt gönderir, karar verilmez
+  10. `tick` 49 saat sonrasıyla çalıştırılır: A'nın kanıtı "otomatik onaylandı" olur
+  11. Aynı düelloda B kanıt gönderir; H hesabını siler; A, Y'yi hakemliğe çağırır; Y kabul edip B'nin kanıtını kuyrukta görür (D4 onaylandıysa)
   12. B hesabını siler; akışta sonuçlanmış kanıtı "Silinmiş kullanıcı" ve fotoğrafsız görünür
 - [ ] CI'daki tüm job'lar geçiyor
 
@@ -279,4 +294,4 @@ _Prompt çalıştırılınca doldurulacak._
 
 | Tarih | Değişiklik |
 |---|---|
-| 2026-12-26 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D15) birlikte yazıldı |
+| 2026-12-26 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D15) birlikte yazıldı; dört bağımsız incelemenin bulguları işlendi |

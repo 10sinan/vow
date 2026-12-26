@@ -27,6 +27,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 - Süresi dolan incelemenin, ek kanıtın ve itirazın kendiliğinden sonuçlanması.
 - Karar geçmişi.
 - Düelloda akış ve kişinin kendi ilerleme takvimi; Ana Sayfa'da bugünkü kanıt, yanıt bekleyenler ve bekleyen incelemeler.
+- Uygunsuz kanıtı bildirme (FR-SOC-04; modules/profile-friends §2.2 buraya bıraktı).
 - Hesabı silinen hakemin yerine yenisini atama.
 - Hesap silinince kanıtların temizlenmesi.
 
@@ -37,6 +38,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 - **Admin'e eskalasyon (FR-RV-06'nın opsiyonel kısmı)** (D5), dondurulmuş düello, yasaklanan hakem. Prompt 10.
 - **Konum ve EXIF bilgisi (FR-CI-09, P2).** Yeniden kodlanan fotoğrafta üst veri kalmaz.
 - **Küçük resim üretimi** (D14).
+- **Onay animasyonu** (docs/05 §6). Seri alevi ile birlikte Prompt 07.
 
 ## 3. Kullanıcı Hikâyeleri
 
@@ -87,17 +89,17 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 **Hakem ve hesap**
 
 - **BR-17 Hakemin hesabı silinirse (D4):**
-  - `moderatorAccepted` `false` olur; kanıtlar 48 saat kuralıyla sonuçlanmaya devam eder.
-  - Sahip `replaceModerator` ile bir arkadaşını çağırır. Sahip oyunculuktan ayrılmış olsa da çağırabilir. Aday, düelloda katılımcı kaydı **hiç olmayan** biri olmalıdır: oyuncu hakemliğe geçerse kendi kanıtları ortada kalır, ayrılan da geri dönemez (modules/challenges BR-16).
-  - Yeni hakem oynamaz: `allowModeratorAsPlayer` `false` olur, kabul edince kaydı `role: moderator` olur. Şart sürümü değişmez.
-  - Davet, düello `active` ve son günü geçmemişken yanıtlanabilir. Reddedilirse veya yanıt gelmezse sahip başka birini çağırabilir; önceki davet `expired` olur. Davet sınırları aynıdır (modules/challenges BR-11).
+  - Düello `active` veya `frozen` ise `moderatorAccepted` `false` olur; kanıtlar 48 saat kuralıyla sonuçlanmaya devam eder.
+  - Sahip `replaceModerator` ile bir arkadaşını çağırır. Yalnızca `moderatorAccepted == false` iken; yoksa yeni kabul etmiş bir hakem fark edilmeden değişebilir. Sahibin kaydı `active` olmalıdır: düellodan ayrılan sahip düelloyu listelerinde görmez, atama da yapamaz. Aday, düelloda katılımcı kaydı **hiç olmayan** biri olmalıdır: oyuncu hakemliğe geçerse kendi kanıtları ortada kalır, ayrılan da geri dönemez (modules/challenges BR-16).
+  - Yeni hakem oynamaz: `allowModeratorAsPlayer` `false` olur, kabul edince kaydı `role: moderator` olur. Şart sürümü ve var olan katılımcı kayıtları değişmez.
+  - Çağırmak ve kabul etmek, düello `active` ve son günü geçmemişken mümkündür. Bekleyen davet her zaman reddedilebilir; yoksa rozeti kalıcı olur. Reddedilirse veya yanıt gelmezse sahip başka birini çağırabilir; önceki davet `expired` olur. Davet sınırları aynıdır (modules/challenges BR-11).
   - Kabul edene kadar çağrılan kişinin hakem yetkisi yoktur. `isModerator` kuralı bugün yalnızca `moderatorId`'ye bakar; ceza affetme ve yorum gizleme için `moderatorAccepted` da istenmelidir.
-  - Sahibin de hesabı silinmişse yeni hakem atanamaz.
+  - Sahip ayrılmış veya hesabını silmişse yeni hakem atanamaz, 48 saat kuralı işler.
 - **BR-18 Hesap silme (D11):**
 
 | Kayıt | Sonuç |
 |---|---|
-| Fotoğraf dosyaları ve `proofMedia` | Silinir. Yol düelloyla başladığı için her düelloda ayrı ayrı: `proofs/{cid}/{uid}/` |
+| Fotoğraf dosyaları (sahipsizler dahil) ve `proofMedia` | Silinir. Yol düelloyla başladığı için her düelloda ayrı ayrı: `proofs/{cid}/{uid}/` |
 | Sonuçlanmamış kanıtlar (`pending_review`, `needs_more_proof`, `appealed`) | Kayıtlarıyla birlikte silinir |
 | Sonuçlanmış kanıtlar | Kalır; `note`, `appealReason` `null`, `mediaIds` `[]` olur |
 | Kişinin itiraz kaydı | Kalır; `reason` `null` olur |
@@ -114,7 +116,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 | `dailyCheckIns/{cid}_{uid}_{dayKey}` | üye, admin; kişi kendi olmayan dokümanını `get` edebilir | Yalnızca Function (D12) |
 | `proofMedia/{mediaId}` | üye, admin | Kanıt fotoğrafında yalnızca Function. Ceza kanıtı (`penalty_proof`) kuralı Prompt 07'ye kadar aynı kalır |
 | `checkInReviews/{id}` | üye, admin | Yalnızca Function |
-| Storage `proofs/…` | üye, admin | Oyuncu bir kez yükler; `mediaIds` içinde olmayan dosyasını kanıtın durumu ne olursa olsun silebilir. Bugünkü kural karardan sonra silmeyi kapatır, yarım kalan ek kanıt dosyası temizlenemez |
+| Storage `proofs/…` | üye, admin | Oyuncu bir kez yükler, silemez; silme yalnızca Function'dadır. İstemci silebilseydi, dosya kontrolü ile kayıt arasında dosyayı silip aynı yola sonradan (karardan sonra bile) başka bir fotoğraf koyabilirdi |
 
 **`dailyCheckIns` değişiklikleri:**
 
@@ -129,7 +131,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 
 **`checkInReviews` değişiklikleri:** `decision` listesine `auto_reject` eklenir. `appeal` kaydında `reviewerId` oyuncunun kendisidir, otomatik kararlarda `system`. `processed` kaldırılır: durum aynı transaction'da değişir. İlk kararın ID'si kanıtın ID'si, sonrakiler otomatiktir. Otomatik kararlarda `reason` `null`'dır, metni uygulama yazar.
 
-**`proofMedia`:** `thumbnailPath` yazılmaz (D14). `width`, `height`, `source`, `capturedAt` istemciden gelir; `sizeBytes` dosyadan okunur.
+**`proofMedia`:** `mediaId`'yi istemci üretir (rastgele, `^[A-Za-z0-9_-]{16,64}$`), kaydı Function yalnızca `create` ile yazar. Var olan ID kabul edilmez; başkasının kaydı böylece ezilemez. Silinen veya çıkarılan fotoğrafın dosyası silinir, kaydı `removedAt` ile kalır: ID ve yolu yeniden kullanılamaz. Ekranlar yalnızca `mediaIds` içindeki kayıtları gösterir. `thumbnailPath` yazılmaz (D14). `width`, `height`, `source`, `capturedAt` istemciden gelir; `sizeBytes` dosyadan okunur.
 
 **Sorgular:**
 
@@ -140,6 +142,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 | Akış: `challengeId ==`, `orderBy dayKey desc`, 20'şer | `challengeId ASC, dayKey DESC` |
 | Kuyruk: `challengeId ==`, `status in [pending_review, appealed]`, `orderBy statusDeadline` | `challengeId ASC, status ASC, statusDeadline ASC` |
 | Süresi dolanlar (tick): `status in [pending_review, needs_more_proof, appealed]`, `statusDeadline <= now` | `status ASC, statusDeadline ASC` |
+| Fotoğraf bilgisi (`proofMedia`; S13 ve S15'te "Galeriden" etiketi): `challengeId ==`, `checkInId ==` | gerekmez |
 | Karar geçmişi (`checkInReviews`): `challengeId ==`, `checkInId ==` | gerekmez; sıralama istemcide |
 | Hesap silme (Function): `userId ==` | gerekmez |
 
@@ -169,7 +172,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 
 ### 6.2 İzin verilen eylemler
 
-Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düellonun `active` olmasını da ister. "Süre" `statusDeadline`'dır.
+Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışındaki her satır, düellonun `active` olmasını da ister. "Süre" `statusDeadline`'dır.
 
 | Eylem | Kim | Durum | Ek koşul |
 |---|---|---|---|
@@ -180,7 +183,8 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düel
 | Ek kanıt yükle | Kanıtın sahibi, aktif oyuncu | `needs_more_proof` | Süre dolmamış |
 | İtiraz et | Kanıtın sahibi, aktif oyuncu | `rejected` | Süre dolmamış, `appealUsed == false` |
 | İtirazı karara bağla | Hakem, kendi kanıtı değil | `appealed` | Süre dolmamış, `revision` aynı |
-| Yeni hakem çağır | Sahip | — | BR-17 |
+| Bildir | Üye, kendi kanıtı değil | Hepsi | Düello durumu aranmaz |
+| Yeni hakem çağır | Sahip, `active` kaydı var | — | `moderatorAccepted == false`, son gün geçmemiş (BR-17); değilse `not-allowed` |
 
 ## 7. Yetkilendirme
 
@@ -191,6 +195,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düel
 | Kanıtı ve kararları görme | ❌ | ✅ | ✅ | üyeyse | ✅ | Rules |
 | Gönderme, düzenleme, silme, ek kanıt, itiraz | ❌ | kendi | oynuyorsa kendi | oynuyorsa kendi | ❌ | callable |
 | Karar verme | ❌ | ❌ | başkasınınki | hakemse | ❌ | `reviewCheckIn` |
+| Kanıt bildirme | ❌ | ✅ | ✅ | üyeyse | ✅ | Rules (`reports`, mevcut) |
 | Yeni hakem çağırma | ❌ | ❌ | ❌ | BR-17 | ❌ | `replaceModerator` |
 
 ## 8. Katman Tasarımı
@@ -198,7 +203,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düel
 ### 8.1 Domain
 - **`features/checkins/domain`:** `CheckIn`, `CheckInStatus`, `CheckInReview`, `ProofPhoto` (seçilen, yüklenen veya kayıtlı fotoğraf), `ProofSource`.
 - **Saf fonksiyonlar:** `checkInActions(checkIn, challenge, {me, now})` (§6.2), `windowState(settings, now)` (açılmadı / açık / kapandı ve sıradaki an), `weekProgress(settings, checkIns, day)` (BR-05), `calendarDays(challenge, checkIns, now)`, `todayCard(...)` (§9.1).
-- **Repository:** `CheckInRepository` (akışlar, callable'lar), `ProofPhotoRepository` (yükleme, okuma, silme). `features/reviews/domain`: `ReviewRepository` (kuyruk, geçmiş, karar).
+- **Repository:** `CheckInRepository` (akışlar, callable'lar), `ProofPhotoRepository` (yükleme, okuma). `features/reviews/domain`: `ReviewRepository` (kuyruk, geçmiş, karar).
 - Gün hesabı `features/challenges`'taki `CalendarDay` ve `ChallengeSchedule` ile yapılır, yenisi yazılmaz.
 
 ### 8.2 Data
@@ -213,13 +218,13 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düel
 |---|---|---|
 | Ana Sayfa (S07) | `/home` | Bugün kartları (§9.1), "Yanıtını bekleyenler" (ek kanıt, itiraz edilebilir ret), hakem olunan düellolarda bekleyen inceleme sayısı |
 | Düello (S10) | `/challenges/:id` | `active` ve `frozen` düelloda iki sekme: **Özet** (bugün kartı, takvim, mevcut özet) ve **Akış** |
-| Kanıt yükle (S12) | `/challenges/:id/check-in` | Kamera / galeri, önizleme, not, kalan süre, ilerleme ve iptal. Düzenleme ve ek kanıt da bu ekrandadır |
-| Kanıt detayı (S13) | `/check-ins/:id` | Fotoğraflar (büyütülebilir), not, durum ve süre, karar geçmişi, §6.2'ye göre eylemler |
+| Kanıt yükle (S12) | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Kamera / galeri, önizleme, not, kalan süre, ilerleme ve iptal. İlk rota yalnızca bugünün yeni kanıtı içindir. Düzenleme ve ek kanıt ikinci rotadadır; ek kanıt çoğu zaman önceki bir güne istenir, bu yüzden rota kanıtın ID'sini taşır |
+| Kanıt detayı (S13) | `/check-ins/:id` | Fotoğraflar (büyütülebilir), not, durum ve süre, karar geçmişi, §6.2'ye göre eylemler; "Bildir" mevcut bildirme penceresini açar |
 | İnceleme kuyruğu (S14) | `/challenges/:id/review` | Süresi en yakın üstte. Dokununca S15 açılır; kaydırarak karar yoktur (D10) |
 | Karar (S15) | `/check-ins/:id/review` | Tam ekran kanıt; Onayla / Reddet / Ek kanıt iste ya da itiraz gerekçesi ve İtirazı kabul et / reddet. Karardan sonra sıradaki kanıt açılır |
 | Yeni hakem (S10) | — | Uyarı kartı ve arkadaş seçimi (BR-17). Davet mevcut `/invites/:challengeId` ekranında yanıtlanır |
 
-- **Provider'lar:** `myCheckInsProvider(challengeId)`, `todayCardsProvider`, `needsMyAnswerProvider`, `reviewQueueProvider(challengeId)`, `pendingReviewCountProvider`, `checkInProvider(id)`, `reviewHistoryProvider(id)`, `feedProvider(challengeId)` (sayfalı), `proofImageProvider(path)`. Hepsi oturumdaki uid'e bağlıdır.
+- **Provider'lar:** `myCheckInsProvider(challengeId)`, `todayCardsProvider`, `needsMyAnswerProvider`, `reviewQueueProvider(challengeId)`, `pendingReviewCountProvider`, `checkInProvider(id)`, `reviewHistoryProvider(id)`, `feedProvider(challengeId)` (sayfalı), `proofMediaProvider(checkInId)`, `proofImageProvider(path)`. Hepsi oturumdaki uid'e bağlıdır.
 - **Gün değişimi:** "Bugün" düellonun saat dilimindedir ve uygulama açıkken değişir. Sıradaki sınıra (pencere açılışı, kapanışı, gün başı) kurulan bir zamanlayıcı kartları yeniler; uygulama öne gelince de yenilenir.
 - **Saatler:** Düello saat diliminde, farklıysa yanında yerel karşılığıyla (docs/05 §6).
 - **Erişilebilirlik:** Fotoğraf açıklaması "X kullanıcısının 12 Aralık kanıtı, 1 / 3". Durum yalnızca renkle anlatılmaz.
@@ -229,11 +234,11 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düel
 | Function | Girdi | Görev |
 |---|---|---|
 | `submitCheckIn` | `challengeId`, `dayKey`, `note`, `photos` | BR-01–06 |
-| `updateCheckIn` | `checkInId`, `revision`, `note`, `photos` (kalan ve yeni) | BR-07. Çıkarılan fotoğrafların kaydını ve dosyasını siler |
-| `deleteCheckIn` | `checkInId` | BR-07. Kanıtı, fotoğraf kayıtlarını ve dosyaları siler |
+| `updateCheckIn` | `checkInId`, `revision`, `note`, `photos` (kalan ve yeni) | BR-07. Kalan fotoğraflar kanıtın `mediaIds` listesinde olmalıdır; çıkarılanların dosyası silinir |
+| `deleteCheckIn` | `checkInId`, `revision` | BR-07. Kanıtı ve dosyaları siler |
 | `addExtraProof` | `checkInId`, `photos` | BR-12 |
 | `appealCheckIn` | `checkInId`, `reason` | BR-14 |
-| `reviewCheckIn` | `checkInId`, `revision`, `decision`, `reason` | BR-09–12 |
+| `reviewCheckIn` | `checkInId`, `revision`, `decision` (`approve`, `reject`, `request_more_proof`, `appeal_approve`, `appeal_reject`), `reason` | BR-09–12. Karar o anki duruma uymuyorsa `check-in-closed`; itiraz beklerken gelen `reject`, `appeal_reject` sayılmaz |
 | `replaceModerator` | `challengeId`, `moderatorId` | BR-17 |
 | `respondToInvite`, `previewChallenge` *(genişler)* | — | Aktif düellodaki hakem davetini de kabul eder (BR-17) |
 | `dailyChallengeTick` *(genişler)* | 15 dakikada bir | BR-13. Başlatma adımından bağımsızdır; birinin hatası diğerini durdurmaz |
@@ -242,7 +247,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düel
 - `photos` öğesi: `{ mediaId, width, height, source, capturedAt? }`. Yolu Function kurar, istemciden almaz.
 - **Dosya denetimi:** Function, transaction'dan önce her yeni dosyanın var, `image/jpeg` ve 5 MB'tan küçük olduğunu Storage'dan okur.
 - **Transaction içinde** çağıranın hesabı, düello, katılımcı kaydı ve kanıt yeniden okunur. Bütün katılımcıları okuyan `loadChallenge` burada kullanılmaz; aynı düellodaki gönderimler birbirini beklememelidir.
-- **Tek karar adımı:** Hakem kararı da otomatik sonuç da aynı `applyDecision` fonksiyonundan geçer. Prompt 07 puan ve seriyi buraya ekler. Bu yüzden `onCheckInCreate` ve `onReviewCreate` trigger'ları yazılmaz.
+- **Tek karar adımı:** Hakem kararı da otomatik sonuç da aynı `applyDecision` fonksiyonundan geçer. Prompt 07 puan ve seriyi buraya ekler. Bu yüzden docs/03'teki `onCheckInCreate` ve `onReviewCreate` trigger'ları yazılmaz.
 - **Saf mantık** `functions/src/domain/checkIn.ts`'tedir: §6.2, süreler, BR-05. `calendar.ts`'e gün içi dakikayı veren bir yardımcı eklenir.
 - Bölge, App Check ve hesap denetimi diğer callable'lar gibidir (modules/challenges §8.4). Bütün anlar Function'a verilen `now` değerinden hesaplanır.
 
@@ -261,6 +266,8 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Her satır, düel
 Onay isteyen eylemler: kanıtı silme, ret, itirazı reddetme, gönderilmemiş değişiklik varken çıkma.
 
 ### 9.1 Bugün kartı
+
+Kart yalnızca aktif oyuncuya, düello `active` iken ve düellonun günlerinde gösterilir. Son günden sonra, dondurulmuş düelloda, ayrılmış oyuncuda ve oynamayan hakemde kart yoktur; açık kalan ek kanıt ve itirazlar "Yanıtını bekleyenler"dedir. Bugünün kanıtı varsa kart onun durumunu gösterir; haftalık hedef ve pencere satırlarına yalnızca bugünün kanıtı yoksa bakılır.
 
 | Durum | Kart |
 |---|---|
@@ -310,10 +317,14 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 
 `replaceModerator` düello hatalarını kullanır: `not-allowed`, `challenge-not-open`, `not-friends`, `invite-declined`, `invite-limit`, `moderator-unavailable`.
 
-- **Yanıt kayboldu.** Aynı istek yinelenirse zarar vermez: aynı `mediaId`'lerle yinelenen gönderim, düzenleme ve ek kanıt, aynı kişinin aynı kararı ve yapılmış itiraz hatasız döner. Farklı içerik hata alır.
-- **Yükleme yarıda kaldı.** Dosyalar bir kez yazılır, aynı yola ikinci yükleme reddedilir. Yüklendiği bilinen fotoğraf yeniden yüklenmez; sonucu bilinmeyen için yeni `mediaId` üretilir ve eskisi silinmeye çalışılır.
-- **Fotoğraflar yüklendi, gönderim yapılmadı.** Ekrandan çıkarken istemci dosyaları siler. Uygulama aniden kapanırsa dosya sahipsiz kalır: hiçbir ekranda görünmez, hesap silinince silinir.
-- **Kamera açıkken Android uygulamayı kapattı.** Çekilen fotoğraf `retrieveLostData` ile alınır. Avatar seçici de aynı kaydı okur; fotoğraf isteyen ekrana verilmelidir.
+- **Yanıt kayboldu.** Yinelenen istek zarar vermez ve durum denetiminden önce tanınır:
+  - Gönderim, düzenleme, ek kanıt: kanıtın notu ve `mediaIds` listesi zaten istekteki gibiyse hatasız döner.
+  - Karar: `lastReviewId` kaydı aynı hakemin aynı `decision`'ıysa hatasız döner. Araya itiraz girmiş olsa da eski ret yeniden işlenmez.
+  - İtiraz: `appealUsed` ve gerekçe aynıysa hatasız döner.
+  - Silme: kanıt yoksa hatasız döner. Yerine yenisi gönderildiyse `revision` tutmaz, `check-in-changed` döner ve yenisi silinmez.
+- **Yükleme yarıda kaldı.** Dosyalar bir kez yazılır, aynı yola ikinci yükleme reddedilir. Yüklendiği bilinen fotoğraf yeniden yüklenmez; sonucu bilinmeyen için yeni `mediaId` üretilir.
+- **Fotoğraflar yüklendi, gönderim yapılmadı.** Dosya sahipsiz kalır: hiçbir ekranda görünmez, hesap silinince silinir (§13). Bunu azaltmak için yükleme, fotoğraf seçilince değil "Gönder"e basınca başlar.
+- **Kamera açıkken Android uygulamayı kapattı.** Android fotoğrafı bir kez, kimin istediğini söylemeden verir. Bugün `lostAvatarProvider` onu açılışta alıp avatar sayıyor; özel bir kanıt böylece herkese açık profil fotoğrafı olabilir. Bu yüzden kamera veya galeri açılmadan önce amaç (avatar ya da kanıt), kullanıcı ve hedef ekran cihazda saklanır. Tek bir ortak okuyucu fotoğrafı amacına göre verir: kanıtsa aynı hedefin S12 ekranı açılınca eklenir. Amaç bilinmiyorsa veya kullanıcı değiştiyse fotoğraf atılır. Not ve diğer fotoğraflar bu durumda kaybolur (BR-08).
 - **Hakem bakarken oyuncu kanıtı sildi.** `check-in-not-found`; kuyruktan sıradakine geçilir.
 - **Hakem ile zamanlayıcı aynı anda.** İkisi de transaction içinde durumu ve süreyi yeniden okur, biri kazanır. Oyuncunun ek kanıtı ile zamanlayıcı da böyledir.
 - **Zamanlayıcı gecikti.** Süresi geçmiş kanıta hakem karar veremez; sonuç bir sonraki turda gelir. Ekran "Sonuçlanıyor" yazar.
@@ -321,7 +332,7 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 - **Son günün kanıtı.** İnceleme düello bittikten sonra da sürer. Bu modülde düello `active` kaldığı için sorun yoktur; Prompt 07 düelloyu, açık kanıt varken bitirmemelidir.
 - **Yaz saati geçişi.** Pencere duvar saatiyle ölçülür; o gün daha kısa veya uzun sürebilir.
 - **Cihaz saati yanlış.** Arayüz yanlış kalan süre gösterebilir; karar her zaman sunucunundur.
-- **Dosya kontrolü ile kayıt arasında dosya silindi.** Çok dar bir aralıktır; oyuncu yalnızca kendi kanıtını bozar, hakem fotoğrafı göremez ve reddedebilir. Bilinen sınır olarak kabul edilir.
+- **Aynı fotoğraf iki istekte.** `proofMedia` kaydı `create` ile yazıldığı ve silinince de durduğu için bir ID yalnızca bir kez kullanılır. İkinci istek `photo-missing` alır, uygulama yeni ID ile yeniden yükler.
 - **Üyelik biterken ekran açık.** Akış `permission-denied` verir; "Bu kanıt artık yok" gösterilir, uygulama çökmez.
 
 ## 12. Test Planı
@@ -337,6 +348,7 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 ## 13. Açık Sorular
 
 - [ ] Yasaklanan hakemin yerine yenisi atanabilmeli mi? Şimdilik 48 saat kuralı işler (Prompt 10).
+- [ ] Gönderilmeden bırakılan fotoğraf dosyaları düzenli temizlenmeli mi? Şimdilik hesap silinene kadar kalır.
 - [ ] Akış büyüyünce küçük resim gerekir mi? Gerçek kullanımda indirilen veri ölçülmeli (D14).
 
 ## 14. İlgili Prompt'lar
