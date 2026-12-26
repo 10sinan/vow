@@ -225,7 +225,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | Yeni hakem (S10) | — | Uyarı kartı ve arkadaş seçimi (BR-17). Davet mevcut `/invites/:challengeId` ekranında yanıtlanır |
 
 - **Provider'lar:** `myCheckInsProvider(challengeId)`, `todayCardsProvider`, `needsMyAnswerProvider`, `reviewQueueProvider(challengeId)`, `pendingReviewCountProvider`, `checkInProvider(id)`, `reviewHistoryProvider(id)`, `feedProvider(challengeId)` (sayfalı), `proofMediaProvider(checkInId)`, `proofImageProvider(path)`. Hepsi oturumdaki uid'e bağlıdır.
-- **Gün değişimi:** "Bugün" düellonun saat dilimindedir ve uygulama açıkken değişir. Sıradaki sınıra (pencere açılışı, kapanışı, gün başı) kurulan bir zamanlayıcı kartları yeniler; uygulama öne gelince de yenilenir.
+- **Gün değişimi:** "Bugün" düellonun saat dilimindedir ve uygulama açıkken değişir. Açık ekranlar dakikada bir ve uygulama öne gelince yeniden hesaplanır (`minuteClockProvider`); kalan süreler, pencere ve gün böylece aynı saatten okunur.
 - **Saatler:** Düello saat diliminde, farklıysa yanında yerel karşılığıyla (docs/05 §6).
 - **Erişilebilirlik:** Fotoğraf açıklaması "X kullanıcısının 12 Aralık kanıtı, 1 / 3". Durum yalnızca renkle anlatılmaz.
 
@@ -240,6 +240,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | `appealCheckIn` | `checkInId`, `reason` | BR-14 |
 | `reviewCheckIn` | `checkInId`, `revision`, `decision` (`approve`, `reject`, `request_more_proof`, `appeal_approve`, `appeal_reject`), `reason` | BR-09–12. Karar o anki duruma uymuyorsa `check-in-closed`; itiraz beklerken gelen `reject`, `appeal_reject` sayılmaz |
 | `replaceModerator` | `challengeId`, `moderatorId` | BR-17 |
+| `leaveChallenge` *(genişler)* | — | Başlamamış düellodan ayrılınca katılımcı kaydı silinir; kişinin oraya yüklenmiş dosyaları da silinir, çünkü hesap silme o düelloyu artık bulamaz (BR-18) |
 | `respondToInvite`, `previewChallenge` *(genişler)* | — | Aktif düellodaki hakem davetini de kabul eder (BR-17) |
 | `dailyChallengeTick` *(genişler)* | 15 dakikada bir | BR-13. Başlatma adımından bağımsızdır; birinin hatası diğerini durdurmaz |
 | `onUserDelete` *(genişler)* | trigger | BR-17 (`moderatorAccepted: false`), BR-18 |
@@ -295,6 +296,7 @@ Her gün: gelecek, bugün, incelemede (ek kanıt ve itiraz dahil), onaylı, redd
 | `checkin_appealed` | İtiraz edildi | — |
 | `checkin_reviewed` | Hakem karar verdi | `decision` |
 | `moderator_replaced` | Yeni hakem çağrıldı | — |
+| `checkin_reported` | Kanıt bildirildi | — |
 
 Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gönderimi Prompt 09'dadır.
 

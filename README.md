@@ -111,7 +111,8 @@ docs/
     ├── 02-auth-implementation.md
     ├── 03-database-rules.md
     ├── 04-profile-friends.md
-    └── 05-challenges.md
+    ├── 05-challenges.md
+    └── 06-checkins-review.md
 ```
 
 ## Başlarken
@@ -212,6 +213,14 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 
 Hakemi kabul etmiş ve en az iki oyunculu düellolar başlar, diğerleri iptal olur.
 
+**Kanıt yüklemeyi hemen denemek:** Kanıt, sunucunun gerçek saatiyle kabul edilir; bu yüzden `tick --at` ile ileri tarihte başlatılan düelloya bugün kanıt yüklenemez. `start-now`, yayınlanmış bir düellonun ilk gününü bugüne çeker ve başlatır. `--challenge` vermezsen bekleyen düelloları listeler:
+
+```bash
+(cd functions && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run start-now -- --challenge <düello ID>)
+```
+
+İnceleme süreleri (12, 24 ve 48 saat) dolunca olacakları görmek için `tick`'i ileri bir saatle çalıştır.
+
 ### 5. Kontroller
 
 ```bash
@@ -235,3 +244,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Firestore ve Storage Security Rules | ✅ Tamamlandı (Prompt 03) |
 | Profil ve arkadaşlık | ✅ Tamamlandı (Prompt 04) |
 | Düellolar: kurma, davet, katılma, başlama | ✅ Tamamlandı (Prompt 05) |
+| Check-in ve hakem incelemesi | 🔵 Kod ve testler hazır, telefonda deneme bekleniyor (Prompt 06) |

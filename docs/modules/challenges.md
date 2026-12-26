@@ -259,7 +259,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | Kodla katıl (S11) | `/join`, `/join/:code` | Kod girişi, önizleme, katıl |
 | Davet | `/invites/:challengeId` | Aynı önizleme; kabul et / reddet |
 
-- **Ana Sayfa (S07):** bekleyen davet sayısı, aktif ve en yakın bekleyen düellolar. Check-in kartları Prompt 06'da gelir.
+- **Ana Sayfa (S07):** bekleyen davet sayısı, aktif ve en yakın bekleyen düellolar. Bugünkü kanıt kartları ve bekleyen incelemeler: checkins-review §8.3.
 - **Alt çubuk:** Ana Sayfa, Düellolar, (+), Arkadaşlar, Profil. (+) bir sekme değildir; "Düello Oluştur" / "Kodla Katıl" alt sayfasını açar. Düellolar'da bekleyen davet sayısı rozet olur.
 - **Saatler:** Pencere ve başlangıç, düellonun saat diliminde gösterilir; kullanıcınınki farklıysa yanında yerel karşılığı da yazar (docs/05 §6). Yerel karşılık bugüne göre (düello başlamadıysa ilk güne göre) hesaplanır; yaz saati geçişinde değişebilir.
 - **Kategori ikonu:** Flutter ikonu adından bulamaz. Desteklenen adlar için sabit bir eşleme tutulur, bilinmeyen ad genel ikona düşer.
@@ -276,7 +276,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | `previewChallenge` | `code` veya `challengeId` (davetle) | Yalnızca önizleme alanları ve çağıranın durumu (üye mi, daveti var mı); üyelerin uid'leri dönmez |
 | `joinChallengeByCode` | `code`, `termsVersion` | BR-13, BR-14 |
 | `replaceModerator` | `challengeId`, `moderatorId` | checkins-review BR-17 |
-| `leaveChallenge` | `challengeId` | BR-16 |
+| `leaveChallenge` | `challengeId` | BR-16. Başlamamış düelloda kişinin yüklediği kanıt dosyalarını da siler (checkins-review §8.4) |
 | `removeParticipant` | `challengeId`, `userId` | BR-16 |
 | `onChallengeStatusChange` | trigger | BR-18 |
 | `onUserUpdate` | trigger | BR-19 |
