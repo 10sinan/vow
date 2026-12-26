@@ -340,15 +340,15 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 
 ## 12. Test Planı
 
-- [ ] **Birim (Dart):** `checkInActions` (§6.2'nin her satırı ve her durum), `windowState` (sınır dakikalar, yaz saati), `weekProgress`, `calendarDays`, §9.1'in her satırı, hedef boyut hesabı (yatay, dikey, panorama, küçük).
-- [ ] **Birim (TS):** `checkIn.ts` aynı durumlarla, süreler, gün içi dakika.
-- [ ] **Data:** DTO'lar, sorgular, hata kodları, yeniden denemede `mediaId` davranışı.
-- [ ] **Widget:** §9'daki her ekran için loading, error, empty ve data; onay diyalogları; ilerleme ve iptal; gün değişince kartın yenilenmesi; %200 yazı boyutu.
-- [ ] **Security Rules:** kapanan yazma yolları (oyuncu, hakem, admin); bütün istemci sorguları için izin ve ret; ceza kanıtı kuralının değişmediği.
-- [ ] **Functions (emulator):** her callable için başarı ve bütün ret nedenleri; yinelenen istekler; hakem ile zamanlayıcının çakışması; içerik değişirken karar; BR-13, BR-17 ve BR-18'in her satırı.
-- [ ] **Fotoğraf güvenliği:** başkasının veya silinmiş bir `mediaId` ile gönderim; dosya silme ve klasör listeleme reddi; kamera kapanınca fotoğrafın amacına göre verilmesi (kanıt asla avatara gitmez, kullanıcı değiştiyse atılır).
-- [ ] **Bildirme:** başkasının kanıtını bildirme (kural ve widget); kendi kanıtında seçenek yok.
-- [ ] **Uçtan uca:** `test:e2e` içinde gönder → ek kanıt iste → ekle → reddet → itiraz → kabul; ardından Prompt 06 §5'teki manuel akış, gerçek telefonda.
+- [x] **Birim (Dart):** `checkInActions` (§6.2'nin her satırı ve her durum), `windowState` (sınır dakikalar, yaz saati), `weekProgress`, `calendarDays`, §9.1'in her satırı, hedef boyut hesabı (yatay, dikey, panorama, küçük).
+- [x] **Birim (TS):** `checkIn.ts` aynı durumlarla, süreler, gün içi dakika.
+- [x] **Data:** DTO'lar, sorgular, hata kodları, yeniden denemede `mediaId` davranışı.
+- [x] **Widget:** §9'daki her ekran için loading, error, empty ve data; onay diyalogları; ilerleme ve iptal; gün değişince kartın yenilenmesi; %200 yazı boyutu.
+- [x] **Security Rules:** kapanan yazma yolları (oyuncu, hakem, admin); bütün istemci sorguları için izin ve ret; ceza kanıtı kuralının değişmediği.
+- [x] **Functions (emulator):** her callable için başarı ve bütün ret nedenleri; yinelenen istekler; hakem ile zamanlayıcının çakışması; içerik değişirken karar; BR-13, BR-17 ve BR-18'in her satırı.
+- [x] **Fotoğraf güvenliği:** başkasının veya silinmiş bir `mediaId` ile gönderim; dosya silme ve klasör listeleme reddi; kamera kapanınca fotoğrafın amacına göre verilmesi (kanıt asla avatara gitmez, kullanıcı değiştiyse atılır).
+- [x] **Bildirme:** başkasının kanıtını bildirme (kural ve widget); kendi kanıtında seçenek yok.
+- [ ] **Uçtan uca:** `test:e2e` içinde gönder → ek kanıt iste → ekle → reddet → itiraz → kabul; ardından Prompt 06 §5'teki manuel akış, gerçek telefonda. (`test:e2e` geçti, manuel akış bekliyor.)
 
 ## 13. Açık Sorular
 
