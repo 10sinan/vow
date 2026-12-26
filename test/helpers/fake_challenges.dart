@@ -233,6 +233,10 @@ class FakeChallengeRepository implements ChallengeRepository {
   @override
   Future<Result<void>> removePlayer(String id, String userId) =>
       _do('remove:$id:$userId', null);
+
+  @override
+  Future<Result<void>> replaceModerator(String id, String moderatorId) =>
+      _do('replaceModerator:$id:$moderatorId', null);
 }
 
 class FakeChallengeCategoryRepository implements ChallengeCategoryRepository {

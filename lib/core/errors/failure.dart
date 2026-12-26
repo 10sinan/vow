@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/challenge_error_code.dart';
+import 'package:vow/core/errors/check_in_error_code.dart';
 
 part 'failure.freezed.dart';
 
@@ -34,5 +35,14 @@ sealed class Failure with _$Failure {
     String? challengeId,
     String? message,
   }) = ChallengeFailure;
+
+  /// A check-in rule said no (modules/checkins-review §11): which photo or
+  /// input it is about, if the server named one.
+  const factory checkIn(
+    CheckInErrorCode code, {
+    String? mediaId,
+    String? field,
+    String? message,
+  }) = CheckInFailure;
   const factory unknown({String? message}) = UnknownFailure;
 }

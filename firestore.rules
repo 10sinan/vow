@@ -31,7 +31,6 @@ service cloud.firestore {
     }
     function checkInPath(id) { return /databases/$(database)/documents/dailyCheckIns/$(id); }
     function penalty(id)     { return get(/databases/$(database)/documents/penalties/$(id)); }
-    function review(id)      { return get(/databases/$(database)/documents/checkInReviews/$(id)); }
 
     // A missing participant document makes the lookup fail, i.e. "not a member".
     function isMember(cid) { return signedIn() && participant(cid).data.status == 'active'; }
@@ -39,8 +38,12 @@ service cloud.firestore {
     // Moderator power comes from the challenge, not from the participant role,
     // so a moderator who also plays (role == 'player') keeps it (K6).
     function isModerator(cid)      { return signedIn() && challenge(cid).data.moderatorId == uid(); }
+    // Whoever is asked to take over from a deleted moderator is already named in
+    // the challenge, but decides nothing before accepting (checkins-review BR-17).
+    function isAcceptedModerator(cid) {
+      return isModerator(cid) && challenge(cid).data.moderatorAccepted == true;
+    }
     function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerId == uid(); }
-    function challengeIsActive(cid) { return challenge(cid).data.status == 'active'; }
 
     // ---- Helpers: value checks --------------------------------------------
     function incoming() { return request.resource.data; }
@@ -86,15 +89,6 @@ service cloud.firestore {
     }
     function notBlockedWith(other) {
       return !exists(friendshipPath(other)) || get(friendshipPath(other)).data.status != 'blocked';
-    }
-
-    // No decision has been made yet (K3). The first review shares the
-    // check-in's ID, so a decision counts at once, before the Function has
-    // copied it to lastReviewId (S1).
-    function isUnreviewed(id, checkIn) {
-      return checkIn.status in ['submitted', 'pending_review']
-        && checkIn.get('lastReviewId', null) == null
-        && !exists(/databases/$(database)/documents/checkInReviews/$(id));
     }
 
     // ---- users/{uid} (docs/06 §3.3, modules/auth §5) ----------------------
@@ -386,123 +380,21 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // ---- dailyCheckIns/{cid}_{uid}_{dayKey} (docs/02 §4, §5.2) ------------
-    // The deterministic ID is what limits a player to one check-in per day.
+    // ---- dailyCheckIns/{cid}_{uid}_{dayKey}: written only by Functions -----
+    // Rules know no time zones, so they cannot check the day or the window
+    // (docs/06 §3.4).
     match /dailyCheckIns/{checkInId} {
       // "Did I check in today?" must not fail while the document is missing.
       allow get: if isActiveUser() && resource == null
         && checkInId.matches('^.+_' + uid() + '_[0-9]{8}$');
       allow read: if isActiveUser()
         && (isAdmin() || isMember(resource.data.challengeId));
-
-      allow create: if isActiveUser()
-        && hasFields(['challengeId', 'userId', 'dayKey', 'mediaIds', 'status', 'submittedAt',
-                      'createdAt', 'updatedAt', 'userSnapshot'], ['note'])
-        && stampedCreate()
-        && incoming().submittedAt == request.time
-        && incoming().userId == uid()
-        && checkInId == incoming().challengeId + '_' + uid() + '_' + incoming().dayKey
-        && couldBeToday(incoming().dayKey)
-        && incoming().status == 'submitted'
-        && canPlay(incoming().challengeId)
-        && isOwnSnapshot(incoming().userSnapshot)
-        && validContent();
-
-      allow update: if isActiveUser() && stampedUpdate()
-        && resource.data.userId == uid()
-        && canPlay(resource.data.challengeId)
-        && (isEdit() || isExtraProof() || isAppeal());
-
-      allow delete: if isActiveUser()
-        && resource.data.userId == uid()
-        && canPlay(resource.data.challengeId)
-        && isStillOpen();
-
-      // Undecided, and its day is not over (S2). The day is as coarse as in
-      // couldBeToday; the exact cut-off belongs to Functions.
-      function isStillOpen() {
-        return couldBeToday(resource.data.dayKey) && isUnreviewed(checkInId, resource.data);
-      }
-
-      function canPlay(cid) { return isPlayer(cid) && challengeIsActive(cid); }
-
-      // Rules have no time zone support, so accept any day that is "today"
-      // somewhere between UTC-12 and UTC+14. onCheckInCreate does the exact
-      // day and window check (K1, Prompt 06).
-      function couldBeToday(dayKey) {
-        let day = timestamp.date(int(dayKey[0:4]), int(dayKey[4:6]), int(dayKey[6:8]));
-        return dayKey.matches('^[0-9]{8}$')
-          && day.month() == int(dayKey[4:6]) && day.day() == int(dayKey[6:8])
-          && request.time >= day - duration.value(14, 'h')
-          && request.time < day + duration.value(36, 'h');
-      }
-
-      function validContent() {
-        let required = challenge(incoming().challengeId).data.proofRequirements;
-        let ids = incoming().mediaIds;
-        return isNullOrString(incoming().get('note', null), 500)
-          && (!required.noteRequired || isText(incoming().note, 1, 500))
-          && ids is list
-          && ids.size() >= required.minPhotos && ids.size() <= required.maxPhotos
-          && ids.toSet().size() == ids.size()
-          && mediaAt(ids, 0, 'checkin') && mediaAt(ids, 1, 'checkin') && mediaAt(ids, 2, 'checkin');
-      }
-
-      // True when there is no item at this index, or it is the caller's own
-      // photo, uploaded for this very check-in.
-      function mediaAt(ids, index, purpose) {
-        return ids.size() <= index || (ids[index] is string && isOwnMedia(ids[index], purpose));
-      }
-      function isOwnMedia(id, purpose) {
-        let media = get(/databases/$(database)/documents/proofMedia/$(id)).data;
-        return media.ownerId == uid()
-          && media.checkInId == checkInId
-          && media.purpose == purpose;
-      }
-
-      function isEdit() {
-        return isStillOpen()
-          && onlyChanges(['note', 'mediaIds', 'updatedAt'])
-          && validContent();
-      }
-
-      // Append-only and at most 6 photos in total (K5), within 12 hours
-      // (FR-CI-07). The Function moves the check-in back to review.
-      function isExtraProof() {
-        let before = resource.data.mediaIds;
-        let after = incoming().mediaIds;
-        return resource.data.status == 'needs_more_proof'
-          && onlyChanges(['mediaIds', 'updatedAt'])
-          && after is list
-          && after.size() > before.size() && after.size() <= 6
-          && after[0:before.size()] == before
-          && after.toSet().size() == after.size()
-          && newMediaAt(before, after, 1) && newMediaAt(before, after, 2)
-          && newMediaAt(before, after, 3) && newMediaAt(before, after, 4)
-          && newMediaAt(before, after, 5)
-          && withinLastReview(12);
-      }
-      function newMediaAt(before, after, index) {
-        return index < before.size() || mediaAt(after, index, 'extra_proof');
-      }
-
-      // One appeal, with a reason (K4), within 24 hours (FR-RV-05).
-      function isAppeal() {
-        return resource.data.status == 'rejected' && incoming().status == 'appealed'
-          && onlyChanges(['status', 'appealUsed', 'appealReason', 'updatedAt'])
-          && resource.data.get('appealUsed', false) == false
-          && incoming().appealUsed == true
-          && isText(incoming().appealReason, 10, 500)
-          && withinLastReview(24);
-      }
-
-      function withinLastReview(hours) {
-        return request.time
-          <= review(resource.data.lastReviewId).data.createdAt + duration.value(hours, 'h');
-      }
+      allow write: if false;
     }
 
     // ---- proofMedia/{id}: immutable metadata of an uploaded photo ---------
+    // Photos of a check-in are registered by Functions; the client registers
+    // only the proof of a social penalty.
     match /proofMedia/{mediaId} {
       allow read: if isActiveUser()
         && (isAdmin() || isMember(resource.data.challengeId));
@@ -517,36 +409,23 @@ service cloud.firestore {
         && isIntBetween(incoming().height, 1, 20000)
         && (incoming().get('capturedAt', null) == null || incoming().capturedAt is timestamp)
         && incoming().source in ['camera', 'gallery']
-        && (incoming().purpose == 'penalty_proof' ? validPenaltyProof() : validCheckInProof());
+        && incoming().purpose == 'penalty_proof'
+        && validPenaltyProof();
 
       allow update: if false;
 
       allow delete: if isActiveUser()
         && resource.data.ownerId == uid()
-        && (resource.data.purpose == 'penalty_proof'
-            ? penaltyAfter(resource.data.penaltyId).data.status == 'pending'
-            : (missingOrUnreviewed(resource.data.checkInId)
-               && notReferencedAfter(resource.data.checkInId)));
-
-      // The photo is registered before its check-in exists (docs/04 §5), so a
-      // missing check-in is fine. A decided one takes no more photos (K10).
-      function validCheckInProof() {
-        let d = incoming();
-        return hasFields(mediaFields('checkInId'), ['capturedAt'])
-          && challengeIsActive(d.challengeId)
-          && d.checkInId.matches('^' + d.challengeId + '_' + uid() + '_[0-9]{8}$')
-          && d.storagePath == 'proofs/' + d.challengeId + '/' + uid() + '/' + d.checkInId + '/' + mediaId + '.jpg'
-          && (!challenge(d.challengeId).data.proofRequirements.cameraOnly || d.source == 'camera')
-          && ((d.purpose == 'checkin' && missingOrUnreviewed(d.checkInId))
-              || (d.purpose == 'extra_proof'
-                  && get(checkInPath(d.checkInId)).data.status == 'needs_more_proof'));
-      }
+        && resource.data.purpose == 'penalty_proof'
+        && penaltyAfter(resource.data.penaltyId).data.status == 'pending';
 
       // A penalty may outlive the challenge (S4, FR-SC-03).
       function validPenaltyProof() {
         let d = incoming();
         let target = penalty(d.penaltyId).data;
-        return hasFields(mediaFields('penaltyId'), ['capturedAt'])
+        return hasFields(['challengeId', 'ownerId', 'type', 'storagePath', 'width', 'height',
+                          'sizeBytes', 'source', 'purpose', 'createdAt', 'updatedAt', 'penaltyId'],
+                         ['capturedAt'])
           && challenge(d.challengeId).data.status in ['active', 'completed']
           && target.userId == uid()
           && target.challengeId == d.challengeId
@@ -555,23 +434,9 @@ service cloud.firestore {
           && d.storagePath == 'penalties/' + d.challengeId + '/' + uid() + '/' + d.penaltyId + '/' + mediaId + '.jpg';
       }
 
-      function mediaFields(target) {
-        return ['challengeId', 'ownerId', 'type', 'storagePath', 'width', 'height', 'sizeBytes',
-                'source', 'purpose', 'createdAt', 'updatedAt', target];
-      }
-
-      // The *After lookups see the whole batch, so evidence cannot be submitted
-      // and deleted at once. A photo in use must first be dropped from the
-      // check-in, which keeps minPhotos and K5 meaningful.
+      // Sees the whole batch, so a proof cannot be submitted and deleted at once.
       function penaltyAfter(id) {
         return getAfter(/databases/$(database)/documents/penalties/$(id));
-      }
-      function notReferencedAfter(id) {
-        return !existsAfter(checkInPath(id)) || !(mediaId in getAfter(checkInPath(id)).data.mediaIds);
-      }
-
-      function missingOrUnreviewed(id) {
-        return !exists(checkInPath(id)) || isUnreviewed(id, get(checkInPath(id)).data);
       }
     }
 
@@ -579,52 +444,7 @@ service cloud.firestore {
     match /checkInReviews/{reviewId} {
       allow read: if isActiveUser()
         && (isAdmin() || isMember(resource.data.challengeId));
-
-      allow create: if isActiveUser()
-        && hasFields(['checkInId', 'challengeId', 'playerId', 'reviewerId', 'decision',
-                      'previousStatus', 'newStatus', 'processed', 'createdAt', 'updatedAt'],
-                     ['reason'])
-        && stampedCreate()
-        && incoming().reviewerId == uid()
-        && isModerator(incoming().challengeId)
-        && challengeIsActive(incoming().challengeId)
-        && incoming().processed == false
-        && matchesCheckIn(get(checkInPath(incoming().checkInId)).data)
-        && hasExpectedId(get(checkInPath(incoming().checkInId)).data)
-        && validDecision();
-
-      // Nobody rewrites history, admins included.
-      allow update, delete: if false;
-
-      // challengeId and playerId come from the real check-in; otherwise a
-      // moderator could review their own one under another name (K8, FR-RV-07).
-      function matchesCheckIn(checkIn) {
-        return checkIn.challengeId == incoming().challengeId
-          && checkIn.userId == incoming().playerId
-          && checkIn.userId != uid()
-          && checkIn.status == incoming().previousStatus;
-      }
-
-      // The first decision takes the check-in's ID, which also makes it unique;
-      // later ones (extra proof, appeal) use automatic IDs (S1).
-      function hasExpectedId(checkIn) {
-        return checkIn.get('lastReviewId', null) != null || reviewId == incoming().checkInId;
-      }
-
-      function validDecision() {
-        let decision = incoming().decision;
-        // Unknown decisions map to '', which must never match.
-        return incoming().newStatus != ''
-          && ((incoming().previousStatus == 'pending_review'
-                  && {'approve': 'approved', 'reject': 'rejected',
-                      'request_more_proof': 'needs_more_proof'}.get(decision, '') == incoming().newStatus)
-                || (incoming().previousStatus == 'appealed'
-                  && {'appeal_approve': 'approved',
-                      'appeal_reject': 'rejected'}.get(decision, '') == incoming().newStatus))
-          && (decision in ['reject', 'appeal_reject']
-              ? isText(incoming().reason, 10, 500)
-              : isNullOrString(incoming().get('reason', null), 500));
-      }
+      allow write: if false;
     }
 
     // ---- penalties/{id}: created by Functions -----------------------------
@@ -658,7 +478,7 @@ service cloud.firestore {
       // Nobody settles their own penalty (K6).
       function isResolution() {
         return resource.data.userId != uid()
-          && (isAdmin() || isModerator(resource.data.challengeId))
+          && (isAdmin() || isAcceptedModerator(resource.data.challengeId))
           && resource.data.status in ['pending', 'proof_submitted']
           && incoming().resolvedBy == uid()
           && incoming().resolvedAt == request.time
@@ -716,7 +536,7 @@ service cloud.firestore {
         return incoming().status == 'hidden'
           && incoming().hiddenBy == uid()
           && onlyChanges(['status', 'hiddenBy', 'updatedAt'])
-          && (isAdmin() || isModerator(resource.data.challengeId));
+          && (isAdmin() || isAcceptedModerator(resource.data.challengeId));
       }
     }
 

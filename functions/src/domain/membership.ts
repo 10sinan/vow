@@ -168,6 +168,19 @@ export function changeModerator(
   return ownerModerates ? next : inviteModerator(next);
 }
 
+/**
+ * Modules/checkins-review BR-17: somebody new for a running challenge whose
+ * moderator deleted their account. They only moderate; whoever has a record
+ * cannot, or their own check-ins would be left without a moderator.
+ */
+export function replaceModerator(m: Membership, uid: string): Membership {
+  if (m.moderatorAccepted || !isMember(m, m.ownerId)) throw new ChallengeError("not-allowed");
+  if (m.participants.has(uid)) throw new ChallengeError("moderator-unavailable", { userId: uid });
+  const next: Membership = { ...m, moderatorId: uid, allowModeratorAsPlayer: false };
+  const replaced = uid !== m.moderatorId && awaitsModerator(m, m.moderatorId);
+  return send(replaced ? patchInvite(next, m.moderatorId, { status: "expired" }) : next, uid, "moderator");
+}
+
 /** Takes back an unanswered player invite. */
 export function withdrawInvite(m: Membership, uid: string): Membership {
   const invite = m.invites.get(uid);

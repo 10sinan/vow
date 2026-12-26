@@ -1,17 +1,20 @@
 // Backend E2E against the emulators (npm run test:e2e): sign-up →
 // onUserCreate → verify link → completeProfile → taken name → delete →
 // onUserDelete (documents, friendships, avatar). Then a challenge: draft through
-// the real rules → publish → invite → code → start → account deletion. Talks to
-// the emulators over REST only.
+// the real rules → publish → invite → code → start; a check-in from sending to
+// the accepted appeal, automatic approval, account deletion. Talks to the
+// emulators over REST only.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const P = "demo-vow";
-const AUTH = "http://127.0.0.1:9099";
-const FS = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
+// `emulators:exec` sets these, except the last one.
+const at = (name, port) => `http://${process.env[name] ?? `127.0.0.1:${port}`}`;
+const AUTH = at("FIREBASE_AUTH_EMULATOR_HOST", 9099);
+const FS = `${at("FIRESTORE_EMULATOR_HOST", 8080)}/v1/projects/${P}/databases/(default)/documents`;
 // The bucket the Functions emulator uses by default.
-const ST = `http://127.0.0.1:9199/v0/b/${P}.appspot.com/o`;
-const FN = `http://127.0.0.1:5001/${P}/europe-west1`;
+const ST = `${at("FIREBASE_STORAGE_EMULATOR_HOST", 9199)}/v0/b/${P}.appspot.com/o`;
+const FN = `${at("FUNCTIONS_EMULATOR_HOST", 5001)}/${P}/europe-west1`;
 const owner = { Authorization: "Bearer owner" };
 const log = (...a) => console.log("•", ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -221,7 +224,71 @@ check((await text(`challenges/${cid}`, "status")) === "active", "status active")
 await waitFor(async () => !(await doc(`inviteCodes/${code}`)), "code released");
 check(true, "onChallengeStatusChange released the code");
 
-log("15) sam and olga delete their accounts");
+log("15) a challenge that starts today: send, more proof, reject, appeal, accept");
+const today = "e2etoday";
+const [own, mod, ned] = [olga, pia, sam];
+await write(own.token, `challenges/${today}`, {
+  ...draft, title: "E2E today", moderatorId: mod.uid, allowModeratorAsPlayer: false,
+  frequency: { type: "daily" }, checkInWindow: { startMinute: 0, endMinute: 1439 },
+}, ["createdAt", "updatedAt"]);
+r = await call("publishChallenge", own.token, { challengeId: today, inviteeIds: [] });
+const todayCode = r.body.result?.inviteCode;
+await call("respondToInvite", mod.token, { challengeId: today, accept: true, termsVersion: 1 });
+let refused = "";
+try { script("./start-now.mjs", "--challenge", today); } catch (error) { refused = String(error.stderr); }
+check(refused.includes("not_enough_players"), "start-now does not cancel a challenge that is not ready");
+await call("joinChallengeByCode", ned.token, { code: todayCode, termsVersion: 1 });
+check(script("./start-now.mjs", "--challenge", today).includes("started"), "start-now starts it today");
+const span = (await doc(`challenges/${today}`)).fields;
+check(new Date(span.endDate.timestampValue) - new Date(span.startDate.timestampValue) === 7 * DAY, "and keeps its 7 days");
+
+const dayKey = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10).replaceAll("-", "");
+const fileUrl = (path) => `${ST}/${encodeURIComponent(path)}`;
+/** Uploads a photo through the rules and returns what the callables take. */
+async function photo(who, name) {
+  const mediaId = name.padEnd(16, "0");
+  const path = `proofs/${today}/${who.uid}/${today}_${who.uid}_${dayKey}/${mediaId}.jpg`;
+  const sent = await fetch(`${ST}?name=${encodeURIComponent(path)}`, {
+    method: "POST", headers: { Authorization: `Firebase ${who.token}`, "content-type": "image/jpeg" }, body: "jpg",
+  });
+  if (sent.status !== 200) throw new Error(`upload: ${sent.status}`);
+  return { path, input: { mediaId, width: 3, height: 4, source: "camera" } };
+}
+const checkInId = `${today}_${ned.uid}_${dayKey}`;
+const revision = () => text(`dailyCheckIns/${checkInId}`, "revision");
+const statusOf = (id = checkInId) => text(`dailyCheckIns/${id}`, "status");
+const review = async (decision, reason) =>
+  call("reviewCheckIn", mod.token, { checkInId, revision: await revision(), decision, reason });
+
+const proof = await photo(ned, "first");
+r = await call("submitCheckIn", ned.token, { challengeId: today, dayKey, note: "done", photos: [proof.input] });
+check(r.body.result?.checkInId === checkInId, `sent: ${JSON.stringify(r.body)}`);
+check((await write(ned.token, `dailyCheckIns/${checkInId}`, { status: "approved" }, ["updatedAt"], ["status"])) === 403, "closed to the client");
+const seen = await fetch(`${fileUrl(proof.path)}?alt=media`, { headers: { Authorization: `Firebase ${mod.token}` } });
+check(seen.status === 200, "the moderator sees the photo");
+await review("request_more_proof");
+check((await statusOf()) === "needs_more_proof", "more proof requested");
+const more = await photo(ned, "more");
+await call("addExtraProof", ned.token, { checkInId, photos: [more.input] });
+check((await statusOf()) === "pending_review", "extra proof added");
+await review("reject", "The photo is not readable");
+check((await statusOf()) === "rejected", "rejected");
+await call("appealCheckIn", ned.token, { checkInId, reason: "Look at the second photo" });
+r = await review("reject", "The photo is not readable");
+check((await statusOf()) === "appealed", "appealed, and the old rejection does not count twice");
+await review("appeal_approve");
+check((await statusOf()) === "approved", "appeal accepted");
+
+log("16) nobody decides for 48 hours");
+const own1 = await photo(own, "olga");
+r = await call("submitCheckIn", own.token, { challengeId: today, dayKey, note: null, photos: [own1.input] });
+const ownId = r.body.result?.checkInId;
+const inHours = (h) => new Date(Date.now() + h * 3_600_000).toISOString();
+check(script("./run-tick.mjs", "--at", inHours(47)).includes('"autoApproved":[]'), "not after 47 hours");
+check(script("./run-tick.mjs", "--at", inHours(48.1)).includes(ownId), "after 48 hours");
+check((await statusOf(ownId)) === "auto_approved", "approved automatically");
+
+log("17) sam and olga delete their accounts");
 await idt("accounts:delete", { idToken: sam.token });
 await waitFor(async () => (await text(samRecord, "status")) === "left", "sam left");
 check((await doc(samRecord)).fields.userSnapshot.mapValue.fields.displayName.stringValue === "", "record is anonymous");
@@ -230,6 +297,12 @@ await waitFor(async () => (await text(`challengeParticipants/${cid}_${olga.uid}`
 check((await text(`challenges/${cid}`, "status")) === "active", "the challenge goes on");
 await waitFor(async () => !(await doc(`challengeInvites/${cid}_${pia.uid}`)), "invite deleted");
 check((await doc(`challenges/${cid}`)).fields.participantCount.integerValue === "1", "1 player left");
+
+await waitFor(async () => (await fetch(fileUrl(proof.path), { headers: owner })).status === 404, "photos deleted");
+await waitFor(async () => (await fetch(fileUrl(own1.path), { headers: owner })).status === 404, "photos deleted");
+await waitFor(async () => !(await doc(`proofMedia/${more.input.mediaId}`)), "photo records deleted");
+await waitFor(async () => (await text(`dailyCheckIns/${checkInId}`, "note")) === undefined, "note deleted");
+check((await statusOf()) === "approved", "the result stays without note and photos");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");
 process.exit(failures ? 1 : 0);

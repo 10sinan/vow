@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı; D1–D15 kararları onay bekliyor ([Prompt 06 §2.3](../prompts/06-checkins-review.md)) |
+| Durum | ✅ Onaylandı (D1–D15, 2026-12-26) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-26 |
 | İlgili gereksinimler | FR-CI-01 … FR-CI-07, FR-RV-01 … FR-RV-08 |
@@ -10,7 +10,7 @@
 | İlgili ekranlar | S07, S10 (Özet ve Akış), S12–S15 |
 | İlgili prompt'lar | [06](../prompts/06-checkins-review.md) |
 
-> Bu doküman kararları **önerildiği gibi** kabul ederek yazıldı. Bir karar değişirse ilgili kural da değişir. docs/02–06 onaydan sonra güncellenir; o zamana kadar çelişkide o dokümanlar geçerlidir.
+> D1–D15 kararlarının gerekçeleri: [Prompt 06 §2.3](../prompts/06-checkins-review.md).
 
 ---
 
@@ -221,11 +221,11 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | Kanıt yükle (S12) | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Kamera / galeri, önizleme, not, kalan süre, ilerleme ve iptal. İlk rota yalnızca bugünün yeni kanıtı içindir. Düzenleme ve ek kanıt ikinci rotadadır; ek kanıt çoğu zaman önceki bir güne istenir, bu yüzden rota kanıtın ID'sini taşır |
 | Kanıt detayı (S13) | `/check-ins/:id` | Fotoğraflar (büyütülebilir), not, durum ve süre, karar geçmişi, §6.2'ye göre eylemler; "Bildir" mevcut bildirme penceresini açar |
 | İnceleme kuyruğu (S14) | `/challenges/:id/review` | Süresi en yakın üstte. Dokununca S15 açılır; kaydırarak karar yoktur (D10) |
-| Karar (S15) | `/check-ins/:id/review` | Tam ekran kanıt; Onayla / Reddet / Ek kanıt iste ya da itiraz gerekçesi ve İtirazı kabul et / reddet. Karardan sonra sıradaki kanıt açılır |
+| Karar (S15) | `/check-ins/:id/review` | Tam ekran kanıt; Onayla / Reddet / Ek kanıt iste ya da itiraz gerekçesi ve İtirazı kabul et / reddet. Not ve itiraz gerekçesi fotoğrafın üstündedir; altta kalırsa hakem görmeden karar verebilir. Karardan sonra sıradaki kanıt açılır |
 | Yeni hakem (S10) | — | Uyarı kartı ve arkadaş seçimi (BR-17). Davet mevcut `/invites/:challengeId` ekranında yanıtlanır |
 
 - **Provider'lar:** `myCheckInsProvider(challengeId)`, `todayCardsProvider`, `needsMyAnswerProvider`, `reviewQueueProvider(challengeId)`, `pendingReviewCountProvider`, `checkInProvider(id)`, `reviewHistoryProvider(id)`, `feedProvider(challengeId)` (sayfalı), `proofMediaProvider(checkInId)`, `proofImageProvider(path)`. Hepsi oturumdaki uid'e bağlıdır.
-- **Gün değişimi:** "Bugün" düellonun saat dilimindedir ve uygulama açıkken değişir. Sıradaki sınıra (pencere açılışı, kapanışı, gün başı) kurulan bir zamanlayıcı kartları yeniler; uygulama öne gelince de yenilenir.
+- **Gün değişimi:** "Bugün" düellonun saat dilimindedir ve uygulama açıkken değişir. Açık ekranlar dakikada bir ve uygulama öne gelince yeniden hesaplanır (`minuteClockProvider`); kalan süreler, pencere ve gün böylece aynı saatten okunur.
 - **Saatler:** Düello saat diliminde, farklıysa yanında yerel karşılığıyla (docs/05 §6).
 - **Erişilebilirlik:** Fotoğraf açıklaması "X kullanıcısının 12 Aralık kanıtı, 1 / 3". Durum yalnızca renkle anlatılmaz.
 
@@ -240,6 +240,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | `appealCheckIn` | `checkInId`, `reason` | BR-14 |
 | `reviewCheckIn` | `checkInId`, `revision`, `decision` (`approve`, `reject`, `request_more_proof`, `appeal_approve`, `appeal_reject`), `reason` | BR-09–12. Karar o anki duruma uymuyorsa `check-in-closed`; itiraz beklerken gelen `reject`, `appeal_reject` sayılmaz |
 | `replaceModerator` | `challengeId`, `moderatorId` | BR-17 |
+| `leaveChallenge` *(genişler)* | — | Başlamamış düellodan ayrılınca katılımcı kaydı silinir; kişinin oraya yüklenmiş dosyaları da silinir, çünkü hesap silme o düelloyu artık bulamaz (BR-18) |
 | `respondToInvite`, `previewChallenge` *(genişler)* | — | Aktif düellodaki hakem davetini de kabul eder (BR-17) |
 | `dailyChallengeTick` *(genişler)* | 15 dakikada bir | BR-13. Başlatma adımından bağımsızdır; birinin hatası diğerini durdurmaz |
 | `onUserDelete` *(genişler)* | trigger | BR-17 (`moderatorAccepted: false`), BR-18 |
@@ -295,6 +296,7 @@ Her gün: gelecek, bugün, incelemede (ek kanıt ve itiraz dahil), onaylı, redd
 | `checkin_appealed` | İtiraz edildi | — |
 | `checkin_reviewed` | Hakem karar verdi | `decision` |
 | `moderator_replaced` | Yeni hakem çağrıldı | — |
+| `checkin_reported` | Kanıt bildirildi | — |
 
 Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gönderimi Prompt 09'dadır.
 
@@ -338,15 +340,15 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 
 ## 12. Test Planı
 
-- [ ] **Birim (Dart):** `checkInActions` (§6.2'nin her satırı ve her durum), `windowState` (sınır dakikalar, yaz saati), `weekProgress`, `calendarDays`, §9.1'in her satırı, hedef boyut hesabı (yatay, dikey, panorama, küçük).
-- [ ] **Birim (TS):** `checkIn.ts` aynı durumlarla, süreler, gün içi dakika.
-- [ ] **Data:** DTO'lar, sorgular, hata kodları, yeniden denemede `mediaId` davranışı.
-- [ ] **Widget:** §9'daki her ekran için loading, error, empty ve data; onay diyalogları; ilerleme ve iptal; gün değişince kartın yenilenmesi; %200 yazı boyutu.
-- [ ] **Security Rules:** kapanan yazma yolları (oyuncu, hakem, admin); bütün istemci sorguları için izin ve ret; ceza kanıtı kuralının değişmediği.
-- [ ] **Functions (emulator):** her callable için başarı ve bütün ret nedenleri; yinelenen istekler; hakem ile zamanlayıcının çakışması; içerik değişirken karar; BR-13, BR-17 ve BR-18'in her satırı.
-- [ ] **Fotoğraf güvenliği:** başkasının veya silinmiş bir `mediaId` ile gönderim; dosya silme ve klasör listeleme reddi; kamera kapanınca fotoğrafın amacına göre verilmesi (kanıt asla avatara gitmez, kullanıcı değiştiyse atılır).
-- [ ] **Bildirme:** başkasının kanıtını bildirme (kural ve widget); kendi kanıtında seçenek yok.
-- [ ] **Uçtan uca:** `test:e2e` içinde gönder → ek kanıt iste → ekle → reddet → itiraz → kabul; ardından Prompt 06 §5'teki manuel akış, gerçek telefonda.
+- [x] **Birim (Dart):** `checkInActions` (§6.2'nin her satırı ve her durum), `windowState` (sınır dakikalar, yaz saati), `weekProgress`, `calendarDays`, §9.1'in her satırı, hedef boyut hesabı (yatay, dikey, panorama, küçük).
+- [x] **Birim (TS):** `checkIn.ts` aynı durumlarla, süreler, gün içi dakika.
+- [x] **Data:** DTO'lar, sorgular, hata kodları, yeniden denemede `mediaId` davranışı.
+- [x] **Widget:** §9'daki her ekran için loading, error, empty ve data; onay diyalogları; ilerleme ve iptal; gün değişince kartın yenilenmesi; %200 yazı boyutu.
+- [x] **Security Rules:** kapanan yazma yolları (oyuncu, hakem, admin); bütün istemci sorguları için izin ve ret; ceza kanıtı kuralının değişmediği.
+- [x] **Functions (emulator):** her callable için başarı ve bütün ret nedenleri; yinelenen istekler; hakem ile zamanlayıcının çakışması; içerik değişirken karar; BR-13, BR-17 ve BR-18'in her satırı.
+- [x] **Fotoğraf güvenliği:** başkasının veya silinmiş bir `mediaId` ile gönderim; dosya silme ve klasör listeleme reddi; kamera kapanınca fotoğrafın amacına göre verilmesi (kanıt asla avatara gitmez, kullanıcı değiştiyse atılır).
+- [x] **Bildirme:** başkasının kanıtını bildirme (kural ve widget); kendi kanıtında seçenek yok.
+- [x] **Uçtan uca:** `test:e2e` içinde gönder → ek kanıt iste → ekle → reddet → itiraz → kabul; ardından Prompt 06 §5'teki manuel akış, gerçek telefonda.
 
 ## 13. Açık Sorular
 

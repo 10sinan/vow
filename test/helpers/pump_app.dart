@@ -15,13 +15,16 @@ import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
 import 'package:vow/features/challenges/data/challenges_data_providers.dart';
+import 'package:vow/features/checkins/data/check_ins_data_providers.dart';
 import 'package:vow/features/friends/data/friends_data_providers.dart';
 import 'package:vow/features/profile/data/profile_data_providers.dart';
 import 'package:vow/features/reports/data/reports_data_providers.dart';
+import 'package:vow/features/reviews/data/reviews_data_providers.dart';
 import 'package:vow/features/settings/presentation/providers/appearance_providers.dart';
 
 import '../features/challenges/challenge_samples.dart';
 import 'fake_challenges.dart';
+import 'fake_check_ins.dart';
 import 'fakes.dart';
 
 extension PumpApp on WidgetTester {
@@ -150,7 +153,11 @@ List<Override> fakeOverrides({
     deviceTimezoneProvider.overrideWith((_) async => 'Europe/Istanbul'),
     challengeRepositoryProvider.overrideWithValue(f.challenges),
     challengeCategoryRepositoryProvider.overrideWithValue(f.categories),
-    clockProvider.overrideWithValue(() => testNow),
+    checkInRepositoryProvider.overrideWithValue(f.checkIns),
+    proofPhotoRepositoryProvider.overrideWithValue(f.proofPhotos),
+    proofPhotoPickerProvider.overrideWithValue(f.proofPicker),
+    reviewRepositoryProvider.overrideWithValue(f.reviews),
+    clockProvider.overrideWithValue(() => f.now),
     shareTextProvider.overrideWithValue((text) async => f.shared.add(text)),
     availableTimezonesProvider.overrideWith(
       (_) async => const ['America/New_York', 'Europe/Istanbul', 'UTC'],
@@ -168,6 +175,13 @@ class Fakes {
   final analytics = NoopAnalytics();
   final challenges = FakeChallengeRepository();
   final categories = FakeChallengeCategoryRepository();
+  final checkIns = FakeCheckInRepository();
+  final reviews = FakeReviewRepository();
+  final proofPhotos = FakeProofPhotoRepository();
+  final proofPicker = FakeProofPhotoPicker();
+
+  /// The time the app sees.
+  DateTime now = testNow;
 
   /// Texts given to the share sheet.
   final shared = <String>[];

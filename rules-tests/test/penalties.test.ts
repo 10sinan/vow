@@ -137,6 +137,12 @@ describe("penalties", () => {
       await assertFails(update(uid, resolve(uid, "waived", { waiveReason })));
     });
 
+    it("BR-17: a moderator who has not accepted yet cannot resolve it", async () => {
+      await patch("challenges/c1", { moderatorAccepted: false });
+      await assertFails(update("mert", resolve("mert", "completed")));
+      await assertFails(update("mert", resolve("mert", "waived", { waiveReason })));
+    });
+
     it("K6: nobody settles their own penalty", async () => {
       await patch("challengeParticipants/c1_mert", { role: "player" });
       await seed("penalties/p2", penaltyDoc("mert"));
@@ -175,6 +181,36 @@ describe("penalty proof photos", () => {
     await seed("proofMedia/n1", proof("n1"));
     await patch("penalties/p1", { status: "proof_submitted" });
     await assertFails(deleteDoc(doc(as("alice"), "proofMedia/n1")));
+  });
+
+  it.each([
+    ["another file name", { storagePath: "penalties/c1/alice/p1/other.jpg" }],
+    ["too many bytes", { sizeBytes: 5 * 1024 * 1024 + 1 }],
+    ["zero bytes", { sizeBytes: 0 }],
+    ["zero width", { width: 0 }],
+    ["zero height", { height: 0 }],
+    ["video", { type: "video" }],
+    ["an unknown source", { source: "web" }],
+    ["an unknown purpose", { purpose: "avatar" }],
+    ["thumbnailPath", { thumbnailPath: "x.jpg" }],
+    ["a bad capturedAt", { capturedAt: "yesterday" }],
+    ["both targets", { checkInId: "x" }],
+  ] as [string, Data][])("rejects %s", async (_label, change) => {
+    await assertFails(create("alice", proof("n1", change)));
+  });
+
+  it("needs server timestamps; the data is immutable", async () => {
+    const ref = doc(as("alice"), "proofMedia/n1");
+    await assertFails(setDoc(ref, { ...proof("n1"), ...stamps(), createdAt: new Date(0) }));
+    await assertSucceeds(setDoc(ref, { ...proof("n1"), ...stamps(), capturedAt: new Date(0) }));
+    for (const uid of ["alice", "mert", "root"]) {
+      await assertFails(updateDoc(doc(as(uid), "proofMedia/n1"), { source: "gallery", ...touch() }));
+    }
+  });
+
+  it.each(["bob", "mert", "root"])("%s cannot delete them", async (uid) => {
+    await seed("proofMedia/n1", proof("n1"));
+    await assertFails(deleteDoc(doc(as(uid), "proofMedia/n1")));
   });
 
   it("S4: still possible after the challenge has ended, not while frozen or cancelled", async () => {

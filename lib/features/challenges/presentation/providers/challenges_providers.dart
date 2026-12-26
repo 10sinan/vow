@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/result/no_retry.dart';
-import 'package:vow/core/result/result.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
+import 'package:vow/features/auth/presentation/providers/session_value.dart';
 import 'package:vow/features/challenges/data/challenges_data_providers.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_category.dart';
@@ -23,7 +23,7 @@ Stream<List<Challenge>> currentChallengesOf(Ref ref, String uid) =>
 /// stream behind the lists, the home screen and shared challenges.
 @riverpod
 AsyncValue<List<Challenge>> myChallenges(Ref ref) =>
-    _forSession(ref, (uid) => ref.watch(currentChallengesOfProvider(uid)));
+    forSession(ref, (uid) => ref.watch(currentChallengesOfProvider(uid)));
 
 @Riverpod(retry: noRetry)
 Stream<List<Challenge>> draftsOf(Ref ref, String uid) =>
@@ -31,7 +31,7 @@ Stream<List<Challenge>> draftsOf(Ref ref, String uid) =>
 
 @riverpod
 AsyncValue<List<Challenge>> myDrafts(Ref ref) =>
-    _forSession(ref, (uid) => ref.watch(draftsOfProvider(uid)));
+    forSession(ref, (uid) => ref.watch(draftsOfProvider(uid)));
 
 @Riverpod(retry: noRetry)
 Stream<List<ChallengeInvite>> pendingInvitesOf(Ref ref, String uid) =>
@@ -39,7 +39,7 @@ Stream<List<ChallengeInvite>> pendingInvitesOf(Ref ref, String uid) =>
 
 @riverpod
 AsyncValue<List<ChallengeInvite>> pendingInvites(Ref ref) =>
-    _forSession(ref, (uid) => ref.watch(pendingInvitesOfProvider(uid)));
+    forSession(ref, (uid) => ref.watch(pendingInvitesOfProvider(uid)));
 
 /// Badge on the Challenges tab.
 @riverpod
@@ -63,7 +63,7 @@ Stream<Challenge> challengeOf(Ref ref, String uid, String id) =>
 
 @riverpod
 AsyncValue<Challenge> challenge(Ref ref, String id) =>
-    _forSession(ref, (uid) => ref.watch(challengeOfProvider(uid, id)));
+    forSession(ref, (uid) => ref.watch(challengeOfProvider(uid, id)));
 
 @Riverpod(retry: noRetry)
 Stream<List<ChallengeParticipant>> participantsOf(
@@ -74,7 +74,7 @@ Stream<List<ChallengeParticipant>> participantsOf(
 
 @riverpod
 AsyncValue<List<ChallengeParticipant>> participants(Ref ref, String id) =>
-    _forSession(ref, (uid) => ref.watch(participantsOfProvider(uid, id)));
+    forSession(ref, (uid) => ref.watch(participantsOfProvider(uid, id)));
 
 @Riverpod(retry: noRetry)
 Stream<List<ChallengeInvite>> sentInvitesOf(Ref ref, String uid, String id) =>
@@ -83,7 +83,7 @@ Stream<List<ChallengeInvite>> sentInvitesOf(Ref ref, String uid, String id) =>
 /// Every invite of a challenge the signed-in user owns.
 @riverpod
 AsyncValue<List<ChallengeInvite>> sentInvites(Ref ref, String id) =>
-    _forSession(ref, (uid) => ref.watch(sentInvitesOfProvider(uid, id)));
+    forSession(ref, (uid) => ref.watch(sentInvitesOfProvider(uid, id)));
 
 @Riverpod(retry: noRetry)
 Stream<List<ChallengeCategory>> categories(Ref ref) {
@@ -106,12 +106,12 @@ Future<ChallengePreview> previewOf(
   final result = code != null
       ? await repository.previewByCode(code)
       : await repository.previewInvite(source.challengeId!);
-  return _valueOrThrow<ChallengePreview>(result);
+  return valueOrThrow<ChallengePreview>(result);
 }
 
 @riverpod
 AsyncValue<ChallengePreview> preview(Ref ref, PreviewSource source) =>
-    _forSession(ref, (uid) => ref.watch(previewOfProvider(uid, source)));
+    forSession(ref, (uid) => ref.watch(previewOfProvider(uid, source)));
 
 /// Finished challenges, loaded page by page.
 typedef FinishedChallenges = ({
@@ -129,7 +129,7 @@ class FinishedChallengesOf extends _$FinishedChallengesOf {
 
   @override
   Future<FinishedChallenges> build(String uid) async {
-    final page = _valueOrThrow(
+    final page = valueOrThrow(
       await ref.watch(challengeRepositoryProvider).finished(uid),
     );
     _next = page.next;
@@ -175,19 +175,3 @@ class FinishedChallengesOf extends _$FinishedChallengesOf {
     );
   }
 }
-
-/// Signed out there is nothing to show, and nothing to listen to.
-AsyncValue<T> _forSession<T>(
-  Ref ref,
-  AsyncValue<T> Function(String uid) watch,
-) {
-  final uid = ref.watch(activeUidProvider);
-  return uid == null ? AsyncLoading<T>() : watch(uid);
-}
-
-T _valueOrThrow<T>(Result<T> result) => switch (result) {
-  Success(:final value) => value,
-  // The screen turns a Failure into a message.
-  // ignore: only_throw_errors
-  Err(:final failure) => throw failure,
-};

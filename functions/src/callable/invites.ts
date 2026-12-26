@@ -1,7 +1,7 @@
 import { isBlockedBetween, requireAuth, requireCaller, usableFriends } from "../data/accounts";
-import { inTransaction, loadChallenge, loadOwned, requireOpen, saveMembership } from "../data/challengeStore";
+import { inTransaction, loadChallenge, loadOwned, requireAnswerable, requireOpen, saveMembership } from "../data/challengeStore";
 import { ChallengeError, ChallengeErrorCode } from "../domain/challengeError";
-import { acceptInvite, declineInvite, invitePlayer, isMember, withdrawInvite } from "../domain/membership";
+import { acceptInvite, awaitsModerator, declineInvite, invitePlayer, isMember, withdrawInvite } from "../domain/membership";
 import {
   acceptFrom,
   challengeCallable,
@@ -78,7 +78,8 @@ export const respondToInviteHandler = challengeHandler(async (db, auth, data, no
     // Answers that were already given may be repeated, whatever happened since.
     if (accept && invite.status !== "pending" && isMember(before, uid)) throw new ChallengeError("already-member");
     if (declined && invite.declinedRoles.includes(declined)) return {};
-    requireOpen(challenge, now);
+    // A moderator can always say no, or the invite would stay open for good.
+    if (accept || !awaitsModerator(before, uid)) requireAnswerable(challenge, uid, now);
     // They were asked something else in the meantime. A new version of the
     // terms is no reason to refuse a "no", a different role is.
     if (declined && invite.status === "pending" && invite.role !== declined) throw new ChallengeError("terms-changed");

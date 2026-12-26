@@ -168,7 +168,7 @@ export const participantDoc = (challengeId: string, userId: string, overrides: D
 export const checkInId = (userId: string, challengeId = "c1", day = dayKey()) =>
   `${challengeId}_${userId}_${day}`;
 
-/** A check-in as Functions leave it after onCheckInCreate. */
+/** A check-in as submitCheckIn writes it. */
 export const checkInDoc = (userId: string, overrides: Data = {}): Data => ({
   challengeId: "c1",
   userId,
@@ -177,8 +177,12 @@ export const checkInDoc = (userId: string, overrides: Data = {}): Data => ({
   mediaIds: [`${userId}m1`],
   status: "pending_review",
   submittedAt: hoursFromNow(-1),
-  reviewDeadline: hoursFromNow(47),
-  userSnapshot: snapshotOf(userId),
+  statusDeadline: hoursFromNow(47),
+  revision: "rev1",
+  lastReviewId: null,
+  extraProofUsed: false,
+  appealUsed: false,
+  appealReason: null,
   ...seeded(),
   ...overrides,
 });
@@ -224,7 +228,6 @@ export const reviewDoc = (overrides: Data = {}): Data => ({
   reason: "The photo is not readable",
   previousStatus: "pending_review",
   newStatus: "rejected",
-  processed: true,
   ...seeded(),
   ...overrides,
 });

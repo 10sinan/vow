@@ -59,7 +59,13 @@ Set<ChallengeAction> allowedActions(
         ChallengeAction.joinByCode,
       if (canLeave && !isOwner) ChallengeAction.leave,
     },
-    ChallengeStatus.active => {if (canLeave) ChallengeAction.leave},
+    ChallengeStatus.active => {
+      // Only a new moderator is called in now (modules/checkins-review BR-17).
+      if ((invite?.isPending ?? false) &&
+          invite!.role == ChallengeRole.moderator)
+        ChallengeAction.respond,
+      if (canLeave) ChallengeAction.leave,
+    },
     ChallengeStatus.frozen ||
     ChallengeStatus.completed ||
     ChallengeStatus.cancelled => const {},

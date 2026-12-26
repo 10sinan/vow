@@ -75,6 +75,10 @@ abstract interface class ChallengeRepository {
   Future<Result<String>> joinByCode(String code, {required int termsVersion});
   Future<Result<void>> leave(String id);
   Future<Result<void>> removePlayer(String id, String userId);
+
+  /// Asks a friend to moderate a running challenge whose moderator is gone
+  /// (modules/checkins-review BR-17).
+  Future<Result<void>> replaceModerator(String id, String moderatorId);
 }
 
 abstract interface class ChallengeCategoryRepository {

@@ -63,6 +63,14 @@ extension ChallengeApp on WidgetTester {
     await settle();
   }
 
+  /// Tall enough for everything on a screen: lists only build what shows.
+  void useTallScreen() {
+    view
+      ..physicalSize = const Size(1200, 5000)
+      ..devicePixelRatio = 2;
+    addTearDown(view.reset);
+  }
+
   /// Double text size on a small phone (docs/05 §7).
   void useLargeText() {
     view

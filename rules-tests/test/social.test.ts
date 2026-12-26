@@ -106,6 +106,11 @@ describe("comments", () => {
     }
   });
 
+  it("BR-17: a moderator who has not accepted yet cannot hide it", async () => {
+    await patch("challenges/c1", { moderatorAccepted: false });
+    await assertFails(update("mert", { status: "hidden", hiddenBy: "mert" }));
+  });
+
   it("K15: needs server timestamps", async () => {
     await assertFails(setDoc(doc(as("alice"), "comments/n1"), { ...comment("alice"), ...stamps(), createdAt: new Date(0) }));
     await assertFails(updateDoc(doc(as("bob"), "comments/k1"), { status: "deleted" }));

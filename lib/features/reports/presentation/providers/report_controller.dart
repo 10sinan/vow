@@ -12,7 +12,11 @@ class ReportController extends _$ReportController {
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
-  Future<bool> reportUser(String uid, String reason) async {
+  Future<bool> report(
+    ReportTargetType type,
+    String targetId,
+    String reason,
+  ) async {
     final me = ref.read(activeUidProvider);
     if (state.isLoading || me == null) return false;
     final analytics = ref.read(analyticsProvider);
@@ -21,12 +25,12 @@ class ReportController extends _$ReportController {
         .read(reportRepositoryProvider)
         .create(
           reporterId: me,
-          targetType: ReportTargetType.user,
-          targetId: uid,
+          targetType: type,
+          targetId: targetId,
           reason: reason,
         );
     if (ref.mounted) state = asyncFromResult(result);
-    if (result.isSuccess) await analytics.log('user_reported');
+    if (result.isSuccess) await analytics.log('${type.name}_reported');
     return result.isSuccess;
   }
 }

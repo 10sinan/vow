@@ -41,7 +41,7 @@ final class ReportControllerProvider
   }
 }
 
-String _$reportControllerHash() => r'4726a7305438d315a415e2e74bead33e2431c284';
+String _$reportControllerHash() => r'5b278db6b0957f400db6ddf2ffd03691ed7124bf';
 
 abstract class _$ReportController extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

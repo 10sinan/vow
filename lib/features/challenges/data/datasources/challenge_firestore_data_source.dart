@@ -3,15 +3,13 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:vow/core/errors/challenge_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
+import 'package:vow/core/firebase/confirmed_query.dart';
 import 'package:vow/core/firebase/online_write.dart';
 import 'package:vow/core/firebase/server_confirmed.dart';
 import 'package:vow/features/challenges/data/models/challenge_dto.dart';
 import 'package:vow/features/challenges/data/models/challenge_member_dto.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_category.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_settings.dart';
-
-typedef _Query = Query<Map<String, dynamic>>;
-typedef _Doc = DocumentSnapshot<Map<String, dynamic>>;
 
 /// Challenge documents. Clients write drafts and cancel; everything else goes
 /// through Cloud Functions (BR-06).
@@ -28,7 +26,7 @@ class ChallengeFirestoreDataSource {
   // ---- Reading ------------------------------------------------------------
   // The filters are what lets the rules accept each query.
 
-  Stream<List<ChallengeDto>> watchCurrent(String uid) => _list(
+  Stream<List<ChallengeDto>> watchCurrent(String uid) => watchList(
     _challenges
         .where('memberIds', arrayContains: uid)
         .where('status', whereIn: ['active', 'frozen', 'pending'])
@@ -36,7 +34,7 @@ class ChallengeFirestoreDataSource {
     _challenge,
   );
 
-  Stream<List<ChallengeDto>> watchDrafts(String uid) => _list(
+  Stream<List<ChallengeDto>> watchDrafts(String uid) => watchList(
     _challenges
         .where('ownerId', isEqualTo: uid)
         .where('status', isEqualTo: 'draft'),
@@ -50,7 +48,7 @@ class ChallengeFirestoreDataSource {
     return y == null ? 1 : y.compareTo(x);
   }
 
-  Stream<List<ChallengeInviteDto>> watchPendingInvites(String uid) => _list(
+  Stream<List<ChallengeInviteDto>> watchPendingInvites(String uid) => watchList(
     _firestore
         .collection('challengeInvites')
         .where('inviteeId', isEqualTo: uid)
@@ -59,7 +57,7 @@ class ChallengeFirestoreDataSource {
   );
 
   Stream<List<ChallengeInviteDto>> watchInvites(String id, String ownerId) =>
-      _list(
+      watchList(
         _firestore
             .collection('challengeInvites')
             .where('challengeId', isEqualTo: id)
@@ -67,53 +65,32 @@ class ChallengeFirestoreDataSource {
         _invite,
       );
 
-  Stream<List<ChallengeParticipantDto>> watchParticipants(String id) => _list(
-    _firestore
-        .collection('challengeParticipants')
-        .where('challengeId', isEqualTo: id),
-    (doc) => ChallengeParticipantDto.fromJson(doc.data()!),
-  );
+  Stream<List<ChallengeParticipantDto>> watchParticipants(String id) =>
+      watchList(
+        _firestore
+            .collection('challengeParticipants')
+            .where('challengeId', isEqualTo: id),
+        (doc) => ChallengeParticipantDto.fromJson(doc.data()!),
+      );
 
   Stream<ChallengeDto> watchChallenge(String id) =>
-      serverConfirmed(
-        _challenges.doc(id).snapshots(includeMetadataChanges: true),
-        unconfirmed: (snap) => !snap.exists && snap.metadata.isFromCache,
-      ).map((snap) {
-        // ignore: only_throw_errors, the repository passes it on
-        if (!snap.exists) throw const Failure.notFound();
-        return _challenge(snap);
-      }).distinct();
+      watchOne(_challenges.doc(id), _challenge);
 
-  Future<(List<ChallengeDto>, Object?)> finished(
-    String uid,
-    Object? after,
-  ) async {
-    var query = _challenges
-        .where('memberIds', arrayContains: uid)
-        .where('status', whereIn: ['completed', 'cancelled'])
-        .orderBy('endDate', descending: true);
-    if (after != null) query = query.startAfterDocument(after as _Doc);
-    final page = await query.limit(pageSize).get().timeout(onlineTimeout);
-    // Offline, "nothing in the cache" is not the same as "nothing there".
-    if (page.docs.isEmpty && page.metadata.isFromCache) {
-      throw TimeoutException('no answer from the server', onlineTimeout);
-    }
-    return (
-      [for (final doc in page.docs) _challenge(doc)],
-      page.docs.length < pageSize ? null : page.docs.last,
-    );
-  }
+  Future<(List<ChallengeDto>, Object?)> finished(String uid, Object? after) =>
+      readPage(
+        _challenges
+            .where('memberIds', arrayContains: uid)
+            .where('status', whereIn: ['completed', 'cancelled'])
+            .orderBy('endDate', descending: true),
+        _challenge,
+        size: pageSize,
+        after: after,
+      );
 
-  static Stream<List<T>> _list<T>(_Query query, T Function(_Doc) parse) =>
-      serverConfirmed(
-        query.snapshots(includeMetadataChanges: true),
-        unconfirmed: (page) => page.docs.isEmpty && page.metadata.isFromCache,
-      ).map((page) => [for (final doc in page.docs) parse(doc)]);
-
-  static ChallengeDto _challenge(_Doc doc) =>
+  static ChallengeDto _challenge(JsonDoc doc) =>
       ChallengeDto.fromJson({...doc.data()!, 'id': doc.id});
 
-  static ChallengeInviteDto _invite(_Doc doc) =>
+  static ChallengeInviteDto _invite(JsonDoc doc) =>
       ChallengeInviteDto.fromJson(doc.data()!);
 
   // ---- Writing ------------------------------------------------------------

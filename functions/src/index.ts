@@ -4,11 +4,14 @@ import { initializeApp } from "firebase-admin/app";
 // are exported here.
 initializeApp();
 
+export { addExtraProof, appealCheckIn, deleteCheckIn, submitCheckIn, updateCheckIn } from "./callable/checkIns";
 export { completeProfile } from "./callable/completeProfile";
 export { inviteToChallenge, respondToInvite, withdrawChallengeInvite as withdrawInvite } from "./callable/invites";
 export { joinChallengeByCode, previewChallenge } from "./callable/joinChallenge";
 export { leaveChallenge, removeParticipant } from "./callable/leaveChallenge";
 export { publishChallenge, updateChallenge } from "./callable/publishChallenge";
+export { replaceModerator } from "./callable/replaceModerator";
+export { reviewCheckIn } from "./callable/reviewCheckIn";
 export { dailyChallengeTick } from "./scheduled/dailyChallengeTick";
 export { onChallengeStatusChange } from "./triggers/onChallengeStatusChange";
 export { onUserCreate } from "./triggers/onUserCreate";

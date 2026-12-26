@@ -1,0 +1,8 @@
+[
+  { "why": "the first day", "firstDay": "20270113", "day": "20270113", "weekFirst": "20270113", "weekLast": "20270119" },
+  { "why": "the seventh day", "firstDay": "20270113", "day": "20270119", "weekFirst": "20270113", "weekLast": "20270119" },
+  { "why": "the eighth day begins the second week", "firstDay": "20270113", "day": "20270120", "weekFirst": "20270120", "weekLast": "20270126" },
+  { "why": "across the end of a month", "firstDay": "20270125", "day": "20270202", "weekFirst": "20270201", "weekLast": "20270207" },
+  { "why": "across a change of the clocks", "firstDay": "20270324", "day": "20270331", "weekFirst": "20270331", "weekLast": "20270406" },
+  { "why": "the 90th day", "firstDay": "20270101", "day": "20270331", "weekFirst": "20270326", "weekLast": "20270401" }
+]

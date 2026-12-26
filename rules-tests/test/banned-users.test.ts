@@ -19,9 +19,9 @@ const cases: Case[] = [
   ["edit a challenge", "olivia", null, (db) => updateDoc(doc(db, "challenges/c2"), { title: "New title", ...touch() })],
   ["cancel a published challenge", "olivia", null, (db) =>
     updateDoc(doc(db, "challenges/c3"), { status: "cancelled", ...touch() })],
-  ["delete a check-in", "bob", [`dailyCheckIns/${checkInId("bob")}`, checkInDoc("bob")], (db) =>
-    deleteDoc(doc(db, `dailyCheckIns/${checkInId("bob")}`))],
-  ["delete a photo", "bob", ["proofMedia/m", mediaDoc("bob", "m")], (db) => deleteDoc(doc(db, "proofMedia/m"))],
+  ["read a check-in", "bob", [`dailyCheckIns/${checkInId("alice")}`, checkInDoc("alice")], (db) =>
+    getDoc(doc(db, `dailyCheckIns/${checkInId("alice")}`))],
+  ["read a photo's data", "bob", ["proofMedia/m", mediaDoc("alice", "m")], (db) => getDoc(doc(db, "proofMedia/m"))],
   ["resolve a penalty", "mert", ["penalties/p", penaltyDoc("alice")], (db) =>
     updateDoc(doc(db, "penalties/p"), {
       status: "completed",

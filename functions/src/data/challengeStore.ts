@@ -1,7 +1,7 @@
 import { DocumentSnapshot, FieldValue, Firestore, Timestamp, Transaction } from "firebase-admin/firestore";
 import { ChallengeError } from "../domain/challengeError";
 import { ChallengeSettings, daysOf, isId, scheduleOf } from "../domain/challengeSettings";
-import { Invite, memberIdsOf, Membership, Participant, playersOf } from "../domain/membership";
+import { awaitsModerator, Invite, memberIdsOf, Membership, Participant, playersOf } from "../domain/membership";
 import { challengePath, invitePath, participantPath, userPath } from "../paths";
 import { snapshotOf } from "./accounts";
 
@@ -18,6 +18,8 @@ export interface Challenge {
   id: string;
   status: ChallengeStatus;
   startMs: number;
+  /** Exclusive: the start of the day after the last one. */
+  endMs: number;
   inviteCode: string | null;
   data: DocumentSnapshot;
   membership: Membership;
@@ -30,6 +32,19 @@ export const isOpen = (c: Challenge, now: number): boolean => c.status === "pend
 
 export function requireOpen(c: Challenge, now: number): void {
   if (!isOpen(c, now)) throw new ChallengeError("challenge-not-open");
+}
+
+/** Started, and its last day is not over. */
+export const isRunning = (c: Challenge, now: number): boolean => c.status === "active" && now < c.endMs;
+
+/**
+ * Invites are answered before the start. Only somebody who is asked to take
+ * over from a deleted moderator answers later (checkins-review BR-17).
+ */
+export function requireAnswerable(c: Challenge, uid: string, now: number): void {
+  if (!isOpen(c, now) && !(isRunning(c, now) && awaitsModerator(c.membership, uid))) {
+    throw new ChallengeError("challenge-not-open");
+  }
 }
 
 /**
@@ -49,6 +64,7 @@ export async function loadChallenge(tx: Transaction, db: Firestore, id: string):
     id,
     status: data.get("status"),
     startMs: millis(data.get("startDate")),
+    endMs: millis(data.get("endDate")),
     inviteCode: data.get("inviteCode") ?? null,
     data,
     membership: {

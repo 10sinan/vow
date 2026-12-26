@@ -31,7 +31,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 - Başlangıç kategorilerini ekleyen betik.
 
 ### 2.2 Hariç
-- **Check-in, akış, ilerleme takvimi.** Prompt 06.
+- **Check-in, akış, ilerleme takvimi; aktif düelloda hesabı silinen hakemin yerine yenisi.** [`checkins-review.md`](checkins-review.md).
 - **Düellonun bitişi (`completed`), puan, liderlik, ceza.** Prompt 07.
 - **Davet ve başlangıç bildirimleri (FR-NT-02, FR-NT-03).** Prompt 09. O zamana kadar davetler Düellolar sekmesindeki rozetle görünür.
 - **Dondurma, admin iptali ve kategori yönetimi ekranları.** Prompt 10. Kurallar hazır; bu modül `frozen` ve `cancelled` durumlarını yalnızca gösterir.
@@ -83,6 +83,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
   - Hakem, sahibin kendisi veya bir arkadaşıdır (D5).
   - Sahip hakemse kabul gerekmez. Değilse hakem daveti gider; kabul edilene kadar `moderatorAccepted` `false` kalır.
   - `moderatorId` veya `allowModeratorAsPlayer` değişirse, sahibin kendisi olmayan hakemin yeniden kabul etmesi gerekir. Kayıtların durumu §6.3'tedir.
+  - Bunlar başlamadan önceki düello içindir. Aktif düelloda hakem yalnızca hesabını silmişse ve yalnızca `replaceModerator` ile değişir (checkins-review BR-17).
 - **BR-10 Oyuncu-hakem (D9):** Hakem de oynar, kaydı `role: player` olur (docs/06 dipnot 7). Kendi kanıtını inceleyemediği için bu kanıtlar 48 saat sonra otomatik onaylanır (FR-RV-04). Sihirbaz bunu açıkça yazar.
 - **BR-11 Davet (D5, D6):**
   - Yalnızca arkadaşlar davet edilir. Kişi başına düelloda tek davet kaydı vardır.
@@ -125,7 +126,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 | Kendi taslakları (sildiği, `cancelled` görünenler dahil) | Doküman silinir |
 | Sahibi olduğu bekleyen düello | `cancelled`, `cancelReason: owner_deleted` |
 | Üyesi olduğu bekleyen düello | Katılımcı kaydı silinir. Hakemse `moderatorAccepted: false`; sahip yeni hakem seçer, seçmezse düello başlamaz |
-| Aktif veya dondurulmuş düello | Kaydı `left` olur ve anonimleşir. Hakemse düello sürer; kanıtlar 48 saat kuralıyla onaylanır |
+| Aktif veya dondurulmuş düello | Kaydı `left` olur ve anonimleşir. Hakemse `moderatorAccepted: false` olur ve düello sürer: kanıtlar 48 saat kuralıyla onaylanır, sahip yeni hakem çağırabilir (checkins-review BR-17) |
 | Biten veya iptal olan düello | Kaydı anonimleşir |
 | Gönderdiği ve aldığı davetler | Silinir |
 
@@ -195,10 +196,10 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | Düzenle | Sahip | Sahip | — | — |
 | Yayınla | Sahip | — | — | — |
 | Taslağı sil / İptal et | Sahip | Sahip | — | — |
-| Davet et, daveti geri çek | — | Sahip | — | — |
+| Davet et, daveti geri çek | — | Sahip | — (yalnızca yeni hakem çağırma: checkins-review §6.2) | — |
 | Oyuncu çıkar | — | Sahip (atanan hakem hariç) | — | — |
 | Kodu paylaş | — | Bütün üyeler | — | — |
-| Daveti yanıtla | — | Davetli | — | — |
+| Daveti yanıtla | — | Davetli | Yalnızca hakem daveti | Hakem davetini yalnızca reddetme |
 | Kodla katıl | — | Üye olmayan (BR-13, BR-14) | — | — |
 | Ayrıl | — | Hakemliği kabul etmemiş oyuncu | Hakem olmayan oyuncu; sahip de oynuyorsa | — |
 
@@ -228,6 +229,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | Bekleyen düelloyu düzenleme | ❌ | ❌ | ❌ | ✅ | ❌ | `updateChallenge` |
 | İptal | ❌ | ❌ | ❌ | başlamadan | ✅ | Rules |
 | Davet, geri çekme, çıkarma | ❌ | ❌ | ❌ | başlamadan | ❌ | callable |
+| Hesabı silinen hakemin yerine çağırma | ❌ | ❌ | ❌ | aktifken | ❌ | `replaceModerator` |
 | Önizleme | kod veya davetle | ✅ | ✅ | ✅ | ❌ | `previewChallenge` |
 | Katılma, yanıtlama, ayrılma | ✅ | ✅ | yalnızca yanıtlama | ✅ | — | callable |
 
@@ -257,7 +259,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | Kodla katıl (S11) | `/join`, `/join/:code` | Kod girişi, önizleme, katıl |
 | Davet | `/invites/:challengeId` | Aynı önizleme; kabul et / reddet |
 
-- **Ana Sayfa (S07):** bekleyen davet sayısı, aktif ve en yakın bekleyen düellolar. Check-in kartları Prompt 06'da gelir.
+- **Ana Sayfa (S07):** bekleyen davet sayısı, aktif ve en yakın bekleyen düellolar. Bugünkü kanıt kartları ve bekleyen incelemeler: checkins-review §8.3.
 - **Alt çubuk:** Ana Sayfa, Düellolar, (+), Arkadaşlar, Profil. (+) bir sekme değildir; "Düello Oluştur" / "Kodla Katıl" alt sayfasını açar. Düellolar'da bekleyen davet sayısı rozet olur.
 - **Saatler:** Pencere ve başlangıç, düellonun saat diliminde gösterilir; kullanıcınınki farklıysa yanında yerel karşılığı da yazar (docs/05 §6). Yerel karşılık bugüne göre (düello başlamadıysa ilk güne göre) hesaplanır; yaz saati geçişinde değişebilir.
 - **Kategori ikonu:** Flutter ikonu adından bulamaz. Desteklenen adlar için sabit bir eşleme tutulur, bilinmeyen ad genel ikona düşer.
@@ -273,11 +275,12 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | `respondToInvite` | `challengeId`, `accept`; kabulde `termsVersion`, retde `role` (kişinin gördüğü davetin rolü) | BR-08, BR-09, BR-14, BR-15 |
 | `previewChallenge` | `code` veya `challengeId` (davetle) | Yalnızca önizleme alanları ve çağıranın durumu (üye mi, daveti var mı); üyelerin uid'leri dönmez |
 | `joinChallengeByCode` | `code`, `termsVersion` | BR-13, BR-14 |
-| `leaveChallenge` | `challengeId` | BR-16 |
+| `replaceModerator` | `challengeId`, `moderatorId` | checkins-review BR-17 |
+| `leaveChallenge` | `challengeId` | BR-16. Başlamamış düelloda kişinin yüklediği kanıt dosyalarını da siler (checkins-review §8.4) |
 | `removeParticipant` | `challengeId`, `userId` | BR-16 |
 | `onChallengeStatusChange` | trigger | BR-18 |
 | `onUserUpdate` | trigger | BR-19 |
-| `dailyChallengeTick` | 15 dakikada bir | BR-17. Prompt 06 ve 07 yeni adımlar ekler |
+| `dailyChallengeTick` | 15 dakikada bir | BR-17; süresi dolan kanıtlar (checkins-review BR-13). Prompt 07 yeni adımlar ekler |
 | `onUserDelete` *(genişler)* | trigger | BR-20 |
 
 - Ortak saf mantık `functions/src/domain/` altındadır: `calendar.ts` (gün başlangıcı, gün anahtarı; `Intl` ile, ek paket yok), `challengeSettings.ts` (BR-01–04; Rules'taki `validSettings`'ten gevşek olamaz), `membership.ts` (sayım, `memberIds`, §6.3), `inviteCode.ts`.
@@ -290,7 +293,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | Düellolarım – Aktif | Skeleton kartlar | `AppErrorView` + Tekrar dene | "Henüz bir düellon yok" + "Düello Oluştur" / "Kodla Katıl" |
 | Düellolarım – Bekleyen | Skeleton kartlar | `AppErrorView` | "Bekleyen düello yok" + aynı iki eylem |
 | Düellolarım – Biten | Skeleton; sonda sayfa göstergesi | `AppErrorView`; sayfa hatası satır içi | "Henüz biten düellon yok" |
-| Sihirbaz | Kategoriler skeleton; gönderirken buton içinde | Alan altı; gönderimde snackbar, girilenler korunur | Kategori yoksa `AppErrorView`; arkadaş yoksa "Arkadaş Bul" ve "Hakem ben olayım" |
+| Sihirbaz | Kategoriler skeleton; gönderirken buton içinde | Alan altı; gönderimde snackbar, girilenler korunur | Kategori yoksa "Henüz kategori yok" (yükleme hatasından ayrı); arkadaş yoksa "Arkadaş Bul" ve "Hakem ben olayım" |
 | Düello özeti | Skeleton | `AppErrorView`; erişim yoksa "Bu düelloya erişimin yok" | Tek oyuncu varsa davet çağrısı |
 | Arkadaş davet et | Skeleton satırlar | `AppErrorView` | "Davet edecek arkadaşın kalmadı" + kod paylaşma |
 | Önizleme | Skeleton | Kod geçersiz, düello dolu veya kapalı: neden + geri dön | — |
@@ -358,7 +361,8 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 
 ## 13. Açık Sorular
 
-- [ ] Aktif düelloda hakemin hesabı silinir veya yasaklanırsa yeni hakem atanabilmeli mi? Şimdilik 48 saat kuralı işler. Hesap silme için öneri: [Prompt 06](../prompts/06-checkins-review.md) D4, onay bekliyor; yasaklama Prompt 10'da.
+- [x] Aktif düelloda hakemin hesabı silinirse sahip yeni hakem çağırır (checkins-review BR-17, 2026-12-26).
+- [ ] Aktif düelloda hakem yasaklanırsa yeni hakem atanabilmeli mi? Şimdilik 48 saat kuralı işler (Prompt 10).
 - [ ] Oyuncu sayısı düello sürerken 1'e düşerse ne olur? (Prompt 07)
 - [ ] Yasaklanan üyenin düellodaki durumu (Prompt 10).
 

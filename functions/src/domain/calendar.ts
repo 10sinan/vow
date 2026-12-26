@@ -7,6 +7,7 @@ const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
+const clocks = new Map<string, Intl.DateTimeFormat>();
 
 function formatter(timezone: string): Intl.DateTimeFormat {
   let format = formatters.get(timezone);
@@ -29,6 +30,24 @@ export function dayKeyOf(ms: number, timezone: string): string {
   const parts = formatter(timezone).formatToParts(ms);
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return part("year").padStart(4, "0") + part("month") + part("day");
+}
+
+/** What the clock shows in `timezone` at the instant `ms`, in minutes since 00:00. */
+export function minuteOfDay(ms: number, timezone: string): number {
+  let format = clocks.get(timezone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone,
+      numberingSystem: "latn",
+      hourCycle: "h23",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    clocks.set(timezone, format);
+  }
+  const parts = format.formatToParts(ms);
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return part("hour") * 60 + part("minute");
 }
 
 /** Midnight UTC of the day, used only to count days; `null` if there is no such day. */

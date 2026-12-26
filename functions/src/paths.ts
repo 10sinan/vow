@@ -12,3 +12,12 @@ export const inviteCodePath = (code: string) => `inviteCodes/${code}`;
 export const categoryPath = (slug: string) => `challengeCategories/${slug}`;
 /** Sorted, like the app and the rules do it (docs/04 §3.14). */
 export const friendshipPath = (a: string, b: string) => `friendships/${a < b ? `${a}_${b}` : `${b}_${a}`}`;
+/** One check-in per player and day (BR-03). */
+export const checkInIdOf = (challengeId: string, uid: string, dayKey: string) => `${challengeId}_${uid}_${dayKey}`;
+export const checkInPath = (checkInId: string) => `dailyCheckIns/${checkInId}`;
+export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
+export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;
+/** Trailing slash, as in `avatarPrefix`. */
+export const proofPrefix = (challengeId: string, uid: string) => `proofs/${challengeId}/${uid}/`;
+export const proofFilePath = (challengeId: string, uid: string, checkInId: string, mediaId: string) =>
+  `${proofPrefix(challengeId, uid)}${checkInId}/${mediaId}.jpg`;

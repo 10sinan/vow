@@ -32,6 +32,8 @@ async function detach(tx: Transaction, db: Firestore, c: Challenge, uid: string)
     const participants = new Map(m.participants).set(uid, { ...record, status: "left" as const });
     tx.update(recordRef, { status: "left", userSnapshot: ANONYMOUS, updatedAt });
     tx.update(c.data.ref, {
+      // Lets the owner ask somebody else (checkins-review BR-17).
+      ...(m.moderatorId === uid ? { moderatorAccepted: false } : {}),
       memberIds: memberIdsOf({ participants }),
       participantCount: playersOf({ participants }).length,
       updatedAt,

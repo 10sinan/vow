@@ -51,6 +51,14 @@ class ChallengePreviewScreen extends ConsumerWidget {
       if (me != null) ref.invalidate(previewOfProvider(me, source));
     }
 
+    final invite = _challengeId == null
+        ? null
+        : ref
+              .watch(pendingInvitesProvider)
+              .value
+              ?.where((i) => i.challengeId == _challengeId)
+              .firstOrNull;
+
     ref.listen(previewProvider(source), (_, next) {
       final value = next.isLoading ? null : next.value;
       if (value != null) _redirect(context, value);
@@ -70,6 +78,17 @@ class ChallengePreviewScreen extends ConsumerWidget {
                   : l10n.errorInvalidCode,
               actionLabel: l10n.goBack,
               onAction: () => closeOrShowChallenges(context),
+              // An invite to moderate stays open when its challenge is over
+              // (modules/challenges §6.2).
+              secondLabel: invite == null ? null : l10n.previewDecline,
+              onSecond: invite == null
+                  ? null
+                  : () => _declineInvite(
+                      context,
+                      invite.challengeId,
+                      invite.role,
+                      onReload: reload,
+                    ),
             )
           : AppErrorView(
               message: failureMessage(l10n, failure),
@@ -271,27 +290,37 @@ class _Preview extends ConsumerWidget {
     }
   }
 
-  Future<void> _decline(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final role = preview.inviteRole ?? ChallengeRole.player;
-    final result = await ChallengeActionRunner.of(context, preview.challengeId)
-        .run(
-          (controller) => controller.declineInvite(role),
-          confirm: (
-            title: l10n.previewDeclineTitle,
-            body: l10n.previewDeclineBody,
-            action: l10n.previewDecline,
-          ),
-          done: l10n.previewDeclined,
-        );
-    if (!context.mounted) return;
-    switch (result) {
-      case Success():
-        closeOrShowChallenges(context);
-      case Err(failure: ChallengeFailure()):
-        onReload();
-      case _:
-        break;
-    }
+  Future<void> _decline(BuildContext context) => _declineInvite(
+    context,
+    preview.challengeId,
+    preview.inviteRole ?? ChallengeRole.player,
+    onReload: onReload,
+  );
+}
+
+Future<void> _declineInvite(
+  BuildContext context,
+  String challengeId,
+  ChallengeRole role, {
+  required VoidCallback onReload,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final result = await ChallengeActionRunner.of(context, challengeId).run(
+    (controller) => controller.declineInvite(role),
+    confirm: (
+      title: l10n.previewDeclineTitle,
+      body: l10n.previewDeclineBody,
+      action: l10n.previewDecline,
+    ),
+    done: l10n.previewDeclined,
+  );
+  if (!context.mounted) return;
+  switch (result) {
+    case Success():
+      closeOrShowChallenges(context);
+    case Err(failure: ChallengeFailure()):
+      onReload();
+    case _:
+      break;
   }
 }

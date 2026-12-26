@@ -133,6 +133,12 @@ class ChallengeController extends _$ChallengeController {
   Future<Result<void>?> removePlayer(String userId) =>
       _run((repository, _) => repository.removePlayer(challengeId, userId));
 
+  /// Asks somebody to take over from a moderator whose account is gone (BR-17).
+  Future<Result<void>?> replaceModerator(String userId) => _run(
+    (repository, _) => repository.replaceModerator(challengeId, userId),
+    event: (_) => const ('moderator_replaced', {}),
+  );
+
   // ---- Everybody ----------------------------------------------------------
 
   Future<Result<void>?> acceptInvite(

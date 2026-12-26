@@ -19,9 +19,9 @@
 | 3 | Challenges | `challenges` | auto | Sahip + Function |
 | 4 | ChallengeCategories | `challengeCategories` | slug | Yalnızca Admin |
 | 5 | ChallengeParticipants | `challengeParticipants` | `{challengeId}_{userId}` | Yalnızca Function |
-| 6 | DailyCheckIns | `dailyCheckIns` | `{challengeId}_{userId}_{dayKey}` | Oyuncu + Function |
-| 7 | ProofMedia | `proofMedia` | auto | Oyuncu |
-| 8 | CheckInReviews | `checkInReviews` | ilk karar: `{checkInId}`; sonrakiler auto | Hakem (append-only) |
+| 6 | DailyCheckIns | `dailyCheckIns` | `{challengeId}_{userId}_{dayKey}` | Yalnızca Function |
+| 7 | ProofMedia | `proofMedia` | istemcinin ürettiği rastgele ID | Function; ceza kanıtını oyuncu |
+| 8 | CheckInReviews | `checkInReviews` | ilk karar: `{checkInId}`; sonrakiler auto | Yalnızca Function (append-only) |
 | 9 | Penalties | `penalties` | auto | Function + Hakem (durum) |
 | 10 | Streaks | `streaks` | `{scope}_{userId}[_{challengeId}]` | Yalnızca Function |
 | 11 | Badges | `badges` | slug | Yalnızca Admin |
@@ -153,18 +153,21 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `dayKey` | string | `yyyyMMdd` (düello TZ) |
 | `note` | string? | Max 500 |
 | `mediaIds` | array<string> | → `proofMedia` (1–3; ek kanıtla birlikte en fazla 6) |
-| `status` | string | `submitted` \| `pending_review` \| `needs_more_proof` \| `approved` \| `auto_approved` \| `rejected` \| `appealed` \| `missed` |
+| `status` | string | `pending_review` \| `needs_more_proof` \| `approved` \| `auto_approved` \| `rejected` \| `appealed` \| `missed` |
 | `submittedAt` | timestamp | Sunucu zamanı |
-| `reviewDeadline` | timestamp | `submittedAt + 48s` |
-| `lastReviewId` | string? | → `checkInReviews` |
+| `statusDeadline` | timestamp? | Bulunulan adımın son anı: inceleme ve itiraz 48, ek kanıt 12, itiraz hakkı 24 saat. Sonuç kesinse `null` |
+| `revision` | string | Rastgele; not veya fotoğraflar değişince yenilenir. Hakem kararı gördüğü değerle gönderir |
+| `extraProofUsed` | bool | Ek kanıt bir kez istendi mi |
+| `lastReviewId` | string? | → `checkInReviews`; son hakem veya sistem kararı. İtiraz kaydı değiştirmez |
 | `appealUsed` | bool | |
 | `appealReason` | string? | İtiraz gerekçesi, 10–500 karakter |
 | `pointsAwarded` | int | Function |
 | `commentCount` | int | Function |
 | `reactions` | map<string,int> | `{ "🔥": 3 }`. İstemciye kapalı; yazma yöntemi Prompt 08'de belirlenir |
-| `userSnapshot` | map | |
 
-İndeks: `challengeId ASC, status ASC, submittedAt ASC` (hakem kuyruğu), `challengeId ASC, dayKey DESC` (akış).
+İndeks: `challengeId ASC, status ASC, statusDeadline ASC` (hakem kuyruğu), `challengeId ASC, dayKey DESC` (akış), `challengeId ASC, userId ASC, dayKey ASC` (kişinin kanıtları), `status ASC, statusDeadline ASC` (süresi dolanlar).
+
+Ad ve avatar kopyası tutulmaz; ekranlar katılımcı kaydından okur.
 
 ### 3.7 ProofMedia — `proofMedia/{mediaId}`
 
@@ -176,9 +179,9 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `ownerId` | string | |
 | `type` | string | `image` (MVP) |
 | `storagePath` | string | `proofs/{challengeId}/{userId}/{checkInId}/{mediaId}.jpg` |
-| `thumbnailPath` | string? | Function |
+| `removedAt` | timestamp? | Fotoğraf kanıttan çıkarıldı veya kanıt silindi. Dosya silinir, kayıt durur: ID ve yol yeniden kullanılamaz |
 | `width`, `height` | int | |
-| `sizeBytes` | int | ≤ 5 MB |
+| `sizeBytes` | int | ≤ 5 MB; kanıtta Function dosyadan okur |
 | `capturedAt` | timestamp? | EXIF / cihaz |
 | `source` | string | `camera` \| `gallery` |
 | `purpose` | string | `checkin` \| `extra_proof` \| `penalty_proof` |
@@ -192,12 +195,11 @@ Bir check-in'in ilk kararı check-in ile aynı ID'yi alır (otomatik onay dahil)
 | `checkInId` | string | |
 | `challengeId` | string | |
 | `playerId` | string | Check-in sahibi |
-| `reviewerId` | string | Hakem UID veya `system` |
-| `decision` | string | `approve` \| `reject` \| `request_more_proof` \| `auto_approve` \| `appeal` \| `appeal_approve` \| `appeal_reject` |
-| `reason` | string? | Ret ve itirazda zorunlu (≥10 karakter) |
+| `reviewerId` | string | Hakem UID, `system` veya itirazda oyuncu UID |
+| `decision` | string | `approve` \| `reject` \| `request_more_proof` \| `auto_approve` \| `auto_reject` \| `appeal` \| `appeal_approve` \| `appeal_reject` |
+| `reason` | string? | Ret ve itirazda zorunlu (10–500 karakter), ek kanıt isteğinde isteğe bağlı. Otomatik kararda `null` |
 | `previousStatus` | string | |
 | `newStatus` | string | |
-| `processed` | bool | Function işledi mi (idempotency) |
 
 ### 3.9 Penalties — `penalties/{penaltyId}`
 
@@ -347,16 +349,17 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 
 ## 5. Kritik Akışlarda Yazma Sırası
 
-**Check-in yükleme (istemci):**
-1. Fotoğrafları Storage'a yükle → 2. `proofMedia` dokümanlarını oluştur → 3. `dailyCheckIns/{cid}_{uid}_{dayKey}` oluştur (`status: submitted`).
-4. `onCheckInCreate` Function: pencere doğrulama → `pending_review`, hakeme bildirim.
+**Check-in yükleme:**
+1. İstemci fotoğrafları Storage'a yükler. → 2. `submitCheckIn` çağırır.
+3. Function dosyaları, günü, pencereyi ve düello ayarlarını doğrular; tek transaction'da `proofMedia` kayıtlarını ve `dailyCheckIns/{cid}_{uid}_{dayKey}` dokümanını (`status: pending_review`) oluşturur.
 
-**Hakem kararı:**
-1. Hakem `checkInReviews` dokümanı oluşturur (Rules: hakem mi, durum uygun mu).
-2. `onReviewCreate` Function (transaction): check-in durumu, `pointsAwarded`, `challengeParticipants` sayaçları, `streaks`, gerekirse `penalties`, `notifications`; `processed: true`.
+**Hakem kararı ve otomatik sonuç:**
+1. Hakem `reviewCheckIn` çağırır ya da `dailyChallengeTick` süresi dolan kanıtı bulur.
+2. Aynı transaction'da check-in durumu değişir ve `checkInReviews` kaydı eklenir. Prompt 07 aynı adıma `pointsAwarded`, `challengeParticipants` sayaçları, `streaks` ve `penalties`'i ekler.
 
 ## 6. Veri Saklama ve Silme
 
 - Hesap silindiğinde: `users`, `private`, `friendships`, `notifications`, `userBadges`, Storage medyaları silinir; düello geçmişindeki kayıtlar `userSnapshot = { username: null, displayName: "", photoUrl: null }` ile anonimleştirilir, arayüz "Silinmiş kullanıcı" yazar.
 - Silinen hesabın düelloları: kendi taslakları silinir, sahibi olduğu bekleyen düello iptal olur, aktif düello sürer. Bütün satırlar: modules/challenges BR-20.
+- Silinen hesabın kanıtları: fotoğraflar ve `proofMedia` silinir; sonuçlanmamış check-in'ler kayıtlarıyla silinir; sonuçlanmışların durumu kalır, notu ve itiraz gerekçesi silinir (modules/checkins-review BR-18).
 - `notifications` 90 gün sonra TTL politikası ile silinir.
