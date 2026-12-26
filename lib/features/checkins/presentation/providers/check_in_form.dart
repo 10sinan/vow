@@ -61,9 +61,9 @@ class CheckInForm extends _$CheckInForm {
   /// The day the files uploaded so far are named after.
   CalendarDay? _day;
 
-  /// What the last request contained. The server may have saved it although no
+  /// What was sent so far. The server may have saved any of it although no
   /// answer came (§11).
-  ({List<String> mediaIds, String? note})? _lastRequest;
+  final _requests = <({List<String> mediaIds, String? note})>[];
 
   @override
   CheckInFormState build(String challengeId, CheckIn? original) =>
@@ -160,10 +160,10 @@ class CheckInForm extends _$CheckInForm {
       final photos = state.photos;
       // An own change that was saved without an answer is no reason to refuse
       // the next one; anybody else's still is (BR-11).
-      final base = current != null && _isLastRequest(current)
+      final base = current != null && _requests.any((r) => _holds(current, r))
           ? current
           : original;
-      _lastRequest = (mediaIds: _idsOf(photos), note: note);
+      _requests.add((mediaIds: _idsOf(photos), note: note));
       final analytics = ref.read(analyticsProvider);
       final result = outcome = await _submit(day, note, photos, base);
       switch (result) {
@@ -188,29 +188,34 @@ class CheckInForm extends _$CheckInForm {
     return outcome;
   }
 
-  /// Whether [saved] is what the form would send again: the answer to the last
-  /// request got lost, not the request. The form is done then.
+  /// Whether [saved] is what the form would send again: only the answer got
+  /// lost, not the request. The form is done then.
   bool settle(CheckIn saved, String? note) {
-    if (state.isBusy || state.isSent || !_isLastRequest(saved)) return false;
-    if (!listEquals(_idsOf(state.photos), _lastRequest!.mediaIds) ||
-        note != _lastRequest!.note) {
+    final photos = state.photos;
+    if (state.isBusy ||
+        state.isSent ||
+        // Changed since it was sent: not the same any more.
+        !_requests.any(
+          (r) =>
+              listEquals(r.mediaIds, _idsOf(photos)) &&
+              r.note == note &&
+              _holds(saved, r),
+        )) {
       return false;
     }
-    final photos = state.photos;
     _finish(saved.userId, saved.day);
     unawaited(_log(ref.read(analyticsProvider), note, photos));
     return true;
   }
 
-  bool _isLastRequest(CheckIn saved) {
-    final last = _lastRequest;
-    if (last == null) return false;
+  /// Whether [saved] is the result of [request].
+  bool _holds(CheckIn saved, ({List<String> mediaIds, String? note}) request) {
     final ids = saved.mediaIds;
     if (!_isExtraProof) {
-      return listEquals(ids, last.mediaIds) && saved.note == last.note;
+      return listEquals(ids, request.mediaIds) && saved.note == request.note;
     }
-    final before = ids.length - last.mediaIds.length;
-    return before >= 0 && listEquals(ids.sublist(before), last.mediaIds);
+    final before = ids.length - request.mediaIds.length;
+    return before >= 0 && listEquals(ids.sublist(before), request.mediaIds);
   }
 
   void _finish(String uid, CalendarDay day) {
@@ -288,7 +293,14 @@ class CheckInForm extends _$CheckInForm {
             base.id,
             revision: base.revision,
             note: note,
-            photos: photos,
+            photos: [
+              for (final p in photos)
+                // Added by a request whose answer got lost.
+                if (base.mediaIds.contains(p.mediaId))
+                  SavedPhoto(p.mediaId)
+                else
+                  p,
+            ],
           );
   }
 

@@ -231,6 +231,21 @@ void main() {
       expect(find.text(l10n.checkInProofSent), findsOne);
     });
 
+    testWidgets('extra proof that was taken out again is not sent', (
+      tester,
+    ) async {
+      final asked = checkIn(status: CheckInStatus.needsMoreProof);
+      fakes.checkIns.put([asked]);
+      final l10n = await tester.openApp(edit, fakes);
+      await addPhoto(tester);
+      await tester.tapKey('check-in-send');
+      await tester.tapKey('photo-remove-new-1');
+      fakes.checkIns.put([asked.copyWith(revision: 'r2')]);
+      await tester.settle();
+      expect(tester.byKey('check-in-form'), findsOne);
+      expect(find.text(l10n.checkInProofSent), findsNothing);
+    });
+
     testWidgets('somebody else’s photos are no answer', (tester) async {
       final l10n = await tester.openApp(add, fakes);
       await addPhoto(tester);
@@ -254,6 +269,46 @@ void main() {
       await tester.tapKey('check-in-send');
       expect(fakes.checkIns.calls, [
         'edit $today r1 Bir photo-1',
+        'edit $today r2 İki photo-1',
+      ]);
+    });
+
+    testWidgets('a photo of the lost edit is not added twice', (tester) async {
+      fakes.checkIns.put([checkIn()]);
+      await tester.openApp(edit, fakes);
+      await addPhoto(tester);
+      await tester.tapKey('check-in-send');
+      await tester.enterText(tester.byKey('check-in-note'), 'İki');
+      fakes.checkIns.put([
+        checkIn(mediaIds: ['photo-1', 'new-1'], revision: 'r2'),
+      ]);
+      await tester.settle();
+      await tester.tapKey('check-in-send');
+      expect(fakes.checkIns.calls.last, 'edit $today r2 İki photo-1,new-1');
+      expect(fakes.checkIns.photos, everyElement(isA<SavedPhoto>()));
+      expect(fakes.proofPhotos.uploads, hasLength(1));
+    });
+
+    testWidgets('failing again does not lose track of it', (tester) async {
+      fakes.checkIns.failures.addAll([
+        // The stream was late: the second one still named the old version.
+        const Failure.checkIn(CheckInErrorCode.changed),
+        const Failure.network(),
+      ]);
+      fakes.checkIns.put([checkIn()]);
+      await tester.openApp(edit, fakes);
+      await tester.enterText(tester.byKey('check-in-note'), 'Bir');
+      await tester.tapKey('check-in-send');
+      await tester.enterText(tester.byKey('check-in-note'), 'İki');
+      await tester.tapKey('check-in-send');
+      fakes.checkIns.put([checkIn(note: 'Bir', revision: 'r2')]);
+      await tester.settle();
+      await tester.tapKey('check-in-send');
+      await tester.tapKey('check-in-send');
+      expect(fakes.checkIns.calls, [
+        'edit $today r1 Bir photo-1',
+        'edit $today r1 İki photo-1',
+        'edit $today r2 İki photo-1',
         'edit $today r2 İki photo-1',
       ]);
     });
