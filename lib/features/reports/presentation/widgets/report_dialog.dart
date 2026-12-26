@@ -7,18 +7,19 @@ import 'package:vow/features/auth/presentation/widgets/submit_button.dart';
 import 'package:vow/features/reports/domain/entities/report.dart';
 import 'package:vow/features/reports/presentation/providers/report_controller.dart';
 
-/// Asks for a reason and reports [uid] (FR-SOC-04).
+/// Asks for a reason and reports a person or a check-in (FR-SOC-04).
 ///
 /// [messenger] shows the thank-you, as [context] may belong to the navigator.
-Future<void> showReportUserDialog(
+Future<void> showReportDialog(
   BuildContext context,
   ScaffoldMessengerState messenger,
-  String uid,
+  ReportTargetType type,
+  String targetId,
 ) async {
   final thanks = AppLocalizations.of(context).userReportSent;
   final sent = await showDialog<bool>(
     context: context,
-    builder: (_) => _ReportDialog(uid: uid),
+    builder: (_) => _ReportDialog(type: type, targetId: targetId),
   );
   if ((sent ?? false) && messenger.mounted) {
     messenger
@@ -28,9 +29,10 @@ Future<void> showReportUserDialog(
 }
 
 class _ReportDialog extends ConsumerStatefulWidget {
-  const new({required this.uid});
+  const new({required this.type, required this.targetId});
 
-  final String uid;
+  final ReportTargetType type;
+  final String targetId;
 
   @override
   ConsumerState<_ReportDialog> createState() => _ReportDialogState();
@@ -50,7 +52,7 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
     if (!(_form.currentState?.validate() ?? false)) return;
     final sent = await ref
         .read(reportControllerProvider.notifier)
-        .reportUser(widget.uid, _reason.text);
+        .report(widget.type, widget.targetId, _reason.text);
     if (sent && mounted) Navigator.of(context).pop(true);
   }
 
@@ -59,15 +61,16 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(reportControllerProvider);
     final error = state.error;
+    final isCheckIn = widget.type == ReportTargetType.checkin;
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.userReportTitle),
+      title: Text(isCheckIn ? l10n.checkInReport : l10n.userReportTitle),
       content: Form(
         key: _form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.userReportBody),
+            Text(isCheckIn ? l10n.checkInReportBody : l10n.userReportBody),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               key: const Key('report-reason'),

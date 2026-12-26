@@ -61,7 +61,14 @@ abstract class CheckIn with _$CheckIn {
 
   /// Where a photo is stored; the server builds the same path (§5).
   String photoPath(String mediaId) =>
-      'proofs/$challengeId/$userId/$id/$mediaId.jpg';
+      photoPathOf(challengeId, userId, id, mediaId);
+
+  static String photoPathOf(
+    String challengeId,
+    String userId,
+    String checkInId,
+    String mediaId,
+  ) => 'proofs/$challengeId/$userId/$checkInId/$mediaId.jpg';
 
   /// Whether the step has run out; the scheduler ends it soon (§11).
   bool isOverdue(DateTime now) => switch (deadline) {

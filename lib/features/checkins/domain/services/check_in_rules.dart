@@ -119,6 +119,17 @@ WeekProgress? weekProgress(
   return (done: done.length, target: target);
 }
 
+/// [weekProgress] of the week it is in the challenge now.
+WeekProgress? currentWeek(
+  Challenge challenge,
+  Iterable<CheckIn> checkIns,
+  DateTime now,
+) => weekProgress(
+  challenge.settings,
+  checkIns,
+  CalendarDay.at(now, challenge.settings.timezone),
+);
+
 // ---- Calendar ---------------------------------------------------------------
 
 /// §9.2. Whether a past day without a check-in was missed is for Prompt 07.

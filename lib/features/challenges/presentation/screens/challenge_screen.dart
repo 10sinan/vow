@@ -7,7 +7,7 @@ import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/app/theme/status_colors.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/failure_message.dart';
-import 'package:vow/core/time/clock.dart';
+import 'package:vow/core/time/minute_clock.dart';
 import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/core/widgets/app_loading_view.dart';
@@ -23,14 +23,18 @@ import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart
 import 'package:vow/features/challenges/presentation/widgets/challenge_format.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_terms.dart';
 import 'package:vow/features/challenges/presentation/widgets/invite_code_card.dart';
+import 'package:vow/features/challenges/presentation/widgets/new_moderator.dart';
 import 'package:vow/features/challenges/presentation/widgets/person_row.dart';
+import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
+import 'package:vow/features/checkins/presentation/widgets/challenge_progress.dart';
+import 'package:vow/features/checkins/presentation/widgets/feed_tab.dart';
 
 /// Closes the screen, or opens the list if it was the first one.
 void closeOrShowChallenges(BuildContext context) =>
     context.canPop() ? context.pop() : context.go(AppRoutes.challenges);
 
-/// S10: summary of one challenge. Progress and results join with later
-/// prompts.
+/// S10: one challenge; while it runs also with everybody's check-ins. Results
+/// join with later prompts.
 class ChallengeScreen extends ConsumerWidget {
   const new({required this.id, super.key});
 
@@ -69,7 +73,7 @@ class ChallengeScreen extends ConsumerWidget {
             .value
             ?.where((i) => i.challengeId == id)
             .firstOrNull,
-        now: ref.watch(clockProvider)(),
+        now: ref.watch(minuteClockProvider),
       );
       actions = [
         _Menu(
@@ -80,6 +84,35 @@ class ChallengeScreen extends ConsumerWidget {
           },
         ),
       ];
+      final status = view.challenge.status;
+      if (status == ChallengeStatus.active ||
+          status == ChallengeStatus.frozen) {
+        return DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            key: const Key('challenge'),
+            appBar: AppBar(
+              title: Text(view.challenge.title),
+              actions: actions,
+              bottom: TabBar(
+                tabs: [
+                  Tab(text: l10n.challengeTabSummary),
+                  Tab(
+                    key: const Key('challenge-feed-tab'),
+                    text: l10n.challengeTabFeed,
+                  ),
+                ],
+              ),
+            ),
+            body: TabBarView(
+              children: [
+                _Summary(view: view),
+                FeedTab(challenge: view.challenge),
+              ],
+            ),
+          ),
+        );
+      }
       body = _Summary(view: view);
     } else if ((!challenge.hasValue && challenge.hasError && failure != null) ||
         (!participants.hasValue &&
@@ -111,7 +144,9 @@ class ChallengeScreen extends ConsumerWidget {
   /// Only the owner may read them, and only then do they matter.
   List<ChallengeInvite>? _invites(WidgetRef ref, Challenge challenge) =>
       challenge.ownerId == ref.watch(activeUidProvider) &&
-          challenge.status == ChallengeStatus.pending
+          (challenge.status == ChallengeStatus.pending ||
+              (challenge.status == ChallengeStatus.active &&
+                  !challenge.moderatorAccepted))
       ? ref.watch(sentInvitesProvider(id)).value
       : null;
 }
@@ -259,6 +294,9 @@ class _Summary extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         ..._notices(context, l10n),
+        if (c.status == ChallengeStatus.active ||
+            c.status == ChallengeStatus.frozen)
+          ChallengeProgress(challenge: c),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.md,
@@ -391,6 +429,12 @@ class _Summary extends ConsumerWidget {
             CancelReason.ownerDeleted => l10n.cancelReasonOwner,
             null => l10n.cancelReasonOther,
           },
+        ),
+      if (canReplaceModerator(c, me: view.me, now: view.now))
+        NewModeratorCard(
+          challenge: c,
+          participants: view.participants,
+          invites: view.invites,
         ),
       if (view.can(ChallengeAction.edit) && needsNewModerator(c, view.invites))
         NoticeCard(

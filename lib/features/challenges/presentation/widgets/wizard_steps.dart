@@ -152,8 +152,11 @@ class _Categories extends ConsumerWidget {
     } else if (categories.value?.isEmpty ?? true) {
       final error = categories.error;
       body = AppErrorView(
+        icon: error == null
+            ? Icons.category_rounded
+            : Icons.error_outline_rounded,
         message: error == null
-            ? l10n.categoriesFailed
+            ? l10n.categoriesEmpty
             : failureMessage(l10n, error),
         onRetry: () => ref.invalidate(categoriesProvider),
       );

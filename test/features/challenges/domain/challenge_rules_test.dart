@@ -115,14 +115,16 @@ void main() {
     _Who.player: ({share, leave}, {leave}, {leave}),
     _Who.moderator: ({share}, <ChallengeAction>{}, <ChallengeAction>{}),
     _Who.playingModerator: ({share}, <ChallengeAction>{}, <ChallengeAction>{}),
-    _Who.playerAskedToModerate: ({share, respond, leave}, {leave}, {leave}),
+    _Who.playerAskedToModerate: (
+      {share, respond, leave},
+      {leave},
+      {respond, leave},
+    ),
     _Who.playerWhoDeclinedToModerate: ({share, leave}, {leave}, {leave}),
     _Who.invited: ({respond, join}, <ChallengeAction>{}, <ChallengeAction>{}),
-    _Who.invitedToModerate: (
-      {respond},
-      <ChallengeAction>{},
-      <ChallengeAction>{},
-    ),
+    // A running challenge only calls in a new moderator
+    // (modules/checkins-review BR-17).
+    _Who.invitedToModerate: ({respond}, <ChallengeAction>{}, {respond}),
     _Who.declinedToModerate: ({join}, <ChallengeAction>{}, <ChallengeAction>{}),
     _Who.stranger: ({join}, <ChallengeAction>{}, <ChallengeAction>{}),
     _Who.left: (<ChallengeAction>{}, <ChallengeAction>{}, <ChallengeAction>{}),

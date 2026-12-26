@@ -6,6 +6,7 @@ import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/core/widgets/confirm_dialog.dart';
 import 'package:vow/features/friends/domain/entities/friend_relation.dart';
 import 'package:vow/features/friends/presentation/providers/friends_providers.dart';
+import 'package:vow/features/reports/domain/entities/report.dart';
 import 'package:vow/features/reports/presentation/widgets/report_dialog.dart';
 
 /// Runs friend actions for a widget that may disappear meanwhile.
@@ -82,7 +83,12 @@ class FriendActionRunner {
 
   Future<void> report(String uid) async {
     if (!_navigator.mounted) return;
-    await showReportUserDialog(_navigator.context, _messenger, uid);
+    await showReportDialog(
+      _navigator.context,
+      _messenger,
+      ReportTargetType.user,
+      uid,
+    );
   }
 }
 

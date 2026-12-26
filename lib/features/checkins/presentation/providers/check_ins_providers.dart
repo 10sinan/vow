@@ -55,7 +55,10 @@ AsyncValue<CheckIn> checkIn(Ref ref, String id) =>
 
 /// One challenge with today's card; each has a state of its own, so one that
 /// fails does not take the others along.
-typedef TodayEntry = ({Challenge challenge, AsyncValue<TodayCard> card});
+typedef TodayEntry = ({
+  Challenge challenge,
+  AsyncValue<({TodayCard card, WeekProgress? week})> today,
+});
 
 @riverpod
 List<TodayEntry> todayCards(Ref ref) {
@@ -73,7 +76,7 @@ List<TodayEntry> todayCards(Ref ref) {
       if (recent.hasError || todayCard(c, [], me: uid, now: now) != null) {
         entries.add((
           challenge: c,
-          card: recent.isLoading
+          today: recent.isLoading
               ? const AsyncLoading()
               : AsyncError(recent.error!, StackTrace.empty),
         ));
@@ -81,7 +84,11 @@ List<TodayEntry> todayCards(Ref ref) {
       continue;
     }
     final card = todayCard(c, items, me: uid, now: now);
-    if (card != null) entries.add((challenge: c, card: AsyncData(card)));
+    if (card == null) continue;
+    entries.add((
+      challenge: c,
+      today: AsyncData((card: card, week: currentWeek(c, items, now))),
+    ));
   }
   return entries;
 }

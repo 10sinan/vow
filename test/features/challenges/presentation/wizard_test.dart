@@ -507,7 +507,7 @@ void main() {
     await tester.ensureVisible(find.text(l10n.retry));
     await tester.tap(find.text(l10n.retry));
     await tester.settle();
-    expect(find.text(l10n.categoriesFailed), findsOne);
+    expect(find.text(l10n.categoriesEmpty), findsOne);
     fakes.categories.live.emit(categories);
     await tester.settle();
     expect(tester.byKey('category-fitness'), findsOne);

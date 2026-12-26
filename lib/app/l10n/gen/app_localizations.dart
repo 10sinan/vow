@@ -2306,12 +2306,6 @@ abstract class AppLocalizations {
   /// **'Hakem sen olabilir, sonra kodu paylaşabilirsin.'**
   String get noFriendsBody;
 
-  /// Error state.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kategoriler yüklenemedi.'**
-  String get categoriesFailed;
-
   /// Validation.
   ///
   /// In tr, this message translates to:
@@ -2591,7 +2585,7 @@ abstract class AppLocalizations {
   /// Section of the challenge summary.
   ///
   /// In tr, this message translates to:
-  /// **'Takvim'**
+  /// **'Günlerin'**
   String get calendarTitle;
 
   /// Calendar day.
@@ -3151,6 +3145,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Süre doldu.'**
   String get errorDeadlinePassed;
+
+  /// How many photos a check-in has.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} fotoğraf'**
+  String photoCount(int count);
+
+  /// A reason that is too short.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az {min} karakter yaz.'**
+  String reasonTooShort(int min);
+
+  /// A note or reason that is too long.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} karakter yazabilirsin.'**
+  String textTooLong(int max);
+
+  /// Form error.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir fotoğraf ekle.'**
+  String get checkInPhotoRequired;
+
+  /// Position in the photos of a check-in.
+  ///
+  /// In tr, this message translates to:
+  /// **'{index} / {count}'**
+  String photoIndex(int index, int count);
+
+  /// Button after a check-in disappeared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıradaki kanıt'**
+  String get reviewNext;
 }
 
 class _AppLocalizationsDelegate

@@ -1253,9 +1253,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can moderate yourself and share the code later.';
 
   @override
-  String get categoriesFailed => 'The categories could not be loaded.';
-
-  @override
   String settingTooShort(int count) {
     return 'Enter at least $count characters.';
   }
@@ -1427,7 +1424,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calendarTitle => 'Calendar';
+  String get calendarTitle => 'Your days';
 
   @override
   String get dayUpcoming => 'Upcoming';
@@ -1731,4 +1728,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorDeadlinePassed => 'The time is up.';
+
+  @override
+  String photoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '$count photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reasonTooShort(int min) {
+    return 'Write at least $min characters.';
+  }
+
+  @override
+  String textTooLong(int max) {
+    return 'You can write up to $max characters.';
+  }
+
+  @override
+  String get checkInPhotoRequired => 'Add at least one photo.';
+
+  @override
+  String photoIndex(int index, int count) {
+    return '$index / $count';
+  }
+
+  @override
+  String get reviewNext => 'Next check-in';
 }

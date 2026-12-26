@@ -1217,9 +1217,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noFriendsBody => 'Hakem sen olabilir, sonra kodu paylaşabilirsin.';
 
   @override
-  String get categoriesFailed => 'Kategoriler yüklenemedi.';
-
-  @override
   String settingTooShort(int count) {
     return 'En az $count karakter yaz.';
   }
@@ -1388,7 +1385,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get calendarTitle => 'Takvim';
+  String get calendarTitle => 'Günlerin';
 
   @override
   String get dayUpcoming => 'Gelecek';
@@ -1687,4 +1684,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorDeadlinePassed => 'Süre doldu.';
+
+  @override
+  String photoCount(int count) {
+    return '$count fotoğraf';
+  }
+
+  @override
+  String reasonTooShort(int min) {
+    return 'En az $min karakter yaz.';
+  }
+
+  @override
+  String textTooLong(int max) {
+    return 'En fazla $max karakter yazabilirsin.';
+  }
+
+  @override
+  String get checkInPhotoRequired => 'En az bir fotoğraf ekle.';
+
+  @override
+  String photoIndex(int index, int count) {
+    return '$index / $count';
+  }
+
+  @override
+  String get reviewNext => 'Sıradaki kanıt';
 }

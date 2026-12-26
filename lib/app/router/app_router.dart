@@ -21,6 +21,8 @@ import 'package:vow/features/challenges/presentation/screens/challenge_wizard_sc
 import 'package:vow/features/challenges/presentation/screens/challenges_screen.dart';
 import 'package:vow/features/challenges/presentation/screens/invite_friends_screen.dart';
 import 'package:vow/features/challenges/presentation/screens/join_screen.dart';
+import 'package:vow/features/checkins/presentation/screens/check_in_form_screen.dart';
+import 'package:vow/features/checkins/presentation/screens/check_in_screen.dart';
 import 'package:vow/features/friends/presentation/screens/blocked_users_screen.dart';
 import 'package:vow/features/friends/presentation/screens/friends_screen.dart';
 import 'package:vow/features/friends/presentation/screens/user_profile_screen.dart';
@@ -28,6 +30,8 @@ import 'package:vow/features/friends/presentation/screens/user_search_screen.dar
 import 'package:vow/features/home/presentation/home_screen.dart';
 import 'package:vow/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:vow/features/profile/presentation/screens/profile_screen.dart';
+import 'package:vow/features/reviews/presentation/screens/review_queue_screen.dart';
+import 'package:vow/features/reviews/presentation/screens/review_screen.dart';
 import 'package:vow/features/settings/presentation/settings_screen.dart';
 
 export 'package:vow/app/router/app_routes.dart';
@@ -135,6 +139,29 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.inviteFriendsPattern,
         builder: (_, state) =>
             InviteFriendsScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.addCheckInPattern,
+        builder: (_, state) =>
+            CheckInFormScreen.forToday(state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.editCheckInPattern,
+        builder: (_, state) =>
+            CheckInFormScreen.forCheckIn(state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.checkInPattern,
+        builder: (_, state) => CheckInScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.reviewQueuePattern,
+        builder: (_, state) =>
+            ReviewQueueScreen(challengeId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.reviewPattern,
+        builder: (_, state) => ReviewScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.join, builder: (_, _) => const JoinScreen()),
       GoRoute(

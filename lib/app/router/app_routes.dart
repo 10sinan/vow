@@ -31,6 +31,25 @@ abstract final class AppRoutes {
   /// The invite of the signed-in user to one challenge.
   static const invitePattern = '/invites/:id';
 
+  /// S12 for today's check-in, and for one that is there already.
+  static const addCheckInPattern = '/challenges/:id/check-in';
+  static const editCheckInPattern = '/check-ins/:id/edit';
+
+  /// S13.
+  static const checkInPattern = '/check-ins/:id';
+
+  /// S14 and S15.
+  static const reviewQueuePattern = '/challenges/:id/review';
+  static const reviewPattern = '/check-ins/:id/review';
+
+  static String addCheckIn(String challengeId) =>
+      '${challenge(challengeId)}/check-in';
+  static String checkIn(String id) => '/check-ins/${Uri.encodeComponent(id)}';
+  static String editCheckIn(String id) => '${checkIn(id)}/edit';
+  static String reviewQueue(String challengeId) =>
+      '${challenge(challengeId)}/review';
+  static String review(String checkInId) => '${checkIn(checkInId)}/review';
+
   static String challenge(String id) =>
       '/challenges/${Uri.encodeComponent(id)}';
 

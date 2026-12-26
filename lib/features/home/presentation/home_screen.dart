@@ -7,9 +7,10 @@ import 'package:vow/features/challenges/presentation/providers/challenges_provid
 import 'package:vow/features/challenges/presentation/screens/challenges_screen.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
 import 'package:vow/features/challenges/presentation/widgets/create_actions.dart';
+import 'package:vow/features/home/presentation/today_sections.dart';
 
-/// S07: open invites, active challenges and the next ones to start. Today's
-/// check-ins join with Prompt 06.
+/// S07: open invites, what there is to do today, active challenges and the
+/// next ones to start.
 class HomeScreen extends ConsumerWidget {
   const new({super.key});
 
@@ -70,6 +71,7 @@ class HomeScreen extends ConsumerWidget {
       ),
       children: [
         ...invites,
+        const TodaySections(),
         if (active.isNotEmpty) SectionHeader(l10n.sectionActive),
         for (final c in active) ChallengeCard(c),
         if (pending.isNotEmpty) SectionHeader(l10n.sectionUpcoming),

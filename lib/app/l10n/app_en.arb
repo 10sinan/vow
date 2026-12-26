@@ -368,7 +368,6 @@
   "inviteesLimit": "You can invite up to {count} people at once.",
   "noFriendsTitle": "No friends yet",
   "noFriendsBody": "You can moderate yourself and share the code later.",
-  "categoriesFailed": "The categories could not be loaded.",
   "settingTooShort": "Enter at least {count} characters.",
   "settingTooLong": "You can enter up to {count} characters.",
   "settingRange": "Must be between {min} and {max}.",
@@ -415,7 +414,7 @@
   "todayAppealed": "Your appeal is under review",
   "weekProgress": "This week {done} / {target}",
   "appealTimeLeft": "{time} left to appeal",
-  "calendarTitle": "Calendar",
+  "calendarTitle": "Your days",
   "dayUpcoming": "Upcoming",
   "dayToday": "Today",
   "dayInReview": "In review",
@@ -508,5 +507,11 @@
   "errorInvalidContent": "Check the photos and the note.",
   "errorCheckInChanged": "The check-in has changed, look again.",
   "errorCheckInClosed": "This check-in is settled or cannot be changed any more.",
-  "errorDeadlinePassed": "The time is up."
+  "errorDeadlinePassed": "The time is up.",
+  "photoCount": "{count, plural, one{{count} photo} other{{count} photos}}",
+  "reasonTooShort": "Write at least {min} characters.",
+  "textTooLong": "You can write up to {max} characters.",
+  "checkInPhotoRequired": "Add at least one photo.",
+  "photoIndex": "{index} / {count}",
+  "reviewNext": "Next check-in"
 }

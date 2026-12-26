@@ -45,6 +45,10 @@ class ChallengeFormat {
   String day(CalendarDay day) =>
       DateFormat.yMMMd(_l10n.localeName).format(day.toLocalDate());
 
+  /// Without the year, for days of a running challenge.
+  String shortDay(CalendarDay day) =>
+      DateFormat.MMMd(_l10n.localeName).format(day.toLocalDate());
+
   /// The year is only repeated when it changes.
   String days(ChallengeSchedule s) => _l10n.challengeDates(
     s.firstDay.year == s.lastDay.year
@@ -96,6 +100,19 @@ class ChallengeFormat {
     }
     final local = _l10n.yourTime(_dateTime(TimeZones.wallClock(start, zone)));
     return '$text ($local)';
+  }
+
+  /// The time of day of [instant] in the challenge, with the one in [zone] if
+  /// it differs.
+  String clock(DateTime instant, String challengeZone, String? zone) {
+    String at(String zone) =>
+        _time(TimeOfDay.fromDateTime(TimeZones.wallClock(instant, zone)));
+    final text = at(challengeZone);
+    return zone == null ||
+            !TimeZones.isKnown(zone) ||
+            sameClock(instant, challengeZone, zone)
+        ? text
+        : '$text (${_l10n.yourTime(at(zone))})';
   }
 
   String frequency(Frequency f) => f.isWeekly

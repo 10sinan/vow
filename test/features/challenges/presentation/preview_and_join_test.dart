@@ -111,6 +111,23 @@ void main() {
     expect(tester.byKey('challenges'), findsOne);
   });
 
+  testWidgets('an invite to moderate can be declined after the end', (
+    tester,
+  ) async {
+    fakes.challenges
+      ..pendingInvites.emit([invite('u1', role: ChallengeRole.moderator)])
+      ..previewResult = const Err(
+        Failure.challenge(ChallengeErrorCode.notOpen),
+      );
+    final l10n = await tester.openApp('/invites/c1', fakes);
+    expect(find.text(l10n.errorChallengeNotOpen), findsOne);
+    await tester.tap(find.text(l10n.previewDecline));
+    await tester.settle();
+    await tester.tapKey('confirm-action');
+    expect(fakes.challenges.calls, contains('decline:c1:moderator'));
+    expect(tester.byKey('challenges'), findsOne);
+  });
+
   testWidgets('a member goes to the summary', (tester) async {
     fakes.challenges.previewResult = Success(preview(isMember: true));
     challengeExists();

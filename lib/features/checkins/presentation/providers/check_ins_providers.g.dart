@@ -447,7 +447,7 @@ final class TodayCardsProvider
   }
 }
 
-String _$todayCardsHash() => r'74c12c383cf4754edcb4de08cd225d442a221ee2';
+String _$todayCardsHash() => r'fa98dfa0046f33699a9622bbbb57f0f0bbde3360';
 
 /// Check-ins of earlier days that ask for more proof or can be appealed, the
 /// most urgent first. Today's is on its card.
