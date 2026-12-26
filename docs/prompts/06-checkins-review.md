@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; telefonda manuel akış ve CI bekleniyor |
+| Durum | 🔵 Çalıştırıldı; son commit'in CI'ı bekleniyor |
 | Tarih | 2026-12-26 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 05 |
@@ -243,7 +243,7 @@ KURALLAR
 - [x] Hakem ile zamanlayıcı aynı kanıta aynı anda karar verince tam bir kayıt oluşuyor
 - [x] Yüklenen fotoğrafın uzun kenarı en çok 1920 piksel, konum bilgisi yok
 - [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. Hesaplar: A sahip-oyuncu, B oyuncu, H hakem, Y düelloda olmayan. B, H ve Y, A'nın arkadaşı:
+- [x] Gerçek Android telefonda (USB) manuel akış çalışıyor. Hesaplar: A sahip-oyuncu, B oyuncu, H hakem, Y düelloda olmayan. B, H ve Y, A'nın arkadaşı:
   1. A düelloyu kurar, B ve H kabul eder; `start-now` ile düello bugün başlar, Ana Sayfa'da "Kanıt yükle" kartı belirir
   2. A kamerayla bir, galeriden bir fotoğraf ve not gönderir; ilerleme görünür, kart "inceleme bekleniyor" olur
   3. A notu düzenler; sonra kanıtı silip yenisini gönderir
@@ -290,24 +290,28 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod, testler ve iki bağımsız inceleme tamam. Gerçek telefondaki manuel akış (§5) yapılmadı.
+**Durum:** Kod, testler, iki bağımsız inceleme ve gerçek telefondaki manuel akış tamam. Son commit'in CI'ı bekleniyor.
 
 D1–D15 kararlarının tamamı 2026-12-26'da önerildiği gibi onaylandı.
 
 ### Doğrulananlar
 2026-12-26:
-- `e8936d7`: `flutter analyze` ve `dart format` temiz; `flutter test` 724/724.
-- `bb56695`: Android dev derlemesi geçti. Sonraki uygulama değişikliği yalnızca `check_in_form.dart`'tadır, derlemesini CI doğrular.
+- `0a93b6a`: `flutter analyze` ve `dart format` temiz; `flutter test` 725/725. Android dev derlemesi geçti ve telefona kuruldu.
 - Security Rules: 507/507. Functions: birim 255/255, emulator 211/211, `test:e2e` geçti.
 - **Eşzamanlılık (emulator'da):** aynı günün iki gönderimi; düzenleme ile karar; hakem, oyuncu ve zamanlayıcı; ek kanıt ile zamanlayıcı. Her birinde yalnızca biri kazanıyor. Hesap silinirken gelen gönderim geride kayıt bırakmıyor.
 - **Fotoğraf:** hedef boyut, dönüş ve üst verinin silinmesi testli. Kamera açıkken kapanan uygulamanın fotoğrafı yalnızca istendiği yere gidiyor.
 - Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
 
+**Manuel akış (§5, 12 adım), 2026-12-26:** Android 13 telefon (Infinix Note 30), USB ile bilgisayardaki emulator'lara bağlı. Hepsi beklendiği gibi sonuçlandı; sunucudaki kayıtlar her adımda ayrıca denetlendi.
+- Kameradan 1440×1920 (292 KB), galeriden 738×1600 (90 KB) fotoğraf yüklendi; ikisinde de EXIF ve konum yok.
+- Bağlantı kesikken gönderim yaklaşık 30 saniyede ağ hatası verdi; fotoğraf ve not kaldı, bağlantı gelince aynı formdan gönderildi.
+- 1.–8. adımları kullanıcı telefonda yaptı. 9.–12. adımlarda ekranlar telefonda, bilgisayardan kumandayla denetlendi.
+- **Betikle yapılanlar:** dört hesap ve arkadaşlıkları; B ve H'nin davet kabulü; ikinci düellonun kurulması; 9. ve 11. adımdaki kanıt gönderimleri; H ve B'nin hesaplarının silinmesi.
+
 Emulator testleri, 8080 portu başka bir projede kullanıldığı için geçici olarak başka portlarda çalıştırıldı; testler ve komutlar aynıdır.
 
 ### Doğrulanmayanlar
-- [ ] §5'teki 12 adımlık manuel akış, gerçek Android telefonda. Kamera, galeri ve gerçek yükleme ilk kez orada denenecek.
-- [ ] CI.
+- [ ] Telefonda denenmeyenler: yüklemeyi iptal etme, kamera açıkken Android'in uygulamayı kapatması, "yalnızca kamera" düellosunda çekilen fotoğrafı gönderme, TalkBack ile kullanım. İlk ikisi otomatik testlerde var.
 - [ ] iOS'ta kamera ve galeri: CI yalnızca derler.
 - [ ] Zamanlayıcının 15 dakikada bir çalışması, bileşik indeksler ve Functions'ın Storage'a erişim izni: ilk gerçek projede denenmeli.
 
@@ -323,6 +327,8 @@ Emulator testleri, 8080 portu başka bir projede kullanıldığı için geçici 
   - Akış günlere göre gruplanmıyordu; boşken yenilenemiyordu; geç gelen sayfa yenilenmiş listeyi eskisiyle değiştirebiliyordu.
   - Dondurulmuş düelloda akış "Sonuçlanıyor" diyordu.
   - İngilizcede "1 check-ins waiting" yazıyordu.
+
+- **Manuel akış:** Karar ekranında not ve itiraz gerekçesi fotoğrafın altında, düğmelerin arkasında kalıyordu; hakem görmeden karar verebilirdi. Artık fotoğrafın üstünde. Kanıt fotoğrafı düğmesinin ekran okuyucuda adı yoktu, eklendi.
 
 ### Kararlar ve sapmalar
 - **Değişen Rules testleri (D12):** 640 test 507'ye indi, çünkü kapanan yolların ayrıntı testleri anlamsızlaştı.
@@ -341,7 +347,7 @@ Emulator testleri, 8080 portu başka bir projede kullanıldığı için geçici 
 - **Davet reddi:** Düello artık açık değilse de bekleyen hakem daveti önizleme ekranından reddedilebilir (BR-17).
 
 ### CI
-Taslak PR açılınca çalışacak.
+`0383dcc` commit'inde 7 job'ın hepsi geçti: Flutter, Android, iOS (dev, staging, prod), Functions, Security Rules. Manuel akıştan sonraki düzeltmenin CI'ı bekleniyor.
 
 ### Sonraki prompt'lara kalanlar
 - **Prompt 07:**
@@ -362,3 +368,4 @@ Taslak PR açılınca çalışacak.
 | 2026-12-26 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D15) birlikte yazıldı; dört bağımsız incelemenin bulguları işlendi |
 | 2026-12-26 | D1–D15 onaylandı, kararlar docs/02–06'ya işlendi |
 | 2026-12-26 | Uygulandı; iki bağımsız incelemenin bulguları düzeltildi |
+| 2026-12-26 | Gerçek telefonda manuel akış yapıldı, karar ekranı düzeltildi |
