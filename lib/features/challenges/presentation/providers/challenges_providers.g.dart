@@ -138,7 +138,7 @@ final class MyChallengesProvider
   }
 }
 
-String _$myChallengesHash() => r'4bb4dab1020b61b832766356a4f258bd2dbc81ba';
+String _$myChallengesHash() => r'ac2bc3140ead33e86cd06c680246e4e4b9c0d3b0';
 
 @ProviderFor(draftsOf)
 final draftsOfProvider = DraftsOfFamily._();
@@ -260,7 +260,7 @@ final class MyDraftsProvider
   }
 }
 
-String _$myDraftsHash() => r'c2e134481d3902e748764b4eeeb5d7f9a91b8fd9';
+String _$myDraftsHash() => r'8505d9433c176c60978db330fbcb1dcd6169db77';
 
 @ProviderFor(pendingInvitesOf)
 final pendingInvitesOfProvider = PendingInvitesOfFamily._();
@@ -386,7 +386,7 @@ final class PendingInvitesProvider
   }
 }
 
-String _$pendingInvitesHash() => r'3faf6d3d0d26a3ffbbb036ae3244849ebd52b71c';
+String _$pendingInvitesHash() => r'39cb788c752b04a0720e88234ba6890f617bc9b0';
 
 /// Badge on the Challenges tab.
 
@@ -660,7 +660,7 @@ final class ChallengeProvider
   }
 }
 
-String _$challengeHash() => r'1854ca922d6cad070b7f069169399c21408d7cf4';
+String _$challengeHash() => r'3399d3c32b68442e048a813ceb48c0863de04e4d';
 
 final class ChallengeFamily extends $Family
     with $FunctionalFamilyOverride<AsyncValue<Challenge>, String> {
@@ -825,7 +825,7 @@ final class ParticipantsProvider
   }
 }
 
-String _$participantsHash() => r'4a467e48e3132002e7389209d068c2db1ef669a8';
+String _$participantsHash() => r'4e1bb375c790506bfd8f929041059e26defaa0dd';
 
 final class ParticipantsFamily extends $Family
     with
@@ -1000,7 +1000,7 @@ final class SentInvitesProvider
   }
 }
 
-String _$sentInvitesHash() => r'eac2b5c1c3b97f7dbe27838402a3126cc6748b4b';
+String _$sentInvitesHash() => r'75d994c6a79a0b12e41523ac4e92a2a8e51c9fb3';
 
 /// Every invite of a challenge the signed-in user owns.
 
@@ -1120,7 +1120,7 @@ final class PreviewOfProvider
   }
 }
 
-String _$previewOfHash() => r'e0fb8eec0022c85f342f1b4970b3fbce5bf64b54';
+String _$previewOfHash() => r'195b79a933ca792a128dc40930ca665e264150d8';
 
 final class PreviewOfFamily extends $Family
     with
@@ -1207,7 +1207,7 @@ final class PreviewProvider
   }
 }
 
-String _$previewHash() => r'5abb7a4bb75386f00a9733e7b7e1407914d7758b';
+String _$previewHash() => r'7493f0cf38f66aa681b0e5cec1907415bd2d9b1a';
 
 final class PreviewFamily extends $Family
     with
@@ -1270,7 +1270,7 @@ final class FinishedChallengesOfProvider
 }
 
 String _$finishedChallengesOfHash() =>
-    r'7788ef5d264137078d8ccf0258fd8d113ebd51a6';
+    r'14fe974fb2d68f20e08acda88b9d42c6746bce87';
 
 final class FinishedChallengesOfFamily extends $Family
     with

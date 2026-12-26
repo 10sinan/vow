@@ -2455,6 +2455,702 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu kişi hakem olamıyor, başka birini seç.'**
   String get errorModeratorUnavailable;
+
+  /// Check-in status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem incelemesi bekleniyor'**
+  String get checkInStatusInReview;
+
+  /// Check-in status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek kanıt istendi'**
+  String get checkInStatusMoreProof;
+
+  /// Check-in status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylandı'**
+  String get checkInStatusApproved;
+
+  /// Check-in status: nobody decided in time.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik onaylandı'**
+  String get checkInStatusAutoApproved;
+
+  /// Check-in status.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedildi'**
+  String get checkInStatusRejected;
+
+  /// Check-in status.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtiraz inceleniyor'**
+  String get checkInStatusAppealed;
+
+  /// A day without a check-in.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt yok'**
+  String get checkInStatusNone;
+
+  /// The time is up; the scheduler decides soon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuçlanıyor'**
+  String get checkInSettling;
+
+  /// Remaining time.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} kaldı'**
+  String timeLeft(String time);
+
+  /// A duration of a day or more.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün {hours} sa'**
+  String durationDays(int days, int hours);
+
+  /// A duration of an hour or more.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa {minutes} dk'**
+  String durationHours(int hours, int minutes);
+
+  /// A duration under an hour.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String durationMinutes(int minutes);
+
+  /// Home section and card title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get sectionToday;
+
+  /// Home section: extra proof and appeals.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıtını bekleyenler'**
+  String get sectionNeedsAnswer;
+
+  /// Home section of a moderator.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncelemen bekleniyor'**
+  String get sectionReviews;
+
+  /// Size of a review queue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kanıt bekliyor'**
+  String reviewsWaiting(int count);
+
+  /// The check-in window opens later today.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat {time} itibarıyla açılacak'**
+  String todayOpensAt(String time);
+
+  /// Today's card.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu haftanın hedefi tamam'**
+  String get todayWeekComplete;
+
+  /// Today's card.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün süresi doldu'**
+  String get todayClosed;
+
+  /// Today's card.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtirazın inceleniyor'**
+  String get todayAppealed;
+
+  /// Weekly target.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hafta {done} / {target}'**
+  String weekProgress(int done, int target);
+
+  /// Remaining time.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtiraz için {time} kaldı'**
+  String appealTimeLeft(String time);
+
+  /// Section of the challenge summary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takvim'**
+  String get calendarTitle;
+
+  /// Calendar day.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelecek'**
+  String get dayUpcoming;
+
+  /// Calendar day.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get dayToday;
+
+  /// Calendar day.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncelemede'**
+  String get dayInReview;
+
+  /// Calendar day.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylı'**
+  String get dayApproved;
+
+  /// Screen reader text of a calendar day.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}: {state}'**
+  String dayLabel(String day, String state);
+
+  /// Challenge tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özet'**
+  String get challengeTabSummary;
+
+  /// Challenge tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akış'**
+  String get challengeTabFeed;
+
+  /// Empty feed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kanıt yok'**
+  String get feedEmptyTitle;
+
+  /// Empty feed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilen kanıtlar burada görünür.'**
+  String get feedEmptyBody;
+
+  /// Title and button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt yükle'**
+  String get checkInAdd;
+
+  /// Title and button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıtı düzenle'**
+  String get checkInEdit;
+
+  /// Title and button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek kanıt yükle'**
+  String get checkInAddProof;
+
+  /// Form section.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflar'**
+  String get checkInPhotos;
+
+  /// Form hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'1–3 fotoğraf ekle.'**
+  String get checkInPhotosHint;
+
+  /// Empty form.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk fotoğrafını ekle'**
+  String get checkInFirstPhoto;
+
+  /// Extra proof form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki fotoğrafların değişmez, bunlar onlara eklenir.'**
+  String get checkInOldPhotosStay;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not'**
+  String get checkInNote;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not (isteğe bağlı)'**
+  String get checkInNoteOptional;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get checkInSend;
+
+  /// Progress after the upload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiliyor…'**
+  String get checkInSending;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıtın gönderildi.'**
+  String get checkInSent;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıtın güncellendi.'**
+  String get checkInEdited;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek kanıtın gönderildi.'**
+  String get checkInProofSent;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Göndermeden çıkılsın mı?'**
+  String get checkInLeaveTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklediğin fotoğraflar ve not saklanmaz.'**
+  String get checkInLeaveBody;
+
+  /// Why nothing can be sent now.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt saatleri {window}'**
+  String checkInWindowIs(String window);
+
+  /// Screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt'**
+  String get checkInTitle;
+
+  /// Whose check-in, and of which day.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · {day}'**
+  String checkInOf(String name, String day);
+
+  /// Deleted, or no access.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kanıt artık yok'**
+  String get checkInGone;
+
+  /// Section.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karar geçmişi'**
+  String get checkInHistory;
+
+  /// Rejected, and no appeal is possible.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sonuç kesin.'**
+  String get checkInFinal;
+
+  /// Label on a photo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden'**
+  String get photoFromGallery;
+
+  /// Screen reader text.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, {day} kanıtı, fotoğraf {index} / {count}'**
+  String photoLabel(String name, String day, int index, int count);
+
+  /// In place of a photo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf açılamadı.'**
+  String get photoFailed;
+
+  /// Screen reader hint of a photo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyüt'**
+  String get photoEnlarge;
+
+  /// Menu and button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıtı sil'**
+  String get checkInDelete;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt silinsin mi?'**
+  String get checkInDeleteTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt saatleri bitmeden yenisini gönderebilirsin.'**
+  String get checkInDeleteBody;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt silindi.'**
+  String get checkInDeleted;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtiraz et'**
+  String get checkInAppeal;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karara itiraz et'**
+  String get checkInAppealTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca bir kez itiraz edebilirsin. Neden kabul edilmesi gerektiğini yaz.'**
+  String get checkInAppealBody;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtirazın gönderildi.'**
+  String get checkInAppealed;
+
+  /// Section.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtiraz gerekçesi'**
+  String get checkInAppealReason;
+
+  /// Menu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıtı bildir'**
+  String get checkInReport;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorunu kısaca anlat. Kanıtın sahibine haber verilmez.'**
+  String get checkInReportBody;
+
+  /// Button of the moderator.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncele'**
+  String get checkInReview;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem onayladı'**
+  String get decisionApprove;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem reddetti'**
+  String get decisionReject;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem ek kanıt istedi'**
+  String get decisionMoreProof;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu itiraz etti'**
+  String get decisionAppeal;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtiraz kabul edildi'**
+  String get decisionAppealApprove;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtiraz reddedildi'**
+  String get decisionAppealReject;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre dolunca otomatik onaylandı'**
+  String get decisionAutoApprove;
+
+  /// Log entry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek kanıt süresi dolunca reddedildi'**
+  String get decisionAutoReject;
+
+  /// Screen title and button.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncelemeler'**
+  String get queueTitle;
+
+  /// Empty queue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen kanıt yok 🎉'**
+  String get queueEmpty;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düelloya dön'**
+  String get queueBack;
+
+  /// Instead of the queue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düellonun hakemi değilsin'**
+  String get queueNotModerator;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get reviewApprove;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get reviewReject;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek kanıt iste'**
+  String get reviewMoreProof;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtirazı kabul et'**
+  String get reviewAppealApprove;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtirazı reddet'**
+  String get reviewAppealReject;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt reddedilsin mi?'**
+  String get reviewRejectTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu gerekçeni görür. Kararın geri alınamaz.'**
+  String get reviewRejectBody;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek kanıt istensin mi?'**
+  String get reviewMoreProofTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncunun 12 saati olur. Bunu bir kanıt için bir kez isteyebilirsin.'**
+  String get reviewMoreProofBody;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtiraz reddedilsin mi?'**
+  String get reviewAppealRejectTitle;
+
+  /// Dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç kesinleşir ve oyuncu gerekçeni görür.'**
+  String get reviewAppealRejectBody;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerekçe'**
+  String get reviewReason;
+
+  /// Field label.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (isteğe bağlı)'**
+  String get reviewReasonOptional;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararın kaydedildi.'**
+  String get reviewDone;
+
+  /// Notice for the owner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düellonun hakemi yok'**
+  String get moderatorGoneTitle;
+
+  /// Notice for the owner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakemin hesabı silinmiş. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.'**
+  String get moderatorGoneBody;
+
+  /// Notice for the owner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakemlik davetine yanıt bekleniyor. Kabul edilene kadar kanıtlar 48 saat sonra otomatik onaylanır.'**
+  String get moderatorAskedBody;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka birini çağır'**
+  String get moderatorAskAnother;
+
+  /// Sheet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni hakem bu düelloda oynayamaz.'**
+  String get moderatorPickBody;
+
+  /// Empty sheet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çağırabileceğin arkadaşın yok'**
+  String get moderatorNobodyTitle;
+
+  /// Empty sheet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düelloda yer almış kişiler hakem olamaz.'**
+  String get moderatorNobodyBody;
+
+  /// The server has no categories.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kategori yok'**
+  String get categoriesEmpty;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an kanıt saatleri dışındasın.'**
+  String get errorWindowClosed;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün değişti. Kontrol edip yeniden gönder.'**
+  String get errorDayChanged;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düello şu an kanıt kabul etmiyor.'**
+  String get errorChallengeNotActive;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün kanıtını zaten gönderdin.'**
+  String get errorAlreadySubmitted;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu haftanın hedefini tamamladın.'**
+  String get errorWeekComplete;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf yüklenemedi, yeniden dene.'**
+  String get errorPhotoMissing;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düelloda yalnızca kamerayla çekilen fotoğraf geçerli.'**
+  String get errorCameraRequired;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düelloda not yazmak zorunlu.'**
+  String get errorNoteRequired;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafları ve notu kontrol et.'**
+  String get errorInvalidContent;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt bu arada değişti, yeniden bak.'**
+  String get errorCheckInChanged;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kanıt sonuçlandı veya artık değiştirilemez.'**
+  String get errorCheckInClosed;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre doldu.'**
+  String get errorDeadlinePassed;
 }
 
 class _AppLocalizationsDelegate

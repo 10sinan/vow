@@ -1,6 +1,7 @@
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/challenge_error_code.dart';
+import 'package:vow/core/errors/check_in_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
 
 /// Localized, user-facing text for a [Failure]. Raw Firebase codes and
@@ -23,6 +24,7 @@ String failureMessage(AppLocalizations l10n, Object error) => switch (error) {
   ConflictFailure() => l10n.errorConflict,
   PhotoAccessFailure() => l10n.errorPhotoAccess,
   ChallengeFailure(:final code) => challengeErrorMessage(l10n, code),
+  CheckInFailure(:final code) => checkInErrorMessage(l10n, code),
   _ => l10n.genericError,
 };
 
@@ -45,4 +47,23 @@ String challengeErrorMessage(AppLocalizations l10n, ChallengeErrorCode code) =>
       ChallengeErrorCode.categoryInactive => l10n.errorCategoryInactive,
       ChallengeErrorCode.moderatorUnavailable => l10n.errorModeratorUnavailable,
       ChallengeErrorCode.notAllowed => l10n.errorPermission,
+    };
+
+/// modules/checkins-review §11.
+String checkInErrorMessage(AppLocalizations l10n, CheckInErrorCode code) =>
+    switch (code) {
+      CheckInErrorCode.windowClosed => l10n.errorWindowClosed,
+      CheckInErrorCode.dayChanged => l10n.errorDayChanged,
+      CheckInErrorCode.challengeNotActive => l10n.errorChallengeNotActive,
+      CheckInErrorCode.alreadySubmitted => l10n.errorAlreadySubmitted,
+      CheckInErrorCode.weekComplete => l10n.errorWeekComplete,
+      CheckInErrorCode.photoMissing => l10n.errorPhotoMissing,
+      CheckInErrorCode.cameraRequired => l10n.errorCameraRequired,
+      CheckInErrorCode.noteRequired => l10n.errorNoteRequired,
+      CheckInErrorCode.invalidContent => l10n.errorInvalidContent,
+      CheckInErrorCode.notFound => l10n.checkInGone,
+      CheckInErrorCode.changed => l10n.errorCheckInChanged,
+      CheckInErrorCode.closed => l10n.errorCheckInClosed,
+      CheckInErrorCode.deadlinePassed => l10n.errorDeadlinePassed,
+      CheckInErrorCode.notAllowed => l10n.errorPermission,
     };

@@ -1343,4 +1343,392 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorModeratorUnavailable =>
       'This person cannot moderate. Choose somebody else.';
+
+  @override
+  String get checkInStatusInReview => 'Waiting for the moderator';
+
+  @override
+  String get checkInStatusMoreProof => 'More proof requested';
+
+  @override
+  String get checkInStatusApproved => 'Approved';
+
+  @override
+  String get checkInStatusAutoApproved => 'Approved automatically';
+
+  @override
+  String get checkInStatusRejected => 'Rejected';
+
+  @override
+  String get checkInStatusAppealed => 'Appeal under review';
+
+  @override
+  String get checkInStatusNone => 'No check-in';
+
+  @override
+  String get checkInSettling => 'Being settled';
+
+  @override
+  String timeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String durationDays(int days, int hours) {
+    return '$days d $hours h';
+  }
+
+  @override
+  String durationHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get sectionToday => 'Today';
+
+  @override
+  String get sectionNeedsAnswer => 'Waiting for your answer';
+
+  @override
+  String get sectionReviews => 'Waiting for your review';
+
+  @override
+  String reviewsWaiting(int count) {
+    return '$count check-ins waiting';
+  }
+
+  @override
+  String todayOpensAt(String time) {
+    return 'Opens at $time';
+  }
+
+  @override
+  String get todayWeekComplete => 'This week\'s target is reached';
+
+  @override
+  String get todayClosed => 'Today\'s time is up';
+
+  @override
+  String get todayAppealed => 'Your appeal is under review';
+
+  @override
+  String weekProgress(int done, int target) {
+    return 'This week $done / $target';
+  }
+
+  @override
+  String appealTimeLeft(String time) {
+    return '$time left to appeal';
+  }
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get dayUpcoming => 'Upcoming';
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayInReview => 'In review';
+
+  @override
+  String get dayApproved => 'Approved';
+
+  @override
+  String dayLabel(String day, String state) {
+    return '$day: $state';
+  }
+
+  @override
+  String get challengeTabSummary => 'Summary';
+
+  @override
+  String get challengeTabFeed => 'Feed';
+
+  @override
+  String get feedEmptyTitle => 'No check-ins yet';
+
+  @override
+  String get feedEmptyBody => 'Check-ins appear here once they are sent.';
+
+  @override
+  String get checkInAdd => 'Check in';
+
+  @override
+  String get checkInEdit => 'Edit check-in';
+
+  @override
+  String get checkInAddProof => 'Add more proof';
+
+  @override
+  String get checkInPhotos => 'Photos';
+
+  @override
+  String get checkInPhotosHint => 'Add 1–3 photos.';
+
+  @override
+  String get checkInFirstPhoto => 'Add your first photo';
+
+  @override
+  String get checkInOldPhotosStay =>
+      'Your earlier photos stay; these are added.';
+
+  @override
+  String get checkInNote => 'Note';
+
+  @override
+  String get checkInNoteOptional => 'Note (optional)';
+
+  @override
+  String get checkInSend => 'Send';
+
+  @override
+  String get checkInSending => 'Sending…';
+
+  @override
+  String get checkInSent => 'Your check-in was sent.';
+
+  @override
+  String get checkInEdited => 'Your check-in was updated.';
+
+  @override
+  String get checkInProofSent => 'Your extra proof was sent.';
+
+  @override
+  String get checkInLeaveTitle => 'Leave without sending?';
+
+  @override
+  String get checkInLeaveBody => 'The photos and the note are not kept.';
+
+  @override
+  String checkInWindowIs(String window) {
+    return 'Check-in time is $window';
+  }
+
+  @override
+  String get checkInTitle => 'Check-in';
+
+  @override
+  String checkInOf(String name, String day) {
+    return '$name · $day';
+  }
+
+  @override
+  String get checkInGone => 'This check-in is gone';
+
+  @override
+  String get checkInHistory => 'Decisions';
+
+  @override
+  String get checkInFinal => 'This result is final.';
+
+  @override
+  String get photoFromGallery => 'From the gallery';
+
+  @override
+  String photoLabel(String name, String day, int index, int count) {
+    return '$name, check-in of $day, photo $index of $count';
+  }
+
+  @override
+  String get photoFailed => 'The photo could not be opened.';
+
+  @override
+  String get photoEnlarge => 'Enlarge';
+
+  @override
+  String get checkInDelete => 'Delete check-in';
+
+  @override
+  String get checkInDeleteTitle => 'Delete this check-in?';
+
+  @override
+  String get checkInDeleteBody =>
+      'You can send a new one until the check-in time ends.';
+
+  @override
+  String get checkInDeleted => 'The check-in was deleted.';
+
+  @override
+  String get checkInAppeal => 'Appeal';
+
+  @override
+  String get checkInAppealTitle => 'Appeal the decision';
+
+  @override
+  String get checkInAppealBody =>
+      'You can appeal only once. Say why it should count.';
+
+  @override
+  String get checkInAppealed => 'Your appeal was sent.';
+
+  @override
+  String get checkInAppealReason => 'Reason for the appeal';
+
+  @override
+  String get checkInReport => 'Report check-in';
+
+  @override
+  String get checkInReportBody =>
+      'Briefly describe the problem. The player is not told.';
+
+  @override
+  String get checkInReview => 'Review';
+
+  @override
+  String get decisionApprove => 'The moderator approved';
+
+  @override
+  String get decisionReject => 'The moderator rejected';
+
+  @override
+  String get decisionMoreProof => 'The moderator asked for more proof';
+
+  @override
+  String get decisionAppeal => 'The player appealed';
+
+  @override
+  String get decisionAppealApprove => 'The appeal was accepted';
+
+  @override
+  String get decisionAppealReject => 'The appeal was rejected';
+
+  @override
+  String get decisionAutoApprove =>
+      'Approved automatically when the time was up';
+
+  @override
+  String get decisionAutoReject =>
+      'Rejected because no more proof came in time';
+
+  @override
+  String get queueTitle => 'Reviews';
+
+  @override
+  String get queueEmpty => 'Nothing to review 🎉';
+
+  @override
+  String get queueBack => 'Back to the challenge';
+
+  @override
+  String get queueNotModerator => 'You do not moderate this challenge';
+
+  @override
+  String get reviewApprove => 'Approve';
+
+  @override
+  String get reviewReject => 'Reject';
+
+  @override
+  String get reviewMoreProof => 'Ask for more proof';
+
+  @override
+  String get reviewAppealApprove => 'Accept appeal';
+
+  @override
+  String get reviewAppealReject => 'Reject appeal';
+
+  @override
+  String get reviewRejectTitle => 'Reject this check-in?';
+
+  @override
+  String get reviewRejectBody =>
+      'The player sees your reason. This cannot be undone.';
+
+  @override
+  String get reviewMoreProofTitle => 'Ask for more proof?';
+
+  @override
+  String get reviewMoreProofBody =>
+      'The player gets 12 hours. You can ask once per check-in.';
+
+  @override
+  String get reviewAppealRejectTitle => 'Reject this appeal?';
+
+  @override
+  String get reviewAppealRejectBody =>
+      'The result becomes final and the player sees your reason.';
+
+  @override
+  String get reviewReason => 'Reason';
+
+  @override
+  String get reviewReasonOptional => 'Explanation (optional)';
+
+  @override
+  String get reviewDone => 'Your decision was saved.';
+
+  @override
+  String get moderatorGoneTitle => 'This challenge has no moderator';
+
+  @override
+  String get moderatorGoneBody =>
+      'The moderator\'s account is gone. Until there is a new one, check-ins are approved automatically after 48 hours.';
+
+  @override
+  String get moderatorAskedBody =>
+      'Waiting for an answer to the invite. Until then check-ins are approved automatically after 48 hours.';
+
+  @override
+  String get moderatorAskAnother => 'Ask somebody else';
+
+  @override
+  String get moderatorPickBody =>
+      'The new moderator cannot play in this challenge.';
+
+  @override
+  String get moderatorNobodyTitle => 'No friend can be asked';
+
+  @override
+  String get moderatorNobodyBody =>
+      'Nobody who has been in the challenge can moderate it.';
+
+  @override
+  String get categoriesEmpty => 'No categories yet';
+
+  @override
+  String get errorWindowClosed => 'It is not check-in time now.';
+
+  @override
+  String get errorDayChanged => 'A new day has begun. Check and send again.';
+
+  @override
+  String get errorChallengeNotActive =>
+      'This challenge takes no check-ins now.';
+
+  @override
+  String get errorAlreadySubmitted => 'You have already checked in today.';
+
+  @override
+  String get errorWeekComplete => 'You have reached this week\'s target.';
+
+  @override
+  String get errorPhotoMissing => 'The photo was not uploaded, try again.';
+
+  @override
+  String get errorCameraRequired =>
+      'Only photos taken with the camera count here.';
+
+  @override
+  String get errorNoteRequired => 'This challenge requires a note.';
+
+  @override
+  String get errorInvalidContent => 'Check the photos and the note.';
+
+  @override
+  String get errorCheckInChanged => 'The check-in has changed, look again.';
+
+  @override
+  String get errorCheckInClosed =>
+      'This check-in is settled or cannot be changed any more.';
+
+  @override
+  String get errorDeadlinePassed => 'The time is up.';
 }

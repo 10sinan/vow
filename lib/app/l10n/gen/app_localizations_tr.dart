@@ -1304,4 +1304,387 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorModeratorUnavailable =>
       'Bu kişi hakem olamıyor, başka birini seç.';
+
+  @override
+  String get checkInStatusInReview => 'Hakem incelemesi bekleniyor';
+
+  @override
+  String get checkInStatusMoreProof => 'Ek kanıt istendi';
+
+  @override
+  String get checkInStatusApproved => 'Onaylandı';
+
+  @override
+  String get checkInStatusAutoApproved => 'Otomatik onaylandı';
+
+  @override
+  String get checkInStatusRejected => 'Reddedildi';
+
+  @override
+  String get checkInStatusAppealed => 'İtiraz inceleniyor';
+
+  @override
+  String get checkInStatusNone => 'Kanıt yok';
+
+  @override
+  String get checkInSettling => 'Sonuçlanıyor';
+
+  @override
+  String timeLeft(String time) {
+    return '$time kaldı';
+  }
+
+  @override
+  String durationDays(int days, int hours) {
+    return '$days gün $hours sa';
+  }
+
+  @override
+  String durationHours(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get sectionToday => 'Bugün';
+
+  @override
+  String get sectionNeedsAnswer => 'Yanıtını bekleyenler';
+
+  @override
+  String get sectionReviews => 'İncelemen bekleniyor';
+
+  @override
+  String reviewsWaiting(int count) {
+    return '$count kanıt bekliyor';
+  }
+
+  @override
+  String todayOpensAt(String time) {
+    return 'Saat $time itibarıyla açılacak';
+  }
+
+  @override
+  String get todayWeekComplete => 'Bu haftanın hedefi tamam';
+
+  @override
+  String get todayClosed => 'Bugünün süresi doldu';
+
+  @override
+  String get todayAppealed => 'İtirazın inceleniyor';
+
+  @override
+  String weekProgress(int done, int target) {
+    return 'Bu hafta $done / $target';
+  }
+
+  @override
+  String appealTimeLeft(String time) {
+    return 'İtiraz için $time kaldı';
+  }
+
+  @override
+  String get calendarTitle => 'Takvim';
+
+  @override
+  String get dayUpcoming => 'Gelecek';
+
+  @override
+  String get dayToday => 'Bugün';
+
+  @override
+  String get dayInReview => 'İncelemede';
+
+  @override
+  String get dayApproved => 'Onaylı';
+
+  @override
+  String dayLabel(String day, String state) {
+    return '$day: $state';
+  }
+
+  @override
+  String get challengeTabSummary => 'Özet';
+
+  @override
+  String get challengeTabFeed => 'Akış';
+
+  @override
+  String get feedEmptyTitle => 'Henüz kanıt yok';
+
+  @override
+  String get feedEmptyBody => 'Gönderilen kanıtlar burada görünür.';
+
+  @override
+  String get checkInAdd => 'Kanıt yükle';
+
+  @override
+  String get checkInEdit => 'Kanıtı düzenle';
+
+  @override
+  String get checkInAddProof => 'Ek kanıt yükle';
+
+  @override
+  String get checkInPhotos => 'Fotoğraflar';
+
+  @override
+  String get checkInPhotosHint => '1–3 fotoğraf ekle.';
+
+  @override
+  String get checkInFirstPhoto => 'İlk fotoğrafını ekle';
+
+  @override
+  String get checkInOldPhotosStay =>
+      'Önceki fotoğrafların değişmez, bunlar onlara eklenir.';
+
+  @override
+  String get checkInNote => 'Not';
+
+  @override
+  String get checkInNoteOptional => 'Not (isteğe bağlı)';
+
+  @override
+  String get checkInSend => 'Gönder';
+
+  @override
+  String get checkInSending => 'Gönderiliyor…';
+
+  @override
+  String get checkInSent => 'Kanıtın gönderildi.';
+
+  @override
+  String get checkInEdited => 'Kanıtın güncellendi.';
+
+  @override
+  String get checkInProofSent => 'Ek kanıtın gönderildi.';
+
+  @override
+  String get checkInLeaveTitle => 'Göndermeden çıkılsın mı?';
+
+  @override
+  String get checkInLeaveBody => 'Eklediğin fotoğraflar ve not saklanmaz.';
+
+  @override
+  String checkInWindowIs(String window) {
+    return 'Kanıt saatleri $window';
+  }
+
+  @override
+  String get checkInTitle => 'Kanıt';
+
+  @override
+  String checkInOf(String name, String day) {
+    return '$name · $day';
+  }
+
+  @override
+  String get checkInGone => 'Bu kanıt artık yok';
+
+  @override
+  String get checkInHistory => 'Karar geçmişi';
+
+  @override
+  String get checkInFinal => 'Bu sonuç kesin.';
+
+  @override
+  String get photoFromGallery => 'Galeriden';
+
+  @override
+  String photoLabel(String name, String day, int index, int count) {
+    return '$name, $day kanıtı, fotoğraf $index / $count';
+  }
+
+  @override
+  String get photoFailed => 'Fotoğraf açılamadı.';
+
+  @override
+  String get photoEnlarge => 'Büyüt';
+
+  @override
+  String get checkInDelete => 'Kanıtı sil';
+
+  @override
+  String get checkInDeleteTitle => 'Kanıt silinsin mi?';
+
+  @override
+  String get checkInDeleteBody =>
+      'Kanıt saatleri bitmeden yenisini gönderebilirsin.';
+
+  @override
+  String get checkInDeleted => 'Kanıt silindi.';
+
+  @override
+  String get checkInAppeal => 'İtiraz et';
+
+  @override
+  String get checkInAppealTitle => 'Karara itiraz et';
+
+  @override
+  String get checkInAppealBody =>
+      'Yalnızca bir kez itiraz edebilirsin. Neden kabul edilmesi gerektiğini yaz.';
+
+  @override
+  String get checkInAppealed => 'İtirazın gönderildi.';
+
+  @override
+  String get checkInAppealReason => 'İtiraz gerekçesi';
+
+  @override
+  String get checkInReport => 'Kanıtı bildir';
+
+  @override
+  String get checkInReportBody =>
+      'Sorunu kısaca anlat. Kanıtın sahibine haber verilmez.';
+
+  @override
+  String get checkInReview => 'İncele';
+
+  @override
+  String get decisionApprove => 'Hakem onayladı';
+
+  @override
+  String get decisionReject => 'Hakem reddetti';
+
+  @override
+  String get decisionMoreProof => 'Hakem ek kanıt istedi';
+
+  @override
+  String get decisionAppeal => 'Oyuncu itiraz etti';
+
+  @override
+  String get decisionAppealApprove => 'İtiraz kabul edildi';
+
+  @override
+  String get decisionAppealReject => 'İtiraz reddedildi';
+
+  @override
+  String get decisionAutoApprove => 'Süre dolunca otomatik onaylandı';
+
+  @override
+  String get decisionAutoReject => 'Ek kanıt süresi dolunca reddedildi';
+
+  @override
+  String get queueTitle => 'İncelemeler';
+
+  @override
+  String get queueEmpty => 'Bekleyen kanıt yok 🎉';
+
+  @override
+  String get queueBack => 'Düelloya dön';
+
+  @override
+  String get queueNotModerator => 'Bu düellonun hakemi değilsin';
+
+  @override
+  String get reviewApprove => 'Onayla';
+
+  @override
+  String get reviewReject => 'Reddet';
+
+  @override
+  String get reviewMoreProof => 'Ek kanıt iste';
+
+  @override
+  String get reviewAppealApprove => 'İtirazı kabul et';
+
+  @override
+  String get reviewAppealReject => 'İtirazı reddet';
+
+  @override
+  String get reviewRejectTitle => 'Kanıt reddedilsin mi?';
+
+  @override
+  String get reviewRejectBody =>
+      'Oyuncu gerekçeni görür. Kararın geri alınamaz.';
+
+  @override
+  String get reviewMoreProofTitle => 'Ek kanıt istensin mi?';
+
+  @override
+  String get reviewMoreProofBody =>
+      'Oyuncunun 12 saati olur. Bunu bir kanıt için bir kez isteyebilirsin.';
+
+  @override
+  String get reviewAppealRejectTitle => 'İtiraz reddedilsin mi?';
+
+  @override
+  String get reviewAppealRejectBody =>
+      'Sonuç kesinleşir ve oyuncu gerekçeni görür.';
+
+  @override
+  String get reviewReason => 'Gerekçe';
+
+  @override
+  String get reviewReasonOptional => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get reviewDone => 'Kararın kaydedildi.';
+
+  @override
+  String get moderatorGoneTitle => 'Düellonun hakemi yok';
+
+  @override
+  String get moderatorGoneBody =>
+      'Hakemin hesabı silinmiş. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.';
+
+  @override
+  String get moderatorAskedBody =>
+      'Hakemlik davetine yanıt bekleniyor. Kabul edilene kadar kanıtlar 48 saat sonra otomatik onaylanır.';
+
+  @override
+  String get moderatorAskAnother => 'Başka birini çağır';
+
+  @override
+  String get moderatorPickBody => 'Yeni hakem bu düelloda oynayamaz.';
+
+  @override
+  String get moderatorNobodyTitle => 'Çağırabileceğin arkadaşın yok';
+
+  @override
+  String get moderatorNobodyBody => 'Düelloda yer almış kişiler hakem olamaz.';
+
+  @override
+  String get categoriesEmpty => 'Henüz kategori yok';
+
+  @override
+  String get errorWindowClosed => 'Şu an kanıt saatleri dışındasın.';
+
+  @override
+  String get errorDayChanged => 'Gün değişti. Kontrol edip yeniden gönder.';
+
+  @override
+  String get errorChallengeNotActive => 'Bu düello şu an kanıt kabul etmiyor.';
+
+  @override
+  String get errorAlreadySubmitted => 'Bugünün kanıtını zaten gönderdin.';
+
+  @override
+  String get errorWeekComplete => 'Bu haftanın hedefini tamamladın.';
+
+  @override
+  String get errorPhotoMissing => 'Fotoğraf yüklenemedi, yeniden dene.';
+
+  @override
+  String get errorCameraRequired =>
+      'Bu düelloda yalnızca kamerayla çekilen fotoğraf geçerli.';
+
+  @override
+  String get errorNoteRequired => 'Bu düelloda not yazmak zorunlu.';
+
+  @override
+  String get errorInvalidContent => 'Fotoğrafları ve notu kontrol et.';
+
+  @override
+  String get errorCheckInChanged => 'Kanıt bu arada değişti, yeniden bak.';
+
+  @override
+  String get errorCheckInClosed =>
+      'Bu kanıt sonuçlandı veya artık değiştirilemez.';
+
+  @override
+  String get errorDeadlinePassed => 'Süre doldu.';
 }
