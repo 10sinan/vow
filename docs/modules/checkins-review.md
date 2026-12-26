@@ -116,7 +116,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 | `dailyCheckIns/{cid}_{uid}_{dayKey}` | üye, admin; kişi kendi olmayan dokümanını `get` edebilir | Yalnızca Function (D12) |
 | `proofMedia/{mediaId}` | üye, admin | Kanıt fotoğrafında yalnızca Function. Ceza kanıtı (`penalty_proof`) kuralı Prompt 07'ye kadar aynı kalır |
 | `checkInReviews/{id}` | üye, admin | Yalnızca Function |
-| Storage `proofs/…` | üye, admin | Oyuncu bir kez yükler, silemez; silme yalnızca Function'dadır. İstemci silebilseydi, dosya kontrolü ile kayıt arasında dosyayı silip aynı yola sonradan (karardan sonra bile) başka bir fotoğraf koyabilirdi |
+| Storage `proofs/…` | üye, admin; yalnızca `get`, klasör listelenemez | Oyuncu bir kez yükler, silemez; silme yalnızca Function'dadır. İstemci silebilseydi, dosya kontrolü ile kayıt arasında dosyayı silip aynı yola sonradan (karardan sonra bile) başka bir fotoğraf koyabilirdi |
 
 **`dailyCheckIns` değişiklikleri:**
 
@@ -267,7 +267,7 @@ Onay isteyen eylemler: kanıtı silme, ret, itirazı reddetme, gönderilmemiş d
 
 ### 9.1 Bugün kartı
 
-Kart yalnızca aktif oyuncuya, düello `active` iken ve düellonun günlerinde gösterilir. Son günden sonra, dondurulmuş düelloda, ayrılmış oyuncuda ve oynamayan hakemde kart yoktur; açık kalan ek kanıt ve itirazlar "Yanıtını bekleyenler"dedir. Bugünün kanıtı varsa kart onun durumunu gösterir; haftalık hedef ve pencere satırlarına yalnızca bugünün kanıtı yoksa bakılır.
+Kart yalnızca aktif oyuncuya, düello `active` iken ve düellonun günlerinde gösterilir. Son günden sonra, dondurulmuş düelloda, ayrılmış oyuncuda ve oynamayan hakemde kart yoktur; açık kalan ek kanıt ve itirazlar "Yanıtını bekleyenler"dedir. Bugünün kanıtı varsa kart onun durumunu gösterir; yoksa önce haftalık hedefe, sonra pencereye bakılır.
 
 | Durum | Kart |
 |---|---|
@@ -317,13 +317,14 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 
 `replaceModerator` düello hatalarını kullanır: `not-allowed`, `challenge-not-open`, `not-friends`, `invite-declined`, `invite-limit`, `moderator-unavailable`.
 
-- **Yanıt kayboldu.** Yinelenen istek zarar vermez ve durum denetiminden önce tanınır:
-  - Gönderim, düzenleme, ek kanıt: kanıtın notu ve `mediaIds` listesi zaten istekteki gibiyse hatasız döner.
+- **Yanıt kayboldu.** Yinelenen istek zarar vermez; durum, `revision`, süre ve pencere denetimlerinden önce tanınır:
+  - Gönderim, düzenleme: kanıtın notu ve `mediaIds` listesi zaten istekteki gibiyse hatasız döner.
+  - Ek kanıt: istekteki ID'ler `mediaIds` listesinin son öğeleriyse hatasız döner.
   - Karar: `lastReviewId` kaydı aynı hakemin aynı `decision`'ıysa hatasız döner. Araya itiraz girmiş olsa da eski ret yeniden işlenmez.
   - İtiraz: `appealUsed` ve gerekçe aynıysa hatasız döner.
   - Silme: kanıt yoksa hatasız döner. Yerine yenisi gönderildiyse `revision` tutmaz, `check-in-changed` döner ve yenisi silinmez.
 - **Yükleme yarıda kaldı.** Dosyalar bir kez yazılır, aynı yola ikinci yükleme reddedilir. Yüklendiği bilinen fotoğraf yeniden yüklenmez; sonucu bilinmeyen için yeni `mediaId` üretilir.
-- **Fotoğraflar yüklendi, gönderim yapılmadı.** Dosya sahipsiz kalır: hiçbir ekranda görünmez, hesap silinince silinir (§13). Bunu azaltmak için yükleme, fotoğraf seçilince değil "Gönder"e basınca başlar.
+- **Fotoğraflar yüklendi, gönderim yapılmadı.** Dosya sahipsiz kalır: hiçbir ekranda görünmez, klasör listelenemediği için rastgele ID'si de öğrenilemez, hesap silinince silinir (§13). Bunu azaltmak için yükleme, fotoğraf seçilince değil "Gönder"e basınca başlar.
 - **Kamera açıkken Android uygulamayı kapattı.** Android fotoğrafı bir kez, kimin istediğini söylemeden verir. Bugün `lostAvatarProvider` onu açılışta alıp avatar sayıyor; özel bir kanıt böylece herkese açık profil fotoğrafı olabilir. Bu yüzden kamera veya galeri açılmadan önce amaç (avatar ya da kanıt), kullanıcı ve hedef ekran cihazda saklanır. Tek bir ortak okuyucu fotoğrafı amacına göre verir: kanıtsa aynı hedefin S12 ekranı açılınca eklenir. Amaç bilinmiyorsa veya kullanıcı değiştiyse fotoğraf atılır. Not ve diğer fotoğraflar bu durumda kaybolur (BR-08).
 - **Hakem bakarken oyuncu kanıtı sildi.** `check-in-not-found`; kuyruktan sıradakine geçilir.
 - **Hakem ile zamanlayıcı aynı anda.** İkisi de transaction içinde durumu ve süreyi yeniden okur, biri kazanır. Oyuncunun ek kanıtı ile zamanlayıcı da böyledir.
@@ -343,6 +344,8 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 - [ ] **Widget:** §9'daki her ekran için loading, error, empty ve data; onay diyalogları; ilerleme ve iptal; gün değişince kartın yenilenmesi; %200 yazı boyutu.
 - [ ] **Security Rules:** kapanan yazma yolları (oyuncu, hakem, admin); bütün istemci sorguları için izin ve ret; ceza kanıtı kuralının değişmediği.
 - [ ] **Functions (emulator):** her callable için başarı ve bütün ret nedenleri; yinelenen istekler; hakem ile zamanlayıcının çakışması; içerik değişirken karar; BR-13, BR-17 ve BR-18'in her satırı.
+- [ ] **Fotoğraf güvenliği:** başkasının veya silinmiş bir `mediaId` ile gönderim; dosya silme ve klasör listeleme reddi; kamera kapanınca fotoğrafın amacına göre verilmesi (kanıt asla avatara gitmez, kullanıcı değiştiyse atılır).
+- [ ] **Bildirme:** başkasının kanıtını bildirme (kural ve widget); kendi kanıtında seçenek yok.
 - [ ] **Uçtan uca:** `test:e2e` içinde gönder → ek kanıt iste → ekle → reddet → itiraz → kabul; ardından Prompt 06 §5'teki manuel akış, gerçek telefonda.
 
 ## 13. Açık Sorular

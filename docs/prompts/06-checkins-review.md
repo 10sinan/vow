@@ -123,7 +123,8 @@ Sırayı koru: önce kurallar ve Functions (1–6), testleri geçtikten sonra uy
      penalty_proof kuralı kalır. Okuma kuralları değişmez. Kullanılmayan yardımcıları sil.
    - isModerator'ın yetki verdiği yazmalar (penalties, comments) moderatorAccepted da ister;
      okuma için atanan hakemin mevcut hakkı değişmez (BR-17).
-   - storage.rules proofs: istemci hiçbir dosyayı silemez (modül §5). create ve read değişmez.
+   - storage.rules proofs: istemci hiçbir dosyayı silemez; okuma yalnızca get olur, list
+     kapanır (modül §5). create değişmez. Silme ve listeleme için ret testi yaz.
    - rules-tests: yalnızca bu değişiklikler yüzünden anlamı değişen testleri güncelle, hangilerini
      neden değiştirdiğini §7'ye yaz. Kapanan her yol için oyuncu, hakem ve admin ile ret testi;
      modül §5'teki her istemci sorgusu için izin ve ret testi. Diğer testler değişmeden geçmeli.
@@ -208,7 +209,8 @@ Sırayı koru: önce kurallar ve Functions (1–6), testleri geçtikten sonra uy
      start-now).
    - Prompt 07 ve sonrasına bırakılanları §7'de listele. En az şunlar: açık kanıt varken düello
      bitmemeli; itiraz süresi dolmadan ret kesin sayılmaz; haftalık hedeften fazlası sayılmaz;
-     applyDecision'dan önce sonuçlanmış kanıtların puanı; biten düelloda bekleyen hakem daveti.
+     applyDecision'dan önce sonuçlanmış kanıtların puanı; biten düelloda bekleyen hakem daveti;
+     onay animasyonu (docs/05 §6).
 
 KURALLAR
 - docs/ veya onaylı kararlarla çelişen yeni bir durum çıkarsa uygulamadan önce bana sor.
