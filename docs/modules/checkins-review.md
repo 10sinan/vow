@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı; D1–D15 kararları onay bekliyor ([Prompt 06 §2.3](../prompts/06-checkins-review.md)) |
+| Durum | ✅ Onaylandı (D1–D15, 2026-12-26) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-26 |
 | İlgili gereksinimler | FR-CI-01 … FR-CI-07, FR-RV-01 … FR-RV-08 |
@@ -10,7 +10,7 @@
 | İlgili ekranlar | S07, S10 (Özet ve Akış), S12–S15 |
 | İlgili prompt'lar | [06](../prompts/06-checkins-review.md) |
 
-> Bu doküman kararları **önerildiği gibi** kabul ederek yazıldı. Bir karar değişirse ilgili kural da değişir. docs/02–06 onaydan sonra güncellenir; o zamana kadar çelişkide o dokümanlar geçerlidir.
+> D1–D15 kararlarının gerekçeleri: [Prompt 06 §2.3](../prompts/06-checkins-review.md).
 
 ---
 

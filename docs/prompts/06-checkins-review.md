@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı, çalıştırılmadı. D1–D15 onay bekliyor |
+| Durum | 🟡 Çalıştırılıyor |
 | Tarih | 2026-12-26 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 05 |
@@ -56,7 +56,7 @@ Aktif düelloda kanıttan karara kadar olan akışı Firebase Emulator üzerinde
 - **`mediaId`'yi istemci seçer** ve üyeler birbirinin ID'lerini okuyabilir. Function kaydı `set` ile yazarsa bir oyuncu başkasının kaydını ezebilir.
 - **Kullanılan dosyanın yolu hiç boşalmamalıdır.** Storage kuralı boş yola yüklemeye her zaman izin verir (düellonun durumuna bakamaz); yol boşalırsa onaylanmış fotoğraf değiştirilebilir.
 
-### 2.3 Kararlar (onay bekliyor)
+### 2.3 Kararlar (D1–D15 önerildiği gibi onaylandı, 2026-12-26)
 
 **Ürün davranışını etkileyenler**
 
@@ -297,3 +297,4 @@ _Prompt çalıştırılınca doldurulacak._
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-26 | İlk sürüm: modül dokümanı ve onay bekleyen kararlarla (D1–D15) birlikte yazıldı; dört bağımsız incelemenin bulguları işlendi |
+| 2026-12-26 | D1–D15 onaylandı, kararlar docs/02–06'ya işlendi |

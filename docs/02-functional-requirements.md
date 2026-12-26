@@ -64,13 +64,13 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 
 | ID | Gereksinim | Öncelik |
 |---|---|---|
-| FR-CI-01 | Oyuncu, aktif düelloda her gün için **en fazla bir** check-in oluşturabilir | P0 |
+| FR-CI-01 | Oyuncu, aktif düelloda her gün için **en fazla bir** check-in oluşturabilir. Haftalık düelloda haftanın hedefi dolunca yenisi alınmaz; reddedilen check-in yer açar | P0 |
 | FR-CI-02 | Check-in en az bir fotoğraf (max 3) ve opsiyonel not (max 500 karakter) içerir | P0 |
 | FR-CI-03 | Fotoğraf kamera veya galeriden seçilebilir; düello ayarında "yalnızca kamera" zorunlu kılınabilir | P1 |
 | FR-CI-04 | Fotoğraflar yüklenmeden önce sıkıştırılır (max 1920px, ~%80 JPEG) | P0 |
 | FR-CI-05 | Check-in yalnızca tanımlı zaman penceresi içinde oluşturulabilir (sunucu zamanı esas) | P0 |
-| FR-CI-06 | Hakem karar vermeden ve check-in'in günü geçmeden oyuncu check-in'i düzenleyebilir/silebilir | P1 |
-| FR-CI-07 | Hakem "ek kanıt" isterse oyuncu 12 saat içinde ek medya yükleyebilir | P1 |
+| FR-CI-06 | Hakem karar vermeden ve günün zaman penceresi kapanmadan oyuncu check-in'i düzenleyebilir/silebilir | P1 |
+| FR-CI-07 | Hakem bir check-in için **bir kez** "ek kanıt" isteyebilir; oyuncu 12 saat içinde ek medya yükler. Yüklemezse check-in reddedilir, oyuncu itiraz edebilir | P1 |
 | FR-CI-08 | Günlük hatırlatma bildirimi gönderilir (pencere bitmeden 2 saat önce) | P0 |
 | FR-CI-09 | Yüklenme anındaki zaman damgası ve (izin verildiyse) konum meta verisi saklanır | P2 |
 
@@ -83,25 +83,32 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 | FR-RV-01 | Hakem, bekleyen check-in'leri bir inceleme kuyruğunda görür | P0 |
 | FR-RV-02 | Hakem check-in'i **onaylar**, **reddeder** veya **ek kanıt ister** | P0 |
 | FR-RV-03 | Ret kararında gerekçe zorunludur (min 10 karakter) | P0 |
-| FR-RV-04 | İnceleme süresi: check-in gününden itibaren 48 saat; aşılırsa **otomatik onay** | P0 |
+| FR-RV-04 | İnceleme süresi: check-in'in veya ek kanıtın yüklenmesinden itibaren 48 saat; aşılırsa **otomatik onay**. İtiraz da 48 saat içinde karara bağlanmazsa onaylanır | P0 |
 | FR-RV-05 | Oyuncu ret kararına 24 saat içinde bir kez itiraz edebilir | P1 |
-| FR-RV-06 | İtirazı hakem yeniden değerlendirir; ikinci ret sonrası admin'e eskalasyon opsiyoneldir | P2 |
+| FR-RV-06 | İtirazı hakem yeniden değerlendirir; ikinci ret kesindir. Admin'e eskalasyon Prompt 10'da yeniden değerlendirilir | P2 |
 | FR-RV-07 | Hakem kendi check-in'ini onaylayamaz | P0 |
 | FR-RV-08 | Her karar `CheckInReviews` içinde değiştirilemez (append-only) kayıt olarak saklanır | P0 |
 
 ### 5.2 Check-in Durum Makinesi
 
 ```
-           ┌──────────── needs_more_proof ◄─────┐
-           │  (oyuncu ek kanıt yükler)          │
-           ▼                                    │
- submitted ──► pending_review ──► approved      │
-                     │      └────────────────────┘
-                     ├──► rejected ──► appealed ──► approved | rejected (final)
-                     └──► auto_approved (48s timeout)
+                  ┌──── ek kanıt yüklendi ────┐
+                  ▼                           │
+ gönder ──► pending_review ──ek kanıt iste──► needs_more_proof
+              │   │    │                      │
+        onay  │   │    └─ ret ─► rejected ◄───┘ 12 saat doldu
+              │   │                 │
+              ▼   │ 48 saat         └─ itiraz (24 saat içinde, bir kez)
+         approved │                                │
+              ▲   ▼                                ▼
+              │  auto_approved ◄──── 48 saat ─── appealed
+              └──────────── itiraz kabul ──────────┤
+                                                   └─ itiraz ret ─► rejected (kesin)
 
- (gün geçti, check-in yok) ──► missed   [Function tarafından oluşturulur]
+ (gün geçti, check-in yok) ──► missed   [Function tarafından oluşturulur, Prompt 07]
 ```
+
+Ayrıntı: [`modules/checkins-review.md`](modules/checkins-review.md) §4 ve §6.
 
 ## 6. Puan, Streak ve Ceza Mantığı (SC)
 

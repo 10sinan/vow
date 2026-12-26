@@ -35,10 +35,10 @@
 | S09 | Düello Oluştur / Düzenle (Wizard) | `/challenges/new`, `/challenges/:id/edit` | Kullanıcı | 4 adım: Temel bilgi → Takvim & pencere → Kurallar & ceza → Hakem & davet |
 | S10 | Düello Detay | `/challenges/:id`, `/challenges/:id/invite` | Üye | Özet ve arkadaş daveti (Prompt 05); ilerleme takvimi, akış, liderlik sekmesi (Prompt 06–07) |
 | S11 | Düelloya Katıl | `/join`, `/join/:code`, `/invites/:challengeId` | Kullanıcı | Davet kodu girişi; kod ve davet için ortak önizleme, kabul |
-| S12 | Check-in Yükle | `/challenges/:id/check-in` | Player | Kamera/galeri, not, önizleme, gönder |
-| S13 | Check-in Detay | `/check-ins/:id` | Üye | Fotoğraflar, not, durum, karar geçmişi, yorumlar, itiraz |
-| S14 | Hakem İnceleme Kuyruğu | `/challenges/:id/review` | Moderator | Bekleyen check-in'ler, kaydırarak onay/ret |
-| S15 | İnceleme Karar Sayfası | `/check-ins/:id/review` | Moderator | Tam ekran kanıt, Onayla / Reddet (gerekçe) / Ek kanıt iste |
+| S12 | Check-in Yükle | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Player | Kamera/galeri, not, önizleme, gönder; düzenleme ve ek kanıt ikinci rotada |
+| S13 | Check-in Detay | `/check-ins/:id` | Üye | Fotoğraflar, not, durum, karar geçmişi, itiraz, bildirme; yorumlar (Prompt 08) |
+| S14 | Hakem İnceleme Kuyruğu | `/challenges/:id/review` | Moderator | Bekleyen check-in'ler, süresi en yakın üstte. Dokununca S15 açılır; kaydırarak karar yoktur |
+| S15 | İnceleme Karar Sayfası | `/check-ins/:id/review` | Moderator | Tam ekran kanıt, Onayla / Reddet (gerekçe) / Ek kanıt iste; itirazda kabul / ret. Sonra sıradaki açılır |
 | S16 | Liderlik Tablosu | `/challenges/:id/leaderboard` | Üye | Sıra, puan, streak, ceza sayısı |
 | S17 | Cezalar | `/challenges/:id/penalties` | Üye | Ceza listesi; oyuncu: kanıt yükle, hakem: tamamla/affet |
 | S18 | Arkadaşlar | `/friends`, `/friends/search` | Kullanıcı | Liste, istekler, kullanıcı arama |
@@ -121,7 +121,7 @@ Her veri gösteren ekran **dört durumu** açıkça ele almak zorundadır: **Loa
 | E4 | Ağ yok: üstte kalıcı "Çevrimdışısın" bandı; önbellek verisi gösterilmeye devam eder |
 | E5 | Yetki hatası (`permission-denied`): "Bu içeriğe erişimin yok" + geri dön |
 | E6 | Teknik detay (stack trace, Firebase kodu) kullanıcıya gösterilmez; Crashlytics'e loglanır |
-| E7 | Check-in gönderimi başarısız olursa form verisi ve seçili fotoğraflar kaybolmaz (taslak saklanır) |
+| E7 | Check-in gönderimi başarısız olursa form verisi ve seçili fotoğraflar ekranda kalır. Uygulama kapanırsa saklanmaz |
 
 ### 5.3 Empty
 

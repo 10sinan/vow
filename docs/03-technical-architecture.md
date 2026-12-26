@@ -138,7 +138,8 @@ badges/{badgeId}.png               # yalnızca admin
 
 - Kanıtlar en fazla 5 MB, avatarlar 2 MB ve yalnızca `image/jpeg`; rozetler 2 MB ve PNG, WebP veya JPEG. İstemci yüklerken `contentType`'ı açıkça belirtir.
 - Proof medyasına yalnızca düello üyeleri erişebilir (Storage rules → Firestore `get()` ile üyelik kontrolü).
-- Function, yükleme sonrası küçük resim (thumbnail, 400px) üretir.
+- Küçük resim üretilmez; kanıtlar yüklenmeden önce 1920 piksele iner. Gerçek kullanımda indirilen veri ölçülünce yeniden değerlendirilir (Prompt 06 D14).
+- Kanıt fotoğrafı `getData` ile, her seferinde kuraldan geçerek okunur; `getDownloadURL` kullanılmaz. İstemci kanıt dosyasını silemez, silme Function'dadır.
 
 ### 4.4 Cloud Functions
 
@@ -147,7 +148,7 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
-| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
+| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
 | `publishChallenge`, `updateChallenge` | Callable | Taslağı yayınlama, bekleyen düelloyu düzenleme (modules/challenges §8.4) |
@@ -156,9 +157,10 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | `leaveChallenge`, `removeParticipant` | Callable | Ayrılma, oyuncu çıkarma |
 | `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu kapatma |
 | `onUserUpdate` | Firestore trigger | Ad, kullanıcı adı ve avatarı `userSnapshot` alanlarına yayma |
-| `onCheckInCreate` | Firestore trigger | Zaman penceresi doğrulama, hakeme bildirim |
-| `onReviewCreate` | Firestore trigger | Check-in durumu, puan, streak, ceza güncelleme |
-| `dailyChallengeTick` | Scheduled (15 dakikada bir) | Başlangıcı gelen düelloyu başlatma veya iptal etme (Prompt 05). `missed`, `auto_approved` ve bitiş Prompt 06–07'de eklenir |
+| `submitCheckIn`, `updateCheckIn`, `deleteCheckIn`, `addExtraProof`, `appealCheckIn` | Callable | Oyuncunun kanıt işlemleri (modules/checkins-review §8.4) |
+| `reviewCheckIn` | Callable | Hakem kararı: check-in durumu ve `checkInReviews` kaydı. Puan, streak ve ceza aynı adıma Prompt 07'de eklenir |
+| `replaceModerator` | Callable | Aktif düelloda hesabı silinen hakemin yerine yenisini çağırma |
+| `dailyChallengeTick` | Scheduled (15 dakikada bir) | Başlangıcı gelen düelloyu başlatma veya iptal etme; süresi dolan inceleme, ek kanıt ve itirazları sonuçlandırma. `missed` ve bitiş Prompt 07'de eklenir |
 | `sendCheckInReminders` | Scheduled (saatlik) | Hatırlatma bildirimi |
 | `onChallengeComplete` | Firestore trigger | Sonuçları kesinleştirme, rozet dağıtma |
 | `onNotificationCreate` | Firestore trigger | FCM push gönderimi |
