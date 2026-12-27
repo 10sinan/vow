@@ -20,10 +20,10 @@
 | 4 | ChallengeCategories | `challengeCategories` | slug | Yalnızca Admin |
 | 5 | ChallengeParticipants | `challengeParticipants` | `{challengeId}_{userId}` | Yalnızca Function |
 | 6 | DailyCheckIns | `dailyCheckIns` | `{challengeId}_{userId}_{dayKey}` | Yalnızca Function |
-| 7 | ProofMedia | `proofMedia` | istemcinin ürettiği rastgele ID | Function; ceza kanıtını oyuncu |
+| 7 | ProofMedia | `proofMedia` | istemcinin ürettiği rastgele ID | Yalnızca Function |
 | 8 | CheckInReviews | `checkInReviews` | ilk karar: `{checkInId}`; sonrakiler auto | Yalnızca Function (append-only) |
-| 9 | Penalties | `penalties` | auto | Function + Hakem (durum) |
-| 10 | Streaks | `streaks` | `{scope}_{userId}[_{challengeId}]` | Yalnızca Function |
+| 9 | Penalties | `penalties` | kaynak check-in'in ID'si | Yalnızca Function |
+| 10 | Streaks | `streaks` | `global_{userId}` | Yalnızca Function |
 | 11 | Badges | `badges` | slug | Yalnızca Admin |
 | 12 | UserBadges | `userBadges` | `{userId}_{badgeId}[_{challengeId}]` | Yalnızca Function |
 | 13 | Comments | `comments` | auto | Düello üyeleri |
@@ -51,7 +51,7 @@
 | `locale` | string | ✓ | `tr` \| `en` |
 | `fcmTokens` | array<string> | | Cihaz token'ları |
 | `notificationPrefs` | map | ✓ | `{ reminders: bool, reviews: bool, social: bool, penalties: bool }` |
-| `stats` | map | ✓ | `{ challengesJoined, challengesWon, totalApproved, totalScore }` — Function |
+| `stats` | map | ✓ | `{ challengesJoined, challengesWon, totalApproved, totalScore }` — Function. İlki düello başlayınca, diğerleri bitince artar |
 | `lastActiveAt` | timestamp | | |
 
 > Not: Firestore alan bazlı okuma kısıtı desteklemediği için `email` ve `fcmTokens` gibi özel alanlar `users/{uid}/private/profile` alt dokümanına taşınabilir. **Karar:** MVP'de `users/{uid}/private/data` alt dokümanı kullanılır.
@@ -100,14 +100,15 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `startedAt` | timestamp? | | Function. Gerçek başlama anı |
 | `cancelReason` | string? | | Function. `moderator_missing` \| `not_enough_players` \| `owner_deleted`; sahip veya admin iptal ettiyse yoktur |
 | `visibility` | string | ✓ | `private` (MVP) |
-| `winnerIds` | array<string> | | Düello bitince Function |
+| `winnerIds` | array<string> | | Düello bitince Function. Beraberlikte birden çok; kazanan yoksa boş |
+| `closedThrough` | string? | | Function. Bütün oyuncular için kapanan son gün; yalnızca zamanlayıcı kullanır |
 | `categorySnapshot` | map | | `{ name, icon }` |
 
 > **ID:** Yalnızca harf ve rakam (Firestore otomatik ID'si). ID; bileşik ID'lerin, Storage yollarının ve kural desenlerinin parçasıdır.
 >
 > **`penaltyRule` sınırları:** `points` 0–100, `socialText` 1–200 karakter (`social` ve `both` için zorunlu). `rules` en fazla 1000 karakterdir. `scoring` sabittir (docs/02 §6.1).
 >
-> **İndeksler:** `memberIds CONTAINS, status ASC, startDate ASC` (aktif ve bekleyen), `memberIds CONTAINS, status ASC, endDate DESC` (biten), `status ASC, startDate ASC` (başlatılacaklar).
+> **İndeksler:** `memberIds CONTAINS, status ASC, startDate ASC` (aktif ve bekleyen), `memberIds CONTAINS, status ASC, endDate DESC` (biten), `status ASC, startDate ASC` (başlatılacaklar, günü kapanacaklar), `status ASC, endDate ASC` (bitecekler).
 
 ### 3.4 ChallengeCategories — `challengeCategories/{slug}`
 
@@ -130,19 +131,20 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `role` | string | `player` \| `moderator`. Aynı zamanda oynayan hakemde `player`; hakemlik yetkisi `challenges.moderatorId`'den gelir |
 | `status` | string | `invited` \| `active` \| `left` \| `removed` |
 | `joinedAt` | timestamp | |
-| `score` | int | Function |
+| `score` | int | Function. Her değişiklikte baştan hesaplanır (modules/leaderboard-penalties BR-01) |
 | `currentStreak` | int | Function |
 | `longestStreak` | int | Function |
 | `approvedCount` | int | Function |
-| `rejectedCount` | int | Function |
+| `rejectedCount` | int | Function. Kesinleşmiş retler |
 | `missedCount` | int | Function |
-| `penaltyCount` | int | Function |
-| `rank` | int? | Function (liderlik tablosu) |
-| `lastCheckInDayKey` | string? | |
+| `penaltyCount` | int | Function. Affedilenler hariç; bitişten sonra değişmez |
+| `perfectBonus` | int | Function. Bitişte kusursuz düello bonusu; yoksa 0 |
+| `rank` | int? | Function. Yalnızca bitişte yazılır; düello sürerken ekran sıralar |
+| `closedThrough` | string? | Function. Bu oyuncu için kapanan son gün (`dayKey`) |
 | `acceptedTermsVersion` | int | Kişinin kabul ettiği `termsVersion` |
 | `userSnapshot` | map | `{ username, displayName, photoUrl }`. `onUserUpdate` güncel tutar; hesap silinince `{ null, "", null }` |
 
-İndeks: `challengeId ASC, role ASC, score DESC, longestStreak DESC` (liderlik tablosu), kullanıcının düelloları `challenges.memberIds` ile listelenir.
+İndeks gerekmez: liderlik, düellonun katılımcılarından istemcide sıralanır (en çok 20 oyuncu). Kullanıcının düelloları `challenges.memberIds` ile listelenir.
 
 ### 3.6 DailyCheckIns — `dailyCheckIns/{challengeId}_{userId}_{dayKey}`
 
@@ -152,16 +154,16 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `userId` | string | |
 | `dayKey` | string | `yyyyMMdd` (düello TZ) |
 | `note` | string? | Max 500 |
-| `mediaIds` | array<string> | → `proofMedia` (1–3; ek kanıtla birlikte en fazla 6) |
+| `mediaIds` | array<string> | → `proofMedia` (1–3; ek kanıtla birlikte en fazla 6). `missed` kaydında boş |
 | `status` | string | `pending_review` \| `needs_more_proof` \| `approved` \| `auto_approved` \| `rejected` \| `appealed` \| `missed` |
-| `submittedAt` | timestamp | Sunucu zamanı |
-| `statusDeadline` | timestamp? | Bulunulan adımın son anı: inceleme ve itiraz 48, ek kanıt 12, itiraz hakkı 24 saat. Sonuç kesinse `null` |
+| `submittedAt` | timestamp? | Sunucu zamanı. `missed` kaydında `null` |
+| `statusDeadline` | timestamp? | Bulunulan adımın son anı: inceleme ve itiraz 48, ek kanıt 12, itiraz hakkı 24 saat. Sonuç kesinse `null`; `rejected` ile `null` birlikte kesin ret demektir |
 | `revision` | string | Rastgele; not veya fotoğraflar değişince yenilenir. Hakem kararı gördüğü değerle gönderir |
 | `extraProofUsed` | bool | Ek kanıt bir kez istendi mi |
 | `lastReviewId` | string? | → `checkInReviews`; son hakem veya sistem kararı. İtiraz kaydı değiştirmez |
 | `appealUsed` | bool | |
 | `appealReason` | string? | İtiraz gerekçesi, 10–500 karakter |
-| `pointsAwarded` | int | Function |
+| `pointsAwarded` | int? | Function. Onayda puan ve bonus, kaçırma ve kesin rette −5; sonuç kesin değilse 0 veya yok |
 | `commentCount` | int | Function |
 | `reactions` | map<string,int> | `{ "🔥": 3 }`. İstemciye kapalı; yazma yöntemi Prompt 08'de belirlenir |
 
@@ -178,10 +180,10 @@ Ad ve avatar kopyası tutulmaz; ekranlar katılımcı kaydından okur.
 | `challengeId` | string | Rules üyelik kontrolü için |
 | `ownerId` | string | |
 | `type` | string | `image` (MVP) |
-| `storagePath` | string | `proofs/{challengeId}/{userId}/{checkInId}/{mediaId}.jpg` |
+| `storagePath` | string | `proofs/{challengeId}/{userId}/{checkInId}/{mediaId}.jpg`; ceza kanıtında `penalties/{challengeId}/{userId}/{penaltyId}/{mediaId}.jpg` |
 | `removedAt` | timestamp? | Fotoğraf kanıttan çıkarıldı veya kanıt silindi. Dosya silinir, kayıt durur: ID ve yol yeniden kullanılamaz |
 | `width`, `height` | int | |
-| `sizeBytes` | int | ≤ 5 MB; kanıtta Function dosyadan okur |
+| `sizeBytes` | int | ≤ 5 MB; Function dosyadan okur |
 | `capturedAt` | timestamp? | EXIF / cihaz |
 | `source` | string | `camera` \| `gallery` |
 | `purpose` | string | `checkin` \| `extra_proof` \| `penalty_proof` |
@@ -201,40 +203,41 @@ Bir check-in'in ilk kararı check-in ile aynı ID'yi alır (otomatik onay dahil)
 | `previousStatus` | string | |
 | `newStatus` | string | |
 
-### 3.9 Penalties — `penalties/{penaltyId}`
+### 3.9 Penalties — `penalties/{checkInId}`
+
+ID, cezaya yol açan check-in'in ID'sidir; bir kaçırma veya ret için ikinci ceza oluşamaz.
 
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `challengeId` | string | |
 | `userId` | string | Cezalı oyuncu |
-| `checkInId` | string | Kaynak check-in |
+| `checkInId` | string | Kaynak check-in (doküman ID'si ile aynı) |
 | `reason` | string | `missed` \| `rejected` \| `escalation` |
 | `type` | string | `points` \| `social` \| `both` |
-| `points` | int | Düşülen puan |
+| `points` | int | Düşülen puan; `social` türünde 0. Ceza oluşunca düşer |
 | `socialText` | string? | |
-| `status` | string | `pending` \| `proof_submitted` \| `completed` \| `waived` |
+| `status` | string | `applied` \| `pending` \| `proof_submitted` \| `completed` \| `waived`. `points` türü `applied`, diğerleri `pending` başlar |
 | `proofMediaIds` | array<string> | Sosyal ceza kanıtı |
-| `resolvedBy` | string? | Hakem UID |
+| `resolvedBy` | string? | Hakem veya admin UID |
 | `resolvedAt` | timestamp? | |
 | `waiveReason` | string? | |
 
-### 3.10 Streaks — `streaks/{docId}`
+### 3.10 Streaks — `streaks/global_{userId}`
 
-ID: global için `global_{userId}`, düello için `challenge_{userId}_{challengeId}`.
+İlk onaylı kanıtla oluşur; hiç onayı olmayan kullanıcının kaydı yoktur.
 
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `userId` | string | |
-| `scope` | string | `global` \| `challenge` |
-| `challengeId` | string? | scope=challenge ise |
-| `current` | int | |
+| `scope` | string | `global` |
+| `current` | int | `lastDayKey` ile biten serinin uzunluğu |
 | `longest` | int | |
 | `lastDayKey` | string | Son onaylı gün |
-| `history` | array<map> | Son 30 gün `{ dayKey, result }` (takvim görünümü) |
+| `runs` | array<map> | Onaylı gün aralıkları `{ first, last }`, son 30 gün. Geç gelen onay için; yalnızca Function okur |
 
-> **Okuma:** `scope: global` kayıtları tüm aktif kullanıcılara açıktır. `scope: challenge` kayıtlarını yalnızca sahibi, düello üyeleri ve admin okur; profil sorguları `scope == global` filtresi içerir.
+> **Okuma:** Tüm aktif kullanıcılara açıktır. Profil, `userId ==` ve `scope == global` sorgusuyla okur; olmayan dokümanın yolla okunmasını kural reddeder.
 
-> `ChallengeParticipants.currentStreak/longestStreak` bu kaydın düello kapsamlı aynasıdır (liderlik sorgusu için).
+> Düello serisi ayrı bir kayıtta tutulmaz; `challengeParticipants.currentStreak` ve `longestStreak` alanlarındadır.
 
 ### 3.11 Badges — `badges/{slug}`
 
@@ -327,7 +330,7 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
    │  │  │   │CheckInRevws│   │ Comments │   │ Penalties  │◄── DailyCheckIns (0..1)
    │  │  │   └────────────┘   └──────────┘   └────────────┘
    │  │  │
-   │  │  └──► Streaks (global + challenge)
+   │  │  └──► Streaks (global)
    │  └─────► UserBadges ◄──── Badges
    └────────► Friendships (Users ⟷ Users)  ·  Notifications (1..*)
 ```
@@ -342,7 +345,7 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 | DailyCheckIns → CheckInReviews | 1:N | `checkInId` |
 | DailyCheckIns → Penalties | 1:0..1 | `checkInId` |
 | DailyCheckIns → Comments | 1:N | `checkInId` |
-| Users → Streaks | 1:N | `userId` |
+| Users → Streaks | 1:0..1 | `userId` |
 | Users ↔ Badges | N:M | `userBadges` |
 | Users ↔ Users | N:M | `friendships` |
 | Users → Notifications | 1:N | `userId` |
@@ -355,11 +358,16 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 
 **Hakem kararı ve otomatik sonuç:**
 1. Hakem `reviewCheckIn` çağırır ya da `dailyChallengeTick` süresi dolan kanıtı bulur.
-2. Aynı transaction'da check-in durumu değişir ve `checkInReviews` kaydı eklenir. Prompt 07 aynı adıma `pointsAwarded`, `challengeParticipants` sayaçları, `streaks` ve `penalties`'i ekler.
+2. Aynı transaction'da check-in durumu değişir, `checkInReviews` kaydı eklenir ve oyuncunun puanı baştan hesaplanır: değişen `pointsAwarded` değerleri, katılımcı kaydındaki sayaçlar, `streaks` ve kesin rette `penalties`.
+
+**Kaçırılan gün:** `dailyChallengeTick` her oyuncu için tek transaction'da `missed` check-in'lerini, cezaları, puanı ve `closedThrough`'u yazar.
+
+**Düellonun bitişi:** Tek transaction'da `challenges` (`status`, `winnerIds`), katılımcılar (`score`, `perfectBonus`, `rank`) ve `users.stats` yazılır.
 
 ## 6. Veri Saklama ve Silme
 
 - Hesap silindiğinde: `users`, `private`, `friendships`, `notifications`, `userBadges`, Storage medyaları silinir; düello geçmişindeki kayıtlar `userSnapshot = { username: null, displayName: "", photoUrl: null }` ile anonimleştirilir, arayüz "Silinmiş kullanıcı" yazar.
 - Silinen hesabın düelloları: kendi taslakları silinir, sahibi olduğu bekleyen düello iptal olur, aktif düello sürer. Bütün satırlar: modules/challenges BR-20.
 - Silinen hesabın kanıtları: fotoğraflar ve `proofMedia` silinir; sonuçlanmamış check-in'ler kayıtlarıyla silinir; sonuçlanmışların durumu kalır, notu ve itiraz gerekçesi silinir (modules/checkins-review BR-18).
+- Silinen hesabın cezaları: fotoğraflar silinir, ceza kaydı `proofMediaIds: []` ile kalır. `streaks/global_{uid}` silinir (modules/leaderboard-penalties BR-25).
 - `notifications` 90 gün sonra TTL politikası ile silinir.

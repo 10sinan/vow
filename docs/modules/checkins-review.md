@@ -80,7 +80,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 | `pending_review` | Gönderimden veya ek kanıttan sonra 48 saat (D1) | `auto_approved` | `auto_approve` |
 | `needs_more_proof` | İstekten sonra 12 saat (FR-CI-07) | `rejected`; oyuncu itiraz edebilir (D2) | `auto_reject` |
 | `appealed` | İtirazdan sonra 48 saat (D3) | `auto_approved` | `auto_approve` |
-| `rejected`, itiraz edilebilir | Retten sonra 24 saat (FR-RV-05) | İtiraz hakkı biter, durum değişmez | — |
+| `rejected`, itiraz edilebilir | Retten sonra 24 saat (FR-RV-05) | Ret kesinleşir: `statusDeadline` `null` olur, durum değişmez (leaderboard-penalties BR-07) | — |
 
 - **BR-14 İtiraz:** Yalnızca `rejected` kanıta, bir kez, 10–500 karakter gerekçeyle. İkinci ret kesindir (D5).
 - **BR-15 Kayıt:** Her karar, itiraz ve otomatik sonuç `checkInReviews`'a eklenir, değiştirilmez (FR-RV-08). Kanıtın durumu ve kaydı aynı transaction'da yazılır. Kanıtın silinmesi yalnızca karar yokken mümkün olduğu için kayıt sahipsiz kalmaz. Hesap silme tek istisnadır (BR-18).
@@ -114,7 +114,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 | Koleksiyon | Okuma | Yazma |
 |---|---|---|
 | `dailyCheckIns/{cid}_{uid}_{dayKey}` | üye, admin; kişi kendi olmayan dokümanını `get` edebilir | Yalnızca Function (D12) |
-| `proofMedia/{mediaId}` | üye, admin | Kanıt fotoğrafında yalnızca Function. Ceza kanıtı (`penalty_proof`) kuralı Prompt 07'ye kadar aynı kalır |
+| `proofMedia/{mediaId}` | üye, admin | Yalnızca Function. Ceza kanıtı: leaderboard-penalties §5 |
 | `checkInReviews/{id}` | üye, admin | Yalnızca Function |
 | Storage `proofs/…` | üye, admin; yalnızca `get`, klasör listelenemez | Oyuncu bir kez yükler, silemez; silme yalnızca Function'dadır. İstemci silebilseydi, dosya kontrolü ile kayıt arasında dosyayı silip aynı yola sonradan (karardan sonra bile) başka bir fotoğraf koyabilirdi |
 
@@ -181,9 +181,9 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | Onayla, reddet | Hakem, kendi kanıtı değil | `pending_review` | Süre dolmamış, `revision` aynı |
 | Ek kanıt iste | Hakem, kendi kanıtı değil | `pending_review` | Yukarıdakiler ve `extraProofUsed == false` |
 | Ek kanıt yükle | Kanıtın sahibi, aktif oyuncu | `needs_more_proof` | Süre dolmamış |
-| İtiraz et | Kanıtın sahibi, aktif oyuncu | `rejected` | Süre dolmamış, `appealUsed == false` |
+| İtiraz et | Kanıtın sahibi, aktif oyuncu | `rejected` | `statusDeadline` dolu ve geçmemiş, `appealUsed == false`. `null` süre, reddin kesinleştiğini gösterir (leaderboard-penalties BR-07) |
 | İtirazı karara bağla | Hakem, kendi kanıtı değil | `appealed` | Süre dolmamış, `revision` aynı |
-| Bildir | Üye, kendi kanıtı değil | Hepsi | Düello durumu aranmaz |
+| Bildir | Üye, kendi kanıtı değil | `missed` dışında hepsi | Düello durumu aranmaz |
 | Yeni hakem çağır | Sahip, `active` kaydı var | — | `moderatorAccepted == false`, son gün geçmemiş (BR-17); değilse `not-allowed` |
 
 ## 7. Yetkilendirme
@@ -217,7 +217,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | Ekran | Rota | İçerik |
 |---|---|---|
 | Ana Sayfa (S07) | `/home` | Bugün kartları (§9.1), "Yanıtını bekleyenler" (ek kanıt, itiraz edilebilir ret), hakem olunan düellolarda bekleyen inceleme sayısı |
-| Düello (S10) | `/challenges/:id` | `active` ve `frozen` düelloda iki sekme: **Özet** (bugün kartı, takvim, mevcut özet) ve **Akış** |
+| Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda **Özet** (bugün kartı, takvim, mevcut özet) ve **Akış**; üçüncü sekme Liderlik'tir (leaderboard-penalties §8.3) |
 | Kanıt yükle (S12) | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Kamera / galeri, önizleme, not, kalan süre, ilerleme ve iptal. İlk rota yalnızca bugünün yeni kanıtı içindir. Düzenleme ve ek kanıt ikinci rotadadır; ek kanıt çoğu zaman önceki bir güne istenir, bu yüzden rota kanıtın ID'sini taşır |
 | Kanıt detayı (S13) | `/check-ins/:id` | Fotoğraflar (büyütülebilir), not, durum ve süre, karar geçmişi, §6.2'ye göre eylemler; "Bildir" mevcut bildirme penceresini açar |
 | İnceleme kuyruğu (S14) | `/challenges/:id/review` | Süresi en yakın üstte. Dokununca S15 açılır; kaydırarak karar yoktur (D10) |
@@ -284,7 +284,7 @@ Kart yalnızca aktif oyuncuya, düello `active` iken ve düellonun günlerinde g
 
 ### 9.2 Takvim
 
-Her gün: gelecek, bugün, incelemede (ek kanıt ve itiraz dahil), onaylı, reddedildi veya **kanıt yok**. Geçmiş boş gün nötr gösterilir. "Kaçırıldı" sonucunu Prompt 07 üretir; haftalık düelloda boş gün zaten kaçırma değildir.
+Her gün: gelecek, bugün, incelemede (ek kanıt ve itiraz dahil), onaylı, reddedildi veya **kanıt yok**. "Kaçırıldı" yalnızca `missed` kaydı olan gündür (leaderboard-penalties BR-09); kaydı olmayan geçmiş boş gün nötr gösterilir.
 
 ## 10. Bildirim ve Analitik Olayları
 

@@ -55,8 +55,8 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 |---|---|---|
 | `draft` | Sahip düzenliyor | Sahip "Yayınla" der → `pending` |
 | `pending` | Davetler gönderildi, başlangıç bekleniyor | `startDate` geldi + hakem kabul etti + ≥2 oyuncu → `active`; koşullar eksikse `cancelled` (Function) |
-| `active` | Check-in'ler alınıyor | `endDate` (son günün ertesinin başlangıcı) + inceleme süresi bitti → `completed` (Function) |
-| `completed` | Sonuçlar kesinleşti, rozetler dağıtıldı | — |
+| `active` | Check-in'ler alınıyor | `endDate` (son günün ertesinin başlangıcı) geçti ve bütün kanıtlar kesin sonuçlandı → `completed` (Function; modules/leaderboard-penalties BR-12) |
+| `completed` | Sonuçlar kesinleşti; puan ve kazanan bir daha değişmez | — |
 | `cancelled` | Sahip iptal etti veya başlangıçta koşullar sağlanmadı | — |
 | `frozen` | Admin moderasyonu nedeniyle donduruldu | Admin kararı |
 
@@ -105,50 +105,54 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
               └──────────── itiraz kabul ──────────┤
                                                    └─ itiraz ret ─► rejected (kesin)
 
- (gün geçti, check-in yok) ──► missed   [Function tarafından oluşturulur, Prompt 07]
+ (gün geçti, check-in yok) ──► missed   [Function tarafından oluşturulur, modules/leaderboard-penalties BR-09]
 ```
 
 Ayrıntı: [`modules/checkins-review.md`](modules/checkins-review.md) §4 ve §6.
 
 ## 6. Puan, Streak ve Ceza Mantığı (SC)
 
-> Tüm hesaplamalar **Cloud Functions** tarafından yapılır; istemci bu alanları yazamaz.
+> Tüm hesaplamalar **Cloud Functions** tarafından yapılır; istemci bu alanları yazamaz. Ayrıntı: [`modules/leaderboard-penalties.md`](modules/leaderboard-penalties.md) §4.
 
 ### 6.1 Puan
 
 | Olay | Puan |
 |---|---|
 | Onaylı check-in (`approved` / `auto_approved`) | **+10** |
-| Streak bonusu | `+min(streak, 10)` (her onaylı günde mevcut streak'e göre) |
-| Kusursuz düello (hiç kaçırma/ret yok) | Düello sonunda **+50** |
+| Streak bonusu | `+min(streak, 10)` (her onaylı günde, o gün dahil mevcut streak'e göre). Haftalık düelloda haftada bir kez, hedefi tamamlayan onayda |
+| Kusursuz düello (hiç kaçırma/kesin ret yok, en az bir onay var) | Düello sonunda **+50** |
+| Haftalık hedeften fazla onay | **0** |
 | Kaçırılan gün (`missed`) | **−5** + düello ceza kuralı |
 | Kesinleşmiş ret (`rejected`, itiraz yok veya itiraz reddedildi) | **−5** + düello ceza kuralı |
 
-Örnek: 5 günlük streak'teki oyuncu 6. günü onaylatırsa: `10 + min(6,10) = 16` puan.
+Örnek: 5 günlük streak'teki oyuncu 6. günü onaylatırsa: `10 + min(6,10) = 16` puan. Ceza puanı 5 olan düelloda kaçırılan gün toplam `−5 − 5 = −10` puandır.
+
+Haftada X gün düellolarında kaçırma hafta bitince hesaplanır: hedeften, o hafta gönderilen kanıt sayısı çıkarılır. Reddedilen kanıt gönderilmiş sayılır, aynı eksik iki kez cezalandırılmaz.
 
 ### 6.2 Streak
 
 - `currentStreak`: onaylı günlerde +1, kaçırılan veya kesin reddedilen günde **0**'a döner.
 - `longestStreak`: tüm düello boyunca ulaşılan maksimum değer.
-- Haftada X gün düellolarında streak **hafta** bazında hesaplanır (hedef tamamlanan hafta = +1).
+- Haftada X gün düellolarında streak **hafta** bazında hesaplanır (hedef tamamlanan hafta = +1). Hedefe ulaşılan haftadaki kaçırma veya ret streak'i bozmaz; hedefe ulaşmadan kapanan hafta bozar.
 - İnceleme bekleyen gün streak'i bozmaz; karar gelince yeniden hesaplanır.
-- Kullanıcı bazlı global streak (`Streaks` koleksiyonu, `scope: global`) tüm aktif düellolarda en az bir onaylı check-in yapılan ardışık gün sayısıdır.
+- Kullanıcı bazlı global streak (`Streaks` koleksiyonu), herhangi bir düelloda en az bir onaylı check-in yapılan ardışık gün sayısıdır. Son onaylı gün 3 günden eskiyse 0 gösterilir.
 
 ### 6.3 Ceza
 
 | ID | Kural | Öncelik |
 |---|---|---|
 | FR-SC-01 | Ceza türleri: `points` (puan düşümü), `social` (serbest metin görev, ör. "Gruba kahve ısmarla"), `both` | P0 |
-| FR-SC-02 | Ceza otomatik olarak `missed` veya kesin `rejected` sonrası oluşturulur, durumu `pending` | P0 |
+| FR-SC-02 | Ceza otomatik olarak `missed` veya kesin `rejected` sonrası oluşturulur. `social` ve `both` `pending`, `points` `applied` başlar. Puan hemen düşer | P0 |
 | FR-SC-03 | Sosyal ceza için oyuncu tamamlama kanıtı yükler, hakem `completed` olarak işaretler | P1 |
 | FR-SC-04 | Ardışık 3 kaçırma sonrası ceza katlanabilir (düello ayarı: `escalation: true`) | P2 |
-| FR-SC-05 | Hakem cezayı gerekçeyle affedebilir (`waived`) | P1 |
+| FR-SC-05 | Hakem cezayı gerekçeyle affedebilir (`waived`). Yalnızca ceza puanı geri gelir; biten düelloda puan değişmez | P1 |
 | FR-SC-06 | Toplam puan 0'ın altına düşebilir | P0 |
 
 ### 6.4 Liderlik Tablosu ve Sonuç
 
-- Sıralama: `score` ↓, eşitlikte `longestStreak` ↓, sonra `approvedCount` ↓, sonra katılım tarihi ↑.
-- Düello bittiğinde sonuçlar kesinleşir, kazanan(lar) işaretlenir, rozetler atanır.
+- Sıralama: `score` ↓, eşitlikte `longestStreak` ↓, sonra `approvedCount` ↓. Üçü de eşitse sıra numarası aynıdır; listede önce katılan üstte durur.
+- Düello bittiğinde sonuçlar kesinleşir ve 1. sıradaki herkes kazanan olur. Onaylı kanıtı olmayan kazanamaz. Rozetler Prompt 08'dedir.
+- Düellodan ayrılan oyuncu tablonun sonunda, sırasız görünür.
 
 ## 7. Sosyal Etkileşim (CM)
 

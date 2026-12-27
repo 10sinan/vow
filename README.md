@@ -112,7 +112,8 @@ docs/
     ├── 03-database-rules.md
     ├── 04-profile-friends.md
     ├── 05-challenges.md
-    └── 06-checkins-review.md
+    ├── 06-checkins-review.md
+    └── 07-scoring-penalties-leaderboard.md
 ```
 
 ## Başlarken

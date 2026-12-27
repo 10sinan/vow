@@ -99,7 +99,7 @@ functions/                        # Cloud Functions (TypeScript)
 │   ├── triggers/                 # onCreate/onUpdate tetikleyicileri
 │   ├── scheduled/                # günlük missed/auto-approve/hatırlatma
 │   ├── callable/                 # joinByCode, setUserRole, appeal...
-│   └── domain/                   # scoring.ts, streak.ts, penalty.ts
+│   └── domain/                   # scoring.ts, closing.ts, penalty.ts...
 firestore.rules
 firestore.indexes.json
 storage.rules
@@ -139,7 +139,7 @@ badges/{badgeId}.png               # yalnızca admin
 - Kanıtlar en fazla 5 MB, avatarlar 2 MB ve yalnızca `image/jpeg`; rozetler 2 MB ve PNG, WebP veya JPEG. İstemci yüklerken `contentType`'ı açıkça belirtir.
 - Proof medyasına yalnızca düello üyeleri erişebilir (Storage rules → Firestore `get()` ile üyelik kontrolü).
 - Küçük resim üretilmez; kanıtlar yüklenmeden önce 1920 piksele iner. Gerçek kullanımda indirilen veri ölçülünce yeniden değerlendirilir (Prompt 06 D14).
-- Kanıt fotoğrafı `getData` ile, her seferinde kuraldan geçerek okunur; `getDownloadURL` kullanılmaz. İstemci kanıt dosyasını silemez, silme Function'dadır.
+- Kanıt fotoğrafı `getData` ile, her seferinde kuraldan geçerek okunur; `getDownloadURL` kullanılmaz. İstemci kanıt dosyasını silemez, silme Function'dadır. Ceza fotoğrafları (`penalties/`) aynı kurallara uyar.
 
 ### 4.4 Cloud Functions
 
@@ -148,24 +148,26 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
-| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
+| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18), ceza fotoğrafları ve genel seri (modules/leaderboard-penalties BR-25). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
 | `publishChallenge`, `updateChallenge` | Callable | Taslağı yayınlama, bekleyen düelloyu düzenleme (modules/challenges §8.4) |
 | `inviteToChallenge`, `withdrawInvite`, `respondToInvite` | Callable | Davet gönderme, geri çekme, yanıtlama |
 | `previewChallenge`, `joinChallengeByCode` | Callable | Katılmadan önce önizleme, davet koduyla güvenli katılım |
 | `leaveChallenge`, `removeParticipant` | Callable | Ayrılma, oyuncu çıkarma |
-| `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu kapatma |
+| `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu, bitince bekleyen hakem davetini kapatma |
 | `onUserUpdate` | Firestore trigger | Ad, kullanıcı adı ve avatarı `userSnapshot` alanlarına yayma |
 | `submitCheckIn`, `updateCheckIn`, `deleteCheckIn`, `addExtraProof`, `appealCheckIn` | Callable | Oyuncunun kanıt işlemleri (modules/checkins-review §8.4) |
-| `reviewCheckIn` | Callable | Hakem kararı: check-in durumu ve `checkInReviews` kaydı. Puan, streak ve ceza aynı adıma Prompt 07'de eklenir |
+| `reviewCheckIn` | Callable | Hakem kararı: check-in durumu ve `checkInReviews` kaydı. Puan, streak ve ceza aynı transaction'da yazılır (modules/leaderboard-penalties §8.4) |
+| `submitPenaltyProof`, `resolvePenalty` | Callable | Sosyal ceza kanıtı; hakemin cezayı kapatması veya affetmesi |
 | `replaceModerator` | Callable | Aktif düelloda hesabı silinen hakemin yerine yenisini çağırma |
-| `dailyChallengeTick` | Scheduled (15 dakikada bir) | Başlangıcı gelen düelloyu başlatma veya iptal etme; süresi dolan inceleme, ek kanıt ve itirazları sonuçlandırma. `missed` ve bitiş Prompt 07'de eklenir |
+| `dailyChallengeTick` | Scheduled (15 dakikada bir) | Başlangıcı gelen düelloyu başlatma veya iptal etme; süresi dolan inceleme, ek kanıt ve itirazları sonuçlandırma; reddi kesinleştirme; kaçırılan günleri yazma; düelloyu bitirme (sıra, kazananlar, istatistik) |
 | `sendCheckInReminders` | Scheduled (saatlik) | Hatırlatma bildirimi |
-| `onChallengeComplete` | Firestore trigger | Sonuçları kesinleştirme, rozet dağıtma |
 | `onNotificationCreate` | Firestore trigger | FCM push gönderimi |
 
-> Tüm skor/streak/ceza yazmaları **idempotent** olmalı ve **transaction** içinde yapılmalıdır (aynı review iki kez işlenmemeli).
+> Tüm skor/streak/ceza yazmaları **idempotent** olmalı ve **transaction** içinde yapılmalıdır (aynı review iki kez işlenmemeli). Bu yüzden puan artırılmaz, her seferinde oyuncunun bütün kayıtlarından yeniden hesaplanır.
+>
+> Rozetlerin nereden dağıtılacağına Prompt 08'de karar verilir.
 
 ### 4.5 Firebase Cloud Messaging
 
@@ -194,7 +196,7 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 
 | Tür | Kapsam | Araç |
 |---|---|---|
-| Birim | Domain use case, skor/streak hesapları (Dart + TS) | `flutter_test`, `jest` |
+| Birim | Domain use case; skor/streak hesapları (TS); sıralama ve ceza izinleri (Dart + TS) | `flutter_test`, `jest` |
 | Widget | Ekranların state'leri (loading/error/empty/data) | `flutter_test` |
 | Security Rules | Her rol için izin/ret senaryoları | `@firebase/rules-unit-testing` |
 | Entegrasyon | Auth → düello → check-in → review akışı | `integration_test` + Emulator |
