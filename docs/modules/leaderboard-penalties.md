@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Uygulandı (Prompt 07); telefon denemesi ve CI bekleniyor |
+| Durum | ✅ Uygulandı (Prompt 07) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-27 |
 | İlgili gereksinimler | FR-SC-01 … FR-SC-03, FR-SC-05, FR-SC-06; docs/02 §6.1, §6.2, §6.4 |
@@ -207,7 +207,7 @@ Bu tablo arayüzün ve Function'ların tek kaynağıdır.
 | Ekran | Rota | İçerik |
 |---|---|---|
 | Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda üç sekme: Özet, Akış, **Liderlik**. Bitince Özet'in üstünde sonuç kartı; altında takvim kalır, bugün kartı ve inceleme düğmesi yoktur. Son günü geçmiş `active` düelloda Özet ve Liderlik'in üstünde "Sonuçlar kesinleşiyor" yazar (D14) |
-| Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri (haftalık düelloda hafta), ceza sayısı; kendi satırı vurguludur. "Cezalar" düğmesi buradadır |
+| Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri (haftalık düelloda hafta), ceza sayısı; kendi satırı çerçeveyle vurguludur. "Cezalar" düğmesi buradadır |
 | Cezalar (S17) | `/challenges/:id/penalties` | Son gün üstte, aynı günde ada göre: kişi, gün, neden, puan, görev, durum, kanıt fotoğrafları, §6.3'teki eylemler. Affedilen cezada puan yazmaz; bitişten sonra affedilen `both` cezasında da, puan düşülmüş kaldığı hâlde (Prompt 07 §7'de onay bekliyor). Admin düğmeleri Prompt 10'dadır |
 | Ceza kanıtı (S17) | `/penalties/:id/proof` | Kamera / galeri, önizleme, ilerleme, iptal |
 | Kanıt detayı (S13) | `/check-ins/:id` | Kesinleşen kanıtın puanı; kaçırılan günde fotoğraf bölümü ve "Bildir" yoktur |
@@ -277,13 +277,13 @@ Parametrelerde kimlik, gerekçe, görev metni veya dosya yolu gönderilmez. Bild
 
 ## 12. Test Planı
 
-- [ ] **Birim (TS):** BR-02–BR-06, BR-08, BR-09, BR-14, BR-15, BR-24'ün her maddesi; sınır anları iki yanıyla; yaz saati.
-- [ ] **Birim (Dart):** `leaderboard`, `penaltyActions` (§6.3'ün her satırı), `visibleStreak`, `checkInActions` ve `calendarDays` değişiklikleri.
-- [ ] **Data:** DTO'lar (`missed` kaydı dahil), sorgular, yeni hata kodları.
-- [ ] **Widget:** §9'daki her ekran için dört durum; %200 yazı boyutu; animasyon ve azaltılmış hareket.
-- [ ] **Security Rules:** ceza ve ceza fotoğrafı kaydını kimse yazamaz; ceza dosyası silinemez, listelenemez; istemci sorguları için izin ve ret.
-- [ ] **Functions (emulator):** `settle`'ın beş çağıranı; her adımın iki kez çalışması; §11'deki eşzamanlı durumlar; BR-12'nin her engeli; BR-25.
-- [ ] **Uçtan uca:** `test:e2e` ve Prompt 07 §5'teki manuel akış.
+- [x] **Birim (TS):** BR-02–BR-06, BR-08, BR-09, BR-14, BR-15, BR-24'ün her maddesi; sınır anları iki yanıyla; yaz saati.
+- [x] **Birim (Dart):** `leaderboard`, `penaltyActions` (§6.3'ün her satırı), `visibleStreak`, `checkInActions` ve `calendarDays` değişiklikleri.
+- [x] **Data:** DTO'lar (`missed` kaydı dahil), sorgular, yeni hata kodları.
+- [x] **Widget:** §9'daki her ekran için dört durum; %200 yazı boyutu; animasyon ve azaltılmış hareket.
+- [x] **Security Rules:** ceza ve ceza fotoğrafı kaydını kimse yazamaz; ceza dosyası silinemez, listelenemez; istemci sorguları için izin ve ret.
+- [x] **Functions (emulator):** `settle`'ın beş çağıranı; her adımın iki kez çalışması; §11'deki eşzamanlı durumlar; BR-12'nin her engeli; BR-25.
+- [x] **Uçtan uca:** `test:e2e` ve Prompt 07 §5'teki manuel akış.
 
 ## 13. Açık Sorular
 

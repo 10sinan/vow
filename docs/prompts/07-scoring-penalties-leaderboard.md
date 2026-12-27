@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; telefon denemesi ve CI bekleniyor |
+| Durum | ✅ Tamamlandı |
 | Tarih | 2026-12-27 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06 |
@@ -242,7 +242,7 @@ KURALLAR
 - [x] İstemci puan, seri, ceza ve ceza fotoğrafı kaydı yazamıyor; ceza dosyasını silemiyor
 - [x] Bitmiş düelloda hiçbir işlem puanı, sırayı veya kazananı değiştirmiyor
 - [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. Bir gün bitiminden 5 dakika sonra kapandığı için `tick` anları düellonun saat diliminde ertesi gün 00:10'dur. Hesaplar: A sahip-oyuncu, B oyuncu, H hakem. Düello 3 günlük, her gün, ceza "ikisi birden": 5 puan ve "Gruba kahve ısmarla":
+- [x] Gerçek Android telefonda (USB) manuel akış çalışıyor. Bir gün bitiminden 5 dakika sonra kapandığı için `tick` anları düellonun saat diliminde ertesi gün 00:10'dur. Hesaplar: A sahip-oyuncu, B oyuncu, H hakem. Düello 3 günlük, her gün, ceza "ikisi birden": 5 puan ve "Gruba kahve ısmarla":
   1. A düelloyu kurar, B ve H kabul eder; `start-now` ile bugün başlar. Liderlik sekmesinde herkes 0 puandır
   2. A kanıt gönderir, ekranı açık bırakır; H'nin onayı bilgisayardan, H'nin oturumuyla emulator'daki `reviewCheckIn` çağrılarak verilir. A'da animasyon oynar, puanı 11 olur, profilinde genel seri 1 görünür
   3. B kanıt gönderir, H reddeder. B'nin puanı değişmez
@@ -252,7 +252,7 @@ KURALLAR
   7. H, B'nin bir cezasını gerekçeyle affeder: B −15 olur
   8. `tick`, son günün ertesinin 00:10'uyla çalıştırılır: düello biter. A −9, B −25 puandır; A kazanan görünür, profilinde kazandığı düello 1 olur
   9. H, B'nin kalan cezalarından birini affeder: ceza kapanır; puan, ceza sayısı ve sıra değişmez
-- [ ] CI'daki tüm job'lar geçiyor
+- [x] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
 
@@ -286,7 +286,7 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod, testler ve bağımsız incelemeler tamam. Telefondaki manuel akış (§5) yapılmadı, CI henüz çalışmadı.
+**Durum:** Kod, testler, bağımsız incelemeler ve gerçek telefondaki manuel akış tamam. CI geçti.
 
 ### Doğrulananlar
 2026-12-27:
@@ -296,11 +296,19 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 - **Puan hesabı:** Modül dokümanından ayrıca yazılan ikinci bir hesapla 6000 rastgele zaman çizgisinde karşılaştırıldı (günlük ve haftalık, 12 saat dilimi); sonuçlar aynı. Karşılaştırma aşağıdaki iki sunucu düzeltmesinden önce yapıldı. Geç başlama sınırı bu yöntemle sınanamadı, ayrı birim testleri var.
 - **Eşzamanlılık (emulator'da):** itiraz ile kesinleşme, gönderim ve ayrılma ile gün kapanışı, tamamlandı ile affetme, affetme ile bitiş, iki düellodan aynı anda gelen onay.
 - Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
+- **CI:** PR #18'de ve birleşmeden sonra `main`'de 7 job'ın hepsi geçti (Flutter, Android, iOS dev/staging/prod, Functions, Security Rules).
+
+**Manuel akış (§5, 9 adım), 2026-12-27:** Android 13 telefon (Infinix Note 30), USB ile bilgisayardaki emulator'lara bağlı. Dokuz adımın hepsi beklendiği gibi sonuçlandı; puan, sıra ve cezalar sunucudaki kayıtlardan da denetlendi. Telefon baştan sona bilgisayardan kumandayla kullanıldı.
+- **Telefonda yapılanlar:** düelloyu kurma ve yayınlama, A'nın kanıtı ve ceza kanıtı (kamera), hakemin "tamamlandı" ve iki "affet" kararı. 10 karakterden kısa gerekçe kabul edilmedi.
+- **Betikle yapılanlar:** hesaplar ve arkadaşlıkları, davet kabulleri, B'nin kanıtı, ilk kanıtların onayı ve reddi, günlerin ilerletilmesi (`tick`).
+- **Onay animasyonu:** ekran kaydında oynadığı görüldü.
+- **Kamera açıkken kapanan uygulama:** ceza kanıtında çekilen fotoğraf, form yeniden açılınca geldi ve gönderildi.
+- **"Sonuçlar kesinleşiyor":** son günü geçmiş, bir kanıtı incelemede olan ikinci düello (kayıtları kopyalanarak hazırlandı) `tick`'te bitmedi, onaydan sonraki `tick`'te bitti. Bu sırada "Ayrıl" menüsü yoktu.
+- **%200 yazı boyutu:** yeni ekranlarda kesilme veya taşma görülmedi.
 
 ### Doğrulanmayanlar
-- [ ] §5'teki dokuz adımlık telefon akışı.
-- [ ] Telefonda ayrıca bakılacaklar: onay animasyonu, kamera açıkken Android'in uygulamayı kapatması (ceza kanıtında), TalkBack.
-- [ ] iOS derlemesi: CI'da doğrulanacak.
+- [ ] Telefonda TalkBack ile kullanım, ceza kanıtını bağlantı kesikken gönderme ve açık tema.
+- [ ] Liderlikteki avatar düzeltmesi (aşağıda) telefonda yeniden denenmedi; widget testi var.
 - [ ] Zamanlayıcının 15 dakikada bir çalışması ve yeni bileşik indeks (`challenges`: `status`, `endDate`): ilk gerçek projede denenmeli.
 
 ### Bulunan ve düzeltilen hatalar
@@ -311,6 +319,7 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
   - Üçüncü sekmeyle birlikte sekme adları büyük yazıda kesiliyordu.
   - Yanıtı kaybolan ceza kanıtı, form meşgulken sunucuda görünürse form kapanmıyordu.
   - Affedilen ceza hâlâ "−5 puan" gösteriyordu; "Hakem bakıyor" yerine başka metin yazıyordu.
+- **Manuel akış:** Liderlikte kendi satırının dolgu rengi avatarla aynıydı, avatarın dairesi görünmüyordu. Satır artık çerçeveyle vurgulanıyor.
 - İki incelemede de bozuk kodu fark etmeyen testler bulundu ve sıkılaştırıldı.
 
 ### Kararlar ve sapmalar
@@ -352,3 +361,4 @@ Dokümanda yazmıyordu, uygulanırken seçildi:
 | 2026-12-27 | Dört bağımsız incelemenin bulguları işlendi; D12–D15 onaya sunuldu |
 | 2026-12-27 | D12–D15 önerildiği gibi onaylandı ve dokümanlara işlendi; uygulama başladı |
 | 2026-12-27 | Uygulandı, iki aşamada dört bağımsız incelemenin bulguları işlendi |
+| 2026-12-27 | Telefondaki manuel akış yapıldı, avatar kusuru düzeltildi; tamamlandı |

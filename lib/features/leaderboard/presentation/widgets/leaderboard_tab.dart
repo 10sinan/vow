@@ -158,7 +158,13 @@ class _Row extends StatelessWidget {
       excludeSemantics: true,
       child: Card(
         margin: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-        color: isMe ? theme.colorScheme.primaryContainer : null,
+        // An outline: as a fill, the colour of the picture would swallow it.
+        shape: isMe
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                side: BorderSide(color: theme.colorScheme.primary, width: 2),
+              )
+            : null,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
           child: Row(
