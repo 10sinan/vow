@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:vow/core/result/result.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
 import 'package:vow/features/penalties/domain/entities/penalty.dart';
@@ -11,6 +13,14 @@ import 'fake_challenges.dart';
 class FakePenaltyRepository implements PenaltyRepository {
   final _lists = <String, FakeLive<List<Penalty>>>{};
 
+  final _single = <String, FakeLive<Penalty>>{};
+
+  /// How often each list was listened to.
+  final watched = <String>[];
+
+  /// Holds back the answers of the writes.
+  Completer<void>? pending;
+
   /// The writes, as text.
   final calls = <String>[];
 
@@ -20,8 +30,17 @@ class FakePenaltyRepository implements PenaltyRepository {
   FakeLive<List<Penalty>> of(String challengeId) =>
       _lists[challengeId] ??= FakeLive(const []);
 
+  /// A single one, which keeps loading until it is given a value.
+  FakeLive<Penalty> single(String id) => _single[id] ??= FakeLive();
+
   @override
-  Stream<List<Penalty>> watch(String challengeId) => of(challengeId).watch();
+  Stream<List<Penalty>> watch(String challengeId) {
+    watched.add(challengeId);
+    return of(challengeId).watch();
+  }
+
+  @override
+  Stream<Penalty> watchOne(String id) => single(id).watch();
 
   @override
   Future<Result<void>> submitProof(String id, List<NewPhoto> photos) =>
@@ -36,6 +55,7 @@ class FakePenaltyRepository implements PenaltyRepository {
 
   Future<Result<void>> _do(String call) async {
     calls.add(call);
+    await pending?.future;
     return results.isEmpty ? const Success(null) : results.removeAt(0);
   }
 }
@@ -44,9 +64,15 @@ class FakePenaltyRepository implements PenaltyRepository {
 class FakeStreakRepository implements StreakRepository {
   final _streaks = <String, FakeLive<GlobalStreak>>{};
 
+  /// Whose streak was listened to, once per listener.
+  final watched = <String>[];
+
   FakeLive<GlobalStreak> of(String uid) =>
       _streaks[uid] ??= FakeLive(const (current: 0, longest: 0, lastDay: null));
 
   @override
-  Stream<GlobalStreak> watchGlobal(String uid) => of(uid).watch();
+  Stream<GlobalStreak> watchGlobal(String uid) {
+    watched.add(uid);
+    return of(uid).watch();
+  }
 }

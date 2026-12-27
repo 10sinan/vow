@@ -30,6 +30,10 @@ enum PenaltyStatus {
       values.where((s) => s.wire == wire).firstOrNull ?? completed;
 }
 
+/// A penalty has the ID of its check-in, so a bare ID would let a photo that
+/// was taken for one of them end up with the other.
+String penaltyPhotoTarget(String id) => 'penalty:$id';
+
 /// `penalties/{checkInId}` (docs/04 §3.7).
 @freezed
 abstract class Penalty with _$Penalty {
@@ -57,6 +61,9 @@ abstract class Penalty with _$Penalty {
 
   /// The missed or rejected day, which the ID of the check-in ends with.
   CalendarDay? get day => CalendarDay.tryParse(checkInId.split('_').last);
+
+  /// What a photo of the camera is meant for, see [penaltyPhotoTarget].
+  String get photoTarget => penaltyPhotoTarget(id);
 
   /// Where a proof photo is stored; the server builds the same path.
   String photoPath(String mediaId) =>

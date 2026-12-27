@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
+import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/core/analytics/analytics.dart';
 import 'package:vow/core/widgets/user_avatar.dart';
@@ -84,6 +86,15 @@ class _LeaderboardTabState extends ConsumerState<LeaderboardTab> {
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         if (isSettling(challenge, widget.now)) const SettlingNotice(),
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+          child: OutlinedButton.icon(
+            key: const Key('penalties-open'),
+            onPressed: () => context.push(AppRoutes.penalties(challenge.id)),
+            icon: const Icon(Icons.gavel_rounded),
+            label: Text(l10n.penaltiesTitle),
+          ),
+        ),
         if (isUnsettled)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),

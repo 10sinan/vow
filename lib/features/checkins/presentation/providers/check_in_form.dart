@@ -11,19 +11,17 @@ import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
 import 'package:vow/features/checkins/data/check_ins_data_providers.dart';
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
-import 'package:vow/features/checkins/domain/repositories/proof_photo_repository.dart';
 import 'package:vow/features/checkins/domain/services/check_in_limits.dart';
 import 'package:vow/features/checkins/presentation/providers/check_ins_providers.dart';
+import 'package:vow/features/checkins/presentation/providers/photo_uploader.dart';
 
 part 'check_in_form.g.dart';
-
-enum CheckInFormPhase { idle, preparing, uploading, sending }
 
 @immutable
 class CheckInFormState {
   const new({
     required this.photos,
-    this.phase = CheckInFormPhase.idle,
+    this.phase = PhotoFormPhase.idle,
     this.progress = 0,
     this.failure,
     this.hasNewContent = false,
@@ -32,7 +30,7 @@ class CheckInFormState {
 
   /// In the order they are shown.
   final List<ProofPhoto> photos;
-  final CheckInFormPhase phase;
+  final PhotoFormPhase phase;
 
   /// 0–1 over all photos while uploading.
   final double progress;
@@ -44,7 +42,7 @@ class CheckInFormState {
   /// The server has it; only the screen is left to close.
   final bool isSent;
 
-  bool get isBusy => phase != CheckInFormPhase.idle;
+  bool get isBusy => phase != PhotoFormPhase.idle;
 }
 
 /// The photos of a check-in that is being written, and sending it (S12).
@@ -55,8 +53,7 @@ class CheckInFormState {
 /// changes are based on (BR-11).
 @riverpod
 class CheckInForm extends _$CheckInForm {
-  ProofUpload? _upload;
-  bool _isCancelled = false;
+  late final _uploader = PhotoUploader(ref.read(proofPhotoRepositoryProvider));
 
   /// The day the files uploaded so far are named after.
   CalendarDay? _day;
@@ -81,10 +78,10 @@ class CheckInForm extends _$CheckInForm {
   Future<void> pick(ProofSource source, CalendarDay day) => _run(() async {
     final uid = ref.read(activeUidProvider);
     if (uid == null || state.photos.length >= CheckInLimits.maxPhotos) return;
-    _set(phase: CheckInFormPhase.preparing);
+    _set(phase: PhotoFormPhase.preparing);
     final result = await ref
         .read(proofPhotoPickerProvider)
-        .pick(source, uid: uid, checkInId: _idOf(uid, day));
+        .pick(source, uid: uid, target: _idOf(uid, day));
     switch (result) {
       case Success(value: final photo):
         _set(photos: [...state.photos, if (photo != null) _named(photo)]);
@@ -98,10 +95,10 @@ class CheckInForm extends _$CheckInForm {
     final uid = ref.read(activeUidProvider);
     if (uid == null) return;
     // Nothing can be sent before it is in the list.
-    _set(phase: CheckInFormPhase.preparing);
+    _set(phase: PhotoFormPhase.preparing);
     final photo = await ref
         .read(proofPhotoPickerProvider)
-        .takeLost(uid: uid, checkInId: _idOf(uid, day));
+        .takeLost(uid: uid, target: _idOf(uid, day));
     _set(
       photos: [
         ...state.photos,
@@ -122,10 +119,7 @@ class CheckInForm extends _$CheckInForm {
   }
 
   /// Stops the upload; what was uploaded completely is not sent again.
-  Future<void> cancel() async {
-    _isCancelled = true;
-    await _upload?.cancel();
-  }
+  Future<void> cancel() => _uploader.cancel();
 
   /// Uploads the photos that are not stored yet, then sends the check-in.
   /// `null` if nothing was sent: busy, signed out or cancelled.
@@ -143,20 +137,28 @@ class CheckInForm extends _$CheckInForm {
     await _run(() async {
       final uid = ref.read(activeUidProvider);
       if (uid == null) return;
-      _isCancelled = false;
       if (original == null && _day != day) {
         // The files belong to the check-in of another day.
         if (_day != null) _set(photos: _renamed((_) => true));
         _day = day;
       }
-      final failure = await _uploadAll(uid, day);
-      if (failure != null || _isCancelled) {
+      final failure = await _uploader.run(
+        state.photos,
+        pathOf: (mediaId) =>
+            CheckIn.photoPathOf(challengeId, uid, _idOf(uid, day), mediaId),
+        onProgress: (progress, photos) => _set(
+          phase: PhotoFormPhase.uploading,
+          progress: progress,
+          photos: photos,
+        ),
+      );
+      if (failure != null || _uploader.isCancelled) {
         if (failure != null) outcome = Err(failure);
         return _set(failure: failure);
       }
       // Leaving the screen no longer stops it, signing out does.
       if (ref.read(activeUidProvider) != uid) return _set();
-      _set(phase: CheckInFormPhase.sending);
+      _set(phase: PhotoFormPhase.sending);
       final photos = state.photos;
       // An own change that was saved without an answer is no reason to refuse
       // the next one; anybody else's still is (BR-11).
@@ -232,51 +234,6 @@ class CheckInForm extends _$CheckInForm {
     for (final p in photos) p.mediaId,
   ];
 
-  Future<Failure?> _uploadAll(String uid, CalendarDay day) async {
-    final waiting = [
-      for (final p in state.photos)
-        if (p is NewPhoto && !p.isUploaded) p,
-    ];
-    final repository = ref.read(proofPhotoRepositoryProvider);
-    for (final (index, photo) in waiting.indexed) {
-      if (_isCancelled) return null;
-      void show(double progress) => _set(
-        phase: CheckInFormPhase.uploading,
-        progress: (index + progress) / waiting.length,
-      );
-      show(0);
-      final upload = _upload = repository.upload(
-        CheckIn.photoPathOf(challengeId, uid, _idOf(uid, day), photo.mediaId),
-        photo.photo.jpeg,
-      );
-      final progress = upload.progress.listen(show);
-      final result = await upload.result;
-      // Not awaited: some streams only finish cancelling once they are done.
-      unawaited(progress.cancel());
-      _upload = null;
-      switch (result) {
-        case Success():
-          _set(
-            phase: CheckInFormPhase.uploading,
-            progress: (index + 1) / waiting.length,
-            photos: [
-              for (final p in state.photos)
-                if (p == photo) photo.uploaded() else p,
-            ],
-          );
-        case Err(:final failure):
-          // The file may be there all the same, and cannot be replaced.
-          _set(photos: _renamed((p) => p == photo));
-          if (failure is CancelledFailure) {
-            _isCancelled = true;
-            return null;
-          }
-          return failure;
-      }
-    }
-    return null;
-  }
-
   Future<Result<void>> _submit(
     CalendarDay day,
     String? note,
@@ -327,20 +284,13 @@ class CheckInForm extends _$CheckInForm {
   NewPhoto _named(PreparedPhoto photo) =>
       NewPhoto(ref.read(proofPhotoRepositoryProvider).newId(), photo);
 
-  /// Gives the new photos [which] applies to another name, so that they are
-  /// uploaded again.
-  List<ProofPhoto> _renamed(bool Function(NewPhoto photo) which) {
-    final repository = ref.read(proofPhotoRepositoryProvider);
-    return [
-      for (final p in state.photos)
-        if (p is NewPhoto && which(p)) p.renamed(repository.newId()) else p,
-    ];
-  }
+  List<ProofPhoto> _renamed(bool Function(NewPhoto photo) which) =>
+      _uploader.renamed(state.photos, which);
 
   /// Idle and without a failure unless told otherwise; the photos stay.
   void _set({
     List<ProofPhoto>? photos,
-    CheckInFormPhase phase = CheckInFormPhase.idle,
+    PhotoFormPhase phase = PhotoFormPhase.idle,
     double progress = 0,
     Failure? failure,
     bool isSent = false,

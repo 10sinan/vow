@@ -19,6 +19,12 @@ class PenaltyRepositoryImpl implements PenaltyRepository {
       .handleError(rethrowAsFailure);
 
   @override
+  Stream<Penalty> watchOne(String id) => _store
+      .watchById(id)
+      .map((p) => p.toDomain())
+      .handleError(rethrowAsFailure);
+
+  @override
   Future<Result<void>> submitProof(String id, List<NewPhoto> photos) => _call(
     'submitPenaltyProof',
     {'penaltyId': id, 'photos': photosToCallable(photos)},

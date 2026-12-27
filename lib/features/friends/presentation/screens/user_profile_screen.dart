@@ -12,6 +12,7 @@ import 'package:vow/features/friends/presentation/providers/friends_providers.da
 import 'package:vow/features/friends/presentation/widgets/friend_actions.dart';
 import 'package:vow/features/profile/presentation/providers/user_providers.dart';
 import 'package:vow/features/profile/presentation/widgets/profile_header.dart';
+import 'package:vow/features/profile/presentation/widgets/streak_card.dart';
 
 /// S19: someone else's profile.
 class UserProfileScreen extends ConsumerWidget {
@@ -73,6 +74,12 @@ class UserProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          StreakCard(
+            key: const Key('global-streak'),
+            uid: uid,
+            timezone: user.timezone,
+          ),
+          const SizedBox(height: AppSpacing.xs),
           StatsGrid(stats: user.stats),
           SharedChallenges(uid: uid),
         ],

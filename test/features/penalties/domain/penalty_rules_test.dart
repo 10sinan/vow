@@ -95,4 +95,30 @@ void main() {
       isEmpty,
     );
   });
+
+  test('the last day on top, on one day by name (§8.3)', () {
+    Penalty p(String userId, String day) => Penalty(
+      id: 'c1_${userId}_$day',
+      challengeId: 'c1',
+      userId: userId,
+      checkInId: 'c1_${userId}_$day',
+      reason: PenaltyReason.missed,
+      type: PenaltyType.points,
+      points: 5,
+      status: PenaltyStatus.applied,
+    );
+    const names = {'u1': 'Zeynep', 'u2': 'ayşe', 'u3': 'Bora'};
+    final sorted = sortedPenalties([
+      p('u1', '20270111'),
+      p('u1', '20270112'),
+      p('u3', '20270112'),
+      p('u2', '20270112'),
+    ], (uid) => names[uid]!);
+    expect(sorted.map((p) => p.id), [
+      'c1_u2_20270112',
+      'c1_u3_20270112',
+      'c1_u1_20270112',
+      'c1_u1_20270111',
+    ]);
+  });
 }

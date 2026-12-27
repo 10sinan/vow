@@ -76,6 +76,24 @@ void main() {
     expect(p.createdAt?.isAtSameMomentAs(at), isTrue);
   });
 
+  test('one penalty, by its ID', () async {
+    await firestore.doc('penalties/c1_u1_20270112').set({
+      'challengeId': 'c1',
+      'userId': 'u1',
+      'checkInId': 'c1_u1_20270112',
+      'reason': 'missed',
+      'type': 'social',
+      'points': 0,
+      'status': 'pending',
+    });
+    final p = await penalties.watchOne('c1_u1_20270112').first;
+    expect((p.id, p.status), ('c1_u1_20270112', PenaltyStatus.pending));
+    await expectLater(
+      penalties.watchOne('c1_u1_20270113').first,
+      throwsA(isA<NotFoundFailure>()),
+    );
+  });
+
   test('sending proof', () async {
     final photo = NewPhoto('m1', preparedPhoto());
     final result = await penalties.submitProof('p1', [photo]);

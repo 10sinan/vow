@@ -13,6 +13,7 @@ import 'package:vow/features/checkins/data/services/image_proof_photo_picker.dar
 import 'package:vow/features/checkins/data/services/proof_photo_processor.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
 import 'package:vow/features/checkins/domain/services/proof_photo_size.dart';
+import 'package:vow/features/penalties/domain/entities/penalty.dart';
 import 'package:vow/features/profile/data/services/avatar_image_picker.dart';
 import 'package:vow/features/profile/data/services/avatar_processor.dart';
 import 'package:vow/features/profile/data/services/image_avatar_picker.dart';
@@ -153,7 +154,7 @@ void main() {
     }
 
     Future<Object?> proof(PhotoDesk d) =>
-        proofs(d).pick(ProofSource.camera, uid: 'u1', checkInId: 'x');
+        proofs(d).pick(ProofSource.camera, uid: 'u1', target: 'x');
     Future<Object?> avatar(PhotoDesk d) => avatars(d).pick(AvatarSource.camera);
 
     test('a proof goes back to its check-in, once', () async {
@@ -161,10 +162,10 @@ void main() {
       final restarted = desk();
       final picker = proofs(restarted);
       expect(await avatars(restarted).retrieveLost(), isNull);
-      expect(await picker.takeLost(uid: 'u1', checkInId: 'other'), isNull);
-      expect(await picker.takeLost(uid: 'u2', checkInId: 'x'), isNull);
+      expect(await picker.takeLost(uid: 'u1', target: 'other'), isNull);
+      expect(await picker.takeLost(uid: 'u2', target: 'x'), isNull);
       final results = await Future.wait([
-        for (var i = 0; i < 2; i++) picker.takeLost(uid: 'u1', checkInId: 'x'),
+        for (var i = 0; i < 2; i++) picker.takeLost(uid: 'u1', target: 'x'),
       ]);
       final photo = results.nonNulls.single;
       expect(photo.source, ProofSource.camera);
@@ -172,13 +173,44 @@ void main() {
       verify(() => plugin.retrieveLostData()).called(2);
     });
 
+    test('a check-in and its penalty, which share an ID, never swap', () async {
+      const id = 'c1_u1_20270112';
+      final penalty = penaltyPhotoTarget(id);
+      for (final (from, to) in [(id, penalty), (penalty, id)]) {
+        await closeWhile(
+          (d) => proofs(d).pick(ProofSource.camera, uid: 'u1', target: from),
+        );
+        final picker = proofs(desk());
+        expect(await picker.takeLost(uid: 'u1', target: to), isNull);
+        expect(await picker.takeLost(uid: 'u1', target: from), isNotNull);
+      }
+    });
+
+    test('what the old version stored still goes to its check-in', () async {
+      await closeWhile(proof);
+      await preferences.setString(
+        'photo_request',
+        '{"purpose":"proof","uid":"u1","target":"c1_u1_20270112",'
+            '"source":"camera"}',
+      );
+      final picker = proofs(desk());
+      expect(
+        await picker.takeLost(
+          uid: 'u1',
+          target: penaltyPhotoTarget('c1_u1_20270112'),
+        ),
+        isNull,
+      );
+      expect(
+        await picker.takeLost(uid: 'u1', target: 'c1_u1_20270112'),
+        isNotNull,
+      );
+    });
+
     test('an avatar never becomes a proof', () async {
       await closeWhile(avatar);
       final restarted = desk();
-      expect(
-        await proofs(restarted).takeLost(uid: 'u1', checkInId: ''),
-        isNull,
-      );
+      expect(await proofs(restarted).takeLost(uid: 'u1', target: ''), isNull);
       expect(await avatars(restarted).retrieveLost(), isNotNull);
       expect(await avatars(restarted).retrieveLost(), isNull);
     });
@@ -209,7 +241,7 @@ void main() {
         expect(await avatars(restarted).retrieveLost(), isNull);
         signedIn = 'u1';
         expect(
-          await proofs(restarted).takeLost(uid: 'u1', checkInId: 'x'),
+          await proofs(restarted).takeLost(uid: 'u1', target: 'x'),
           isNull,
         );
       }
@@ -220,10 +252,7 @@ void main() {
       final restarted = desk();
       expect(await avatars(restarted).retrieveLost(), isNull);
       restarted.forget();
-      expect(
-        await proofs(restarted).takeLost(uid: 'u1', checkInId: 'x'),
-        isNull,
-      );
+      expect(await proofs(restarted).takeLost(uid: 'u1', target: 'x'), isNull);
     });
 
     test('iOS has nothing of the kind', () async {
@@ -244,7 +273,7 @@ void main() {
       answer(() async => XFile.fromData(exifJpeg()));
       for (final source in ProofSource.values) {
         final result = await proofs(desk())
-            .pick(source, uid: 'u1', checkInId: 'x');
+            .pick(source, uid: 'u1', target: 'x');
         final photo = (result as Success<PreparedPhoto?>).value!;
         expect(photo.source, source);
         expect(

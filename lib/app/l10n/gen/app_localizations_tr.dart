@@ -1779,4 +1779,97 @@ class AppLocalizationsTr extends AppLocalizations {
   String checkInPoints(String points) {
     return 'Puan: $points';
   }
+
+  @override
+  String get penaltiesTitle => 'Cezalar';
+
+  @override
+  String get penaltiesEmpty => 'Temiz sicil! Bu düelloda ceza yok.';
+
+  @override
+  String get penaltyReasonMissed => 'Kaçırılan gün';
+
+  @override
+  String get penaltyReasonRejected => 'Reddedilen kanıt';
+
+  @override
+  String get penaltyStatusApplied => 'Puandan düşüldü';
+
+  @override
+  String get penaltyStatusPending => 'Kanıt bekleniyor';
+
+  @override
+  String get penaltyStatusProofSubmitted => 'Karar bekleniyor';
+
+  @override
+  String get penaltyStatusCompleted => 'Tamamlandı';
+
+  @override
+  String get penaltyStatusWaived => 'Affedildi';
+
+  @override
+  String penaltyTask(String task) {
+    return 'Görev: $task';
+  }
+
+  @override
+  String penaltyWaiveReason(String reason) {
+    return 'Affetme gerekçesi: $reason';
+  }
+
+  @override
+  String get penaltySendProof => 'Kanıt gönder';
+
+  @override
+  String get penaltyComplete => 'Tamamlandı';
+
+  @override
+  String get penaltyWaive => 'Affet';
+
+  @override
+  String get penaltyCompleteTitle => 'Ceza tamamlandı mı?';
+
+  @override
+  String get penaltyCompleteBody =>
+      'Görev yapılmış sayılır ve ceza kapanır. Bu geri alınamaz.';
+
+  @override
+  String get penaltyWaiveTitle => 'Ceza affedilsin mi?';
+
+  @override
+  String get penaltyWaivePointsBody =>
+      'Ceza puanı geri gelir; kaçırma veya retten düşen 5 puan kalır.';
+
+  @override
+  String get penaltyWaiveTaskBody =>
+      'Görev kapanır. Puan ve sıralama değişmez.';
+
+  @override
+  String get penaltyCompleted => 'Ceza tamamlandı olarak işaretlendi';
+
+  @override
+  String get penaltyWaived => 'Ceza affedildi';
+
+  @override
+  String get penaltyProofTitle => 'Ceza kanıtı';
+
+  @override
+  String get penaltyProofSent => 'Ceza kanıtın gönderildi';
+
+  @override
+  String get penaltyProofLeaveBody => 'Eklediğin fotoğraflar saklanmaz.';
+
+  @override
+  String get penaltyNotYours => 'Bu ceza sana ait değil';
+
+  @override
+  String get penaltyFrozen => 'Düello donduruldu; şu an kanıt gönderilemez';
+
+  @override
+  String penaltyPhotoLabel(String name, String day, int index, int count) {
+    return '$name, $day ceza kanıtı, fotoğraf $index / $count';
+  }
+
+  @override
+  String get globalStreak => 'Genel seri (gün)';
 }

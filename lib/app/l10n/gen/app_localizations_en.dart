@@ -1842,4 +1842,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String checkInPoints(String points) {
     return 'Points: $points';
   }
+
+  @override
+  String get penaltiesTitle => 'Penalties';
+
+  @override
+  String get penaltiesEmpty => 'Clean record! No penalties in this duel.';
+
+  @override
+  String get penaltyReasonMissed => 'Missed day';
+
+  @override
+  String get penaltyReasonRejected => 'Rejected proof';
+
+  @override
+  String get penaltyStatusApplied => 'Points deducted';
+
+  @override
+  String get penaltyStatusPending => 'Waiting for proof';
+
+  @override
+  String get penaltyStatusProofSubmitted => 'Waiting for a decision';
+
+  @override
+  String get penaltyStatusCompleted => 'Completed';
+
+  @override
+  String get penaltyStatusWaived => 'Waived';
+
+  @override
+  String penaltyTask(String task) {
+    return 'Task: $task';
+  }
+
+  @override
+  String penaltyWaiveReason(String reason) {
+    return 'Why it was waived: $reason';
+  }
+
+  @override
+  String get penaltySendProof => 'Send proof';
+
+  @override
+  String get penaltyComplete => 'Completed';
+
+  @override
+  String get penaltyWaive => 'Waive';
+
+  @override
+  String get penaltyCompleteTitle => 'Is the penalty done?';
+
+  @override
+  String get penaltyCompleteBody =>
+      'The task counts as done and the penalty is closed. This cannot be undone.';
+
+  @override
+  String get penaltyWaiveTitle => 'Waive the penalty?';
+
+  @override
+  String get penaltyWaivePointsBody =>
+      'The penalty points are given back; the 5 points lost for the miss or rejection stay.';
+
+  @override
+  String get penaltyWaiveTaskBody =>
+      'The task is closed. Score and ranking do not change.';
+
+  @override
+  String get penaltyCompleted => 'Penalty marked as completed';
+
+  @override
+  String get penaltyWaived => 'Penalty waived';
+
+  @override
+  String get penaltyProofTitle => 'Penalty proof';
+
+  @override
+  String get penaltyProofSent => 'Your penalty proof was sent';
+
+  @override
+  String get penaltyProofLeaveBody => 'The photos you added are not kept.';
+
+  @override
+  String get penaltyNotYours => 'This penalty is not yours';
+
+  @override
+  String get penaltyFrozen => 'The duel is frozen; proof cannot be sent now';
+
+  @override
+  String penaltyPhotoLabel(String name, String day, int index, int count) {
+    return '$name, penalty proof for $day, photo $index / $count';
+  }
+
+  @override
+  String get globalStreak => 'Overall streak (days)';
 }
