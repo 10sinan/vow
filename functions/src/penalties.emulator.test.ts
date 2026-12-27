@@ -14,6 +14,8 @@ import { startOfDay } from "./domain/calendar";
 import { participantPath } from "./paths";
 import { closeDays } from "./scheduled/closeDays";
 import { completeChallenge } from "./scheduled/completeChallenges";
+import { deleteUserData } from "./triggers/onUserDelete";
+import { BucketSource } from "./data/proofFiles";
 
 const PROJECT = "demo-vow";
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("Run with `npm run test:emulator`.");
@@ -80,6 +82,7 @@ const participant = (uid: string, change: object = {}) =>
 const setChallenge = (change: object = {}) =>
   db.doc("challenges/c1").set({
     ownerId: "ali",
+    termsVersion: 1,
     moderatorId: "mod",
     moderatorAccepted: true,
     status: "active",
@@ -370,5 +373,60 @@ describe("resolvePenalty (BR-21, BR-22)", () => {
     const score = waived === null ? -15 : -20;
     expect(await record()).toMatchObject({ score, penaltyCount: waived === null ? 1 : 2 });
     expect(await stats()).toMatchObject({ totalScore: score });
+  });
+});
+
+describe("account deletion (BR-25)", () => {
+  const exists = async (path: string) => (await bucket().file(path).exists())[0];
+  const streak = (uid: string) =>
+    db.doc(`streaks/global_${uid}`).set({ userId: uid, scope: "global", current: 1, longest: 1 });
+
+  beforeEach(async () => {
+    await Promise.all([streak("ali"), streak("bob")]);
+    await submit(["a"]);
+    await submit(["b"], "bob", "c1_bob_20270111");
+    // Uploaded, never sent.
+    await upload("unsent", "ali", "c1_ali_20270112");
+  });
+
+  const expectForgotten = async () => {
+    expect(await exists(pathOf("a"))).toBe(false);
+    expect(await exists(pathOf("unsent", "ali", "c1_ali_20270112"))).toBe(false);
+    expect(await get(`proofMedia/${mediaId("a")}`)).toBeUndefined();
+    expect(await get("streaks/global_ali")).toBeUndefined();
+    expect(await penalty()).toMatchObject({ status: "proof_submitted", proofMediaIds: [] });
+  };
+
+  it("removes the photos and the streak, keeps the penalties and everybody else's", async () => {
+    await deleteUserData(db, bucket, "ali");
+    await expectForgotten();
+    expect(await penalty("c1_ali_20270112")).toMatchObject({ status: "pending", points: 5 });
+    expect(await record()).toMatchObject({ score: -20, penaltyCount: 2 });
+    expect(await exists(pathOf("b", "bob", "c1_bob_20270111"))).toBe(true);
+    expect(await get(`proofMedia/${mediaId("b")}`)).toBeDefined();
+    expect(await get("streaks/global_bob")).toBeDefined();
+    expect(await penalty("c1_bob_20270111")).toMatchObject({ proofMediaIds: [mediaId("b")] });
+
+    await deleteUserData(db, bucket, "ali");
+    await expectForgotten();
+  });
+
+  it("a failing step does not stop the others, and the failure shows", async () => {
+    const broken: BucketSource = () => {
+      const real = bucket();
+      return {
+        deleteFiles: (options: { prefix: string }) =>
+          options.prefix.startsWith("proofs/") ? Promise.reject(new Error("down")) : real.deleteFiles(options),
+      } as never;
+    };
+    await expect(deleteUserData(db, broken, "ali")).rejects.toThrow("cleanup failed");
+    await expectForgotten();
+  });
+
+  it("afterwards nothing brings a file or the streak back", async () => {
+    await deleteUserData(db, bucket, "ali");
+    expect(await errorOf(submit(["c"], "ali", "c1_ali_20270112"))).toBe("account-missing");
+    await resolve("waive");
+    expect(await get("streaks/global_ali")).toBeUndefined();
   });
 });
