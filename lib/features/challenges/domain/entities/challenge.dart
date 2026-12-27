@@ -54,6 +54,9 @@ abstract class Challenge with _$Challenge {
     @Default(1) int termsVersion,
     DateTime? startedAt,
     CancelReason? cancelReason,
+
+    /// Set when the challenge is completed; empty means nobody won.
+    @Default(<String>[]) List<String> winnerIds,
   }) = _Challenge;
 
   const new _();

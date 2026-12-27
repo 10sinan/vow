@@ -8,8 +8,17 @@ import {
 } from "firebase-admin/firestore";
 import { Actor, CheckIn, CheckInChallenge, CheckInStatus, Decision, NewPhoto, outcomeOf } from "../domain/checkIn";
 import { CheckInError } from "../domain/checkInError";
-import { challengePath, checkInPath, participantPath, proofFilePath, proofMediaPath, reviewPath } from "../paths";
+import {
+  challengePath,
+  checkInPath,
+  participantPath,
+  penaltyFilePath,
+  proofFilePath,
+  proofMediaPath,
+  reviewPath,
+} from "../paths";
 import { ProofFile } from "./proofFiles";
+import { PlayerState, settle } from "./standingStore";
 
 const millis = (value: unknown): number | null => (value instanceof Timestamp ? value.toMillis() : null);
 const timestamp = (ms: number | null) => (ms === null ? null : Timestamp.fromMillis(ms));
@@ -85,22 +94,37 @@ export async function requireUnusedPhotos(
   });
 }
 
+/** What a photo is proof of; a penalty's carries `penaltyId` instead of `checkInId` (docs/04 §3.7). */
+export type PhotoTarget = { challengeId: string; userId: string } & (
+  | { checkInId: string; purpose: "checkin" | "extra_proof" }
+  | { penaltyId: string; purpose: "penalty_proof" }
+);
+
 export function createPhotos(
   tx: Transaction,
   db: Firestore,
-  target: { challengeId: string; userId: string; checkInId: string; purpose: "checkin" | "extra_proof" },
+  target: PhotoTarget,
   photos: readonly NewPhoto[],
   files: ReadonlyMap<string, ProofFile>,
   now: number,
 ): void {
-  const { challengeId, userId, checkInId, purpose } = target;
+  const { challengeId, userId, purpose } = target;
   for (const photo of photos) {
+    const of =
+      target.purpose === "penalty_proof"
+        ? {
+            penaltyId: target.penaltyId,
+            storagePath: penaltyFilePath(challengeId, userId, target.penaltyId, photo.mediaId),
+          }
+        : {
+            checkInId: target.checkInId,
+            storagePath: proofFilePath(challengeId, userId, target.checkInId, photo.mediaId),
+          };
     tx.create(db.doc(proofMediaPath(photo.mediaId)), {
       challengeId,
       ownerId: userId,
-      checkInId,
+      ...of,
       type: "image",
-      storagePath: proofFilePath(challengeId, userId, checkInId, photo.mediaId),
       width: photo.width,
       height: photo.height,
       sizeBytes: files.get(photo.mediaId)?.size ?? 0,
@@ -122,16 +146,19 @@ export function retirePhotos(tx: Transaction, db: Firestore, mediaIds: readonly 
 /**
  * The only way a check-in gets another status through a decision, be it the
  * moderator's, the scheduler's or an appeal: status and log entry change
- * together (BR-15). Returns the new status. Prompt 07 adds points, streaks and penalties here.
+ * together (BR-15), and with them the player's score. Returns the new status.
+ * `player` comes from `loadPlayer`, read before anything is written.
  */
 export function applyDecision(
   tx: Transaction,
   db: Firestore,
+  player: PlayerState,
   checkInId: string,
-  checkIn: CheckIn,
   entry: { decision: Decision; reviewerId: string; reason: string | null },
   now: number,
 ): CheckInStatus {
+  const checkIn = player.checkIns.get(checkInId);
+  if (!checkIn) throw new Error("the check-in is not among the player's");
   const { decision, reviewerId, reason } = entry;
   const { status, deadlineMs } = outcomeOf(decision, now);
   const at = Timestamp.fromMillis(now);
@@ -158,5 +185,6 @@ export function applyDecision(
     ...(decision === "request_more_proof" ? { extraProofUsed: true } : {}),
     updatedAt: at,
   });
+  settle(tx, db, player, { checkIns: new Map([[checkInId, { ...checkIn, status, deadlineMs }]]) }, now);
   return status;
 }

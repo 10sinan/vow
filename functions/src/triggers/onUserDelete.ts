@@ -3,7 +3,14 @@ import { getStorage } from "firebase-admin/storage";
 import * as functionsV1 from "firebase-functions/v1";
 import { REGION } from "../config";
 import { deleteInvites, detachFromChallenges } from "../data/accountCleanup";
-import { challengesWithPhotos, deleteProofFiles, deleteProofMedia, forgetCheckIns } from "../data/checkInCleanup";
+import {
+  challengesWithPhotos,
+  deleteGlobalStreak,
+  deleteProofFiles,
+  deleteProofMedia,
+  forgetCheckIns,
+  forgetPenalties,
+} from "../data/checkInCleanup";
 import { BucketSource } from "../data/proofFiles";
 import { avatarPrefix, userPath, userPrivatePath, usernamePath } from "../paths";
 
@@ -51,10 +58,11 @@ export async function deleteAvatar(bucket: BucketSource, uid: string): Promise<v
 
 /**
  * Everything onUserDelete does (modules/profile-friends BR-12, modules/
- * challenges BR-20, modules/checkins-review BR-18). The user document goes
- * first: friend requests, uploads and every callable need it, so nothing new
- * can appear while the rest is being removed. A failing step does not stop the
- * others, but the function still fails so that it shows up in the logs.
+ * challenges BR-20, modules/checkins-review BR-18, modules/
+ * leaderboard-penalties BR-25). The user document goes first: friend requests,
+ * uploads and every callable need it, so nothing new can appear while the rest
+ * is being removed. A failing step does not stop the others, but the function
+ * still fails so that it shows up in the logs.
  */
 export async function deleteUserData(db: Firestore, bucket: BucketSource, uid: string): Promise<void> {
   const errors: unknown[] = [];
@@ -73,6 +81,8 @@ export async function deleteUserData(db: Firestore, bucket: BucketSource, uid: s
     attempt(deleteProofFiles(bucket, uid, withPhotos)),
     attempt(deleteProofMedia(db, uid)),
     attempt(forgetCheckIns(db, uid)),
+    attempt(forgetPenalties(db, uid)),
+    attempt(deleteGlobalStreak(db, uid)),
   ]);
   // TODO(prompt-09): notifications.
   if (errors.length > 0) throw new AggregateError(errors, `cleanup failed: ${errors.map(String).join("; ")}`);

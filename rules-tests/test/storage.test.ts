@@ -117,18 +117,27 @@ describe("penalties", () => {
   const PATH = "penalties/c1/alice/p1/m1.jpg";
   beforeEach(() => seed("penalties/p1", penaltyDoc("alice")));
 
-  it("the penalised player uploads once and may delete while pending", async () => {
+  it("the penalised player uploads once", async () => {
     await assertSucceeds(upload("alice", PATH));
     await assertFails(upload("alice", PATH, 20));
-    await assertSucceeds(deleteObject(at("alice", PATH)));
   });
 
   it("not once it is submitted or settled", async () => {
-    await place(PATH);
     for (const status of ["proof_submitted", "completed", "waived"]) {
       await patch("penalties/p1", { status });
       await assertFails(upload("alice", "penalties/c1/alice/p1/m2.jpg"));
-      await assertFails(deleteObject(at("alice", PATH)));
+    }
+  });
+
+  it("nobody deletes a photo, not even while the penalty is pending", async () => {
+    await place(PATH);
+    for (const uid of [null, "alice", "bob", "mert", "root"]) await assertFails(deleteObject(at(uid, PATH)));
+  });
+
+  it("folders cannot be listed", async () => {
+    await place(PATH);
+    for (const uid of [null, "alice", "bob", "mert", "root"]) {
+      await assertFails(listAll(at(uid, "penalties/c1/alice/p1")));
     }
   });
 
@@ -143,9 +152,7 @@ describe("penalties", () => {
     await patch("penalties/p1", { type: "points" });
     await assertFails(upload("alice", PATH));
     await patch("penalties/p1", { type: "both" });
-    await place(PATH);
     await patch("users/alice", { status: "banned" });
-    await assertFails(deleteObject(at("alice", PATH)));
     await assertFails(upload("alice", "penalties/c1/alice/p1/m2.jpg"));
   });
 

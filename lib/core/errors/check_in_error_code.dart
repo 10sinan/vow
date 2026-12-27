@@ -14,7 +14,9 @@ enum CheckInErrorCode {
   changed('check-in-changed'),
   closed('check-in-closed'),
   deadlinePassed('deadline-passed'),
-  notAllowed('not-allowed');
+  notAllowed('not-allowed'),
+  penaltyNotFound('penalty-not-found'),
+  penaltyClosed('penalty-closed');
 
   new(this.wire);
 

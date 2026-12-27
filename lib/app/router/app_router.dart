@@ -28,6 +28,8 @@ import 'package:vow/features/friends/presentation/screens/friends_screen.dart';
 import 'package:vow/features/friends/presentation/screens/user_profile_screen.dart';
 import 'package:vow/features/friends/presentation/screens/user_search_screen.dart';
 import 'package:vow/features/home/presentation/home_screen.dart';
+import 'package:vow/features/penalties/presentation/screens/penalties_screen.dart';
+import 'package:vow/features/penalties/presentation/screens/penalty_proof_screen.dart';
 import 'package:vow/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:vow/features/profile/presentation/screens/profile_screen.dart';
 import 'package:vow/features/reviews/presentation/screens/review_queue_screen.dart';
@@ -126,6 +128,23 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.challengePattern,
         builder: (_, state) => ChallengeScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.leaderboardPattern,
+        builder: (_, state) => ChallengeScreen(
+          id: state.pathParameters['id']!,
+          opensLeaderboard: true,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.penaltiesPattern,
+        builder: (_, state) =>
+            PenaltiesScreen(challengeId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.penaltyProofPattern,
+        builder: (_, state) =>
+            PenaltyProofScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.editChallengePattern,

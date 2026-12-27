@@ -176,6 +176,11 @@ describe("extra proof and appeal", () => {
     expect(run({ dayKey: "20270111" }, challenge({ checkInWindow: { startMinute: 0, endMinute: 1 } }))).toBeNull();
   });
 
+  it("BR-07: a final rejection cannot be appealed, though it has no deadline", () => {
+    const entry = checkIn({ status: "rejected", deadlineMs: null });
+    expect(codeOf(() => requireCanAppeal(challenge(), entry, ali, NOW))).toBe("deadline-passed");
+  });
+
   it("appeals once", () => {
     const entry = checkIn({ status: "rejected", appealUsed: true, deadlineMs: null });
     expect(codeOf(() => requireCanAppeal(challenge(), entry, ali, NOW))).toBe("check-in-closed");

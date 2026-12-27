@@ -1,6 +1,6 @@
 import { FieldValue, Firestore } from "firebase-admin/firestore";
 import { CheckInStatus, OPEN_STATUSES } from "../domain/checkIn";
-import { participantPath, proofPrefix } from "../paths";
+import { globalStreakPath, participantPath, penaltyPrefix, proofPrefix } from "../paths";
 import { inTransaction } from "./challengeStore";
 import { BucketSource } from "./proofFiles";
 
@@ -32,9 +32,17 @@ export async function challengesWithPhotos(db: Firestore, uid: string): Promise<
   return [...new Set(lists.flatMap((list) => list.docs.map((d) => d.get("challengeId") as string)))];
 }
 
-/** BR-18: the files, also those that were never submitted. */
+/**
+ * BR-18, and BR-25 of the leaderboard module: the photos of check-ins and
+ * penalties, also those that were never submitted. By folder, so a penalty that
+ * is written meanwhile is covered too.
+ */
 export const deleteProofFiles = (bucket: BucketSource, uid: string, challengeIds: readonly string[]): Promise<void> =>
-  forEach("proof files", challengeIds, (id) => bucket().deleteFiles({ prefix: proofPrefix(id, uid) }));
+  forEach(
+    "proof files",
+    challengeIds.flatMap((id) => [proofPrefix(id, uid), penaltyPrefix(id, uid)]),
+    (prefix) => bucket().deleteFiles({ prefix }),
+  );
 
 /**
  * Whoever leaves before the start has no record any more, so deleting the
@@ -91,4 +99,18 @@ export async function forgetCheckIns(db: Firestore, uid: string): Promise<void> 
   await forEach("appeals", appeals.docs, ({ ref }) =>
     ref.update({ reason: null, updatedAt: FieldValue.serverTimestamp() }),
   );
+}
+
+/** BR-25: the penalties stay, without the photos, whose records `deleteProofMedia` removes. */
+export async function forgetPenalties(db: Firestore, uid: string): Promise<void> {
+  const penalties = await db.collection("penalties").where("userId", "==", uid).select("proofMediaIds").get();
+  const withPhotos = penalties.docs.filter((d) => d.get("proofMediaIds")?.length > 0);
+  await forEach("penalties", withPhotos, ({ ref }) =>
+    ref.update({ proofMediaIds: [], updatedAt: FieldValue.serverTimestamp() }),
+  );
+}
+
+/** BR-25. No new one appears: `settle` writes none without the user document. */
+export async function deleteGlobalStreak(db: Firestore, uid: string): Promise<void> {
+  await db.doc(globalStreakPath(uid)).delete();
 }

@@ -135,6 +135,17 @@ void main() {
     ),
   };
 
+  test('D13: not left once the last day is over', () {
+    final end = sampleSettings.schedule.end;
+    final before = end.subtract(const Duration(milliseconds: 1));
+    const active = ChallengeStatus.active;
+    expect(actions(_Who.player, active, now: before), {leave});
+    expect(actions(_Who.player, active, now: end), isEmpty);
+    // Calling in a new moderator still works.
+    expect(actions(_Who.playerAskedToModerate, active, now: end), {respond});
+    expect(actions(_Who.invitedToModerate, active, now: end), {respond});
+  });
+
   for (final who in _Who.values) {
     test('§6.2 ${who.name}', () {
       final (pending, late, active) = table[who]!;

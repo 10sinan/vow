@@ -203,13 +203,19 @@ void main() {
       CheckInStatus.appealed: ({}, appeal),
       CheckInStatus.missed: ({}, {}),
     };
+    // There is nothing to report about a day without a proof.
+    Set<CheckInAction> reportable(CheckInStatus status) =>
+        status == CheckInStatus.missed ? {} : report;
     for (final status in CheckInStatus.values) {
       test(status.name, () {
         final (own, moderating) = table[status]!;
         final c = checkIn(status: status);
         expect(actions(c), own);
-        expect(actions(c, me: moderator), {...moderating, ...report});
-        expect(actions(c, me: player), report);
+        expect(actions(c, me: moderator), {
+          ...moderating,
+          ...reportable(status),
+        });
+        expect(actions(c, me: player), reportable(status));
         expect(actions(c, me: left), isEmpty);
       });
 
@@ -219,7 +225,10 @@ void main() {
           final paused = activeChallenge(status: s);
           final c = checkIn(status: status);
           expect(actions(c, challenge: paused), isEmpty);
-          expect(actions(c, me: moderator, challenge: paused), report);
+          expect(
+            actions(c, me: moderator, challenge: paused),
+            reportable(status),
+          );
         }
       });
 
@@ -232,11 +241,11 @@ void main() {
           actions(c),
           status == CheckInStatus.pendingReview ? edit : isEmpty,
         );
-        expect(actions(c, me: moderator), report);
+        expect(actions(c, me: moderator), reportable(status));
         expect(actions(c, now: before), own);
         expect(actions(c, me: moderator, now: before), {
           ...moderating,
-          ...report,
+          ...reportable(status),
         });
       });
     }
@@ -280,6 +289,13 @@ void main() {
     test('an appeal is made once', () {
       expect(
         actions(checkIn(status: CheckInStatus.rejected, appealUsed: true)),
+        isEmpty,
+      );
+    });
+
+    test('a rejection without a deadline is final', () {
+      expect(
+        actions(checkIn(status: CheckInStatus.rejected, left: null)),
         isEmpty,
       );
     });
@@ -352,7 +368,7 @@ void main() {
         CheckInStatus.approved: DayState.approved,
         CheckInStatus.autoApproved: DayState.approved,
         CheckInStatus.rejected: DayState.rejected,
-        CheckInStatus.missed: DayState.today,
+        CheckInStatus.missed: DayState.missed,
       };
       for (final status in CheckInStatus.values) {
         final days = calendarDays(activeChallenge(), [
@@ -361,6 +377,22 @@ void main() {
         expect(days[2].state, states[status], reason: '$status');
         expect(days[2].checkIn?.status, status);
       }
+    });
+
+    test('a missed day is one the server recorded', () {
+      final days = calendarDays(activeChallenge(), [
+        checkIn(
+          day: CalendarDay(2027, 1, 11),
+          status: CheckInStatus.missed,
+          mediaIds: const [],
+          left: null,
+        ),
+      ], activeNow);
+      expect(days.take(2).map((d) => d.state), [
+        DayState.missed,
+        // Past, but without a record: not the app's to decide.
+        DayState.none,
+      ]);
     });
 
     test('days without a check-in', () {

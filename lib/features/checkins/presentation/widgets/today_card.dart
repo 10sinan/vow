@@ -11,6 +11,7 @@ import 'package:vow/features/auth/presentation/providers/timezone_providers.dart
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_format.dart';
 import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
+import 'package:vow/features/checkins/presentation/widgets/approval_celebration.dart';
 import 'package:vow/features/checkins/presentation/widgets/check_in_format.dart';
 
 /// What there is to do today in one challenge (§9.1).
@@ -83,47 +84,53 @@ class TodayCardView extends ConsumerWidget {
               label: l10n.todayClosed,
             ),
           };
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        // Without a check-in there is only the button.
-        onTap: checkIn == null
-            ? null
-            : () => unawaited(context.push(AppRoutes.checkIn(checkIn.id))),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.xxs,
-            children: [
-              Text(title, style: theme.textTheme.titleMedium),
-              StatusRow(look),
-              if (checkIn != null && left != null)
-                Text(
-                  isMoreProof ? l10n.timeLeft(left) : l10n.appealTimeLeft(left),
-                ),
-              if (week != null) Text(l10n.weekProgress(week.done, week.target)),
-              if (isOpen)
-                FilledButton.icon(
-                  key: Key('check-in-${challenge.id}'),
-                  onPressed: () => unawaited(
-                    context.push(AppRoutes.addCheckIn(challenge.id)),
+    return ApprovalCelebration(
+      checkIn: checkIn,
+      child: Card(
+        margin: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          // Without a check-in there is only the button.
+          onTap: checkIn == null
+              ? null
+              : () => unawaited(context.push(AppRoutes.checkIn(checkIn.id))),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xxs,
+              children: [
+                Text(title, style: theme.textTheme.titleMedium),
+                StatusRow(look),
+                if (checkIn != null && left != null)
+                  Text(
+                    isMoreProof
+                        ? l10n.timeLeft(left)
+                        : l10n.appealTimeLeft(left),
                   ),
-                  icon: const Icon(Icons.add_a_photo_rounded),
-                  label: Text(l10n.checkInAdd),
-                ),
-              // Not once the time is up.
-              if (isMoreProof && left != null)
-                FilledButton.icon(
-                  key: Key('add-proof-${challenge.id}'),
-                  onPressed: () => unawaited(
-                    context.push(AppRoutes.editCheckIn(checkIn!.id)),
+                if (week != null)
+                  Text(l10n.weekProgress(week.done, week.target)),
+                if (isOpen)
+                  FilledButton.icon(
+                    key: Key('check-in-${challenge.id}'),
+                    onPressed: () => unawaited(
+                      context.push(AppRoutes.addCheckIn(challenge.id)),
+                    ),
+                    icon: const Icon(Icons.add_a_photo_rounded),
+                    label: Text(l10n.checkInAdd),
                   ),
-                  icon: const Icon(Icons.add_a_photo_rounded),
-                  label: Text(l10n.checkInAddProof),
-                ),
-            ],
+                // Not once the time is up.
+                if (isMoreProof && left != null)
+                  FilledButton.icon(
+                    key: Key('add-proof-${challenge.id}'),
+                    onPressed: () => unawaited(
+                      context.push(AppRoutes.editCheckIn(checkIn!.id)),
+                    ),
+                    icon: const Icon(Icons.add_a_photo_rounded),
+                    label: Text(l10n.checkInAddProof),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

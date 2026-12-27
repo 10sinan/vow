@@ -2,8 +2,9 @@ import { Firestore, QueryDocumentSnapshot, Timestamp } from "firebase-admin/fire
 import { logger } from "firebase-functions/v2";
 import { inTransaction } from "../data/challengeStore";
 import { applyDecision, checkInOf } from "../data/checkInStore";
+import { loadPlayer } from "../data/standingStore";
 import { CheckInStatus, EXPIRES, OPEN_STATUSES } from "../domain/checkIn";
-import { challengePath, checkInPath } from "../paths";
+import { checkInPath } from "../paths";
 
 const PAGE_SIZE = 100;
 
@@ -18,9 +19,10 @@ export async function expireCheckIn(db: Firestore, id: string, now: number): Pro
     const checkIn = checkInOf(doc);
     const decision = EXPIRES[checkIn.status];
     if (!decision || checkIn.deadlineMs === null || checkIn.deadlineMs > now) return null;
+    const player = await loadPlayer(tx, db, checkIn.challengeId, checkIn.userId);
     // Time does not run out in a frozen challenge (§11).
-    if ((await tx.get(db.doc(challengePath(checkIn.challengeId)))).get("status") !== "active") return null;
-    return applyDecision(tx, db, id, checkIn, { decision, reviewerId: "system", reason: null }, now);
+    if (player.challengeStatus !== "active") return null;
+    return applyDecision(tx, db, player, id, { decision, reviewerId: "system", reason: null }, now);
   });
 }
 

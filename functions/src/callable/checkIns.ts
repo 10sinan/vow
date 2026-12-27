@@ -12,6 +12,7 @@ import {
   retirePhotos,
 } from "../data/checkInStore";
 import { BucketSource, codeOf, deletePhotos, findPhotos } from "../data/proofFiles";
+import { loadPlayer } from "../data/standingStore";
 import { dayKeyOf, isDayKey } from "../domain/calendar";
 import {
   CheckIn,
@@ -243,7 +244,8 @@ export const appealCheckInHandler = checkInHandler(async ({ db }, auth, data, no
     const { challenge, me } = await loadCheckInChallenge(tx, db, checkIn.challengeId, uid);
     if (checkIn.userId === uid && checkIn.appealUsed && checkIn.appealReason === reason) return {};
     requireCanAppeal(challenge, checkIn, me, now);
-    applyDecision(tx, db, checkInId, checkIn, { decision: "appeal", reviewerId: uid, reason }, now);
+    const player = await loadPlayer(tx, db, checkIn.challengeId, uid);
+    applyDecision(tx, db, player, checkInId, { decision: "appeal", reviewerId: uid, reason }, now);
     return {};
   });
 });

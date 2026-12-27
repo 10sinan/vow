@@ -1710,4 +1710,166 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reviewNext => 'Sıradaki kanıt';
+
+  @override
+  String get checkInStatusMissed => 'Kaçırıldı';
+
+  @override
+  String get errorPenaltyNotFound => 'Bu ceza artık yok';
+
+  @override
+  String get errorPenaltyClosed =>
+      'Bu ceza sonuçlandı veya artık değiştirilemez';
+
+  @override
+  String get challengeTabLeaderboard => 'Liderlik';
+
+  @override
+  String get resultsSettling => 'Sonuçlar kesinleşiyor';
+
+  @override
+  String winnerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kazananlar',
+      one: 'Kazanan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noWinner => 'Kazanan yok';
+
+  @override
+  String get leaderboardEmpty => 'Henüz sonuçlanan kanıt yok';
+
+  @override
+  String rankLabel(int rank) {
+    return '$rank. sıra';
+  }
+
+  @override
+  String scorePoints(int points) {
+    return '$points puan';
+  }
+
+  @override
+  String streakDays(int count) {
+    return '$count gün seri';
+  }
+
+  @override
+  String streakWeeks(int count) {
+    return '$count hafta seri';
+  }
+
+  @override
+  String penaltyTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ceza',
+      zero: 'ceza yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkInPoints(String points) {
+    return 'Puan: $points';
+  }
+
+  @override
+  String get penaltiesTitle => 'Cezalar';
+
+  @override
+  String get penaltiesEmpty => 'Temiz sicil! Bu düelloda ceza yok.';
+
+  @override
+  String get penaltyReasonMissed => 'Kaçırılan gün';
+
+  @override
+  String get penaltyReasonRejected => 'Reddedilen kanıt';
+
+  @override
+  String get penaltyStatusApplied => 'Puandan düşüldü';
+
+  @override
+  String get penaltyStatusPending => 'Kanıt bekleniyor';
+
+  @override
+  String get penaltyStatusProofSubmitted => 'Hakem bakıyor';
+
+  @override
+  String get penaltyStatusCompleted => 'Tamamlandı';
+
+  @override
+  String get penaltyStatusWaived => 'Affedildi';
+
+  @override
+  String penaltyTask(String task) {
+    return 'Görev: $task';
+  }
+
+  @override
+  String penaltyWaiveReason(String reason) {
+    return 'Affetme gerekçesi: $reason';
+  }
+
+  @override
+  String get penaltySendProof => 'Kanıt gönder';
+
+  @override
+  String get penaltyComplete => 'Tamamlandı';
+
+  @override
+  String get penaltyWaive => 'Affet';
+
+  @override
+  String get penaltyCompleteTitle => 'Ceza tamamlandı mı?';
+
+  @override
+  String get penaltyCompleteBody =>
+      'Görev yapılmış sayılır ve ceza kapanır. Bu geri alınamaz.';
+
+  @override
+  String get penaltyWaiveTitle => 'Ceza affedilsin mi?';
+
+  @override
+  String get penaltyWaivePointsBody =>
+      'Ceza puanı geri gelir; kaçırma veya retten düşen 5 puan kalır.';
+
+  @override
+  String get penaltyWaiveTaskBody =>
+      'Görev kapanır. Puan ve sıralama değişmez.';
+
+  @override
+  String get penaltyCompleted => 'Ceza tamamlandı olarak işaretlendi';
+
+  @override
+  String get penaltyWaived => 'Ceza affedildi';
+
+  @override
+  String get penaltyProofTitle => 'Ceza kanıtı';
+
+  @override
+  String get penaltyProofSent => 'Ceza kanıtın gönderildi';
+
+  @override
+  String get penaltyProofLeaveBody => 'Eklediğin fotoğraflar saklanmaz.';
+
+  @override
+  String get penaltyNotYours => 'Bu ceza sana ait değil';
+
+  @override
+  String get penaltyFrozen => 'Düello donduruldu; şu an kanıt gönderilemez';
+
+  @override
+  String penaltyPhotoLabel(String name, String day, int index, int count) {
+    return '$name, $day ceza kanıtı, fotoğraf $index / $count';
+  }
+
+  @override
+  String get globalStreak => 'Genel seri (gün)';
 }

@@ -1766,4 +1766,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewNext => 'Next check-in';
+
+  @override
+  String get checkInStatusMissed => 'Missed';
+
+  @override
+  String get errorPenaltyNotFound => 'This penalty no longer exists';
+
+  @override
+  String get errorPenaltyClosed =>
+      'This penalty is settled or can no longer be changed';
+
+  @override
+  String get challengeTabLeaderboard => 'Leaderboard';
+
+  @override
+  String get resultsSettling => 'Results are being settled';
+
+  @override
+  String winnerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Winners',
+      one: 'Winner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noWinner => 'No winner';
+
+  @override
+  String get leaderboardEmpty => 'No proof has been settled yet';
+
+  @override
+  String rankLabel(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String scorePoints(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDays(int count) {
+    return '$count-day streak';
+  }
+
+  @override
+  String streakWeeks(int count) {
+    return '$count-week streak';
+  }
+
+  @override
+  String penaltyTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count penalties',
+      one: '1 penalty',
+      zero: 'no penalties',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkInPoints(String points) {
+    return 'Points: $points';
+  }
+
+  @override
+  String get penaltiesTitle => 'Penalties';
+
+  @override
+  String get penaltiesEmpty => 'Clean record! No penalties in this duel.';
+
+  @override
+  String get penaltyReasonMissed => 'Missed day';
+
+  @override
+  String get penaltyReasonRejected => 'Rejected proof';
+
+  @override
+  String get penaltyStatusApplied => 'Points deducted';
+
+  @override
+  String get penaltyStatusPending => 'Waiting for proof';
+
+  @override
+  String get penaltyStatusProofSubmitted => 'With the moderator';
+
+  @override
+  String get penaltyStatusCompleted => 'Completed';
+
+  @override
+  String get penaltyStatusWaived => 'Waived';
+
+  @override
+  String penaltyTask(String task) {
+    return 'Task: $task';
+  }
+
+  @override
+  String penaltyWaiveReason(String reason) {
+    return 'Why it was waived: $reason';
+  }
+
+  @override
+  String get penaltySendProof => 'Send proof';
+
+  @override
+  String get penaltyComplete => 'Completed';
+
+  @override
+  String get penaltyWaive => 'Waive';
+
+  @override
+  String get penaltyCompleteTitle => 'Is the penalty done?';
+
+  @override
+  String get penaltyCompleteBody =>
+      'The task counts as done and the penalty is closed. This cannot be undone.';
+
+  @override
+  String get penaltyWaiveTitle => 'Waive the penalty?';
+
+  @override
+  String get penaltyWaivePointsBody =>
+      'The penalty points are given back; the 5 points lost for the miss or rejection stay.';
+
+  @override
+  String get penaltyWaiveTaskBody =>
+      'The task is closed. Score and ranking do not change.';
+
+  @override
+  String get penaltyCompleted => 'Penalty marked as completed';
+
+  @override
+  String get penaltyWaived => 'Penalty waived';
+
+  @override
+  String get penaltyProofTitle => 'Penalty proof';
+
+  @override
+  String get penaltyProofSent => 'Your penalty proof was sent';
+
+  @override
+  String get penaltyProofLeaveBody => 'The photos you added are not kept.';
+
+  @override
+  String get penaltyNotYours => 'This penalty is not yours';
+
+  @override
+  String get penaltyFrozen => 'The duel is frozen; proof cannot be sent now';
+
+  @override
+  String penaltyPhotoLabel(String name, String day, int index, int count) {
+    return '$name, penalty proof for $day, photo $index / $count';
+  }
+
+  @override
+  String get globalStreak => 'Overall streak (days)';
 }

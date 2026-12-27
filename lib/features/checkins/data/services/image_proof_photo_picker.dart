@@ -24,13 +24,13 @@ class ImageProofPhotoPicker implements ProofPhotoPicker {
   Future<Result<PreparedPhoto?>> pick(
     ProofSource source, {
     required String uid,
-    required String checkInId,
+    required String target,
   }) async {
     try {
       final file = await _desk.pick((
         purpose: PhotoPurpose.proof,
         uid: uid,
-        target: checkInId,
+        target: target,
         source: switch (source) {
           ProofSource.camera => ImageSource.camera,
           ProofSource.gallery => ImageSource.gallery,
@@ -54,12 +54,12 @@ class ImageProofPhotoPicker implements ProofPhotoPicker {
   @override
   Future<PreparedPhoto?> takeLost({
     required String uid,
-    required String checkInId,
+    required String target,
   }) async {
     final lost = await _desk.takeLost(
       PhotoPurpose.proof,
       uid: uid,
-      target: checkInId,
+      target: target,
     );
     if (lost == null) return null;
     try {

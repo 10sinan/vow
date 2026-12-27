@@ -3181,6 +3181,258 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sıradaki kanıt'**
   String get reviewNext;
+
+  /// A day the server recorded as missed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaçırıldı'**
+  String get checkInStatusMissed;
+
+  /// modules/leaderboard-penalties §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ceza artık yok'**
+  String get errorPenaltyNotFound;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ceza sonuçlandı veya artık değiştirilemez'**
+  String get errorPenaltyClosed;
+
+  /// Challenge tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liderlik'**
+  String get challengeTabLeaderboard;
+
+  /// After the last day, before the result (D14).
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuçlar kesinleşiyor'**
+  String get resultsSettling;
+
+  /// Result card and winner rows.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{Kazanan} other{Kazananlar}}'**
+  String winnerTitle(int count);
+
+  /// Result card.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazanan yok'**
+  String get noWinner;
+
+  /// Above the leaderboard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz sonuçlanan kanıt yok'**
+  String get leaderboardEmpty;
+
+  /// Read for a leaderboard row.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rank}. sıra'**
+  String rankLabel(int rank);
+
+  /// Score of a player.
+  ///
+  /// In tr, this message translates to:
+  /// **'{points} puan'**
+  String scorePoints(int points);
+
+  /// Streak of a daily challenge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün seri'**
+  String streakDays(int count);
+
+  /// Streak of a weekly challenge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hafta seri'**
+  String streakWeeks(int count);
+
+  /// Penalties of a player.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{ceza yok} other{{count} ceza}}'**
+  String penaltyTotal(int count);
+
+  /// What one result was worth, with its sign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan: {points}'**
+  String checkInPoints(String points);
+
+  /// Screen title and the button that opens it.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cezalar'**
+  String get penaltiesTitle;
+
+  /// docs/05 M2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temiz sicil! Bu düelloda ceza yok.'**
+  String get penaltiesEmpty;
+
+  /// Why a penalty was given.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaçırılan gün'**
+  String get penaltyReasonMissed;
+
+  /// Why a penalty was given.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedilen kanıt'**
+  String get penaltyReasonRejected;
+
+  /// Penalty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puandan düşüldü'**
+  String get penaltyStatusApplied;
+
+  /// Penalty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt bekleniyor'**
+  String get penaltyStatusPending;
+
+  /// Penalty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem bakıyor'**
+  String get penaltyStatusProofSubmitted;
+
+  /// Penalty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get penaltyStatusCompleted;
+
+  /// Penalty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Affedildi'**
+  String get penaltyStatusWaived;
+
+  /// The social task of a penalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev: {task}'**
+  String penaltyTask(String task);
+
+  /// Under a waived penalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Affetme gerekçesi: {reason}'**
+  String penaltyWaiveReason(String reason);
+
+  /// Button on an own penalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt gönder'**
+  String get penaltySendProof;
+
+  /// Moderator button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get penaltyComplete;
+
+  /// Moderator button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Affet'**
+  String get penaltyWaive;
+
+  /// Confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza tamamlandı mı?'**
+  String get penaltyCompleteTitle;
+
+  /// Confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev yapılmış sayılır ve ceza kapanır. Bu geri alınamaz.'**
+  String get penaltyCompleteBody;
+
+  /// Title of the reason dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza affedilsin mi?'**
+  String get penaltyWaiveTitle;
+
+  /// BR-21.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza puanı geri gelir; kaçırma veya retten düşen 5 puan kalır.'**
+  String get penaltyWaivePointsBody;
+
+  /// BR-21.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev kapanır. Puan ve sıralama değişmez.'**
+  String get penaltyWaiveTaskBody;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza tamamlandı olarak işaretlendi'**
+  String get penaltyCompleted;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza affedildi'**
+  String get penaltyWaived;
+
+  /// Screen title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza kanıtı'**
+  String get penaltyProofTitle;
+
+  /// Snack bar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ceza kanıtın gönderildi'**
+  String get penaltyProofSent;
+
+  /// Before leaving the proof form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklediğin fotoğraflar saklanmaz.'**
+  String get penaltyProofLeaveBody;
+
+  /// Instead of the proof form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ceza sana ait değil'**
+  String get penaltyNotYours;
+
+  /// Instead of the proof form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düello donduruldu; şu an kanıt gönderilemez'**
+  String get penaltyFrozen;
+
+  /// Screen reader text of a penalty photo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, {day} ceza kanıtı, fotoğraf {index} / {count}'**
+  String penaltyPhotoLabel(String name, String day, int index, int count);
+
+  /// On a profile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel seri (gün)'**
+  String get globalStreak;
 }
 
 class _AppLocalizationsDelegate

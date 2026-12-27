@@ -128,7 +128,8 @@ class _ProofGalleryState extends ConsumerState<ProofGallery> {
                     onTapHint: l10n.photoEnlarge,
                     child: GestureDetector(
                       key: Key('photo-${c.mediaIds[i]}'),
-                      onTap: () => unawaited(_enlarge(context, path, label(i))),
+                      onTap: () =>
+                          unawaited(showProofPhoto(context, path, label(i))),
                       child: ProofImage(path, fit: BoxFit.contain),
                     ),
                   );
@@ -158,21 +159,22 @@ class _ProofGalleryState extends ConsumerState<ProofGallery> {
       ],
     );
   }
+}
 
-  Future<void> _enlarge(BuildContext context, String path, String label) =>
-      Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => Scaffold(
-            key: const Key('photo-large'),
-            appBar: AppBar(),
-            body: InteractiveViewer(
-              maxScale: 6,
-              child: SizedBox.expand(
-                child: ProofImage(path, label: label, fit: BoxFit.contain),
-              ),
+/// The photo at [path] on the whole screen, to zoom into.
+Future<void> showProofPhoto(BuildContext context, String path, String label) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => Scaffold(
+          key: const Key('photo-large'),
+          appBar: AppBar(),
+          body: InteractiveViewer(
+            maxScale: 6,
+            child: SizedBox.expand(
+              child: ProofImage(path, label: label, fit: BoxFit.contain),
             ),
           ),
         ),
-      );
-}
+      ),
+    );

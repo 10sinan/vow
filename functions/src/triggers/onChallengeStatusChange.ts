@@ -5,6 +5,14 @@ import { inTransaction } from "../data/challengeStore";
 import { challengePath, inviteCodePath } from "../paths";
 
 /**
+ * Invites close when a challenge stops being pending, and once more when it is
+ * over: a moderator may still be asked then (leaderboard-penalties BR-17). Not
+ * when it freezes, the invite to a new moderator stays open.
+ */
+export const closesInvites = (before: unknown, after: unknown): boolean =>
+  (before === "pending" && after !== "pending") || (before === "active" && after === "completed");
+
+/**
  * BR-18: once a challenge is no longer pending, its open invites expire and
  * the code is free again. Safe to run twice, and next to onUserDelete, which
  * may be deleting the same invites.
@@ -36,7 +44,7 @@ export const onChallengeStatusChange = onDocumentUpdated(
   { document: "challenges/{challengeId}", region: REGION, retry: true },
   async (event) => {
     const before = event.data?.before;
-    if (before?.get("status") !== "pending" || event.data?.after.get("status") === "pending") return;
+    if (!before || !closesInvites(before.get("status"), event.data?.after.get("status"))) return;
     await closeInvites(getFirestore(), event.params.challengeId, before.get("inviteCode") ?? null);
   },
 );

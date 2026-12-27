@@ -24,6 +24,7 @@ abstract class CheckInDto with _$CheckInDto {
     String? appealReason,
     String? lastReviewId,
     @TimestampConverter() DateTime? submittedAt,
+    int? pointsAwarded,
   }) = _CheckInDto;
 
   const new _();
@@ -45,5 +46,6 @@ abstract class CheckInDto with _$CheckInDto {
     appealReason: appealReason,
     lastReviewId: lastReviewId,
     submittedAt: submittedAt,
+    pointsAwarded: pointsAwarded,
   );
 }

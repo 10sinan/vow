@@ -1,0 +1,67 @@
+[
+  {
+    "why": "score first, then longest streak, then approvals",
+    "players": [
+      { "uid": "d", "joinedAt": "2027-01-01T10:00:00Z", "score": 20, "longestStreak": 2, "approvedCount": 2 },
+      { "uid": "c", "joinedAt": "2027-01-01T11:00:00Z", "score": 30, "longestStreak": 1, "approvedCount": 3 },
+      { "uid": "b", "joinedAt": "2027-01-01T12:00:00Z", "score": 30, "longestStreak": 2, "approvedCount": 2 },
+      { "uid": "a", "joinedAt": "2027-01-01T13:00:00Z", "score": 30, "longestStreak": 2, "approvedCount": 3 }
+    ],
+    "expected": [
+      { "uid": "a", "rank": 1, "isWinner": true },
+      { "uid": "b", "rank": 2, "isWinner": false },
+      { "uid": "c", "rank": 3, "isWinner": false },
+      { "uid": "d", "rank": 4, "isWinner": false }
+    ]
+  },
+  {
+    "why": "a full tie shares the rank and the win, who joined first is listed first",
+    "players": [
+      { "uid": "late", "joinedAt": "2027-01-01T10:00:00Z", "score": 23, "longestStreak": 2, "approvedCount": 2 },
+      { "uid": "other", "joinedAt": "2027-01-02T10:00:00Z", "score": 23, "longestStreak": 2, "approvedCount": 2 },
+      { "uid": "third", "joinedAt": "2027-01-03T10:00:00Z", "score": 11, "longestStreak": 1, "approvedCount": 1 }
+    ],
+    "expected": [
+      { "uid": "late", "rank": 1, "isWinner": true },
+      { "uid": "other", "rank": 1, "isWinner": true },
+      { "uid": "third", "rank": 3, "isWinner": false }
+    ]
+  },
+  {
+    "why": "a leader without an approval does not win, the best with one does",
+    "players": [
+      { "uid": "penalised", "joinedAt": "2027-01-01T10:00:00Z", "score": -14, "longestStreak": 1, "approvedCount": 1 },
+      { "uid": "waived", "joinedAt": "2027-01-01T11:00:00Z", "score": -5, "longestStreak": 0, "approvedCount": 0 },
+      { "uid": "worst", "joinedAt": "2027-01-01T12:00:00Z", "score": -20, "longestStreak": 1, "approvedCount": 1 }
+    ],
+    "expected": [
+      { "uid": "waived", "rank": 1, "isWinner": false },
+      { "uid": "penalised", "rank": 2, "isWinner": true },
+      { "uid": "worst", "rank": 3, "isWinner": false }
+    ]
+  },
+  {
+    "why": "behind a leader without an approval, equals win together",
+    "players": [
+      { "uid": "waived", "joinedAt": "2027-01-01T10:00:00Z", "score": -5, "longestStreak": 0, "approvedCount": 0 },
+      { "uid": "a", "joinedAt": "2027-01-01T11:00:00Z", "score": -14, "longestStreak": 1, "approvedCount": 1 },
+      { "uid": "b", "joinedAt": "2027-01-01T12:00:00Z", "score": -14, "longestStreak": 1, "approvedCount": 1 }
+    ],
+    "expected": [
+      { "uid": "waived", "rank": 1, "isWinner": false },
+      { "uid": "a", "rank": 2, "isWinner": true },
+      { "uid": "b", "rank": 2, "isWinner": true }
+    ]
+  },
+  {
+    "why": "nobody has an approval, nobody wins",
+    "players": [
+      { "uid": "a", "joinedAt": "2027-01-01T10:00:00Z", "score": 0, "longestStreak": 0, "approvedCount": 0 },
+      { "uid": "b", "joinedAt": "2027-01-01T11:00:00Z", "score": 0, "longestStreak": 0, "approvedCount": 0 }
+    ],
+    "expected": [
+      { "uid": "a", "rank": 1, "isWinner": false },
+      { "uid": "b", "rank": 1, "isWinner": false }
+    ]
+  }
+]

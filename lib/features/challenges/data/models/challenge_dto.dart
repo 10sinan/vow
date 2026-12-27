@@ -41,6 +41,7 @@ abstract class ChallengeDto with _$ChallengeDto {
     @Default(1) int termsVersion,
     @TimestampConverter() DateTime? startedAt,
     String? cancelReason,
+    @Default(<String>[]) List<String> winnerIds,
     @TimestampConverter() DateTime? updatedAt,
   }) = _ChallengeDto;
 
@@ -76,6 +77,7 @@ abstract class ChallengeDto with _$ChallengeDto {
     termsVersion: termsVersion,
     startedAt: startedAt,
     cancelReason: CancelReason.parse(cancelReason),
+    winnerIds: winnerIds,
   );
 }
 

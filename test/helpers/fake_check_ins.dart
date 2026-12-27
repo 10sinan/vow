@@ -254,7 +254,7 @@ class FakeProofPhotoPicker implements ProofPhotoPicker {
   Completer<void>? pending;
   final asked = <(ProofSource, String)>[];
 
-  /// The photo Android kept for one check-in.
+  /// The photo Android kept for one target.
   (String, PreparedPhoto)? lost;
   Completer<void>? lostPending;
 
@@ -262,9 +262,9 @@ class FakeProofPhotoPicker implements ProofPhotoPicker {
   Future<Result<PreparedPhoto?>> pick(
     ProofSource source, {
     required String uid,
-    required String checkInId,
+    required String target,
   }) async {
-    asked.add((source, checkInId));
+    asked.add((source, target));
     await pending?.future;
     return result ?? Success(preparedPhoto(source));
   }
@@ -272,11 +272,11 @@ class FakeProofPhotoPicker implements ProofPhotoPicker {
   @override
   Future<PreparedPhoto?> takeLost({
     required String uid,
-    required String checkInId,
+    required String target,
   }) async {
     await lostPending?.future;
     final photo = lost;
-    if (photo == null || photo.$1 != checkInId) return null;
+    if (photo == null || photo.$1 != target) return null;
     lost = null;
     return photo.$2;
   }

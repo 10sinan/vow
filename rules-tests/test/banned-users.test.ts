@@ -22,13 +22,7 @@ const cases: Case[] = [
   ["read a check-in", "bob", [`dailyCheckIns/${checkInId("alice")}`, checkInDoc("alice")], (db) =>
     getDoc(doc(db, `dailyCheckIns/${checkInId("alice")}`))],
   ["read a photo's data", "bob", ["proofMedia/m", mediaDoc("alice", "m")], (db) => getDoc(doc(db, "proofMedia/m"))],
-  ["resolve a penalty", "mert", ["penalties/p", penaltyDoc("alice")], (db) =>
-    updateDoc(doc(db, "penalties/p"), {
-      status: "completed",
-      resolvedBy: "mert",
-      resolvedAt: serverTimestamp(),
-      ...touch(),
-    })],
+  ["read a penalty", "mert", ["penalties/p", penaltyDoc("alice")], (db) => getDoc(doc(db, "penalties/p"))],
   ["remove a comment", "bob", ["comments/k", comment], (db) =>
     updateDoc(doc(db, "comments/k"), { status: "deleted", ...touch() })],
   ["look up a missing friendship", "bob", null, (db) => getDoc(doc(db, "friendships/alice_bob"))],

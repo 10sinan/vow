@@ -23,6 +23,8 @@ const STATUS: Record<CheckInErrorCode, FunctionsErrorCode> = {
   "check-in-changed": "aborted",
   "check-in-closed": "failed-precondition",
   "deadline-passed": "failed-precondition",
+  "penalty-not-found": "not-found",
+  "penalty-closed": "failed-precondition",
   "not-allowed": "permission-denied",
 };
 

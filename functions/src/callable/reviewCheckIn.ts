@@ -1,6 +1,7 @@
 import { requireAuth, requireCaller } from "../data/accounts";
 import { inTransaction } from "../data/challengeStore";
 import { applyDecision, checkInOf, loadCheckInChallenge } from "../data/checkInStore";
+import { loadPlayer } from "../data/standingStore";
 import { MODERATOR_DECISIONS, ModeratorDecision, requireCanReview } from "../domain/checkIn";
 import { CheckInError } from "../domain/checkInError";
 import { checkInPath, reviewPath } from "../paths";
@@ -38,7 +39,8 @@ export const reviewCheckInHandler = checkInHandler(async ({ db }, auth, data, no
       if (last.get("reviewerId") === uid && last.get("decision") === decision) return {};
     }
     requireCanReview(challenge, checkIn, me, decision, revision, now);
-    applyDecision(tx, db, checkInId, checkIn, { decision, reviewerId: uid, reason }, now);
+    const player = await loadPlayer(tx, db, checkIn.challengeId, checkIn.userId);
+    applyDecision(tx, db, player, checkInId, { decision, reviewerId: uid, reason }, now);
     return {};
   });
 });

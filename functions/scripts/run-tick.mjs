@@ -1,6 +1,8 @@
 // Runs dailyChallengeTick as if it were the given time. The emulator does not
-// run scheduled functions, and the earliest start is tomorrow anyway. Also
-// settles check-ins whose time is up by then.
+// run scheduled functions, and the earliest start is tomorrow anyway. Starts
+// challenges, settles check-ins and rejections whose time is up by then, closes
+// the days that are over and ends finished challenges. A day closes 5 minutes
+// after it is over, so use 00:10 of the next day in the challenge's time zone.
 //
 //   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run tick -- --at 2027-01-10T21:00:00Z
 import { parseArgs } from "node:util";

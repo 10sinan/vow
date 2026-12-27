@@ -40,7 +40,7 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 | FR-CH-08 | Arkadaş daveti ve 6 karakterli davet kodu (harf ve rakam) ile katılım desteklenmeli. Yalnızca arkadaşlar davet edilir ve hakem olur; diğerleri kodla katılır | P0 |
 | FR-CH-09 | Sahip, düello başlamadan ayarları düzenleyebilmeli, katılımcı çıkarabilmeli, iptal edebilmeli | P0 |
 | FR-CH-10 | Düello başladıktan sonra kurallar değiştirilemez | P0 |
-| FR-CH-11 | Oyuncu düellodan ayrılabilmeli. Başlamadan ayrılanın kaydı silinir; başladıktan sonra ayrılan tabloda "ayrıldı" olarak kalır. Sahip başlamadan ayrılamaz, iptal eder | P1 |
+| FR-CH-11 | Oyuncu düellodan ayrılabilmeli. Başlamadan ayrılanın kaydı silinir; başladıktan sonra ayrılan tabloda "ayrıldı" olarak kalır. Son gün geçtikten sonra ayrılınamaz. Sahip başlamadan ayrılamaz, iptal eder | P1 |
 | FR-CH-12 | Düello şablondan oluşturulabilmeli (kategori önerileri) | P2 |
 
 ### 3.2 Düello Yaşam Döngüsü
@@ -151,7 +151,7 @@ Haftada X gün düellolarında kaçırma hafta bitince hesaplanır: hedeften, o 
 ### 6.4 Liderlik Tablosu ve Sonuç
 
 - Sıralama: `score` ↓, eşitlikte `longestStreak` ↓, sonra `approvedCount` ↓. Üçü de eşitse sıra numarası aynıdır; listede önce katılan üstte durur.
-- Düello bittiğinde sonuçlar kesinleşir ve 1. sıradaki herkes kazanan olur. Onaylı kanıtı olmayan kazanamaz. Rozetler Prompt 08'dedir.
+- Düello bittiğinde sonuçlar kesinleşir ve 1. sıradaki herkes kazanan olur. Onaylı kanıtı olmayan kazanamaz; 1. sıradakilerin hiçbirinin onayı yoksa, onayı olanların en üst sırasındakiler kazanır. Rozetler Prompt 08'dedir.
 - Düellodan ayrılan oyuncu tablonun sonunda, sırasız görünür.
 
 ## 7. Sosyal Etkileşim (CM)

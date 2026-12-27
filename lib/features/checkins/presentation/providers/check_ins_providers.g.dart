@@ -403,6 +403,53 @@ final class CheckInFamily extends $Family
   String toString() => r'checkInProvider';
 }
 
+/// The check-ins whose approval was celebrated already, per account.
+
+@ProviderFor(celebratedCheckIns)
+final celebratedCheckInsProvider = CelebratedCheckInsProvider._();
+
+/// The check-ins whose approval was celebrated already, per account.
+
+final class CelebratedCheckInsProvider
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
+  /// The check-ins whose approval was celebrated already, per account.
+  CelebratedCheckInsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'celebratedCheckInsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$celebratedCheckInsHash();
+
+  @$internal
+  @override
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<String> create(Ref ref) {
+    return celebratedCheckIns(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<String>>(value),
+    );
+  }
+}
+
+String _$celebratedCheckInsHash() =>
+    r'9eb62d1405e46eb44fdcf6968b75fabe4f2d4568';
+
 @ProviderFor(todayCards)
 final todayCardsProvider = TodayCardsProvider._();
 

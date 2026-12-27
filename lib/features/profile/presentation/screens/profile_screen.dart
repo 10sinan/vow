@@ -7,6 +7,7 @@ import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/profile/presentation/widgets/profile_header.dart';
+import 'package:vow/features/profile/presentation/widgets/streak_card.dart';
 
 /// S20: the signed-in user's own profile.
 class ProfileScreen extends ConsumerWidget {
@@ -56,6 +57,12 @@ class ProfileScreen extends ConsumerWidget {
                   label: Text(l10n.profileEdit),
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                StreakCard(
+                  key: const Key('global-streak'),
+                  uid: user.uid,
+                  timezone: user.timezone,
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 StatsGrid(stats: user.stats),
               ],
             ),

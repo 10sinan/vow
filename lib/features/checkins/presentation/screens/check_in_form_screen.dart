@@ -13,7 +13,6 @@ import 'package:vow/core/result/result.dart';
 import 'package:vow/core/time/minute_clock.dart';
 import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/core/widgets/confirm_dialog.dart';
-import 'package:vow/core/widgets/skeleton.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
 import 'package:vow/features/auth/presentation/widgets/submit_button.dart';
@@ -32,9 +31,10 @@ import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
 import 'package:vow/features/checkins/domain/services/check_in_window.dart';
 import 'package:vow/features/checkins/presentation/providers/check_in_form.dart';
 import 'package:vow/features/checkins/presentation/providers/check_ins_providers.dart';
+import 'package:vow/features/checkins/presentation/providers/photo_uploader.dart';
 import 'package:vow/features/checkins/presentation/screens/check_in_screen.dart';
 import 'package:vow/features/checkins/presentation/widgets/check_in_format.dart';
-import 'package:vow/features/checkins/presentation/widgets/proof_photos.dart';
+import 'package:vow/features/checkins/presentation/widgets/photo_form_widgets.dart';
 import 'package:vow/features/checkins/presentation/widgets/reason_dialog.dart';
 
 /// S12: today's check-in of a challenge, or a change to one that is there.
@@ -290,7 +290,7 @@ class _FormState extends ConsumerState<_Form> {
   Future<void> _add(CalendarDay day) async {
     final source = _challenge.settings.cameraOnly
         ? ProofSource.camera
-        : await _askSource(context);
+        : await askProofSource(context);
     if (source == null || !mounted) return;
     await ref.read(_provider.notifier).pick(source, day);
   }
@@ -332,7 +332,7 @@ class _FormState extends ConsumerState<_Form> {
   Future<void> _leave() async {
     final l10n = AppLocalizations.of(context);
     // Too late to stop, and soon done.
-    if (ref.read(_provider).phase == CheckInFormPhase.sending) return;
+    if (ref.read(_provider).phase == PhotoFormPhase.sending) return;
     final confirmed = await confirmDestructive(
       context,
       title: l10n.checkInLeaveTitle,
@@ -342,7 +342,7 @@ class _FormState extends ConsumerState<_Form> {
     if (!confirmed || !mounted) return;
     final form = ref.read(_provider);
     // Sent while the question was open.
-    if (form.isSent || form.phase == CheckInFormPhase.sending) return;
+    if (form.isSent || form.phase == PhotoFormPhase.sending) return;
     unawaited(ref.read(_provider.notifier).cancel());
     closeOrShowChallenges(context);
   }
@@ -391,7 +391,7 @@ class _FormState extends ConsumerState<_Form> {
     final day = widget.original?.day ?? _today(now);
     final isDirty = _isDirty(form);
     // While it is on its way, the server may already show the new state.
-    final blocked = form.phase == CheckInFormPhase.sending || form.isSent
+    final blocked = form.phase == PhotoFormPhase.sending || form.isSent
         ? null
         : _blocked(l10n, now);
     final photoError = _photoError(l10n);
@@ -449,14 +449,16 @@ class _FormState extends ConsumerState<_Form> {
                 ),
                 if (_challenge.settings.cameraOnly) Text(l10n.proofCameraOnly),
                 const SizedBox(height: AppSpacing.xs),
-                _Photos(
-                  form: form,
-                  original: widget.original,
+                PhotoGrid(
+                  photos: form.photos,
+                  isPreparing: form.phase == PhotoFormPhase.preparing,
+                  isLocked: form.isBusy || form.isSent,
+                  pathOf: (mediaId) => widget.original!.photoPath(mediaId),
                   onRemove: ref.read(_provider.notifier).remove,
                   onAdd: () => _add(day),
                 ),
                 if (photoError != null)
-                  _ErrorText(photoError, key: const Key('photo-error')),
+                  PhotoErrorText(photoError, key: const Key('photo-error')),
                 if (!_isExtraProof) ...[
                   const SizedBox(height: AppSpacing.md),
                   TextField(
@@ -490,22 +492,14 @@ class _FormState extends ConsumerState<_Form> {
                   if (failure != null &&
                       photoError == null &&
                       noteError == null)
-                    _ErrorText(_message(l10n, failure)),
-                  if (form.phase == CheckInFormPhase.uploading) ...[
-                    LinearProgressIndicator(value: form.progress),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        l10n.photoUploading((form.progress * 100).round()),
-                      ),
-                    ),
-                    OutlinedButton(
-                      key: const Key('upload-cancel'),
-                      onPressed: ref.read(_provider.notifier).cancel,
-                      child: Text(l10n.cancel),
-                    ),
-                  ] else ...[
-                    if (form.phase == CheckInFormPhase.sending)
+                    PhotoErrorText(_message(l10n, failure)),
+                  if (form.phase == PhotoFormPhase.uploading)
+                    UploadProgress(
+                      progress: form.progress,
+                      onCancel: ref.read(_provider.notifier).cancel,
+                    )
+                  else ...[
+                    if (form.phase == PhotoFormPhase.sending)
                       Semantics(
                         liveRegion: true,
                         child: Text(l10n.checkInSending),
@@ -513,7 +507,7 @@ class _FormState extends ConsumerState<_Form> {
                     SubmitButton(
                       key: const Key('check-in-send'),
                       label: l10n.checkInSend,
-                      loading: form.phase == CheckInFormPhase.sending,
+                      loading: form.phase == PhotoFormPhase.sending,
                       onPressed: form.isBusy || form.isSent || blocked != null
                           ? null
                           : () => _send(day),
@@ -564,152 +558,3 @@ class _TimeLeft extends StatelessWidget {
           ]);
   }
 }
-
-class _ErrorText extends StatelessWidget {
-  const new(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Text(
-      text,
-      style: TextStyle(color: Theme.of(context).colorScheme.error),
-    ),
-  );
-}
-
-class _Photos extends StatelessWidget {
-  const new({
-    required this.form,
-    required this.original,
-    required this.onRemove,
-    required this.onAdd,
-  });
-
-  static const _size = 104.0;
-
-  final CheckInFormState form;
-  final CheckIn? original;
-  final ValueChanged<String> onRemove;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final count = form.photos.length;
-    return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: [
-        for (final (i, photo) in form.photos.indexed)
-          SizedBox.square(
-            dimension: _size,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Semantics(
-                  image: true,
-                  label: l10n.photoIndex(i + 1, count),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.button),
-                    child: switch (photo) {
-                      NewPhoto(:final photo) => Image.memory(
-                        photo.jpeg,
-                        fit: BoxFit.cover,
-                        cacheWidth: 320,
-                        excludeFromSemantics: true,
-                      ),
-                      SavedPhoto(:final mediaId) => ProofImage(
-                        original!.photoPath(mediaId),
-                        isSmall: true,
-                      ),
-                    },
-                  ),
-                ),
-                if (!form.isBusy && !form.isSent)
-                  Align(
-                    alignment: AlignmentDirectional.topEnd,
-                    child: IconButton.filledTonal(
-                      key: Key('photo-remove-${photo.mediaId}'),
-                      tooltip: l10n.photoRemove,
-                      onPressed: () => onRemove(photo.mediaId),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        if (form.phase == CheckInFormPhase.preparing)
-          Semantics(
-            label: l10n.photoPreparing,
-            child: const Skeleton(
-              key: Key('photo-preparing'),
-              height: _size,
-              width: _size,
-              radius: AppRadius.button,
-            ),
-          )
-        else if (count < CheckInLimits.maxPhotos)
-          SizedBox.square(
-            dimension: _size,
-            child: OutlinedButton(
-              key: const Key('photo-add'),
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.button),
-                ),
-              ),
-              onPressed: form.isBusy || form.isSent ? null : onAdd,
-              child: Icon(
-                Icons.add_a_photo_rounded,
-                size: 32,
-                color: scheme.primary,
-                semanticLabel: l10n.photoAdd,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-Future<ProofSource?> _askSource(BuildContext context) =>
-    showModalBottomSheet<ProofSource>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context);
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (source, icon, label) in [
-                  (
-                    ProofSource.camera,
-                    Icons.photo_camera_rounded,
-                    l10n.photoCamera,
-                  ),
-                  (
-                    ProofSource.gallery,
-                    Icons.photo_library_rounded,
-                    l10n.photoGallery,
-                  ),
-                ])
-                  ListTile(
-                    key: Key('photo-${source.name}'),
-                    leading: Icon(icon),
-                    title: Text(label),
-                    onTap: () => Navigator.of(context).pop(source),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );

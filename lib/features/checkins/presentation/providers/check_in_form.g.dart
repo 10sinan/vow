@@ -76,7 +76,7 @@ final class CheckInFormProvider
   }
 }
 
-String _$checkInFormHash() => r'9ead35bd5da11d02269b0b9ab664f67647a034e0';
+String _$checkInFormHash() => r'afbf1666a8e27e6394cd6baf2ad5eaf322f2fe15';
 
 /// The photos of a check-in that is being written, and sending it (S12).
 ///

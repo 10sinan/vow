@@ -766,6 +766,19 @@ describe("leaveChallenge, removeParticipant", () => {
     expect(await remove("ali")).toBeNull();
   });
 
+  it("not once the last day is over, though the challenge is still active (D13)", async () => {
+    const code = await publish();
+    await join("ali", code);
+    await join("bob", code);
+    await db.doc("challenges/c1").update({ status: "active" });
+    await leave("ali", END - 1);
+    expect((await participant("ali"))?.status).toBe("left");
+    expect(await errorOf(leave("bob", END))).toBe("challenge-not-open");
+    expect((await participant("bob"))?.status).toBe("active");
+    // Whoever is gone already may ask again.
+    expect(await errorOf(leave("ali", END))).toBeNull();
+  });
+
   it("not from a frozen or finished challenge", async () => {
     await join("ali", await publish());
     for (const status of ["frozen", "completed", "cancelled"]) {

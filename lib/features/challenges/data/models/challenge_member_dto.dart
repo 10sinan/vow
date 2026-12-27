@@ -22,6 +22,14 @@ abstract class ChallengeParticipantDto with _$ChallengeParticipantDto {
     @Default(<String, dynamic>{}) Json userSnapshot,
     @Default(1) int acceptedTermsVersion,
     @TimestampConverter() DateTime? joinedAt,
+    @Default(0) int score,
+    @Default(0) int currentStreak,
+    @Default(0) int longestStreak,
+    @Default(0) int approvedCount,
+    @Default(0) int rejectedCount,
+    @Default(0) int missedCount,
+    @Default(0) int penaltyCount,
+    int? rank,
   }) = _ChallengeParticipantDto;
 
   const new _();
@@ -35,6 +43,14 @@ abstract class ChallengeParticipantDto with _$ChallengeParticipantDto {
     person: personFrom(userSnapshot),
     acceptedTermsVersion: acceptedTermsVersion,
     joinedAt: joinedAt,
+    score: score,
+    currentStreak: currentStreak,
+    longestStreak: longestStreak,
+    approvedCount: approvedCount,
+    rejectedCount: rejectedCount,
+    missedCount: missedCount,
+    penaltyCount: penaltyCount,
+    rank: rank,
   );
 }
 

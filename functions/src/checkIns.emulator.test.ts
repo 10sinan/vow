@@ -92,6 +92,7 @@ const setChallenge = (change: object = {}, id = "c1") =>
     checkInWindow: { startMinute: 300, endMinute: 1380 },
     proofRequirements: { minPhotos: 1, maxPhotos: 3, noteRequired: false, cameraOnly: false },
     penaltyRule: { type: "points", points: 5, escalation: false },
+    scoring: { approvedPoints: 10, streakBonusCap: 10, perfectBonus: 50 },
     maxParticipants: 10,
     termsVersion: 1,
     memberIds: ["ali", "bob", "mod", "own"],
@@ -682,7 +683,9 @@ describe("the scheduler settles what is overdue (BR-13)", () => {
     await db.doc("dailyCheckIns/broken").set({ ...overdue, challengeId: "" });
     await db.doc("dailyCheckIns/frozen").set({ ...overdue, challengeId: "c2" });
     await setChallenge({ status: "frozen" }, "c2");
-    for (const id of ["o1", "o2", "o3"]) await db.doc(`dailyCheckIns/${id}`).set({ ...overdue, challengeId: "c1" });
+    for (const [i, id] of ["o1", "o2", "o3"].entries()) {
+      await db.doc(`dailyCheckIns/${id}`).set({ ...overdue, challengeId: "c1", dayKey: `2027010${i + 7}` });
+    }
     await setChallenge({ status: "pending", startDate: Timestamp.fromMillis(NOW) }, "c3");
     for (const uid of ["own", "ali"]) await participant(uid, {}, "c3");
     await participant("mod", { role: "moderator" }, "c3");
@@ -691,8 +694,11 @@ describe("the scheduler settles what is overdue (BR-13)", () => {
     expect((await checkIn("frozen"))?.status).toBe("pending_review");
     await expect(runTick(db, NOW)).rejects.toThrow("1 check-in(s) failed");
     expect((await get("challenges/c3"))?.status).toBe("active");
+    // The steps after the broken one ran as well.
+    expect((await get("challenges/c1"))?.closedThrough).toBe("20270111");
     await db.doc("dailyCheckIns/broken").delete();
-    expect(await runTick(db, NOW)).toEqual({ started: [], cancelled: [], autoApproved: [], autoRejected: [] });
+    const nothing = { started: [], cancelled: [], autoApproved: [], autoRejected: [], finalized: [], missed: [], completed: [] };
+    expect(await runTick(db, NOW)).toEqual(nothing);
   });
 });
 

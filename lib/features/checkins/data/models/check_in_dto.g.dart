@@ -23,6 +23,7 @@ _CheckInDto _$CheckInDtoFromJson(Map<String, dynamic> json) => _CheckInDto(
   appealReason: json['appealReason'] as String?,
   lastReviewId: json['lastReviewId'] as String?,
   submittedAt: const TimestampConverter().fromJson(json['submittedAt']),
+  pointsAwarded: (json['pointsAwarded'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$CheckInDtoToJson(
@@ -42,4 +43,5 @@ Map<String, dynamic> _$CheckInDtoToJson(
   'appealReason': instance.appealReason,
   'lastReviewId': instance.lastReviewId,
   'submittedAt': const TimestampConverter().toJson(instance.submittedAt),
+  'pointsAwarded': instance.pointsAwarded,
 };

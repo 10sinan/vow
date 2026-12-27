@@ -64,7 +64,8 @@ Set<ChallengeAction> allowedActions(
       if ((invite?.isPending ?? false) &&
           invite!.role == ChallengeRole.moderator)
         ChallengeAction.respond,
-      if (canLeave) ChallengeAction.leave,
+      // Once the last day is over nobody walks away from the result.
+      if (canLeave && now.isBefore(challenge.endDate)) ChallengeAction.leave,
     },
     ChallengeStatus.frozen ||
     ChallengeStatus.completed ||

@@ -103,7 +103,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
   - Katılan kişi hangi sürümü kabul ettiyse kaydında o durur. Sürüm eskiyse özet ekranında "Şartlar değişti" bandı görünür; kişi serbestçe ayrılabilir. Yeniden onay istenmez. Sahibin kaydı her değişiklikte yeni sürüme yükseltilir.
   - Önizleme açıkken şartlar değişirse kabul reddedilir ve önizleme yenilenir.
 - **BR-16 Ayrılma ve çıkarma (D8):**
-  - Başlamadan önce ayrılanın kaydı silinir; kodla yeniden katılabilir. Başladıktan sonra kayıt `left` olur ve geri dönülmez.
+  - Başlamadan önce ayrılanın kaydı silinir; kodla yeniden katılabilir. Başladıktan sonra kayıt `left` olur ve geri dönülmez. Son gün geçtikten sonra ayrılınamaz (leaderboard-penalties BR-11).
   - Çıkarma yalnızca başlamadan önce yapılır, kayıt `removed` olur. Sahip isterse yeniden davet edebilir (BR-11 sınırıyla). Atanan hakem çıkarılamaz, önce hakem değiştirilir; aksi hâlde düello, üyeliği olmayan bir hakemle başlayabilirdi.
   - Sahip başlamadan önce ayrılamaz, düelloyu iptal eder. Başladıktan sonra oyuncu olarak ayrılabilir. Hakemliği kabul etmiş kişi hiçbir zaman ayrılamaz. Henüz kabul etmemiş veya reddetmiş oyuncu ayrılabilir; bekleyen hakem daveti `declined` olur.
   - Yalnızca `active` kaydı olan ayrılabilir; `removed` kaydı silinmez.
@@ -201,7 +201,7 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. "Oyuncu", katıl�
 | Kodu paylaş | — | Bütün üyeler | — | — |
 | Daveti yanıtla | — | Davetli | Yalnızca hakem daveti | Hakem davetini yalnızca reddetme |
 | Kodla katıl | — | Üye olmayan (BR-13, BR-14) | — | — |
-| Ayrıl | — | Hakemliği kabul etmemiş oyuncu | Hakem olmayan oyuncu; sahip de oynuyorsa | — |
+| Ayrıl | — | Hakemliği kabul etmemiş oyuncu | Hakem olmayan oyuncu; sahip de oynuyorsa. Son gün geçmeden | — |
 
 `pending` sütunundaki eylemler, başlangıç anı geçtiyse kapalıdır (iptal ve ayrılma hariç).
 

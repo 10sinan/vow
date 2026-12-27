@@ -48,9 +48,14 @@ class CheckInDetails extends ConsumerWidget {
     final day = ChallengeFormat.of(context).shortDay(c.day);
     final note = c.note;
     final appealReason = c.appealReason;
+    // A missed day has no proof and nothing was decided about it.
+    final isMissed = c.status == CheckInStatus.missed;
+    final points = c.pointsAwarded;
     final photos = [
-      ProofGallery(checkIn: c, name: name, day: day),
-      const SizedBox(height: AppSpacing.sm),
+      if (!isMissed) ...[
+        ProofGallery(checkIn: c, name: name, day: day),
+        const SizedBox(height: AppSpacing.sm),
+      ],
     ];
     final written = [
       if (note != null) ...[SectionHeader(l10n.checkInNote), Text(note)],
@@ -70,9 +75,11 @@ class CheckInDetails extends ConsumerWidget {
         Text(challenge.title),
         const SizedBox(height: AppSpacing.xs),
         CheckInState(checkIn: c, challenge: challenge),
+        if (points != null)
+          Text(l10n.checkInPoints(points > 0 ? '+$points' : '$points')),
         ...written,
         if (isTextFirst) ...[const SizedBox(height: AppSpacing.md), ...photos],
-        _History(checkIn: c, challenge: challenge),
+        if (!isMissed) _History(checkIn: c, challenge: challenge),
       ],
     );
   }

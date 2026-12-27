@@ -285,7 +285,10 @@ as String?,
 /// @nodoc
 mixin _$ChallengeParticipant {
 
- String get userId; ChallengeRole get role; ParticipantStatus get status; PersonSnapshot get person; int get acceptedTermsVersion; DateTime? get joinedAt;
+ String get userId; ChallengeRole get role; ParticipantStatus get status; PersonSnapshot get person; int get acceptedTermsVersion; DateTime? get joinedAt;/// Computed by the server only (modules/leaderboard-penalties BR-01).
+ int get score;/// Days, or weeks in a weekly challenge.
+ int get currentStreak; int get longestStreak; int get approvedCount; int get rejectedCount; int get missedCount; int get penaltyCount;/// Only once the challenge is completed.
+ int? get rank;
 /// Create a copy of ChallengeParticipant
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -297,20 +300,20 @@ $ChallengeParticipantCopyWith<ChallengeParticipant> get copyWith => _$ChallengeP
 @override
 bool operator ==(Object other) {
   final _this = this as ChallengeParticipant;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChallengeParticipant&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.person, _this.person) || other.person == _this.person)&&(identical(other.acceptedTermsVersion, _this.acceptedTermsVersion) || other.acceptedTermsVersion == _this.acceptedTermsVersion)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChallengeParticipant&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.person, _this.person) || other.person == _this.person)&&(identical(other.acceptedTermsVersion, _this.acceptedTermsVersion) || other.acceptedTermsVersion == _this.acceptedTermsVersion)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.currentStreak, _this.currentStreak) || other.currentStreak == _this.currentStreak)&&(identical(other.longestStreak, _this.longestStreak) || other.longestStreak == _this.longestStreak)&&(identical(other.approvedCount, _this.approvedCount) || other.approvedCount == _this.approvedCount)&&(identical(other.rejectedCount, _this.rejectedCount) || other.rejectedCount == _this.rejectedCount)&&(identical(other.missedCount, _this.missedCount) || other.missedCount == _this.missedCount)&&(identical(other.penaltyCount, _this.penaltyCount) || other.penaltyCount == _this.penaltyCount)&&(identical(other.rank, _this.rank) || other.rank == _this.rank));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ChallengeParticipant;
-  return Object.hash(runtimeType,_this.userId,_this.role,_this.status,_this.person,_this.acceptedTermsVersion,_this.joinedAt);
+  return Object.hash(runtimeType,_this.userId,_this.role,_this.status,_this.person,_this.acceptedTermsVersion,_this.joinedAt,_this.score,_this.currentStreak,_this.longestStreak,_this.approvedCount,_this.rejectedCount,_this.missedCount,_this.penaltyCount,_this.rank);
 }
 
 @override
 String toString() {
   final _this = this as ChallengeParticipant;
-  return 'ChallengeParticipant(userId: ${_this.userId}, role: ${_this.role}, status: ${_this.status}, person: ${_this.person}, acceptedTermsVersion: ${_this.acceptedTermsVersion}, joinedAt: ${_this.joinedAt})';
+  return 'ChallengeParticipant(userId: ${_this.userId}, role: ${_this.role}, status: ${_this.status}, person: ${_this.person}, acceptedTermsVersion: ${_this.acceptedTermsVersion}, joinedAt: ${_this.joinedAt}, score: ${_this.score}, currentStreak: ${_this.currentStreak}, longestStreak: ${_this.longestStreak}, approvedCount: ${_this.approvedCount}, rejectedCount: ${_this.rejectedCount}, missedCount: ${_this.missedCount}, penaltyCount: ${_this.penaltyCount}, rank: ${_this.rank})';
 }
 
 
@@ -321,7 +324,7 @@ abstract mixin class $ChallengeParticipantCopyWith<$Res>  {
   factory $ChallengeParticipantCopyWith(ChallengeParticipant value, $Res Function(ChallengeParticipant) _then) = _$ChallengeParticipantCopyWithImpl;
 @useResult
 $Res call({
- String userId, ChallengeRole role, ParticipantStatus status, PersonSnapshot person, int acceptedTermsVersion, DateTime? joinedAt
+ String userId, ChallengeRole role, ParticipantStatus status, PersonSnapshot person, int acceptedTermsVersion, DateTime? joinedAt, int score, int currentStreak, int longestStreak, int approvedCount, int rejectedCount, int missedCount, int penaltyCount, int? rank
 });
 
 
@@ -338,7 +341,7 @@ class _$ChallengeParticipantCopyWithImpl<$Res>
 
 /// Create a copy of ChallengeParticipant
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? role = null,Object? status = null,Object? person = null,Object? acceptedTermsVersion = null,Object? joinedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? role = null,Object? status = null,Object? person = null,Object? acceptedTermsVersion = null,Object? joinedAt = freezed,Object? score = null,Object? currentStreak = null,Object? longestStreak = null,Object? approvedCount = null,Object? rejectedCount = null,Object? missedCount = null,Object? penaltyCount = null,Object? rank = freezed,}) {
   return _then(ChallengeParticipant(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
@@ -346,7 +349,15 @@ as ChallengeRole,status: null == status ? _self.status : status // ignore: cast_
 as ParticipantStatus,person: null == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as PersonSnapshot,acceptedTermsVersion: null == acceptedTermsVersion ? _self.acceptedTermsVersion : acceptedTermsVersion // ignore: cast_nullable_to_non_nullable
 as int,joinedAt: freezed == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as int,currentStreak: null == currentStreak ? _self.currentStreak : currentStreak // ignore: cast_nullable_to_non_nullable
+as int,longestStreak: null == longestStreak ? _self.longestStreak : longestStreak // ignore: cast_nullable_to_non_nullable
+as int,approvedCount: null == approvedCount ? _self.approvedCount : approvedCount // ignore: cast_nullable_to_non_nullable
+as int,rejectedCount: null == rejectedCount ? _self.rejectedCount : rejectedCount // ignore: cast_nullable_to_non_nullable
+as int,missedCount: null == missedCount ? _self.missedCount : missedCount // ignore: cast_nullable_to_non_nullable
+as int,penaltyCount: null == penaltyCount ? _self.penaltyCount : penaltyCount // ignore: cast_nullable_to_non_nullable
+as int,rank: freezed == rank ? _self.rank : rank // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 /// Create a copy of ChallengeParticipant
@@ -440,10 +451,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  ChallengeRole role,  ParticipantStatus status,  PersonSnapshot person,  int acceptedTermsVersion,  DateTime? joinedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  ChallengeRole role,  ParticipantStatus status,  PersonSnapshot person,  int acceptedTermsVersion,  DateTime? joinedAt,  int score,  int currentStreak,  int longestStreak,  int approvedCount,  int rejectedCount,  int missedCount,  int penaltyCount,  int? rank)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChallengeParticipant() when $default != null:
-return $default(_that.userId,_that.role,_that.status,_that.person,_that.acceptedTermsVersion,_that.joinedAt);case _:
+return $default(_that.userId,_that.role,_that.status,_that.person,_that.acceptedTermsVersion,_that.joinedAt,_that.score,_that.currentStreak,_that.longestStreak,_that.approvedCount,_that.rejectedCount,_that.missedCount,_that.penaltyCount,_that.rank);case _:
   return orElse();
 
 }
@@ -461,10 +472,10 @@ return $default(_that.userId,_that.role,_that.status,_that.person,_that.accepted
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  ChallengeRole role,  ParticipantStatus status,  PersonSnapshot person,  int acceptedTermsVersion,  DateTime? joinedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  ChallengeRole role,  ParticipantStatus status,  PersonSnapshot person,  int acceptedTermsVersion,  DateTime? joinedAt,  int score,  int currentStreak,  int longestStreak,  int approvedCount,  int rejectedCount,  int missedCount,  int penaltyCount,  int? rank)  $default,) {final _that = this;
 switch (_that) {
 case _ChallengeParticipant():
-return $default(_that.userId,_that.role,_that.status,_that.person,_that.acceptedTermsVersion,_that.joinedAt);case _:
+return $default(_that.userId,_that.role,_that.status,_that.person,_that.acceptedTermsVersion,_that.joinedAt,_that.score,_that.currentStreak,_that.longestStreak,_that.approvedCount,_that.rejectedCount,_that.missedCount,_that.penaltyCount,_that.rank);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -481,10 +492,10 @@ return $default(_that.userId,_that.role,_that.status,_that.person,_that.accepted
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  ChallengeRole role,  ParticipantStatus status,  PersonSnapshot person,  int acceptedTermsVersion,  DateTime? joinedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  ChallengeRole role,  ParticipantStatus status,  PersonSnapshot person,  int acceptedTermsVersion,  DateTime? joinedAt,  int score,  int currentStreak,  int longestStreak,  int approvedCount,  int rejectedCount,  int missedCount,  int penaltyCount,  int? rank)?  $default,) {final _that = this;
 switch (_that) {
 case _ChallengeParticipant() when $default != null:
-return $default(_that.userId,_that.role,_that.status,_that.person,_that.acceptedTermsVersion,_that.joinedAt);case _:
+return $default(_that.userId,_that.role,_that.status,_that.person,_that.acceptedTermsVersion,_that.joinedAt,_that.score,_that.currentStreak,_that.longestStreak,_that.approvedCount,_that.rejectedCount,_that.missedCount,_that.penaltyCount,_that.rank);case _:
   return null;
 
 }
@@ -496,7 +507,7 @@ return $default(_that.userId,_that.role,_that.status,_that.person,_that.accepted
 
 
 class _ChallengeParticipant extends ChallengeParticipant {
-  const _ChallengeParticipant({required this.userId, required this.role, required this.status, this.person = const PersonSnapshot(), this.acceptedTermsVersion = 1, this.joinedAt}): super._();
+  const _ChallengeParticipant({required this.userId, required this.role, required this.status, this.person = const PersonSnapshot(), this.acceptedTermsVersion = 1, this.joinedAt, this.score = 0, this.currentStreak = 0, this.longestStreak = 0, this.approvedCount = 0, this.rejectedCount = 0, this.missedCount = 0, this.penaltyCount = 0, this.rank}): super._();
   
 
 @override final  String userId;
@@ -505,6 +516,17 @@ class _ChallengeParticipant extends ChallengeParticipant {
 @override@JsonKey() final  PersonSnapshot person;
 @override@JsonKey() final  int acceptedTermsVersion;
 @override final  DateTime? joinedAt;
+/// Computed by the server only (modules/leaderboard-penalties BR-01).
+@override@JsonKey() final  int score;
+/// Days, or weeks in a weekly challenge.
+@override@JsonKey() final  int currentStreak;
+@override@JsonKey() final  int longestStreak;
+@override@JsonKey() final  int approvedCount;
+@override@JsonKey() final  int rejectedCount;
+@override@JsonKey() final  int missedCount;
+@override@JsonKey() final  int penaltyCount;
+/// Only once the challenge is completed.
+@override final  int? rank;
 
 /// Create a copy of ChallengeParticipant
 /// with the given fields replaced by the non-null parameter values.
@@ -516,18 +538,18 @@ _$ChallengeParticipantCopyWith<_ChallengeParticipant> get copyWith => __$Challen
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChallengeParticipant&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.person, person) || other.person == person)&&(identical(other.acceptedTermsVersion, acceptedTermsVersion) || other.acceptedTermsVersion == acceptedTermsVersion)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChallengeParticipant&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.person, person) || other.person == person)&&(identical(other.acceptedTermsVersion, acceptedTermsVersion) || other.acceptedTermsVersion == acceptedTermsVersion)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.score, score) || other.score == score)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.longestStreak, longestStreak) || other.longestStreak == longestStreak)&&(identical(other.approvedCount, approvedCount) || other.approvedCount == approvedCount)&&(identical(other.rejectedCount, rejectedCount) || other.rejectedCount == rejectedCount)&&(identical(other.missedCount, missedCount) || other.missedCount == missedCount)&&(identical(other.penaltyCount, penaltyCount) || other.penaltyCount == penaltyCount)&&(identical(other.rank, rank) || other.rank == rank));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,userId,role,status,person,acceptedTermsVersion,joinedAt);
+    return Object.hash(runtimeType,userId,role,status,person,acceptedTermsVersion,joinedAt,score,currentStreak,longestStreak,approvedCount,rejectedCount,missedCount,penaltyCount,rank);
 }
 
 @override
 String toString() {
-    return 'ChallengeParticipant(userId: $userId, role: $role, status: $status, person: $person, acceptedTermsVersion: $acceptedTermsVersion, joinedAt: $joinedAt)';
+    return 'ChallengeParticipant(userId: $userId, role: $role, status: $status, person: $person, acceptedTermsVersion: $acceptedTermsVersion, joinedAt: $joinedAt, score: $score, currentStreak: $currentStreak, longestStreak: $longestStreak, approvedCount: $approvedCount, rejectedCount: $rejectedCount, missedCount: $missedCount, penaltyCount: $penaltyCount, rank: $rank)';
 }
 
 
@@ -538,7 +560,7 @@ abstract mixin class _$ChallengeParticipantCopyWith<$Res> implements $ChallengeP
   factory _$ChallengeParticipantCopyWith(_ChallengeParticipant value, $Res Function(_ChallengeParticipant) _then) = __$ChallengeParticipantCopyWithImpl;
 @override @useResult
 $Res call({
- String userId, ChallengeRole role, ParticipantStatus status, PersonSnapshot person, int acceptedTermsVersion, DateTime? joinedAt
+ String userId, ChallengeRole role, ParticipantStatus status, PersonSnapshot person, int acceptedTermsVersion, DateTime? joinedAt, int score, int currentStreak, int longestStreak, int approvedCount, int rejectedCount, int missedCount, int penaltyCount, int? rank
 });
 
 
@@ -555,7 +577,7 @@ class __$ChallengeParticipantCopyWithImpl<$Res>
 
 /// Create a copy of ChallengeParticipant
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? role = null,Object? status = null,Object? person = null,Object? acceptedTermsVersion = null,Object? joinedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? role = null,Object? status = null,Object? person = null,Object? acceptedTermsVersion = null,Object? joinedAt = freezed,Object? score = null,Object? currentStreak = null,Object? longestStreak = null,Object? approvedCount = null,Object? rejectedCount = null,Object? missedCount = null,Object? penaltyCount = null,Object? rank = freezed,}) {
   return _then(_ChallengeParticipant(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
@@ -563,7 +585,15 @@ as ChallengeRole,status: null == status ? _self.status : status // ignore: cast_
 as ParticipantStatus,person: null == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as PersonSnapshot,acceptedTermsVersion: null == acceptedTermsVersion ? _self.acceptedTermsVersion : acceptedTermsVersion // ignore: cast_nullable_to_non_nullable
 as int,joinedAt: freezed == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as int,currentStreak: null == currentStreak ? _self.currentStreak : currentStreak // ignore: cast_nullable_to_non_nullable
+as int,longestStreak: null == longestStreak ? _self.longestStreak : longestStreak // ignore: cast_nullable_to_non_nullable
+as int,approvedCount: null == approvedCount ? _self.approvedCount : approvedCount // ignore: cast_nullable_to_non_nullable
+as int,rejectedCount: null == rejectedCount ? _self.rejectedCount : rejectedCount // ignore: cast_nullable_to_non_nullable
+as int,missedCount: null == missedCount ? _self.missedCount : missedCount // ignore: cast_nullable_to_non_nullable
+as int,penaltyCount: null == penaltyCount ? _self.penaltyCount : penaltyCount // ignore: cast_nullable_to_non_nullable
+as int,rank: freezed == rank ? _self.rank : rank // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
