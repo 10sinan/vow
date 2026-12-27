@@ -2,8 +2,9 @@
 // onUserCreate → verify link → completeProfile → taken name → delete →
 // onUserDelete (documents, friendships, avatar). Then a challenge: draft through
 // the real rules → publish → invite → code → start; a check-in from sending to
-// the accepted appeal, automatic approval, account deletion. Talks to the
-// emulators over REST only.
+// the accepted appeal, automatic approval, account deletion. Then points to the
+// end: a missed day, the penalty and its proof, completion, winner and stats.
+// Talks to the emulators over REST only.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -303,6 +304,111 @@ await waitFor(async () => (await fetch(fileUrl(own1.path), { headers: owner })).
 await waitFor(async () => !(await doc(`proofMedia/${more.input.mediaId}`)), "photo records deleted");
 await waitFor(async () => (await text(`dailyCheckIns/${checkInId}`, "note")) === undefined, "note deleted");
 check((await statusOf()) === "approved", "the result stays without note and photos");
+
+// ---- Score, penalty, completion --------------------------------------------
+log("18) a duel of 3 days: an approval is worth points");
+const [ada, ben, hal] = [await member("ada"), await member("ben"), await member("hal")];
+const duel = "e2escore";
+// A moderator is chosen among friends.
+const friends = [ada.uid, hal.uid].sort();
+await fetch(`${FS}/friendships/${friends.join("_")}`, {
+  method: "PATCH",
+  headers: { ...owner, "content-type": "application/json" },
+  body: JSON.stringify({ fields: fields({ userIds: friends, status: "accepted" }) }),
+});
+await write(ada.token, `challenges/${duel}`, {
+  ...draft, title: "E2E score", ownerId: ada.uid, moderatorId: hal.uid, allowModeratorAsPlayer: false,
+  endDate: new Date(+start + 3 * DAY), frequency: { type: "daily" },
+  checkInWindow: { startMinute: 0, endMinute: 1439 },
+  penaltyRule: { type: "both", points: 5, socialText: "Coffee", escalation: false },
+}, ["createdAt", "updatedAt"]);
+r = await call("publishChallenge", ada.token, { challengeId: duel, inviteeIds: [] });
+const duelCode = r.body.result?.inviteCode;
+check(!!duelCode, `published: ${JSON.stringify(r.body)}`);
+await call("respondToInvite", hal.token, { challengeId: duel, accept: true, termsVersion: 1 });
+await call("joinChallengeByCode", ben.token, { code: duelCode, termsVersion: 1 });
+check(script("./start-now.mjs", "--challenge", duel).includes("started"), "started today");
+
+const number = async (path, field) => Number((await doc(path))?.fields[field]?.integerValue);
+const recordOf = (who) => `challengeParticipants/${duel}_${who.uid}`;
+const duelDoc = (await doc(`challenges/${duel}`)).fields;
+const firstDay = +new Date(duelDoc.startDate.timestampValue);
+/** Shortly after midnight in the challenge's time zone, `days` days after the first one began. */
+const after = (days) => new Date(firstDay + days * DAY + 10 * 60_000).toISOString();
+const dayOf = (offset) => new Date(firstDay + offset * DAY + 3 * 3_600_000).toISOString().slice(0, 10).replaceAll("-", "");
+const idOf = (who, offset) => `${duel}_${who.uid}_${dayOf(offset)}`;
+
+async function upload(who, path) {
+  const sent = await fetch(`${ST}?name=${encodeURIComponent(path)}`, {
+    method: "POST", headers: { Authorization: `Firebase ${who.token}`, "content-type": "image/jpeg" }, body: "jpg",
+  });
+  return sent.status;
+}
+for (const who of [ada, ben]) {
+  const mediaId = `${who === ada ? "ada" : "ben"}day1`.padEnd(16, "0");
+  await upload(who, `proofs/${duel}/${who.uid}/${idOf(who, 0)}/${mediaId}.jpg`);
+  r = await call("submitCheckIn", who.token, {
+    challengeId: duel, dayKey: dayOf(0), note: null, photos: [{ mediaId, width: 3, height: 4, source: "camera" }],
+  });
+  check(r.body.result?.checkInId === idOf(who, 0), `sent: ${JSON.stringify(r.body)}`);
+  const decision = who === ada ? "approve" : "reject";
+  r = await call("reviewCheckIn", hal.token, {
+    checkInId: idOf(who, 0), revision: await text(`dailyCheckIns/${idOf(who, 0)}`, "revision"),
+    decision, reason: "The photo is not readable",
+  });
+  check(r.status === 200, `${decision}: ${JSON.stringify(r.body)}`);
+}
+check((await number(recordOf(ada), "score")) === 11, "approved: 10 and 1 for the streak");
+check((await number(recordOf(ben), "score")) === 0, "a rejection that can be appealed is worth nothing yet");
+check((await number(`streaks/global_${ada.uid}`, "current")) === 1, "global streak 1");
+
+log("19) the second day stays empty → missed, penalty");
+const ticked = script("./run-tick.mjs", "--at", after(2));
+check(ticked.includes(idOf(ada, 1)) && ticked.includes(idOf(ben, 0)), "day closed, rejection final");
+check((await text(`dailyCheckIns/${idOf(ada, 1)}`, "status")) === "missed", "missed");
+check((await text(`penalties/${idOf(ada, 1)}`, "status")) === "pending", "a penalty waits for the task");
+check((await number(recordOf(ada), "score")) === 1, "ada: 11 - 5 - 5");
+check((await number(recordOf(ben), "score")) === -20, "ben: a rejected and a missed day");
+
+log("20) penalty proof → completed");
+const task = idOf(ada, 1);
+const taskMedia = "adatask".padEnd(16, "0");
+const taskFile = `penalties/${duel}/${ada.uid}/${task}/${taskMedia}.jpg`;
+check((await upload(ada, taskFile)) === 200, "uploaded through the rules");
+check((await write(ada.token, `penalties/${task}`, { status: "completed" }, ["updatedAt"], ["status"])) === 403, "closed to the client");
+r = await call("submitPenaltyProof", ada.token, {
+  penaltyId: task, photos: [{ mediaId: taskMedia, width: 3, height: 4, source: "gallery" }],
+});
+check(r.status === 200 && (await text(`penalties/${task}`, "status")) === "proof_submitted", `proof: ${JSON.stringify(r.body)}`);
+r = await call("resolvePenalty", ada.token, { penaltyId: task, decision: "complete" });
+check(r.body.error?.message === "not-allowed", "not by oneself");
+r = await call("resolvePenalty", hal.token, { penaltyId: task, decision: "complete" });
+check(r.status === 200 && (await text(`penalties/${task}`, "status")) === "completed", `completed: ${JSON.stringify(r.body)}`);
+check((await number(recordOf(ada), "score")) === 1, "the task gives no points back");
+
+log("21) the last day is over → completed, winner, stats");
+check(script("./run-tick.mjs", "--at", after(3)).includes(`"completed":["${duel}"]`), "completed");
+const ended = (await doc(`challenges/${duel}`)).fields;
+check(ended.status.stringValue === "completed", "status completed");
+check(JSON.stringify(ended.winnerIds.arrayValue.values) === JSON.stringify([{ stringValue: ada.uid }]), "ada wins");
+check((await number(recordOf(ada), "score")) === -9 && (await number(recordOf(ben), "score")) === -30, "-9 and -30");
+check((await number(recordOf(ada), "rank")) === 1 && (await number(recordOf(ben), "rank")) === 2, "ranks 1 and 2");
+const statsOf = async (who) => (await doc(`users/${who.uid}`)).fields.stats.mapValue.fields;
+const stats = await statsOf(ada);
+check(
+  stats.challengesWon.integerValue === "1" && stats.totalScore.integerValue === "-9" && stats.totalApproved.integerValue === "1",
+  `stats: ${JSON.stringify(stats)}`,
+);
+check((await statsOf(ben)).challengesWon.integerValue === "0", "ben has not won");
+r = await call("resolvePenalty", hal.token, { penaltyId: idOf(ben, 1), decision: "waive", reason: "They were ill that day" });
+check(r.status === 200 && (await number(recordOf(ben), "score")) === -30, "a late waiver changes no score");
+
+log("22) ada deletes her account");
+await idt("accounts:delete", { idToken: ada.token });
+await waitFor(async () => (await fetch(fileUrl(taskFile), { headers: owner })).status === 404, "penalty photo deleted");
+await waitFor(async () => !(await doc(`streaks/global_${ada.uid}`)), "global streak deleted");
+await waitFor(async () => (await doc(`penalties/${task}`)).fields.proofMediaIds.arrayValue.values === undefined, "photo IDs cleared");
+check(!(await doc(`proofMedia/${taskMedia}`)), "penalty photo and streak gone, the penalty stays");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");
 process.exit(failures ? 1 : 0);
