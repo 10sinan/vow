@@ -53,6 +53,15 @@ describe("firstCountedDay (BR-09, D10, D15)", () => {
     expect(firstCountedDay(challenge({ startedAtMs }))).toBe(day);
   });
 
+  it.each([[14, "20260308"], [61, "20260309"]])(
+    "%i minutes into a day that begins at 01:00 with the window already open",
+    (minutes, day) => {
+      const zone = "America/Havana";
+      const c = challenge({ checkInWindow: { startMinute: 0, endMinute: 1439 } }, 7, zone, "20260308");
+      expect(firstCountedDay({ ...c, startedAtMs: c.startMs + minutes * MINUTE })).toBe(day);
+    },
+  );
+
   it("a day whose window was already over does not count", () => {
     const short = { startMinute: 300, endMinute: 330 };
     expect(firstCountedDay(challenge({ startedAtMs: at("20270111", 5, 30), checkInWindow: short }))).toBe("20270111");

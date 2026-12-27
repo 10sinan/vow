@@ -41,6 +41,19 @@
     ]
   },
   {
+    "why": "behind a leader without an approval, equals win together",
+    "players": [
+      { "uid": "waived", "joinedAt": "2027-01-01T10:00:00Z", "score": -5, "longestStreak": 0, "approvedCount": 0 },
+      { "uid": "a", "joinedAt": "2027-01-01T11:00:00Z", "score": -14, "longestStreak": 1, "approvedCount": 1 },
+      { "uid": "b", "joinedAt": "2027-01-01T12:00:00Z", "score": -14, "longestStreak": 1, "approvedCount": 1 }
+    ],
+    "expected": [
+      { "uid": "waived", "rank": 1, "isWinner": false },
+      { "uid": "a", "rank": 2, "isWinner": true },
+      { "uid": "b", "rank": 2, "isWinner": true }
+    ]
+  },
+  {
     "why": "nobody has an approval, nobody wins",
     "players": [
       { "uid": "a", "joinedAt": "2027-01-01T10:00:00Z", "score": 0, "longestStreak": 0, "approvedCount": 0 },

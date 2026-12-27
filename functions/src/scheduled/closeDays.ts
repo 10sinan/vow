@@ -24,7 +24,10 @@ export async function closePlayer(
     if (!player.isActivePlayer) return [];
     const through = lastClosedDay(player.schedule, now);
     if (through === null || (player.closedThrough !== null && player.closedThrough >= through)) return [];
-    const days = missedDays(player.schedule, player.closedThrough, through, [...player.checkIns.values()]);
+    // While an account is being deleted its open check-ins may already be gone.
+    const days = player.hasAccount
+      ? missedDays(player.schedule, player.closedThrough, through, [...player.checkIns.values()])
+      : [];
     // Also without a missed day: a week that is over may end a streak (BR-05).
     settle(tx, db, player, { missedDays: days, closedThrough: through }, now);
     return days.map((day) => checkInIdOf(challengeId, uid, day));

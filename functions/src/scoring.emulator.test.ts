@@ -22,7 +22,7 @@ import { completeChallenges } from "./scheduled/completeChallenges";
 import { runTick } from "./scheduled/dailyChallengeTick";
 import { expireCheckIns } from "./scheduled/expireCheckIns";
 import { finalizeRejections } from "./scheduled/finalizeRejections";
-import { closeInvites, closesInvites } from "./triggers/onChallengeStatusChange";
+import { closesInvites, onChallengeStatusChange } from "./triggers/onChallengeStatusChange";
 
 const PROJECT = "demo-vow";
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("Run with `npm run test:emulator`.");
@@ -469,6 +469,12 @@ describe("closing days (BR-08…11)", () => {
     expect(await record("bob")).toMatchObject({ status: "left", missedCount: missed, penaltyCount: missed });
   });
 
+  it("a deleted account misses nothing, and does not hold the challenge up", async () => {
+    await db.doc("users/ali").delete();
+    expect((await closeDays(db, closing(12))).missed.filter((id) => id.startsWith("c1_ali"))).toEqual([]);
+    expect(await record()).toMatchObject({ score: 0, missedCount: 0, closedThrough: "20270112" });
+  });
+
   it("one broken challenge or player does not stop the others, and is reported", async () => {
     await setChallenge({ timezone: "Nowhere/Nothing" }, "c0");
     await db.doc("challengeParticipants/c1_x").set({ challengeId: "c1", userId: "x//y", role: "player", status: "active" });
@@ -596,9 +602,17 @@ describe("completing challenges (BR-12…17)", () => {
       closesInvites("completed", "completed"),
     ]).toEqual([true, true, true, false, false, false, false, false]);
 
-    await patchChallenge({ moderatorId: "eve", moderatorAccepted: false, status: "completed" });
+    await patchChallenge({ moderatorId: "eve", moderatorAccepted: false });
     await db.doc(invitePath("c1", "eve")).set({ challengeId: "c1", inviteeId: "eve", role: "moderator", status: "pending" });
-    await closeInvites(db, "c1", null);
-    expect((await get(invitePath("c1", "eve")))?.status).toBe("expired");
+    const moveTo = async (status: string) => {
+      const before = await db.doc("challenges/c1").get();
+      await patchChallenge({ status });
+      const after = await db.doc("challenges/c1").get();
+      await onChallengeStatusChange.run({ data: { before, after }, params: { challengeId: "c1" } } as never);
+      return (await get(invitePath("c1", "eve")))?.status;
+    };
+    expect(await moveTo("frozen")).toBe("pending");
+    expect(await moveTo("active")).toBe("pending");
+    expect(await moveTo("completed")).toBe("expired");
   });
 });

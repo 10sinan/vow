@@ -11,13 +11,19 @@ const rules = (frequency: Frequency = { type: "daily" }, firstCountedDay = FIRST
   scoring: { approvedPoints: 10, streakBonusCap: 10, perfectBonus: 50 },
 });
 
-/** A approved, M missed, R final rejection, O open, r rejection that can still be appealed, - nothing. */
+/**
+ * A approved, a automatically, M missed, R final rejection, O waiting, N needs more proof, P appealed,
+ * r rejection that can still be appealed, - nothing.
+ */
 const KINDS: Record<string, [CheckInStatus, number | null]> = {
   A: ["approved", null],
   M: ["missed", null],
   R: ["rejected", null],
   O: ["pending_review", 1],
   r: ["rejected", 1],
+  a: ["auto_approved", null],
+  N: ["needs_more_proof", 1],
+  P: ["appealed", 1],
 };
 const checkInsOf = (days: string): ScoredCheckIn[] =>
   days.split(" ").flatMap((kind, i) => {
@@ -100,9 +106,14 @@ describe("standingOf, weekly (BR-05)", () => {
     expect(weekly(1, "A - - - - - - r - - - - - -").currentStreak).toBe(1);
     expect(weekly(1, "A - - - - - - R - - - - - -").currentStreak).toBe(0);
     expect(weekly(1, "A - - - - - - M - - - - - -").currentStreak).toBe(0);
+    expect(weekly(1, "A - - - - - - N - - - - - -").currentStreak).toBe(1);
+    expect(weekly(1, "A - - - - - - P - - - - - -").currentStreak).toBe(1);
     // The second week is not over yet.
     expect(weekly(1, "A - - - - - - R - - - - - -", FIRST, "20270113").currentStreak).toBe(1);
   });
+
+  it("an automatic approval counts like any other", () =>
+    expect(weekly(2, "A a - - - - -")).toMatchObject({ score: 21, currentStreak: 1, approvedCount: 2 }));
 
   it("a rejection in a week that reaches the target costs 5 but not the streak", () =>
     expect(weekly(1, "R A - - - - -")).toMatchObject({ score: 6, currentStreak: 1, rejectedCount: 1 }));

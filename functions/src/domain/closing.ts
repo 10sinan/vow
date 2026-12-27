@@ -3,7 +3,7 @@
  * (modules/leaderboard-penalties BR-08, BR-09). Also decides what counts in a
  * challenge that started late, for scoring.ts as much as for itself.
  */
-import { addDays, dayCount, dayKeyOf, minuteOfDay } from "./calendar";
+import { addDays, dayCount, dayKeyOf, minuteOfDay, startOfDay } from "./calendar";
 import { CheckInChallenge, weekOf } from "./checkIn";
 
 /** Lets a submission that reached the server in the last second be saved (BR-08). */
@@ -22,7 +22,9 @@ export function firstCountedDay(c: ClosingChallenge): string {
   const started = dayKeyOf(c.startedAtMs, c.timezone);
   if (started < first) return first;
   const { startMinute, endMinute } = c.checkInWindow;
-  const inTime = minuteOfDay(c.startedAtMs, c.timezone) <= Math.min(startMinute + LATE_START_MINUTES, endMinute);
+  // Where the clock moves forward at midnight the day begins at 01:00, and so may the window.
+  const opened = Math.max(startMinute, minuteOfDay(startOfDay(started, c.timezone), c.timezone));
+  const inTime = minuteOfDay(c.startedAtMs, c.timezone) <= Math.min(opened + LATE_START_MINUTES, endMinute);
   return inTime ? started : addDays(started, 1);
 }
 
