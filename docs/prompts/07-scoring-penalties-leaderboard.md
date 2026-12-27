@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı, çalıştırılmadı. D12–D15 onay bekliyor |
+| Durum | 🔄 Çalıştırılıyor |
 | Tarih | 2026-12-27 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06 |
@@ -53,7 +53,7 @@ Kanıt kararından düellonun kazananına kadar olan akışı Firebase Emulator 
 
 ### 2.3 Kararlar
 
-D1–D11 önerildiği gibi onaylandı (2026-12-27). D12–D15 doküman incelemesinde ortaya çıktı ve **onay bekliyor**.
+D1–D11 önerildiği gibi onaylandı (2026-12-27). D12–D15 doküman incelemesinde ortaya çıktı ve aynı gün önerildiği gibi onaylandı.
 
 **Ürün davranışını etkileyenler**
 
@@ -76,9 +76,9 @@ D1–D11 önerildiği gibi onaylandı (2026-12-27). D12–D15 doküman incelemes
 | D10 | Geç başlayan düello | Zamanlayıcı gecikirse oyuncu kanıt yükleyemediği gün için ceza alır | Pencere açıldıktan **60 dakikadan fazla sonra** başladıysa o gün ve öncesi sayılmaz. |
 | D11 | docs/04'ten ayrılanlar | Bazı alanları kimse okumuyor veya aynı bilgi iki yerde | İstatistikler **yalnızca bitişte** artar; düello serisi yalnızca katılımcı kaydında; `lastCheckInDayKey` ve `streaks.history` **kaldırılır**. |
 
-**Onay bekleyenler**
+**İncelemeden çıkanlar**
 
-| # | Konu | Neden soruluyor | Öneri |
+| # | Konu | Neden soruldu | Karar |
 |---|---|---|---|
 | D12 | 1. sıradakinin hiç onayı yoksa kim kazanır? | D6 onu kazanan saymıyor ama yerine kimin geçeceğini söylemiyor. Olabilir: cezaları affedilen ve hiç kanıt yüklemeyen oyuncu, bir onayı olup çok ceza alan oyuncunun önüne geçer | **Onayı olanların en üst sırasındaki.** *Alternatif:* kazanan olmaz. |
 | D13 | Son günden sonra ayrılma | Düello, son kanıtlar sonuçlanana kadar birkaç gün daha `active` kalıyor. Puanı eksideki oyuncu bu arada ayrılıp eksiyi profilinden kaçırabilir | **Ayrılınamaz.** Daha önce ayrılanın henüz kapanmamış günü için kaçırma yazılmaz. *Alternatif:* bugünkü gibi serbest kalır (madde 3'teki ilgili iş yapılmaz). |
@@ -294,3 +294,4 @@ _Prompt çalıştırılınca doldurulacak._
 |---|---|
 | 2026-12-27 | İlk sürüm: modül dokümanıyla birlikte yazıldı. D1–D11 önerildiği gibi onaylandı, kararlar docs/02–06'ya işlendi |
 | 2026-12-27 | Dört bağımsız incelemenin bulguları işlendi; D12–D15 onaya sunuldu |
+| 2026-12-27 | D12–D15 önerildiği gibi onaylandı ve dokümanlara işlendi; uygulama başladı |

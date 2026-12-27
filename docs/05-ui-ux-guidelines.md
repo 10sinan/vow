@@ -33,7 +33,7 @@
 | S07 | Ana Sayfa (Dashboard) | `/home` | Player/Mod | Bekleyen davetler, aktif ve yaklaşan düellolar (Prompt 05); bugünkü check-in kartları, bekleyen incelemeler (Prompt 06) |
 | S08 | Düellolarım | `/challenges` | Player/Mod | Sekmeler: Aktif · Bekleyen · Biten |
 | S09 | Düello Oluştur / Düzenle (Wizard) | `/challenges/new`, `/challenges/:id/edit` | Kullanıcı | 4 adım: Temel bilgi → Takvim & pencere → Kurallar & ceza → Hakem & davet |
-| S10 | Düello Detay | `/challenges/:id`, `/challenges/:id/invite` | Üye | Özet ve arkadaş daveti (Prompt 05); ilerleme takvimi ve akış (Prompt 06); Liderlik sekmesi ve bitince sonuç kartı (Prompt 07) |
+| S10 | Düello Detay | `/challenges/:id`, `/challenges/:id/invite` | Üye | Özet ve arkadaş daveti (Prompt 05); ilerleme takvimi ve akış (Prompt 06); Liderlik sekmesi, son günden sonra "Sonuçlar kesinleşiyor" bilgisi, bitince sonuç kartı (Prompt 07) |
 | S11 | Düelloya Katıl | `/join`, `/join/:code`, `/invites/:challengeId` | Kullanıcı | Davet kodu girişi; kod ve davet için ortak önizleme, kabul |
 | S12 | Check-in Yükle | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Player | Kamera/galeri, not, önizleme, gönder; düzenleme ve ek kanıt ikinci rotada |
 | S13 | Check-in Detay | `/check-ins/:id` | Üye | Fotoğraflar, not, durum, karar geçmişi, itiraz, bildirme; yorumlar (Prompt 08) |

@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 D1–D11 onaylandı (2026-12-27); D12–D15 onay bekliyor; uygulanmadı |
+| Durum | 🟡 D1–D15 onaylandı (2026-12-27); Prompt 07 ile uygulanıyor |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-27 |
 | İlgili gereksinimler | FR-SC-01 … FR-SC-03, FR-SC-05, FR-SC-06; docs/02 §6.1, §6.2, §6.4 |
@@ -64,7 +64,7 @@ Sonuçlanan kanıtın ve kaçırılan günün puana, seriye ve cezaya nasıl dö
   `score` bunların toplamıdır ve 0'ın altına düşebilir. Seri, o günün onayını da içerir: ilk üç onaylı gün 11 + 12 + 13 = 36 puandır. Ceza puanı 5 olan düelloda kaçırılan gün toplam −10'dur.
 - **BR-04 Günlük düelloda seri:** Kanıtlar gün sırasıyla gezilir. Onay seriyi 1 artırır, kaçırma ve kesin ret 0 yapar. Kaydı olmayan gün (BR-09'da sayılmayan) seriyi etkilemez.
 - **BR-05 Haftalık düelloda puan ve seri (D3):** Haftalar ilk günden sayılır (checkins-review BR-05).
-  - Haftanın hedefi `timesPerWeek`'tir. *Onay bekliyor (D15):* geç başlayan düelloda BR-09'daki kısaltılmış hedef seri ve bonusta da geçerlidir. Hedefi 0 olan haftada onaylanan kanıt 10 puandır ve `approvedCount`'a girer, seriyi etkilemez.
+  - Haftanın hedefi `timesPerWeek`'tir. Geç başlayan düelloda BR-09'daki kısaltılmış hedef seri ve bonusta da geçerlidir (D15). Hedefi 0 olan haftada onaylanan kanıt 10 puandır ve `approvedCount`'a girer, seriyi etkilemez.
   - Gün sırasıyla hedef kadar onay sayılır. Fazlası 0 puandır ve `approvedCount`'a girmez.
   - Hedefe ulaşan hafta seriyi 1 artırır. Seri bonusu haftada bir kez, hedefi tamamlayan onaya eklenir; diğer onaylar 10 puandır.
   - Hedefe ulaşmadan kapanan hafta (BR-08), haftada sonucu kesinleşmemiş kanıt kalmayınca seriyi 0 yapar. Hedefe ulaşılan haftadaki ret −5'tir ama seriyi bozmaz.
@@ -77,17 +77,17 @@ Sonuçlanan kanıtın ve kaçırılan günün puana, seriye ve cezaya nasıl dö
 - **BR-09 Kaçırılan gün:**
   - Günlük düelloda kapanan her kanıtsız gün kaçırılmıştır.
   - Haftalık düelloda haftanın son günü kapanınca bakılır (D2): `hedef − o hafta gönderilen kanıt` kadar gün kaçırılmıştır; durumu ne olursa olsun her kanıt gönderilmiş sayılır. Kayıtlar haftanın en son boş günlerine yazılır.
-  - **Geç başlayan düello (D10):** `startedAt` gününden önceki günler sayılmaz. Başlama günü, düello pencere açıldıktan 60 dakikadan fazla sonra başladıysa sayılmaz. *Onay bekliyor (D15):* pencere kapandıktan sonra başladıysa da sayılmaz; haftalık hedef, o haftanın sayılan gün sayısını aşamaz. Sayılmayan günde gönderilen kanıt yine puan kazandırır.
+  - **Geç başlayan düello (D10, D15):** `startedAt` gününden önceki günler sayılmaz. Başlama günü, düello pencere açıldıktan 60 dakikadan fazla sonra veya pencere kapandıktan sonra başladıysa sayılmaz. Haftalık hedef, o haftanın sayılan gün sayısını aşamaz. Sayılmayan günde gönderilen kanıt yine puan kazandırır.
   - Kaçırılan gün için `dailyCheckIns`'e `missed` kaydı yazılır (§5).
 - **BR-10 Kimin günü kapanır?** Düello `active`, kayıt `role: player` ve `status: active` olmalıdır. Ayrılmış oyuncu, oynamayan hakem ve dondurulmuş düello atlanır. Oynayan hakem oyuncu gibi sayılır.
-- **BR-11 Ayrılan oyuncu (D8):** Ayrılırken açık olan kanıtları sonuçlanınca puanını değiştirir. Ayrıldıktan sonra kaçırma ve ceza yazılmaz. Var olan cezası kalır; hakem kapatabilir veya affedebilir. *Onay bekliyor (D13):* son gün geçtikten sonra ayrılınamaz; daha önce ayrılanın henüz kapanmamış günleri için de kaçırma yazılmaz.
+- **BR-11 Ayrılan oyuncu (D8):** Ayrılırken açık olan kanıtları sonuçlanınca puanını değiştirir. Ayrıldıktan sonra kaçırma ve ceza yazılmaz. Var olan cezası kalır; hakem kapatabilir veya affedebilir. Son gün geçtikten sonra ayrılınamaz; daha önce ayrılanın henüz kapanmamış günleri için de kaçırma yazılmaz (D13).
 
 **Bitiş**
 
 - **BR-12 Ne zaman biter?** Düello `active` ve son günü geçmişse, zamanlayıcı şunların hepsini arar: bütün aktif oyuncuların son günü kapanmış, düelloda açık kanıt (`pending_review`, `needs_more_proof`, `appealed`) yok, itiraz edilebilen ret yok. Ayrılmış oyuncuların kanıtları da beklenir, çünkü biten düelloda karar verilemez. Her adım süreyle sonuçlandığı için en geç 8 gün içinde biter.
 - **BR-13 Tek oyuncu (D7):** Oyuncu sayısı 1'e veya 0'a düşse de düello son güne kadar sürer.
 - **BR-14 Kusursuz düello:** `missedCount == 0`, `rejectedCount == 0` ve `approvedCount > 0` olan aktif oyuncu 50 puan alır. Sıralamadan önce eklenir.
-- **BR-15 Sıra ve kazanan (D6):** Aktif oyuncular `score` ↓, `longestStreak` ↓, `approvedCount` ↓ ile sıralanır. Üçü de eşitse sıra numarası aynıdır (1, 1, 3); listede önce katılan üstte durur. 1. sıradaki herkes kazanandır; onaylı kanıtı olmayan kazanamaz. *Onay bekliyor (D12):* 1. sıradakilerin hiçbirinin onayı yoksa, onayı olanların en üst sırasındakiler kazanır. Kimsenin onayı yoksa `winnerIds` boştur.
+- **BR-15 Sıra ve kazanan (D6, D12):** Aktif oyuncular `score` ↓, `longestStreak` ↓, `approvedCount` ↓ ile sıralanır. Üçü de eşitse sıra numarası aynıdır (1, 1, 3); listede önce katılan üstte durur. 1. sıradaki herkes kazanandır; onaylı kanıtı olmayan kazanamaz. 1. sıradakilerin hiçbirinin onayı yoksa, onayı olanların en üst sırasındakiler kazanır. Kimsenin onayı yoksa `winnerIds` boştur.
 - **BR-16 Profil istatistikleri (D11):** Yalnızca bitişte artar: aktif oyuncularda `totalApproved` ve `totalScore`, kazananlarda `challengesWon`. Ayrılan oyuncununki artmaz. Hesabı silinmiş kişi atlanır.
 - **BR-17 Bitince:** Durum, sıra, bonus, kazananlar ve istatistikler tek transaction'da yazılır. Puan, sıra ve kazananlar bir daha değişmez. Bekleyen hakem daveti `expired` olur.
 
@@ -206,7 +206,7 @@ Bu tablo arayüzün ve Function'ların tek kaynağıdır.
 
 | Ekran | Rota | İçerik |
 |---|---|---|
-| Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda üç sekme: Özet, Akış, **Liderlik**. Bitince Özet'in üstünde sonuç kartı; altında takvim kalır, bugün kartı ve inceleme düğmesi yoktur. *Onay bekliyor (D14):* son günü geçmiş `active` düelloda Özet ve Liderlik'in üstünde "Sonuçlar kesinleşiyor" yazar |
+| Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda üç sekme: Özet, Akış, **Liderlik**. Bitince Özet'in üstünde sonuç kartı; altında takvim kalır, bugün kartı ve inceleme düğmesi yoktur. Son günü geçmiş `active` düelloda Özet ve Liderlik'in üstünde "Sonuçlar kesinleşiyor" yazar (D14) |
 | Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri, ceza sayısı; kendi satırı vurguludur. "Cezalar" düğmesi buradadır |
 | Cezalar (S17) | `/challenges/:id/penalties` | Son gün üstte, aynı günde ada göre: kişi, gün, neden, puan, görev, durum, kanıt fotoğrafları, §6.3'teki eylemler |
 | Ceza kanıtı (S17) | `/penalties/:id/proof` | Kamera / galeri, önizleme, ilerleme, iptal |
@@ -272,7 +272,7 @@ Parametrelerde kimlik, gerekçe, görev metni veya dosya yolu gönderilmez. Bild
 - **Prompt 07'den önce sonuçlanmış kanıt.** `pointsAwarded` alanı yoktur; oyuncunun ilk `settle`'ında puanlanır. Genel seriye geriye dönük eklenmez: gerçek kullanıcı verisi henüz yoktur.
 - **Hesabı silinmiş oyuncunun kararı.** Genel seri ve istatistik yazılmaz, düello puanı yazılır.
 - **Biten düelloda hakemin hesabı silinmiş.** Yeni hakem atanamaz (checkins-review BR-17). Açık sosyal cezalar Prompt 10'daki admin ekranına kadar `pending` veya `proof_submitted` kalır; puanı etkilemez.
-- **Bitmek üzere olan düellodan ayrılma.** D13 onaylanırsa son günden sonra `challenge-not-open` döner. Onaylanmazsa ayrılma ve bitiş aynı düello dokümanını yazar; biri diğerinden sonra yeniden denenir.
+- **Bitmek üzere olan düellodan ayrılma.** Son günden sonra ayrılma `challenge-not-open` döner (BR-11). Son anda gelen ayrılma ile bitiş aynı düello dokümanını yazar; biri diğerinden sonra yeniden denenir.
 
 ## 12. Test Planı
 
