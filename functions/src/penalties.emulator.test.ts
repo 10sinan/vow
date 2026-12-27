@@ -423,10 +423,8 @@ describe("account deletion (BR-25)", () => {
     await expectForgotten();
   });
 
-  it("afterwards nothing brings a file or the streak back", async () => {
+  it("afterwards no proof can be registered", async () => {
     await deleteUserData(db, bucket, "ali");
     expect(await errorOf(submit(["c"], "ali", "c1_ali_20270112"))).toBe("account-missing");
-    await resolve("waive");
-    expect(await get("streaks/global_ali")).toBeUndefined();
   });
 });

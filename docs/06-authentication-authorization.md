@@ -135,7 +135,6 @@ function isOwner(id)    { return signedIn() && uid() == id; }          // kullan
 function isActiveUser() { return signedIn() && userDoc().data.status == 'active'; }
 
 function isMember(cid)  { return signedIn() && participant(cid).data.status == 'active'; }
-function isPlayer(cid)  { return isMember(cid) && participant(cid).data.role == 'player'; }
 function isModerator(cid)      { return signedIn() && challenge(cid).data.moderatorId == uid(); }
 function isAcceptedModerator(cid) { return isModerator(cid) && challenge(cid).data.moderatorAccepted; }  // yetki isteyen yazmalar
 function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerId == uid(); }
