@@ -128,6 +128,13 @@ GoRouter appRouter(Ref ref) {
         builder: (_, state) => ChallengeScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: AppRoutes.leaderboardPattern,
+        builder: (_, state) => ChallengeScreen(
+          id: state.pathParameters['id']!,
+          opensLeaderboard: true,
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.editChallengePattern,
         builder: (_, state) => ChallengeWizardScreen(
           id: state.pathParameters['id'],

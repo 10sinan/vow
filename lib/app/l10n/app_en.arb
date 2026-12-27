@@ -516,5 +516,16 @@
   "reviewNext": "Next check-in",
   "checkInStatusMissed": "Missed",
   "errorPenaltyNotFound": "This penalty no longer exists",
-  "errorPenaltyClosed": "This penalty is settled or can no longer be changed"
+  "errorPenaltyClosed": "This penalty is settled or can no longer be changed",
+  "challengeTabLeaderboard": "Leaderboard",
+  "resultsSettling": "Results are being settled",
+  "winnerTitle": "{count, plural, =1{Winner} other{Winners}}",
+  "noWinner": "No winner",
+  "leaderboardEmpty": "No proof has been settled yet",
+  "rankLabel": "Rank {rank}",
+  "scorePoints": "{points, plural, =1{1 point} other{{points} points}}",
+  "streakDays": "{count}-day streak",
+  "streakWeeks": "{count}-week streak",
+  "penaltyTotal": "{count, plural, =0{no penalties} =1{1 penalty} other{{count} penalties}}",
+  "checkInPoints": "Points: {points}"
 }

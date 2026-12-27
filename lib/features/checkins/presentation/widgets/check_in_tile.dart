@@ -71,8 +71,12 @@ class CheckInTile extends ConsumerWidget {
                   children: [
                     Text(title, style: theme.textTheme.titleMedium),
                     Text(
-                      '${ChallengeFormat.of(context).shortDay(c.day)} · '
-                      '${l10n.photoCount(c.mediaIds.length)}',
+                      [
+                        ChallengeFormat.of(context).shortDay(c.day),
+                        // A missed day never had any.
+                        if (c.status != CheckInStatus.missed)
+                          l10n.photoCount(c.mediaIds.length),
+                      ].join(' · '),
                     ),
                     StatusRow(
                       statusLook(

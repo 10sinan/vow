@@ -3199,6 +3199,72 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu ceza sonuçlandı veya artık değiştirilemez'**
   String get errorPenaltyClosed;
+
+  /// Challenge tab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liderlik'**
+  String get challengeTabLeaderboard;
+
+  /// After the last day, before the result (D14).
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuçlar kesinleşiyor'**
+  String get resultsSettling;
+
+  /// Result card and winner rows.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{Kazanan} other{Kazananlar}}'**
+  String winnerTitle(int count);
+
+  /// Result card.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazanan yok'**
+  String get noWinner;
+
+  /// Above the leaderboard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz sonuçlanan kanıt yok'**
+  String get leaderboardEmpty;
+
+  /// Read for a leaderboard row.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rank}. sıra'**
+  String rankLabel(int rank);
+
+  /// Score of a player.
+  ///
+  /// In tr, this message translates to:
+  /// **'{points} puan'**
+  String scorePoints(int points);
+
+  /// Streak of a daily challenge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün seri'**
+  String streakDays(int count);
+
+  /// Streak of a weekly challenge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hafta seri'**
+  String streakWeeks(int count);
+
+  /// Penalties of a player.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{ceza yok} other{{count} ceza}}'**
+  String penaltyTotal(int count);
+
+  /// What one result was worth, with its sign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan: {points}'**
+  String checkInPoints(String points);
 }
 
 class _AppLocalizationsDelegate

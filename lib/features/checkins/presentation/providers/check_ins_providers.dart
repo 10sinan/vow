@@ -51,6 +51,13 @@ Stream<CheckIn> checkInOf(Ref ref, String uid, String id) =>
 AsyncValue<CheckIn> checkIn(Ref ref, String id) =>
     forSession(ref, (uid) => ref.watch(checkInOfProvider(uid, id)));
 
+/// The check-ins whose approval was celebrated already, per account.
+@riverpod
+Set<String> celebratedCheckIns(Ref ref) {
+  ref.watch(activeUidProvider);
+  return {};
+}
+
 // ---- Home -------------------------------------------------------------------
 
 /// One challenge with today's card; each has a state of its own, so one that

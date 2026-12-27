@@ -1776,4 +1776,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPenaltyClosed =>
       'This penalty is settled or can no longer be changed';
+
+  @override
+  String get challengeTabLeaderboard => 'Leaderboard';
+
+  @override
+  String get resultsSettling => 'Results are being settled';
+
+  @override
+  String winnerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Winners',
+      one: 'Winner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noWinner => 'No winner';
+
+  @override
+  String get leaderboardEmpty => 'No proof has been settled yet';
+
+  @override
+  String rankLabel(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String scorePoints(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDays(int count) {
+    return '$count-day streak';
+  }
+
+  @override
+  String streakWeeks(int count) {
+    return '$count-week streak';
+  }
+
+  @override
+  String penaltyTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count penalties',
+      one: '1 penalty',
+      zero: 'no penalties',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkInPoints(String points) {
+    return 'Points: $points';
+  }
 }

@@ -1720,4 +1720,63 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorPenaltyClosed =>
       'Bu ceza sonuçlandı veya artık değiştirilemez';
+
+  @override
+  String get challengeTabLeaderboard => 'Liderlik';
+
+  @override
+  String get resultsSettling => 'Sonuçlar kesinleşiyor';
+
+  @override
+  String winnerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kazananlar',
+      one: 'Kazanan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noWinner => 'Kazanan yok';
+
+  @override
+  String get leaderboardEmpty => 'Henüz sonuçlanan kanıt yok';
+
+  @override
+  String rankLabel(int rank) {
+    return '$rank. sıra';
+  }
+
+  @override
+  String scorePoints(int points) {
+    return '$points puan';
+  }
+
+  @override
+  String streakDays(int count) {
+    return '$count gün seri';
+  }
+
+  @override
+  String streakWeeks(int count) {
+    return '$count hafta seri';
+  }
+
+  @override
+  String penaltyTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ceza',
+      zero: 'ceza yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkInPoints(String points) {
+    return 'Puan: $points';
+  }
 }

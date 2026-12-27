@@ -25,6 +25,9 @@ abstract final class AppRoutes {
   static const challengePattern = '/challenges/:id';
   static const editChallengePattern = '/challenges/:id/edit';
   static const inviteFriendsPattern = '/challenges/:id/invite';
+
+  /// S16: S10 with the leaderboard open.
+  static const leaderboardPattern = '/challenges/:id/leaderboard';
   static const join = '/join';
   static const joinCodePattern = '/join/:code';
 
@@ -57,6 +60,7 @@ abstract final class AppRoutes {
   static String editChallenge(String id, {bool moderator = false}) =>
       '${challenge(id)}/edit${moderator ? '?step=people' : ''}';
   static String inviteFriends(String id) => '${challenge(id)}/invite';
+  static String leaderboard(String id) => '${challenge(id)}/leaderboard';
 
   /// [fromSummary]: opened on top of the summary of the same challenge, so
   /// joining goes back to it instead of opening it twice.

@@ -28,17 +28,25 @@ import 'package:vow/features/challenges/presentation/widgets/person_row.dart';
 import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
 import 'package:vow/features/checkins/presentation/widgets/challenge_progress.dart';
 import 'package:vow/features/checkins/presentation/widgets/feed_tab.dart';
+import 'package:vow/features/leaderboard/presentation/widgets/leaderboard_tab.dart';
+import 'package:vow/features/leaderboard/presentation/widgets/result_card.dart';
+import 'package:vow/features/leaderboard/presentation/widgets/settling_notice.dart';
 
 /// Closes the screen, or opens the list if it was the first one.
 void closeOrShowChallenges(BuildContext context) =>
     context.canPop() ? context.pop() : context.go(AppRoutes.challenges);
 
-/// S10: one challenge; while it runs also with everybody's check-ins. Results
-/// join with later prompts.
+/// S10: one challenge; from its start on also with everybody's check-ins and
+/// the leaderboard.
 class ChallengeScreen extends ConsumerWidget {
-  const new({required this.id, super.key});
+  const new({required this.id, this.opensLeaderboard = false, super.key});
+
+  static const _leaderboardTab = 2;
 
   final String id;
+
+  /// S16: the leaderboard is the first tab to show.
+  final bool opensLeaderboard;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,9 +94,11 @@ class ChallengeScreen extends ConsumerWidget {
       ];
       final status = view.challenge.status;
       if (status == ChallengeStatus.active ||
-          status == ChallengeStatus.frozen) {
+          status == ChallengeStatus.frozen ||
+          status == ChallengeStatus.completed) {
         return DefaultTabController(
-          length: 2,
+          length: 3,
+          initialIndex: opensLeaderboard ? _leaderboardTab : 0,
           child: Scaffold(
             key: const Key('challenge'),
             appBar: AppBar(
@@ -101,6 +111,10 @@ class ChallengeScreen extends ConsumerWidget {
                     key: const Key('challenge-feed-tab'),
                     text: l10n.challengeTabFeed,
                   ),
+                  Tab(
+                    key: const Key('challenge-leaderboard-tab'),
+                    text: l10n.challengeTabLeaderboard,
+                  ),
                 ],
               ),
             ),
@@ -108,6 +122,13 @@ class ChallengeScreen extends ConsumerWidget {
               children: [
                 _Summary(view: view),
                 FeedTab(challenge: view.challenge),
+                LeaderboardTab(
+                  challenge: view.challenge,
+                  participants: view.participants,
+                  me: view.me,
+                  now: view.now,
+                  index: _leaderboardTab,
+                ),
               ],
             ),
           ),
@@ -294,8 +315,11 @@ class _Summary extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         ..._notices(context, l10n),
+        if (c.status == ChallengeStatus.completed)
+          ResultCard(challenge: c, participants: view.participants),
         if (c.status == ChallengeStatus.active ||
-            c.status == ChallengeStatus.frozen)
+            c.status == ChallengeStatus.frozen ||
+            c.status == ChallengeStatus.completed)
           ChallengeProgress(challenge: c),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,6 +440,7 @@ class _Summary extends ConsumerWidget {
     final c = view.challenge;
     final mine = view.mine;
     return [
+      if (isSettling(c, view.now)) const SettlingNotice(),
       if (c.status == ChallengeStatus.draft)
         NoticeCard(icon: Icons.visibility_off_rounded, body: l10n.draftBody),
       if (c.status == ChallengeStatus.frozen)
