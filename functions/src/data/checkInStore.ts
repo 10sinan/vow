@@ -10,6 +10,7 @@ import { Actor, CheckIn, CheckInChallenge, CheckInStatus, Decision, NewPhoto, ou
 import { CheckInError } from "../domain/checkInError";
 import { challengePath, checkInPath, participantPath, proofFilePath, proofMediaPath, reviewPath } from "../paths";
 import { ProofFile } from "./proofFiles";
+import { PlayerState, settle } from "./standingStore";
 
 const millis = (value: unknown): number | null => (value instanceof Timestamp ? value.toMillis() : null);
 const timestamp = (ms: number | null) => (ms === null ? null : Timestamp.fromMillis(ms));
@@ -122,16 +123,19 @@ export function retirePhotos(tx: Transaction, db: Firestore, mediaIds: readonly 
 /**
  * The only way a check-in gets another status through a decision, be it the
  * moderator's, the scheduler's or an appeal: status and log entry change
- * together (BR-15). Returns the new status. Prompt 07 adds points, streaks and penalties here.
+ * together (BR-15), and with them the player's score. Returns the new status.
+ * `player` comes from `loadPlayer`, read before anything is written.
  */
 export function applyDecision(
   tx: Transaction,
   db: Firestore,
+  player: PlayerState,
   checkInId: string,
-  checkIn: CheckIn,
   entry: { decision: Decision; reviewerId: string; reason: string | null },
   now: number,
 ): CheckInStatus {
+  const checkIn = player.checkIns.get(checkInId);
+  if (!checkIn) throw new Error("the check-in is not among the player's");
   const { decision, reviewerId, reason } = entry;
   const { status, deadlineMs } = outcomeOf(decision, now);
   const at = Timestamp.fromMillis(now);
@@ -158,5 +162,6 @@ export function applyDecision(
     ...(decision === "request_more_proof" ? { extraProofUsed: true } : {}),
     updatedAt: at,
   });
+  settle(tx, db, player, { checkIns: new Map([[checkInId, { ...checkIn, status, deadlineMs }]]) }, now);
   return status;
 }

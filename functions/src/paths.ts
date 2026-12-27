@@ -15,6 +15,9 @@ export const friendshipPath = (a: string, b: string) => `friendships/${a < b ? `
 /** One check-in per player and day (BR-03). */
 export const checkInIdOf = (challengeId: string, uid: string, dayKey: string) => `${challengeId}_${uid}_${dayKey}`;
 export const checkInPath = (checkInId: string) => `dailyCheckIns/${checkInId}`;
+/** One penalty per missed day or rejection, under the ID of the check-in. */
+export const penaltyPath = (checkInId: string) => `penalties/${checkInId}`;
+export const globalStreakPath = (uid: string) => `streaks/global_${uid}`;
 export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
 export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;
 /** Trailing slash, as in `avatarPrefix`. */

@@ -121,6 +121,8 @@ export function requireCanAddProof(c: CheckInChallenge, checkIn: CheckIn, me: Ac
 export function requireCanAppeal(c: CheckInChallenge, checkIn: CheckIn, me: Actor, now: number): void {
   requireOwnCheckIn(c, checkIn, me);
   if (checkIn.status !== "rejected" || checkIn.appealUsed) throw new CheckInError("check-in-closed");
+  // A rejection without a deadline is final (leaderboard-penalties BR-07).
+  if (checkIn.deadlineMs === null) throw new CheckInError("deadline-passed");
   requireBeforeDeadline(checkIn, now);
 }
 
