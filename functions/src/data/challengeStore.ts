@@ -157,8 +157,9 @@ const COUNTERS = {
   rejectedCount: 0,
   missedCount: 0,
   penaltyCount: 0,
+  perfectBonus: 0,
   rank: null,
-  lastCheckInDayKey: null,
+  closedThrough: null,
 };
 
 /**

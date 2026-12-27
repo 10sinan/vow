@@ -5,7 +5,10 @@ import { REGION } from "../config";
 import { inTransaction, loadChallenge } from "../data/challengeStore";
 import { memberIdsOf, playersOf, startBlocker } from "../domain/membership";
 import { userPath } from "../paths";
+import { closeDays } from "./closeDays";
+import { completeChallenges } from "./completeChallenges";
 import { expireCheckIns, ExpiryResult } from "./expireCheckIns";
+import { finalizeRejections } from "./finalizeRejections";
 
 const PAGE_SIZE = 100;
 
@@ -75,12 +78,32 @@ export async function runDailyChallengeTick(db: Firestore, now: number, pageSize
   return result;
 }
 
-/** Both parts run, whatever happens to the other. */
-export async function runTick(db: Firestore, now: number): Promise<TickResult & ExpiryResult> {
-  const [first, second] = await Promise.allSettled([runDailyChallengeTick(db, now), expireCheckIns(db, now)]);
-  if (first.status === "fulfilled" && second.status === "fulfilled") return { ...first.value, ...second.value };
-  const errors = [first, second].flatMap((r) => (r.status === "rejected" ? [r.reason as unknown] : []));
-  throw new AggregateError(errors, errors.map(String).join("; "));
+export type TickSummary = TickResult &
+  ExpiryResult & { finalized: string[]; missed: string[]; completed: string[] };
+
+/**
+ * One after the other: each step needs what the one before settled. A failed
+ * step does not stop the next one; the errors are reported at the end.
+ */
+export async function runTick(db: Firestore, now: number): Promise<TickSummary> {
+  const steps: (() => Promise<Partial<TickSummary>>)[] = [
+    () => runDailyChallengeTick(db, now),
+    () => expireCheckIns(db, now),
+    () => finalizeRejections(db, now),
+    () => closeDays(db, now),
+    () => completeChallenges(db, now),
+  ];
+  const result = {} as TickSummary;
+  const errors: unknown[] = [];
+  for (const step of steps) {
+    try {
+      Object.assign(result, await step());
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  if (errors.length > 0) throw new AggregateError(errors, errors.map(String).join("; "));
+  return result;
 }
 
 /** Every 15 minutes: some zones are half or a quarter of an hour off (D3). */

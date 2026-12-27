@@ -9,15 +9,20 @@ import { DocumentData, getFirestore, Timestamp } from "firebase-admin/firestore"
 import { getStorage } from "firebase-admin/storage";
 import { HttpsError } from "firebase-functions/v2/https";
 import { CheckInHandler } from "./callable/checkInCallable";
-import { appealCheckInHandler } from "./callable/checkIns";
+import { appealCheckInHandler, submitCheckInHandler } from "./callable/checkIns";
+import { leaveChallengeHandler } from "./callable/leaveChallenge";
 import { reviewCheckInHandler } from "./callable/reviewCheckIn";
 import { inTransaction } from "./data/challengeStore";
 import { loadPlayer, settle } from "./data/standingStore";
 import { startOfDay } from "./domain/calendar";
 import { CheckInStatus } from "./domain/checkIn";
-import { participantPath } from "./paths";
+import { invitePath, participantPath } from "./paths";
+import { closeDays } from "./scheduled/closeDays";
+import { completeChallenges } from "./scheduled/completeChallenges";
+import { runTick } from "./scheduled/dailyChallengeTick";
 import { expireCheckIns } from "./scheduled/expireCheckIns";
 import { finalizeRejections } from "./scheduled/finalizeRejections";
+import { closeInvites, closesInvites } from "./triggers/onChallengeStatusChange";
 
 const PROJECT = "demo-vow";
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("Run with `npm run test:emulator`.");
@@ -356,5 +361,244 @@ describe("a rejection becomes final (BR-07)", () => {
     await seed("12", "rejected", due);
     await expect(finalizeRejections(db, due, 1)).rejects.toThrow("1 rejection(s) failed");
     expect(await record()).toMatchObject({ rejectedCount: 2, score: -20 });
+  });
+});
+
+/** The moment the scheduler can close this day of January. */
+const closing = (day: number) => startOfDay(`202701${day + 1}`, ZONE) + 5 * 60_000;
+const missedIds = (day: string) => [idOf(day), idOf(day, "bob")];
+const checkInsOf = async (uid: string) =>
+  (await db.collection("dailyCheckIns").where("userId", "==", uid).get()).docs.map((d) => d.id).sort();
+
+describe("closing days (BR-08…11)", () => {
+  it("writes the missed check-in, the penalty and how far it got, once", async () => {
+    expect(await closeDays(db, closing(11) - 1)).toEqual({ missed: [] });
+    expect((await closeDays(db, closing(11))).missed.sort()).toEqual(missedIds("11"));
+    const missed = await checkIn("11");
+    expect(missed).toEqual({
+      challengeId: "c1",
+      userId: "ali",
+      dayKey: "20270111",
+      note: null,
+      mediaIds: [],
+      status: "missed",
+      submittedAt: null,
+      statusDeadline: null,
+      revision: expect.any(String),
+      lastReviewId: null,
+      extraProofUsed: false,
+      appealUsed: false,
+      appealReason: null,
+      pointsAwarded: -5,
+      createdAt: Timestamp.fromMillis(closing(11)),
+      updatedAt: Timestamp.fromMillis(closing(11)),
+    });
+    expect(await penalty("11")).toMatchObject({ reason: "missed", checkInId: idOf("11"), points: 5 });
+    const settled = await record();
+    expect(settled).toMatchObject({ score: -10, missedCount: 1, penaltyCount: 1, closedThrough: "20270111" });
+    expect((await get("challenges/c1"))?.closedThrough).toBe("20270111");
+
+    expect(await closeDays(db, closing(11) + HOUR)).toEqual({ missed: [] });
+    expect([await checkIn("11"), await record()]).toEqual([missed, settled]);
+  });
+
+  it("closes all the days the scheduler was away, and stops at the last", async () => {
+    await closeDays(db, closing(19));
+    expect(await checkInsOf("ali")).toEqual([idOf("11"), idOf("12"), idOf("13")]);
+    expect(await record()).toMatchObject({ score: -30, missedCount: 3, closedThrough: "20270113" });
+  });
+
+  it("advances without a missed day, which ends a weekly streak", async () => {
+    await patchChallenge({ frequency: { type: "weekly", timesPerWeek: 1 }, endDate: Timestamp.fromMillis(startOfDay("20270125", ZONE)) });
+    await participant("bob", { status: "left" });
+    await seed("11", "approved");
+    await seed("18", "rejected");
+    await closeDays(db, closing(17));
+    expect(await record()).toMatchObject({ currentStreak: 1, missedCount: 0, closedThrough: "20270117" });
+    expect(await closeDays(db, closing(24))).toEqual({ missed: [] });
+    expect(await record()).toMatchObject({ currentStreak: 0, longestStreak: 1, closedThrough: "20270124" });
+  });
+
+  it("leaves alone who left, a moderator who does not play, and a frozen challenge", async () => {
+    await participant("bob", { status: "left" });
+    await patchChallenge({ status: "frozen" });
+    expect(await closeDays(db, closing(11))).toEqual({ missed: [] });
+    await patchChallenge({ status: "active" });
+    expect(await closeDays(db, closing(11))).toEqual({ missed: [idOf("11")] });
+    expect([await checkInsOf("bob"), await checkInsOf("mod")]).toEqual([[], []]);
+  });
+
+  it("D10: the day of a start too late in the day is not missed", async () => {
+    await patchChallenge({ startedAt: Timestamp.fromMillis(START + 12 * HOUR) });
+    expect(await closeDays(db, closing(11))).toEqual({ missed: [] });
+    expect(await record()).toMatchObject({ score: 0, closedThrough: "20270111" });
+    expect((await closeDays(db, closing(12))).missed.sort()).toEqual(missedIds("12"));
+  });
+
+  it("a proof sent in the last second is not missed", async () => {
+    const last = startOfDay("20270112", ZONE) - 1000;
+    const data = { challengeId: "c1", dayKey: "20270111", note: null, photos: [] as object[] };
+    const mediaId = "a".padEnd(16, "0");
+    await bucket()
+      .file(`proofs/c1/ali/${idOf("11")}/${mediaId}.jpg`)
+      .save(Buffer.alloc(10), { contentType: "image/jpeg", resumable: false });
+    data.photos = [{ mediaId, width: 10, height: 10, source: "camera" }];
+    const [sent] = await Promise.all([
+      errorOf(call(submitCheckInHandler, "ali", data, last)),
+      // Losing the race fails the run for this player; the next one finishes it.
+      closeDays(db, closing(11)).catch(() => null),
+    ]);
+    await closeDays(db, closing(11));
+    const after = await checkIn("11");
+    if (sent === null) {
+      expect(after?.status).toBe("pending_review");
+      expect(await penalty("11")).toBeUndefined();
+      expect(await record()).toMatchObject({ score: 0, missedCount: 0, closedThrough: "20270111" });
+    } else {
+      expect([sent, after?.status]).toEqual(["already-submitted", "missed"]);
+    }
+  });
+
+  it("leaving at the same moment: the record matches what was written", async () => {
+    await db.doc("challenges/c1").update({ memberIds: ["ali", "bob", "mod"], participantCount: 2 });
+    await Promise.all([
+      leaveChallengeHandler(db, auth("bob"), { challengeId: "c1" }, closing(11)),
+      closeDays(db, closing(11)),
+    ]);
+    const missed = (await checkInsOf("bob")).length;
+    expect(await record("bob")).toMatchObject({ status: "left", missedCount: missed, penaltyCount: missed });
+  });
+
+  it("one broken challenge or player does not stop the others, and is reported", async () => {
+    await setChallenge({ timezone: "Nowhere/Nothing" }, "c0");
+    await db.doc("challengeParticipants/c1_x").set({ challengeId: "c1", userId: "x//y", role: "player", status: "active" });
+    // c0 itself, and c1 through its broken player.
+    await expect(closeDays(db, closing(11))).rejects.toThrow("2 challenge(s) failed");
+    expect((await checkInsOf("ali")).length).toBe(1);
+    // Somebody is not done, so the challenge is looked at again.
+    expect((await get("challenges/c1"))?.closedThrough).toBeUndefined();
+  });
+});
+
+describe("completing challenges (BR-12…17)", () => {
+  const after = closing(13);
+  const approved = async (uid = "ali") => {
+    for (const day of ["11", "12", "13"]) await seed(day, "approved", null, uid);
+  };
+  const challenge = async () => (await get("challenges/c1")) as DocumentData;
+  const stats = async (uid: string) => (await get(`users/${uid}`))?.stats;
+
+  it("writes bonus, rank, winners and statistics, once", async () => {
+    await approved();
+    await closeDays(db, after);
+    expect(await completeChallenges(db, after)).toEqual({ completed: ["c1"] });
+    expect(await challenge()).toMatchObject({ status: "completed", winnerIds: ["ali"] });
+    expect(await record()).toMatchObject({ score: 86, perfectBonus: 50, rank: 1 });
+    expect(await record("bob")).toMatchObject({ score: -30, perfectBonus: 0, rank: 2 });
+    expect(await record("mod")).toMatchObject({ score: 0, rank: null });
+    expect(await stats("ali")).toEqual({ challengesJoined: 1, challengesWon: 1, totalApproved: 3, totalScore: 86 });
+    expect(await stats("bob")).toEqual({ challengesJoined: 1, challengesWon: 0, totalApproved: 0, totalScore: -30 });
+    expect(await stats("mod")).toMatchObject({ totalScore: 0 });
+
+    const written = [await challenge(), await record(), await stats("ali")];
+    expect(await completeChallenges(db, after + HOUR)).toEqual({ completed: [] });
+    expect(await runTick(db, after + HOUR)).toMatchObject({ completed: [], missed: [] });
+    expect([await challenge(), await record(), await stats("ali")]).toEqual(written);
+  });
+
+  it("two runs at the same time count once", async () => {
+    await approved();
+    await closeDays(db, after);
+    const runs = await Promise.all([completeChallenges(db, after), completeChallenges(db, after)]);
+    expect(runs.flatMap((r) => r.completed)).toEqual(["c1"]);
+    expect(await stats("ali")).toMatchObject({ challengesWon: 1, totalScore: 86 });
+    expect(await record()).toMatchObject({ score: 86 });
+  });
+
+  it.each([
+    ["a day is not closed", async () => patchChallenge({ status: "active" })],
+    ["a proof waits for the moderator", () => closed("pending_review", after + HOUR)],
+    ["more proof is asked for", () => closed("needs_more_proof", after + HOUR)],
+    ["an appeal waits", () => closed("appealed", after + HOUR)],
+    ["a rejection can be appealed", () => closed("rejected", after + HOUR)],
+    [
+      "the proof of somebody who left waits",
+      async () => {
+        await participant("bob", { status: "left" });
+        await seed("11", "pending_review", after + HOUR, "bob");
+        await closeDays(db, after);
+      },
+    ],
+  ] as [string, () => Promise<unknown>][])("not while %s", async (_why, arrange) => {
+    await arrange();
+    expect(await completeChallenges(db, after)).toEqual({ completed: [] });
+    expect((await challenge()).status).toBe("active");
+  });
+
+  async function closed(status: CheckInStatus, deadlineMs: number) {
+    await seed("11", status, deadlineMs);
+    await closeDays(db, after);
+  }
+
+  it("not before the last day is over, and not while frozen", async () => {
+    await participant("ali", { status: "left" });
+    await participant("bob", { status: "left" });
+    expect(await completeChallenges(db, END - 1)).toEqual({ completed: [] });
+    await patchChallenge({ status: "frozen" });
+    expect(await completeChallenges(db, END)).toEqual({ completed: [] });
+  });
+
+  it("a deleted account does not stand in the way", async () => {
+    await closeDays(db, after);
+    await db.doc("users/bob").delete();
+    expect(await completeChallenges(db, after)).toEqual({ completed: ["c1"] });
+    expect(await get("users/bob")).toBeUndefined();
+    expect(await challenge()).toMatchObject({ winnerIds: [] });
+    expect(await record("bob")).toMatchObject({ rank: 1 });
+  });
+
+  it("ends when everybody left, with nobody ranked", async () => {
+    await participant("ali", { status: "left", score: 11, approvedCount: 1 });
+    await participant("bob", { status: "left" });
+    expect(await completeChallenges(db, END)).toEqual({ completed: ["c1"] });
+    expect(await challenge()).toMatchObject({ winnerIds: [] });
+    expect(await record()).toMatchObject({ rank: null, score: 11 });
+    expect(await stats("ali")).toMatchObject({ totalScore: 0 });
+  });
+
+  it("one broken challenge does not stop the others, and is reported", async () => {
+    await setChallenge({ timezone: "Nowhere/Nothing" }, "c0");
+    await closeDays(db, after).catch(() => null);
+    await expect(completeChallenges(db, after, 1)).rejects.toThrow("1 challenge(s) failed");
+    expect((await challenge()).status).toBe("completed");
+  });
+
+  it("one run of the scheduler goes all the way, in order", async () => {
+    await seed("11");
+    await seed("12", "rejected", NOW + 24 * HOUR);
+    expect(await runTick(db, closing(14))).toMatchObject({
+      autoApproved: [idOf("11")],
+      finalized: [idOf("12")],
+      completed: ["c1"],
+    });
+    expect(await record()).toMatchObject({ approvedCount: 1, rejectedCount: 1, missedCount: 1 });
+  });
+
+  it("closes the open invite for a moderator, which freezing does not", async () => {
+    expect([
+      closesInvites("pending", "active"),
+      closesInvites("pending", "cancelled"),
+      closesInvites("active", "completed"),
+      closesInvites("active", "frozen"),
+      closesInvites("frozen", "active"),
+      closesInvites("draft", "pending"),
+      closesInvites("pending", "pending"),
+      closesInvites("completed", "completed"),
+    ]).toEqual([true, true, true, false, false, false, false, false]);
+
+    await patchChallenge({ moderatorId: "eve", moderatorAccepted: false, status: "completed" });
+    await db.doc(invitePath("c1", "eve")).set({ challengeId: "c1", inviteeId: "eve", role: "moderator", status: "pending" });
+    await closeInvites(db, "c1", null);
+    expect((await get(invitePath("c1", "eve")))?.status).toBe("expired");
   });
 });

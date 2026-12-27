@@ -695,7 +695,8 @@ describe("the scheduler settles what is overdue (BR-13)", () => {
     await expect(runTick(db, NOW)).rejects.toThrow("1 check-in(s) failed");
     expect((await get("challenges/c3"))?.status).toBe("active");
     await db.doc("dailyCheckIns/broken").delete();
-    expect(await runTick(db, NOW)).toEqual({ started: [], cancelled: [], autoApproved: [], autoRejected: [] });
+    const nothing = { started: [], cancelled: [], autoApproved: [], autoRejected: [], finalized: [], missed: [], completed: [] };
+    expect(await runTick(db, NOW)).toEqual(nothing);
   });
 });
 
