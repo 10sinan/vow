@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/widgets/skeleton.dart';
+import 'package:vow/core/widgets/user_avatar.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_member.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_settings.dart';
@@ -102,16 +103,17 @@ void main() {
       find.bySemanticsLabel('Ayrıldı, Can, -5 puan, 0 gün seri, ceza yok'),
       findsOne,
     );
-    Color? colorOf(String uid) => tester
+    // My own row has an outline, the others do not.
+    ShapeBorder? shapeOf(String uid) => tester
         .widget<Card>(
           find.descendant(
             of: tester.byKey('leaderboard-$uid'),
             matching: find.byType(Card),
           ),
         )
-        .color;
-    expect(colorOf('u1'), isNotNull);
-    expect(colorOf('u2'), isNull);
+        .shape;
+    expect(shapeOf('u1'), isNotNull);
+    expect(shapeOf('u2'), isNull);
     expect(find.text(l10n.leaderboardEmpty), findsNothing);
     expect(fakes.analytics.events, ['leaderboard_viewed']);
     expect(fakes.analytics.parameters, [
@@ -283,6 +285,22 @@ void main() {
     await tester.tap(find.text(l10n.challengeTabLeaderboard));
     await tester.settle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the picture stands out from my own row', (tester) async {
+    await tester.openApp(table, fakes);
+    final row = tester.byKey('leaderboard-u1');
+    final card = tester.widget<Card>(
+      find.descendant(of: row, matching: find.byType(Card)),
+    );
+    final avatar = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.descendant(of: row, matching: find.byType(UserAvatar)),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(card.color, isNot(avatar.color));
+    expect((card.shape! as RoundedRectangleBorder).side.width, greaterThan(0));
   });
 
   for (final language in ['tr', 'en']) {

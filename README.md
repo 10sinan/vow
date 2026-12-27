@@ -246,4 +246,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Profil ve arkadaşlık | ✅ Tamamlandı (Prompt 04) |
 | Düellolar: kurma, davet, katılma, başlama | ✅ Tamamlandı (Prompt 05) |
 | Check-in ve hakem incelemesi | ✅ Tamamlandı (Prompt 06) |
-| Puan, seri, ceza ve liderlik | 🔵 Yazıldı; telefon denemesi ve CI bekleniyor (Prompt 07) |
+| Puan, seri, ceza ve liderlik | ✅ Tamamlandı (Prompt 07) |
