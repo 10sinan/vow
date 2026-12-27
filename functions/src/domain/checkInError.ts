@@ -13,6 +13,8 @@ export type CheckInErrorCode =
   | "check-in-changed"
   | "check-in-closed"
   | "deadline-passed"
+  | "penalty-not-found"
+  | "penalty-closed"
   | "not-allowed";
 
 /** Which photo or input the error is about. */

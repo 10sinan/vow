@@ -4,9 +4,8 @@ rules_version = '2';
 //
 // One evaluation may access at most two Firestore documents, so every rule
 // below spends one on the caller's status and one on the thing that matters
-// most. What does not fit is left to the proofMedia rules (a file without that
-// document is never shown) and to Functions, which must verify that each
-// registered file exists when the check-in is written (Prompt 06).
+// most. What does not fit is left to Functions, which verify that each file
+// exists before they register it (a file without that document is never shown).
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
@@ -53,16 +52,16 @@ service firebase.storage {
       allow list, update, delete: if false;
     }
 
+    // As proofs: a checked path never becomes free again. Who registers the
+    // photos on the penalty is submitPenaltyProof.
     match /penalties/{challengeId}/{userId}/{penaltyId}/{file} {
-      allow read: if isActiveUser() && (isAdmin() || isMember(challengeId));
+      allow get: if isActiveUser() && (isAdmin() || isMember(challengeId));
       allow create: if signedIn() && uid() == userId
         && resource == null
         && isPhotoName(file)
         && isJpeg(5)
         && isActiveUser() && isOwnPendingPenalty();
-      allow update: if false;
-      allow delete: if signedIn() && uid() == userId
-        && isActiveUser() && isOwnPendingPenalty();
+      allow list, update, delete: if false;
 
       function isOwnPendingPenalty() {
         let penalty = firestore.get(/databases/(default)/documents/penalties/$(penaltyId)).data;

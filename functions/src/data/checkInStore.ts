@@ -8,7 +8,15 @@ import {
 } from "firebase-admin/firestore";
 import { Actor, CheckIn, CheckInChallenge, CheckInStatus, Decision, NewPhoto, outcomeOf } from "../domain/checkIn";
 import { CheckInError } from "../domain/checkInError";
-import { challengePath, checkInPath, participantPath, proofFilePath, proofMediaPath, reviewPath } from "../paths";
+import {
+  challengePath,
+  checkInPath,
+  participantPath,
+  penaltyFilePath,
+  proofFilePath,
+  proofMediaPath,
+  reviewPath,
+} from "../paths";
 import { ProofFile } from "./proofFiles";
 import { PlayerState, settle } from "./standingStore";
 
@@ -86,22 +94,37 @@ export async function requireUnusedPhotos(
   });
 }
 
+/** What a photo is proof of; a penalty's carries `penaltyId` instead of `checkInId` (docs/04 §3.7). */
+export type PhotoTarget = { challengeId: string; userId: string } & (
+  | { checkInId: string; purpose: "checkin" | "extra_proof" }
+  | { penaltyId: string; purpose: "penalty_proof" }
+);
+
 export function createPhotos(
   tx: Transaction,
   db: Firestore,
-  target: { challengeId: string; userId: string; checkInId: string; purpose: "checkin" | "extra_proof" },
+  target: PhotoTarget,
   photos: readonly NewPhoto[],
   files: ReadonlyMap<string, ProofFile>,
   now: number,
 ): void {
-  const { challengeId, userId, checkInId, purpose } = target;
+  const { challengeId, userId, purpose } = target;
   for (const photo of photos) {
+    const of =
+      target.purpose === "penalty_proof"
+        ? {
+            penaltyId: target.penaltyId,
+            storagePath: penaltyFilePath(challengeId, userId, target.penaltyId, photo.mediaId),
+          }
+        : {
+            checkInId: target.checkInId,
+            storagePath: proofFilePath(challengeId, userId, target.checkInId, photo.mediaId),
+          };
     tx.create(db.doc(proofMediaPath(photo.mediaId)), {
       challengeId,
       ownerId: userId,
-      checkInId,
+      ...of,
       type: "image",
-      storagePath: proofFilePath(challengeId, userId, checkInId, photo.mediaId),
       width: photo.width,
       height: photo.height,
       sizeBytes: files.get(photo.mediaId)?.size ?? 0,

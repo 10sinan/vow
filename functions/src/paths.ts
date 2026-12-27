@@ -22,5 +22,8 @@ export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
 export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;
 /** Trailing slash, as in `avatarPrefix`. */
 export const proofPrefix = (challengeId: string, uid: string) => `proofs/${challengeId}/${uid}/`;
+export const penaltyPrefix = (challengeId: string, uid: string) => `penalties/${challengeId}/${uid}/`;
+export const penaltyFilePath = (challengeId: string, uid: string, penaltyId: string, mediaId: string) =>
+  `${penaltyPrefix(challengeId, uid)}${penaltyId}/${mediaId}.jpg`;
 export const proofFilePath = (challengeId: string, uid: string, checkInId: string, mediaId: string) =>
   `${proofPrefix(challengeId, uid)}${checkInId}/${mediaId}.jpg`;

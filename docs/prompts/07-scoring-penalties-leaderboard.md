@@ -286,7 +286,17 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 
 ## 7. Sonuç ve Notlar
 
-_Prompt çalıştırılınca doldurulacak._
+_Diğer başlıklar prompt bitince doldurulacak._
+
+### Anlamı değişen kural testleri (madde 4)
+
+| Dosya | Eski beklenti | Yeni beklenti ve neden |
+|---|---|---|
+| `rules-tests/test/penalties.test.ts` | Oyuncu ceza kanıtı gönderir, hakem veya admin tamamlar ya da affeder; alan denetimleri | Üçü de yazamaz: bu işler `submitPenaltyProof` ve `resolvePenalty`'dedir. Alan ve izin denetimleri Functions testlerine taşındı |
+| `rules-tests/test/penalties.test.ts` | Oyuncu ceza fotoğrafı kaydını açar ve `pending` iken siler | `proofMedia` istemciye kapalı: kaydı Function açar |
+| `rules-tests/test/penalties.test.ts` | Düello serisini sahibi, üyeler ve admin okur (S3) | Yalnızca `scope == global` okunur: düello serisi kaydı artık tutulmuyor (D11) |
+| `rules-tests/test/storage.test.ts` | Cezalı oyuncu `pending` iken ceza fotoğrafını siler | Kimse silemez ve listeleyemez: denetlenmiş bir yol yeniden boşalmamalı |
+| `rules-tests/test/banned-users.test.ts` | Engelli hakem cezayı sonuçlandıramaz | Yazma herkese kapalı olduğu için örnek "cezayı okuyamaz" oldu |
 
 ## 8. Revizyon Geçmişi
 
