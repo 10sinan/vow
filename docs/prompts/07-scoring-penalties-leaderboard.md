@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔄 Çalıştırılıyor |
+| Durum | 🔵 Çalıştırıldı; telefon denemesi ve CI bekleniyor |
 | Tarih | 2026-12-27 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06 |
@@ -222,26 +222,26 @@ KURALLAR
 
 ## 4. Beklenen Çıktılar
 
-- [ ] `functions/src/domain/`: `scoring.ts`, `closing.ts`, `globalStreak.ts`, `result.ts`, `penalty.ts`
-- [ ] `functions/src/data/standingStore.ts`; genişletilmiş `applyDecision`, `dailyChallengeTick`, `onChallengeStatusChange`, `onUserDelete`
-- [ ] 2 yeni callable: `submitPenaltyProof`, `resolvePenalty`
-- [ ] `firestore.rules`, `storage.rules`, `firestore.indexes.json`, `rules-tests/`
-- [ ] `lib/features/leaderboard/` ve `lib/features/penalties/`
-- [ ] Liderlik sekmesi, sonuç kartı, S17, kaçırılan gün, onay animasyonu, profilde genel seri; yeni rotalar
-- [ ] TR + EN ARB anahtarları
-- [ ] Genişletilmiş `backend-e2e.mjs`
-- [ ] Güncellenmiş dokümanlar (madde 10)
+- [x] `functions/src/domain/`: `scoring.ts`, `closing.ts`, `globalStreak.ts`, `result.ts`, `penalty.ts`
+- [x] `functions/src/data/standingStore.ts`; genişletilmiş `applyDecision`, `dailyChallengeTick`, `onChallengeStatusChange`, `onUserDelete`
+- [x] 2 yeni callable: `submitPenaltyProof`, `resolvePenalty`
+- [x] `firestore.rules`, `storage.rules`, `firestore.indexes.json`, `rules-tests/`
+- [x] `lib/features/leaderboard/` ve `lib/features/penalties/`
+- [x] Liderlik sekmesi, sonuç kartı, S17, kaçırılan gün, onay animasyonu, profilde genel seri; yeni rotalar
+- [x] TR + EN ARB anahtarları
+- [x] Genişletilmiş `backend-e2e.mjs`
+- [x] Güncellenmiş dokümanlar (madde 10)
 
 ## 5. Kabul Kriterleri
 
-- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
-- [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
-- [ ] Modül BR-02–BR-06, BR-09, BR-12, BR-15 ve §6.3'ün her satırı test edilmiş
-- [ ] Zamanlayıcının her adımı iki kez çalışınca ikinci çalıştırma hiçbir şeyi değiştirmiyor
-- [ ] Geç gelen ret sonraki günlerin puanını düzeltiyor; kesinleşen redde itiraz edilemiyor
-- [ ] İstemci puan, seri, ceza ve ceza fotoğrafı kaydı yazamıyor; ceza dosyasını silemiyor
-- [ ] Bitmiş düelloda hiçbir işlem puanı, sırayı veya kazananı değiştirmiyor
-- [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
+- [x] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [x] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
+- [x] Modül BR-02–BR-06, BR-09, BR-12, BR-15 ve §6.3'ün her satırı test edilmiş
+- [x] Zamanlayıcının her adımı iki kez çalışınca ikinci çalıştırma hiçbir şeyi değiştirmiyor
+- [x] Geç gelen ret sonraki günlerin puanını düzeltiyor; kesinleşen redde itiraz edilemiyor
+- [x] İstemci puan, seri, ceza ve ceza fotoğrafı kaydı yazamıyor; ceza dosyasını silemiyor
+- [x] Bitmiş düelloda hiçbir işlem puanı, sırayı veya kazananı değiştirmiyor
+- [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
 - [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. Bir gün bitiminden 5 dakika sonra kapandığı için `tick` anları düellonun saat diliminde ertesi gün 00:10'dur. Hesaplar: A sahip-oyuncu, B oyuncu, H hakem. Düello 3 günlük, her gün, ceza "ikisi birden": 5 puan ve "Gruba kahve ısmarla":
   1. A düelloyu kurar, B ve H kabul eder; `start-now` ile bugün başlar. Liderlik sekmesinde herkes 0 puandır
   2. A kanıt gönderir, ekranı açık bırakır; H'nin onayı bilgisayardan, H'nin oturumuyla emulator'daki `reviewCheckIn` çağrılarak verilir. A'da animasyon oynar, puanı 11 olur, profilinde genel seri 1 görünür
@@ -286,7 +286,53 @@ Emulator'da doğrulanamayanlar: zamanlayıcının gerçekten 15 dakikada bir ça
 
 ## 7. Sonuç ve Notlar
 
-_Diğer başlıklar prompt bitince doldurulacak._
+**Durum:** Kod, testler ve bağımsız incelemeler tamam. Telefondaki manuel akış (§5) yapılmadı, CI henüz çalışmadı.
+
+### Doğrulananlar
+2026-12-27:
+- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 889/889. Android dev derlemesi geçti.
+- **Functions:** lint ve build temiz, birim 372/372, emulator 286/286. `test:e2e` 78 kontrolün hepsi geçti.
+- **Security Rules:** 468/468.
+- **Puan hesabı:** Modül dokümanından ayrıca yazılan ikinci bir hesapla 6000 rastgele zaman çizgisinde karşılaştırıldı (günlük ve haftalık, 12 saat dilimi); sonuçlar aynı. Karşılaştırma aşağıdaki iki sunucu düzeltmesinden önce yapıldı. Geç başlama sınırı bu yöntemle sınanamadı, ayrı birim testleri var.
+- **Eşzamanlılık (emulator'da):** itiraz ile kesinleşme, gönderim ve ayrılma ile gün kapanışı, tamamlandı ile affetme, affetme ile bitiş, iki düellodan aynı anda gelen onay.
+- Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
+
+### Doğrulanmayanlar
+- [ ] §5'teki dokuz adımlık telefon akışı.
+- [ ] Telefonda ayrıca bakılacaklar: onay animasyonu, kamera açıkken Android'in uygulamayı kapatması (ceza kanıtında), TalkBack.
+- [ ] iOS derlemesi: CI'da doğrulanacak.
+- [ ] Zamanlayıcının 15 dakikada bir çalışması ve yeni bileşik indeks (`challenges`: `status`, `endDate`): ilk gerçek projede denenmeli.
+
+### Bulunan ve düzeltilen hatalar
+- **Sunucu incelemesi:**
+  - Hesap silinirken çalışan gün kapanışı, silinen oyuncuya kaçırma ve ceza yazabiliyordu.
+  - Saatin gece yarısı ileri alındığı yerlerde geç başlama sınırı bir saat erken doluyordu.
+- **Arayüz incelemesi:**
+  - Üçüncü sekmeyle birlikte sekme adları büyük yazıda kesiliyordu.
+  - Yanıtı kaybolan ceza kanıtı, form meşgulken sunucuda görünürse form kapanmıyordu.
+  - Affedilen ceza hâlâ "−5 puan" gösteriyordu; "Hakem bakıyor" yerine başka metin yazıyordu.
+- İki incelemede de bozuk kodu fark etmeyen testler bulundu ve sıkılaştırıldı.
+
+### Kararlar ve sapmalar
+- `ScoringRules` ilk sayılan günü de taşır; kısaltılmış haftalık hedef (D15) tek yerde hesaplanır (`closing.ts`).
+- Ceza fotoğrafının kaydında `checkInId` yerine `penaltyId` vardır. Ceza ile kanıtın ID'si aynı olduğu için kamera hedefi `penalty:<id>` biçimindedir.
+- Bir oyuncunun son saniyedeki gönderimi gün kapanışıyla çakışırsa o tur hata bildirebilir; sonraki tur tamamlar, yanlış veri oluşmaz.
+- Ceza listesinde adlar Türkçe alfabeye göre sıralanmaz (Ç ve Ş sonda).
+
+### Onay bekleyen seçimler
+Dokümanda yazmıyordu, uygulanırken seçildi:
+- Affedilen cezada puan gösterilmez. Düello bittikten sonra affedilen `both` cezasında puan aslında düşülmüş kalır (D4), ama kart bunu yazmaz: kayıt, affın bitişten önce mi sonra mı olduğunu söylemiyor.
+- Genel seride "bugün", profil sahibinin saat dilimindeki gündür.
+
+### Bilinen eksikler
+- Ceza ID'sini bilen, üye olmayan bir kullanıcı hata mesajından cezanın var olup olmadığını anlayabilir; içeriğini göremez. Check-in callable'ları da böyle olduğu için bırakıldı.
+- Onay animasyonu, bugün kartının üstünde bir pencere açıkken arkada oynayabilir; başka ekrandan dönüldükten sonraki yarım saniyede gelen onayda oynamaz.
+- Kanıt formunda (Prompt 06) da, yanıtı kaybolan gönderim form meşgulken sunucuda görünürse form açık kalabilir. Ceza formundaki düzeltme oraya taşınmadı: bu prompt'un kapsamı dışında.
+
+### Sonraki prompt'lara kalanlar
+- **Prompt 08:** Rozetin nereden dağıtılacağı. Bitiş `completeChallenge`'ın tek transaction'ıdır; `onChallengeStatusChange` bitişi de görür.
+- **Prompt 09:** Ceza ve bitiş bildirimleri; `onUserDelete` içindeki `TODO(prompt-09)`.
+- **Prompt 10:** Dondurulan günlerin telafisi (bugün kaçırılmış sayılır), admin'in ceza düğmeleri (sunucu hazır), hakemsiz kalan bitmiş düellonun açık cezaları.
 
 ### Anlamı değişen kural testleri (madde 4)
 
@@ -305,3 +351,4 @@ _Diğer başlıklar prompt bitince doldurulacak._
 | 2026-12-27 | İlk sürüm: modül dokümanıyla birlikte yazıldı. D1–D11 önerildiği gibi onaylandı, kararlar docs/02–06'ya işlendi |
 | 2026-12-27 | Dört bağımsız incelemenin bulguları işlendi; D12–D15 onaya sunuldu |
 | 2026-12-27 | D12–D15 önerildiği gibi onaylandı ve dokümanlara işlendi; uygulama başladı |
+| 2026-12-27 | Uygulandı, iki aşamada dört bağımsız incelemenin bulguları işlendi |

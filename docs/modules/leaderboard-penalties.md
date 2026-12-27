@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 D1–D15 onaylandı (2026-12-27); Prompt 07 ile uygulanıyor |
+| Durum | 🔵 Uygulandı (Prompt 07); telefon denemesi ve CI bekleniyor |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-27 |
 | İlgili gereksinimler | FR-SC-01 … FR-SC-03, FR-SC-05, FR-SC-06; docs/02 §6.1, §6.2, §6.4 |
@@ -102,7 +102,7 @@ Sonuçlanan kanıtın ve kaçırılan günün puana, seriye ve cezaya nasıl dö
 
 **Genel seri ve hesap**
 
-- **BR-24 Genel seri (D5):** Herhangi bir düelloda en az bir onaylı kanıtı olan ardışık günlerin sayısıdır. Gün, kanıtın `dayKey`'idir. Kaçırma veya ret onu değiştirmez; araya boş gün girince yeni seri başlar. Geç gelen onay iki seriyi birleştirebilir. İnceleme günlerce sürebildiği için ekran, son onaylı gün bugünden en çok 3 gün önceyse seriyi, değilse 0 gösterir.
+- **BR-24 Genel seri (D5):** Herhangi bir düelloda en az bir onaylı kanıtı olan ardışık günlerin sayısıdır. Gün, kanıtın `dayKey`'idir. Kaçırma veya ret onu değiştirmez; araya boş gün girince yeni seri başlar. Geç gelen onay iki seriyi birleştirebilir. İnceleme günlerce sürebildiği için ekran, son onaylı gün bugünden en çok 3 gün önceyse seriyi, değilse 0 gösterir. "Bugün", profil sahibinin saat dilimindeki gündür.
 - **BR-25 Hesap silme:** Ceza fotoğrafları, onların `proofMedia` kayıtları ve genel seri silinir. Ceza kaydı kalır, `proofMediaIds` boşalır. Puanlar katılımcı kaydında adsız kalır (modules/challenges BR-20).
 
 ## 5. Veri Modeli
@@ -191,7 +191,7 @@ Bu tablo arayüzün ve Function'ların tek kaynağıdır.
 ## 8. Katman Tasarımı
 
 ### 8.1 Domain
-- **`features/leaderboard/domain`:** `leaderboard(participants)` sıralı satırları verir (BR-15); ayrılanlar sonda ve sırasızdır, oynamayan hakem ile çıkarılanlar yoktur. Bitmiş düelloda kayıtlı `rank` kullanılır.
+- **`features/leaderboard/domain`:** `leaderboard(participants)` sıralı satırları verir (BR-15); ayrılanlar sonda (kendi aralarında puana göre) ve sırasızdır, oynamayan hakem ile çıkarılanlar yoktur. Bitmiş düelloda kayıtlı `rank` kullanılır.
 - **`features/penalties/domain`:** `Penalty`, `PenaltyType`, `PenaltyStatus`, `PenaltyReason`, `penaltyActions(...)` (§6.3), `PenaltyRepository`.
 - **`features/profile/domain`:** `GlobalStreak`, `visibleStreak(streak, today)` (BR-24), `StreakRepository`.
 - **Genişleyenler:** `ChallengeParticipant` (puan, seri, sayaçlar, `rank`), `Challenge.winnerIds`, `CheckIn.pointsAwarded`, `DayState.missed`. `checkInActions`: süresi `null` olan redde itiraz yoktur; `missed` kaydı bildirilemez.
@@ -207,8 +207,8 @@ Bu tablo arayüzün ve Function'ların tek kaynağıdır.
 | Ekran | Rota | İçerik |
 |---|---|---|
 | Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda üç sekme: Özet, Akış, **Liderlik**. Bitince Özet'in üstünde sonuç kartı; altında takvim kalır, bugün kartı ve inceleme düğmesi yoktur. Son günü geçmiş `active` düelloda Özet ve Liderlik'in üstünde "Sonuçlar kesinleşiyor" yazar (D14) |
-| Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri, ceza sayısı; kendi satırı vurguludur. "Cezalar" düğmesi buradadır |
-| Cezalar (S17) | `/challenges/:id/penalties` | Son gün üstte, aynı günde ada göre: kişi, gün, neden, puan, görev, durum, kanıt fotoğrafları, §6.3'teki eylemler |
+| Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri (haftalık düelloda hafta), ceza sayısı; kendi satırı vurguludur. "Cezalar" düğmesi buradadır |
+| Cezalar (S17) | `/challenges/:id/penalties` | Son gün üstte, aynı günde ada göre: kişi, gün, neden, puan, görev, durum, kanıt fotoğrafları, §6.3'teki eylemler. Affedilen cezada puan yazmaz; bitişten sonra affedilen `both` cezasında da, puan düşülmüş kaldığı hâlde (Prompt 07 §7'de onay bekliyor). Admin düğmeleri Prompt 10'dadır |
 | Ceza kanıtı (S17) | `/penalties/:id/proof` | Kamera / galeri, önizleme, ilerleme, iptal |
 | Kanıt detayı (S13) | `/check-ins/:id` | Kesinleşen kanıtın puanı; kaçırılan günde fotoğraf bölümü ve "Bildir" yoktur |
 | Profil (S19, S20) | — | Genel seri |
@@ -263,6 +263,7 @@ Parametrelerde kimlik, gerekçe, görev metni veya dosya yolu gönderilmez. Bild
 | `penalty-closed` (durum, tür veya düello bu eyleme uygun değil) | "Bu ceza sonuçlandı veya artık değiştirilemez"; ekran yenilenir |
 | `photo-missing`, `invalid-content`, `not-allowed` | checkins-review §11 ile aynı |
 
+- **Üye olmayan biri ceza ID'si dener.** ID'yi biliyorsa `penalty-not-found` ile `not-allowed` farkından cezanın var olup olmadığını anlar, içeriğini göremez. Check-in callable'ları da böyledir (Prompt 07 §7, bilinen eksik).
 - **Yanıt kayboldu.** Aynı fotoğraflarla yinelenen kanıt ve aynı hakemin aynı kararı hatasız döner.
 - **Aynı anda "tamamlandı" ve "affet".** Transaction birini kabul eder, diğeri `penalty-closed` alır.
 - **Geç gelen ret.** Üç gün önceki kanıt şimdi kesin reddedilirse sonraki günlerin serisi ve puanı düşer; toplam puan birden azalabilir.

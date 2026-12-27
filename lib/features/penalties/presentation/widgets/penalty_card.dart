@@ -79,7 +79,8 @@ class PenaltyCard extends StatelessWidget {
           children: [
             Text(name, style: theme.textTheme.titleMedium),
             Text('$day · $reason'),
-            // Waived while the challenge ran, the points came back (BR-21).
+            // Waived points came back unless the challenge was over (BR-21).
+            // The record does not say which, so nothing is claimed.
             if (penalty.type != PenaltyType.social &&
                 penalty.points > 0 &&
                 penalty.status != PenaltyStatus.waived)
