@@ -62,9 +62,6 @@ abstract class Penalty with _$Penalty {
   /// The missed or rejected day, which the ID of the check-in ends with.
   CalendarDay? get day => CalendarDay.tryParse(checkInId.split('_').last);
 
-  /// What a photo of the camera is meant for, see [penaltyPhotoTarget].
-  String get photoTarget => penaltyPhotoTarget(id);
-
   /// Where a proof photo is stored; the server builds the same path.
   String photoPath(String mediaId) =>
       'penalties/$challengeId/$userId/$id/$mediaId.jpg';

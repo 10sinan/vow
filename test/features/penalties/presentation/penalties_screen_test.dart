@@ -260,6 +260,15 @@ void main() {
     testWidgets('fits at 200% text size ($language)', (tester) async {
       tester.useLargeText();
       fakes = moderatingFakes();
+      const long = 'Abdurrahmangazi Karamehmetoğulları Uzunisimli';
+      fakes.challenges.put(
+        activeChallenge(
+          ownerId: 'u2',
+          settings: sampleSettings.copyWith(moderatorId: 'u1'),
+          memberIds: const ['u1', 'u2', 'u3'],
+        ),
+        members: [participant('u2', name: long)],
+      );
       fakes.penalties.of('c1').emit([
         penalty(
           userId: 'u2',
@@ -271,6 +280,14 @@ void main() {
       await tester.openApp(screen, fakes);
       tester.platformDispatcher.localesTestValue = [Locale(language)];
       await tester.settle();
+      expect(find.text(language == 'tr' ? 'Cezalar' : 'Penalties'), findsOne);
+      expect(find.text(long), findsOne);
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        tester.byKey('penalty-waive-$theirs'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(tester.takeException(), isNull);
       await tester.tapKey('penalty-waive-$theirs');
       expect(tester.takeException(), isNull);

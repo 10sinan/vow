@@ -268,4 +268,27 @@ void main() {
     await tester.settle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('fits at 200% text size in English, with a long name', (
+    tester,
+  ) async {
+    tester.useLargeText();
+    const long = 'Abdurrahmangazi Karamehmetoğulları Uzunisimli';
+    fakes.challenges.put(
+      activeChallenge(),
+      members: [_scored('u2', long, score: 41, penalties: 2)],
+    );
+    await tester.openApp(table, fakes);
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    await tester.settle();
+    expect(find.text('Penalties'), findsOne);
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      tester.byKey('leaderboard-u2'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text(long), findsOne);
+    expect(tester.takeException(), isNull);
+  });
 }

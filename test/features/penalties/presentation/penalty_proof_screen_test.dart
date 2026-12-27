@@ -259,13 +259,31 @@ void main() {
     );
     final l10n = await tester.openApp(proof, fakes);
     await addPhoto(tester);
+    final before = fakes.penalties.watchedSingle.length;
     await tester.tapKey('penalty-send');
     expect(find.text(l10n.errorPenaltyClosed), findsOne);
+    expect(fakes.penalties.watchedSingle.length, greaterThan(before));
     fakes.penalties.single(id).emit(penalty(status: PenaltyStatus.waived));
     await tester.settle();
     expect(find.text(l10n.errorPenaltyClosed), findsOne);
     expect(sendButton(tester).onPressed, isNull);
     expect(tester.byKey('photo-remove-new-1'), findsOne);
+  });
+
+  testWidgets('penalty-not-found: asked for again, and gone', (tester) async {
+    fakes.penalties.results.add(
+      const Err(Failure.checkIn(CheckInErrorCode.penaltyNotFound)),
+    );
+    final l10n = await tester.openApp(proof, fakes);
+    await addPhoto(tester);
+    final before = fakes.penalties.watchedSingle.length;
+    await tester.tapKey('penalty-send');
+    expect(find.text(l10n.errorPenaltyNotFound), findsOne);
+    expect(fakes.penalties.watchedSingle.length, greaterThan(before));
+    fakes.penalties.single(id).fail(const Failure.permission());
+    await tester.settle();
+    expect(find.text(l10n.errorPenaltyNotFound), findsWidgets);
+    expect(tester.byKey('photo-add'), findsNothing);
   });
 
   testWidgets('leaving asks first only with unsent photos', (tester) async {
@@ -305,6 +323,10 @@ void main() {
       await tester.openApp(proof, fakes);
       tester.platformDispatcher.localesTestValue = [Locale(language)];
       await tester.settle();
+      expect(
+        find.text(language == 'tr' ? 'Ceza kanıtı' : 'Penalty proof'),
+        findsOne,
+      );
       // Below a long task, where the list has not built it yet.
       await tester.scrollUntilVisible(
         tester.byKey('photo-add'),

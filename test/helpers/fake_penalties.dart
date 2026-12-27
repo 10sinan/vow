@@ -18,6 +18,9 @@ class FakePenaltyRepository implements PenaltyRepository {
   /// How often each list was listened to.
   final watched = <String>[];
 
+  /// The same for single penalties.
+  final watchedSingle = <String>[];
+
   /// Holds back the answers of the writes.
   Completer<void>? pending;
 
@@ -40,7 +43,10 @@ class FakePenaltyRepository implements PenaltyRepository {
   }
 
   @override
-  Stream<Penalty> watchOne(String id) => single(id).watch();
+  Stream<Penalty> watchOne(String id) {
+    watchedSingle.add(id);
+    return single(id).watch();
+  }
 
   @override
   Future<Result<void>> submitProof(String id, List<NewPhoto> photos) =>

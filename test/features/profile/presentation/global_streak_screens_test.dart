@@ -5,6 +5,7 @@ import 'package:vow/core/widgets/skeleton.dart';
 import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
 import 'package:vow/features/profile/domain/entities/global_streak.dart';
 
+import '../../../helpers/fakes.dart';
 import '../../../helpers/pump_app.dart';
 import '../../challenges/presentation/challenge_app.dart';
 import '../../checkins/check_in_samples.dart';
@@ -74,10 +75,38 @@ void main() {
   for (final language in ['tr', 'en']) {
     testWidgets('fits at 200% text size ($language)', (tester) async {
       tester.useLargeText();
-      fakes.streaks.of('u1').fail(const Failure.network());
-      await tester.openApp('/profile', fakes);
       tester.platformDispatcher.localesTestValue = [Locale(language)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      fakes.streaks.of('u1').fail(const Failure.network());
+      const long = 'Abdurrahmangazi Karamehmetoğulları Uzunisimli';
+      await pumpVowApp(
+        tester,
+        auth: FakeAuthRepository(initial: verifiedUser),
+        users: FakeUserRepository()..current = appUser(displayName: long),
+        fakes: fakes,
+      );
+      goTo(tester, '/profile');
       await tester.settle();
+      expect(find.text(long), findsOne);
+      // The list builds the card only once it comes near.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('streak-retry')),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull);
+      final streaks = fakes.streaks.of('u1');
+      await tester.tapKey('streak-retry');
+      streaks.emit(streak(2, 13));
+      await tester.settle();
+      // Loaded, it is shorter and may have moved above the screen.
+      final label = find.text(
+        language == 'tr' ? 'Genel seri (gün)' : 'Overall streak (days)',
+        skipOffstage: false,
+      );
+      await tester.ensureVisible(label);
+      await tester.settle();
+      expect(label, findsOne);
       expect(tester.takeException(), isNull);
     });
   }
