@@ -114,7 +114,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
   - Hakem kabul etmişse, hakemin hesabı aktifse ve hesabı aktif en az 2 oyuncu varsa → `active`, `startedAt` yazılır, oyuncuların `stats.challengesJoined` sayısı 1 artar.
   - Değilse → `cancelled` ve `cancelReason`.
   - Başlangıç anı geçmiş ama henüz işlenmemiş düelloda katılma, davet ve düzenleme kapalıdır.
-- **BR-18 Sonuçlanan davetler:** Düello `pending` durumundan çıkınca bekleyen davetler `expired` olur ve kod silinir. Bunu durum değişikliğini dinleyen bir trigger yapar; iptali kimin yaptığı fark etmez.
+- **BR-18 Sonuçlanan davetler:** Düello `pending` durumundan çıkınca bekleyen davetler `expired` olur ve kod silinir. Bunu durum değişikliğini dinleyen bir trigger yapar; iptali kimin yaptığı fark etmez. Düello bitince de bekleyen hakem daveti `expired` olur (leaderboard-penalties BR-17).
 
 **Kişisel veri**
 
@@ -363,7 +363,7 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 
 - [x] Aktif düelloda hakemin hesabı silinirse sahip yeni hakem çağırır (checkins-review BR-17, 2026-12-26).
 - [ ] Aktif düelloda hakem yasaklanırsa yeni hakem atanabilmeli mi? Şimdilik 48 saat kuralı işler (Prompt 10).
-- [ ] Oyuncu sayısı düello sürerken 1'e düşerse ne olur? (Prompt 07)
+- [x] Oyuncu sayısı düello sürerken 1'e düşerse düello son güne kadar sürer (leaderboard-penalties BR-13, 2026-12-27).
 - [ ] Yasaklanan üyenin düellodaki durumu (Prompt 10).
 
 ## 14. İlgili Prompt'lar

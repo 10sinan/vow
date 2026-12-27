@@ -103,8 +103,8 @@ Açıklama: ✅ izinli · ❌ yasak · 🔸 koşullu (dipnot)
 9. `reviewCheckIn` ile: `challenges.moderatorId == auth.uid`, `moderatorAccepted == true`, check-in kendisinin değil, durum uygun ve süresi dolmamış.
 10. Admin hakem kararını doğrudan vermez; eskalasyon (P2) callable Function üzerinden yapılır.
 11. `appealCheckIn` ile: yalnızca kendi check-in'i, `status == rejected`, itiraz hakkı kullanılmamış, gerekçe 10–500 karakter, retten itibaren 24 saat içinde.
-12. Yalnızca kendi cezası, `type in [social, both]` ve `status == pending`.
-13. Kendi cezası olamaz; hakem hakemliği kabul etmiş olmalıdır. Affetme gerekçesi 10–500 karakter.
+12. `submitPenaltyProof` ile: yalnızca kendi cezası, düellodan ayrılmamış, `type in [social, both]`, `status == pending`, düello `active` veya `completed`.
+13. `resolvePenalty` ile: kendi cezası olamaz; hakem hakemliği kabul etmiş olmalıdır. Affetme gerekçesi 10–500 karakter. Yalnızca puan cezası (`applied`) düello `active` iken affedilir (modules/leaderboard-penalties §6.3).
 14. İstemciye kapalı; yazma yöntemi Prompt 08'de belirlenir.
 
 ## 3. Firestore Security Rules Mantığı
@@ -158,10 +158,10 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 | `challengeInvites/{id}` | davet eden \| davetli | ❌ (callable) | ❌ (callable) | ❌ |
 | `inviteCodes/{kod}` | ❌ | ❌ (Function) | ❌ | ❌ |
 | `dailyCheckIns/{cid_uid_day}` | `isMember(cid)` \| admin; kullanıcı kendi olmayan dokümanını `get` edebilir | ❌ (callable) | ❌ (callable) | ❌ (callable) |
-| `proofMedia/{id}` | `isMember(challengeId)` \| admin | yalnızca ceza kanıtı: `ownerId == uid`, `isPlayer`, düello `active/completed`, ceza `pending`, `storagePath` docs/03 §4.3 ile aynı. Check-in kanıtını callable yazar | ❌ | yalnızca ceza kanıtı: sahibi, ceza `pending` |
+| `proofMedia/{id}` | `isMember(challengeId)` \| admin | ❌ (callable) | ❌ | ❌ |
 | `checkInReviews/{id}` | `isMember` \| admin | ❌ (callable) | ❌ | ❌ |
-| `penalties/{id}` | `isMember` \| admin | ❌ (Function) | oyuncu: `proofMediaIds` (1–3), `pending→proof_submitted`; hakem/admin (kendi cezası değilse): `→ completed/waived`, `resolvedBy`, `resolvedAt`, `waiveReason` | ❌ |
-| `streaks/*` | `scope == global`: aktif kullanıcı; `scope == challenge`: sahibi \| üye \| admin | ❌ | ❌ | ❌ |
+| `penalties/{id}` | `isMember` \| admin | ❌ (Function) | ❌ (callable) | ❌ |
+| `streaks/*` | aktif kullanıcı; sorgu `scope == global` içerir | ❌ | ❌ | ❌ |
 | `userBadges/*` | aktif kullanıcı | ❌ | ❌ | ❌ |
 | `comments/{id}` | `isMember(challengeId)` \| admin | üye \| admin, `authorId == uid`, 1–300 karakter, check-in aynı düelloda | yazar: `visible→deleted`; hakem/admin: `visible→hidden`, `hiddenBy == uid` | ❌ |
 | `friendships/{a_b}` | `uid in userIds`; taraflar olmayan dokümanı `get` edebilir | `requesterId == uid`, ID = sıralı(a,b), `status == pending`; ilişki yokken `status == blocked` ve `blockedBy == uid` | addressee: `pending → accepted/declined`; iki taraf: `→ blocked`, `blockedBy == uid` (reddedilen istek sahibi hariç) | `pending/accepted`: iki taraf; `declined`: addressee; `blocked`: `blockedBy` |
@@ -170,15 +170,16 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 
 **Avatar adresi:** Serbest bir adres, profili açan herkesin IP adresini toplamaya yarar. Bu yüzden yeni `photoUrl` yalnızca sahibin kendi `avatars/{uid}/avatar.jpg` dosyasını gösterebilir; değişmeyen değer yeniden denetlenmez. Kural, bucket'ı `request.auth.token.aud` (proje kimliği) ile sabitler. Bu alan Rules dokümanında geçmediği için ilk gerçek projede doğrulanmalıdır; yoksa yalnızca dosya yolu denetlenir.
 
-### 3.4 Check-in ve Hakem Kararı
+### 3.4 Check-in, Hakem Kararı ve Ceza
 
-`dailyCheckIns`, check-in fotoğraflarının `proofMedia` kayıtları ve `checkInReviews` istemciye kapalıdır; hepsini callable'lar yazar (modules/checkins-review §8.4). Nedenleri:
+`dailyCheckIns`, `proofMedia`, `checkInReviews` ve `penalties` istemciye kapalıdır; hepsini callable'lar yazar (modules/checkins-review §8.4, modules/leaderboard-penalties §8.4). Nedenleri:
 
 - Rules'ta saat dilimi hesabı yoktur; gün ve pencere yalnızca Function'da kesin denetlenir.
 - Kanıtın durumu ile karar kaydı aynı transaction'da değişir, ret nedeni kullanıcıya anında döner.
 - Hakemin kararı, gördüğü içeriğe (`revision`) bağlanır.
+- Affetme puanı değiştirir; puanı istemci yazamayacağı için ceza kararı da Function'dadır.
 
-Kimin hangi durumda ne yapabildiği: modules/checkins-review §6.2.
+Kimin hangi durumda ne yapabildiği: modules/checkins-review §6.2, modules/leaderboard-penalties §6.3.
 
 ## 4. Storage Security Rules Mantığı
 
@@ -186,12 +187,12 @@ Kimin hangi durumda ne yapabildiği: modules/checkins-review §6.2.
 |---|---|---|---|---|
 | `avatars/{uid}/avatar.jpg` | aktif kullanıcı | sahibi, `image/jpeg`, < 2 MB | sahibi, aynı koşullar | sahibi |
 | `proofs/{cid}/{uid}/{checkInId}/{mediaId}.jpg` | düello üyesi \| admin; yalnızca `get`, listelenemez | sahibi, aktif oyuncu, `image/jpeg`, < 5 MB | ❌ | ❌ (Function) |
-| `penalties/{cid}/{uid}/{penaltyId}/{mediaId}.jpg` | düello üyesi \| admin | sahibi, kendi `pending` sosyal cezası, `image/jpeg`, < 5 MB | ❌ | sahibi; ceza `pending` |
+| `penalties/{cid}/{uid}/{penaltyId}/{mediaId}.jpg` | düello üyesi \| admin; yalnızca `get`, listelenemez | sahibi, kendi `pending` sosyal cezası, `image/jpeg`, < 5 MB | ❌ | ❌ (Function) |
 | `badges/{file}` | aktif kullanıcı | admin, PNG/WebP/JPEG, < 2 MB | admin | admin |
 
 - Her satır ayrıca kullanıcının `active` olmasını ister. Üyelik ve durum bilgisi Firestore'dan okunur; değerlendirme başına en fazla 2 doküman okunabilir.
-- Kanıt dosyaları bir kez yazılır ve istemci silemez. Silebilseydi, Function dosyayı doğruladıktan sonra yolu boşaltıp yerine başka bir fotoğraf koyabilirdi. Ceza kanıtında silme, ceza `pending` iken açıktır (Prompt 07'de yeniden ele alınır).
-- Hiç yüklenmemiş bir dosyanın sonradan yüklenmesini Rules engelleyemez (2 doküman sınırı). Check-in callable'ları her dosyanın var olduğunu, türünü ve boyutunu doğrular.
+- Kanıt dosyaları bir kez yazılır ve istemci silemez. Silebilseydi, Function dosyayı doğruladıktan sonra yolu boşaltıp yerine başka bir fotoğraf koyabilirdi. Ceza fotoğrafları da böyledir.
+- Hiç yüklenmemiş bir dosyanın sonradan yüklenmesini Rules engelleyemez (2 doküman sınırı). Check-in ve ceza callable'ları her dosyanın var olduğunu, türünü ve boyutunu doğrular.
 - Bu sınır yüzünden düellonun `active` olması yükleme sırasında denetlenmez; callable denetler. Kaydı olmayan dosya uygulamada gösterilmez.
 - Storage kurallarının Firestore'u okuyabilmesi için ilk deploy'da Firebase CLI'ın istediği IAM izni verilmelidir.
 
@@ -202,6 +203,7 @@ Kimin hangi durumda ne yapabildiği: modules/checkins-review §6.2.
 - Düello callable'ları (modules/challenges §8.4): çağıranın e-postası doğrulanmış; `users` dokümanı var, `active` ve profil kurulumu bitmiş. Hepsi yazmayla aynı transaction içinde denetlenir.
 - `joinChallengeByCode`: kod geçerli, düello `pending` ve başlangıcı gelmemiş, yer var, kullanıcı zaten üye değil, sahiple arasında engel yok, düellodan çıkarılmamış.
 - Check-in callable'ları (modules/checkins-review §8.4) aynı hesap denetimini yapar; düello, katılımcı kaydı ve kanıt yazmayla aynı transaction'da okunur. `replaceModerator` yalnızca hakemsiz kalmış aktif düelloda, düellodan ayrılmamış sahibe açıktır.
+- Ceza callable'ları (modules/leaderboard-penalties §8.4) aynı hesap denetimini yapar. `resolvePenalty`'de admin yetkisi token'daki `role == admin` claim'inden okunur.
 - Trigger Function'lar Admin SDK ile Rules'u bypass eder; bu nedenle her trigger kendi iş kuralı doğrulamasını yapar ve idempotenttir.
 
 ## 6. Test Gereksinimleri
@@ -210,9 +212,9 @@ Her kural için `@firebase/rules-unit-testing` ile en az şu senaryolar yazılı
 
 - Misafir hiçbir şey okuyamaz/yazamaz.
 - Üye olmayan kullanıcı düello, check-in, kanıt, yorum okuyamaz.
-- Hiçbir istemci (oyuncu, hakem, admin) check-in, check-in fotoğrafı kaydı veya hakem kararı yazamaz; kanıt dosyasını silemez, klasörü listeleyemez.
+- Hiçbir istemci (oyuncu, hakem, admin) check-in, fotoğraf kaydı, hakem kararı veya ceza yazamaz; kanıt ve ceza dosyasını silemez, klasörü listeleyemez.
 - Player `score`, `currentStreak`, `pointsAwarded` alanlarını yazamaz.
-- Hakemliği kabul etmemiş kişi ceza affedemez, yorum gizleyemez.
+- Hakemliği kabul etmemiş kişi yorum gizleyemez. Ceza affedememesi `resolvePenalty` testlerindedir.
 - Admin olmayan kategori/rozet yazamaz.
 - Yasaklı kullanıcı yazma yapamaz.
 
