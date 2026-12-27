@@ -3305,7 +3305,7 @@ abstract class AppLocalizations {
   /// Penalty state.
   ///
   /// In tr, this message translates to:
-  /// **'Karar bekleniyor'**
+  /// **'Hakem bakıyor'**
   String get penaltyStatusProofSubmitted;
 
   /// Penalty state.

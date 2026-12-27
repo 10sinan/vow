@@ -43,6 +43,22 @@ void main() {
     });
   }
 
+  testWidgets('once per check-in, even if it is approved again', (
+    tester,
+  ) async {
+    await tester.openApp(screen, fakes);
+    decide();
+    await arrive(tester);
+    expect(celebration, findsOne);
+    await tester.settle();
+    await tester.settle();
+    fakes.checkIns.put([checkIn()]);
+    await tester.settle();
+    decide();
+    await arrive(tester);
+    expect(celebration, findsNothing);
+  });
+
   testWidgets('not for a card that starts approved', (tester) async {
     decide();
     await tester.openApp(screen, fakes);

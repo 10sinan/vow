@@ -105,6 +105,9 @@ class ChallengeScreen extends ConsumerWidget {
               title: Text(view.challenge.title),
               actions: actions,
               bottom: TabBar(
+                // Labels do not wrap: at a large text size three do not fit.
+                isScrollable: true,
+                tabAlignment: TabAlignment.center,
                 tabs: [
                   Tab(text: l10n.challengeTabSummary),
                   Tab(

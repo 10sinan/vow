@@ -1862,7 +1862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get penaltyStatusPending => 'Waiting for proof';
 
   @override
-  String get penaltyStatusProofSubmitted => 'Waiting for a decision';
+  String get penaltyStatusProofSubmitted => 'With the moderator';
 
   @override
   String get penaltyStatusCompleted => 'Completed';

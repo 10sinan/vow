@@ -1068,7 +1068,7 @@
   "@penaltyStatusApplied": {"description": "Penalty state."},
   "penaltyStatusPending": "Kanıt bekleniyor",
   "@penaltyStatusPending": {"description": "Penalty state."},
-  "penaltyStatusProofSubmitted": "Karar bekleniyor",
+  "penaltyStatusProofSubmitted": "Hakem bakıyor",
   "@penaltyStatusProofSubmitted": {"description": "Penalty state."},
   "penaltyStatusCompleted": "Tamamlandı",
   "@penaltyStatusCompleted": {"description": "Penalty state."},

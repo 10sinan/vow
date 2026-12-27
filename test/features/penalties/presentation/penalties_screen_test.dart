@@ -56,8 +56,11 @@ void main() {
     fakes.penalties.of('c1').fail(const Failure.network());
     final l10n = await tester.openApp(screen, fakes);
     expect(find.byType(AppErrorView), findsOne);
-    fakes.penalties.of('c1').emit([penalty()]);
+    final before = fakes.penalties.watched.length;
     await tester.tap(find.text(l10n.retry));
+    await tester.settle();
+    expect(fakes.penalties.watched.length, greaterThan(before));
+    fakes.penalties.of('c1').emit([penalty()]);
     await tester.settle();
     expect(tester.byKey('penalty-$mine'), findsOne);
   });
@@ -120,6 +123,12 @@ void main() {
       'penalties/c1/u2/$theirs/m1.jpg',
       'penalties/c1/u2/$theirs/m2.jpg',
     ]);
+    final handle = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel(l10n.penaltyPhotoLabel('Bora', '12 Oca', 1, 2)),
+      findsOne,
+    );
+    handle.dispose();
     await tester.tapKey('penalty-photo-m1');
     expect(tester.byKey('photo-large'), findsOne);
     // A player decides nothing, and sends nothing for a settled one.
@@ -127,6 +136,26 @@ void main() {
       expect(tester.byKey('$key$theirs'), findsNothing);
     }
     expect(tester.byKey('penalty-proof-$mine'), findsNothing);
+  });
+
+  testWidgets('a waived one does not claim points any more', (tester) async {
+    fakes.penalties.of('c1').emit([
+      penalty(
+        status: PenaltyStatus.waived,
+        waiveReason: 'Hastaydı, raporu var',
+      ),
+    ]);
+    final l10n = await tester.openApp(screen, fakes);
+    expect(find.text(l10n.penaltyStatusWaived), findsOne);
+    expect(find.text(l10n.scorePoints(-5)), findsNothing);
+  });
+
+  testWidgets('proof that waits: the words of US-04', (tester) async {
+    fakes.penalties.of('c1').emit([
+      penalty(status: PenaltyStatus.proofSubmitted, proofMediaIds: ['m1']),
+    ]);
+    await tester.openApp(screen, fakes);
+    expect(find.text('Hakem bakıyor'), findsOne);
   });
 
   testWidgets('the player sends proof of their own', (tester) async {

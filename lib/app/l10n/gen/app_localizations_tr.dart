@@ -1799,7 +1799,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get penaltyStatusPending => 'Kanıt bekleniyor';
 
   @override
-  String get penaltyStatusProofSubmitted => 'Karar bekleniyor';
+  String get penaltyStatusProofSubmitted => 'Hakem bakıyor';
 
   @override
   String get penaltyStatusCompleted => 'Tamamlandı';

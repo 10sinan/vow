@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/core/errors/failure.dart';
@@ -24,7 +25,8 @@ ChallengeParticipant _scored(
 }) => participant(uid, name: name, status: status).copyWith(
   score: score,
   currentStreak: streak,
-  longestStreak: streak,
+  // Not the one that is shown.
+  longestStreak: streak + 7,
   approvedCount: approved,
   penaltyCount: penalties,
   rank: rank,
@@ -227,12 +229,26 @@ void main() {
       expect(find.text(l10n.winnerTitle(2)), findsOne);
       expect(find.text('Ayşe, Bora'), findsOne);
       final handle = tester.ensureSemantics();
+      // Read as one.
+      expect(
+        find.bySemanticsLabel('${l10n.winnerTitle(2)}\nAyşe, Bora'),
+        findsOne,
+      );
       await tester.tap(find.text(l10n.challengeTabLeaderboard));
       await tester.settle();
       expect(
         find.bySemanticsLabel(RegExp('${l10n.winnerTitle(1)}\$')),
         findsNWidgets(2),
       );
+      for (final uid in ['u1', 'u2']) {
+        expect(
+          find.descendant(
+            of: tester.byKey('leaderboard-$uid'),
+            matching: find.byIcon(Icons.emoji_events_rounded),
+          ),
+          findsOne,
+        );
+      }
       handle.dispose();
     });
 
@@ -268,6 +284,27 @@ void main() {
     await tester.settle();
     expect(tester.takeException(), isNull);
   });
+
+  for (final language in ['tr', 'en']) {
+    testWidgets('no tab is cut off at 200% ($language)', (tester) async {
+      tester.useLargeText();
+      await tester.openApp(screen, fakes);
+      tester.platformDispatcher.localesTestValue = [Locale(language)];
+      await tester.settle();
+      final labels = find.descendant(
+        of: find.byType(Tab),
+        matching: find.byType(RichText),
+      );
+      expect(labels, findsNWidgets(3));
+      for (final label in tester.renderObjectList<RenderParagraph>(labels)) {
+        expect(
+          label.size.width,
+          greaterThanOrEqualTo(label.getMaxIntrinsicWidth(double.infinity)),
+          reason: label.text.toPlainText(),
+        );
+      }
+    });
+  }
 
   testWidgets('fits at 200% text size in English, with a long name', (
     tester,

@@ -165,16 +165,7 @@ class _FormState extends ConsumerState<_Form> {
   Future<void> _send() async {
     setState(() => _wasTried = true);
     final result = await ref.read(_provider.notifier).send(widget.penalty);
-    if (!mounted) return;
-    switch (result) {
-      case Success():
-        _close();
-      case Err():
-        // The saved proof may have arrived before the error.
-        _closeIfSaved();
-      case null:
-        break;
-    }
+    if (mounted && result is Success) _close();
   }
 
   Future<void> _leave() async {
@@ -226,6 +217,10 @@ class _FormState extends ConsumerState<_Form> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final form = ref.watch(_provider);
+    // What was saved may have arrived while the form was busy.
+    ref.listen(_provider.select((f) => f.isBusy), (_, isBusy) {
+      if (!isBusy) unawaited(Future(_closeIfSaved));
+    });
     // While it is on its way, the server may already show the new state.
     final blocked = form.phase == PhotoFormPhase.sending || form.isSent
         ? null

@@ -37,6 +37,14 @@ void main() {
         expect(inCard('0'), findsOne);
       });
 
+      testWidgets('today is the day of its owner', (tester) async {
+        // Already the 14th in Istanbul, still the 13th in UTC.
+        fakes.now = DateTime.utc(2027, 1, 13, 22);
+        fakes.streaks.of(uid).emit(streak(4, 10));
+        await tester.openApp(location, fakes);
+        expect(inCard('0'), findsOne);
+      });
+
       testWidgets('0 without a record', (tester) async {
         await tester.openApp(location, fakes);
         expect(inCard('0'), findsOne);

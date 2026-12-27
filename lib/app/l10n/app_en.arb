@@ -534,7 +534,7 @@
   "penaltyReasonRejected": "Rejected proof",
   "penaltyStatusApplied": "Points deducted",
   "penaltyStatusPending": "Waiting for proof",
-  "penaltyStatusProofSubmitted": "Waiting for a decision",
+  "penaltyStatusProofSubmitted": "With the moderator",
   "penaltyStatusCompleted": "Completed",
   "penaltyStatusWaived": "Waived",
   "penaltyTask": "Task: {task}",

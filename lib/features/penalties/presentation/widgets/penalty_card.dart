@@ -79,7 +79,10 @@ class PenaltyCard extends StatelessWidget {
           children: [
             Text(name, style: theme.textTheme.titleMedium),
             Text('$day · $reason'),
-            if (penalty.type != PenaltyType.social && penalty.points > 0)
+            // Waived while the challenge ran, the points came back (BR-21).
+            if (penalty.type != PenaltyType.social &&
+                penalty.points > 0 &&
+                penalty.status != PenaltyStatus.waived)
               Text(l10n.scorePoints(-penalty.points)),
             if (penalty.socialText case final task?)
               Text(l10n.penaltyTask(task)),

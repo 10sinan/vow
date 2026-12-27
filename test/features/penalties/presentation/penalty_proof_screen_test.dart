@@ -215,6 +215,31 @@ void main() {
     expect(fakes.analytics.events, ['penalty_proof_submitted']);
   });
 
+  testWidgets('also when it arrives while another photo is chosen', (
+    tester,
+  ) async {
+    fakes.penalties.results.add(const Err(Failure.network()));
+    final l10n = await tester.openApp(proof, fakes);
+    await addPhoto(tester);
+    await tester.tapKey('penalty-send');
+    final picker = fakes.proofPicker.pending = Completer();
+    await addPhoto(tester);
+    fakes.penalties
+        .single(id)
+        .emit(
+          penalty(
+            status: PenaltyStatus.proofSubmitted,
+            proofMediaIds: ['new-1'],
+          ),
+        );
+    await tester.settle();
+    picker.complete();
+    await tester.settle();
+    expect(tester.byKey('penalty-proof'), findsNothing);
+    expect(find.text(l10n.penaltyProofSent), findsOne);
+    expect(fakes.analytics.events, ['penalty_proof_submitted']);
+  });
+
   testWidgets('the saved proof may arrive before the answer', (tester) async {
     fakes.penalties.pending = Completer();
     fakes.penalties.results.add(const Err(Failure.network()));
