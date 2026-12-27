@@ -54,7 +54,11 @@ Set<CheckInAction> checkInActions(
       },
       if (status == CheckInStatus.needsMoreProof && !overdue)
         CheckInAction.addProof,
-      if (status == CheckInStatus.rejected && !checkIn.appealUsed && !overdue)
+      // Without a deadline the rejection is final.
+      if (status == CheckInStatus.rejected &&
+          !checkIn.appealUsed &&
+          checkIn.deadline != null &&
+          !overdue)
         CheckInAction.appeal,
     },
     if (reviews && status == CheckInStatus.pendingReview) ...{
@@ -66,7 +70,11 @@ Set<CheckInAction> checkInActions(
       CheckInAction.approveAppeal,
       CheckInAction.rejectAppeal,
     },
-    if (!isMine && challenge.memberIds.contains(me)) CheckInAction.report,
+    // A missed day has no content to report.
+    if (!isMine &&
+        status != CheckInStatus.missed &&
+        challenge.memberIds.contains(me))
+      CheckInAction.report,
   };
 }
 
@@ -132,8 +140,9 @@ WeekProgress? currentWeek(
 
 // ---- Calendar ---------------------------------------------------------------
 
-/// §9.2. Whether a past day without a check-in was missed is for Prompt 07.
-enum DayState { upcoming, today, inReview, approved, rejected, none }
+/// §9.2. A day is missed only if the server recorded it; the app never tells
+/// that from the date.
+enum DayState { upcoming, today, inReview, approved, rejected, missed, none }
 
 typedef ChallengeDay = ({CalendarDay day, DayState state, CheckIn? checkIn});
 
@@ -164,7 +173,8 @@ ChallengeDay _dayOf(
     CheckInStatus.appealed => DayState.inReview,
     CheckInStatus.approved || CheckInStatus.autoApproved => DayState.approved,
     CheckInStatus.rejected => DayState.rejected,
-    CheckInStatus.missed || null =>
+    CheckInStatus.missed => DayState.missed,
+    null =>
       day == today
           ? DayState.today
           : day > today

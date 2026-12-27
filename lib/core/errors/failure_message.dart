@@ -66,4 +66,6 @@ String checkInErrorMessage(AppLocalizations l10n, CheckInErrorCode code) =>
       CheckInErrorCode.closed => l10n.errorCheckInClosed,
       CheckInErrorCode.deadlinePassed => l10n.errorDeadlinePassed,
       CheckInErrorCode.notAllowed => l10n.errorPermission,
+      CheckInErrorCode.penaltyNotFound => l10n.errorPenaltyNotFound,
+      CheckInErrorCode.penaltyClosed => l10n.errorPenaltyClosed,
     };

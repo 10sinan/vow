@@ -513,5 +513,8 @@
   "textTooLong": "You can write up to {max} characters.",
   "checkInPhotoRequired": "Add at least one photo.",
   "photoIndex": "{index} / {count}",
-  "reviewNext": "Next check-in"
+  "reviewNext": "Next check-in",
+  "checkInStatusMissed": "Missed",
+  "errorPenaltyNotFound": "This penalty no longer exists",
+  "errorPenaltyClosed": "This penalty is settled or can no longer be changed"
 }

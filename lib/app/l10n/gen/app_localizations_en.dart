@@ -1766,4 +1766,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewNext => 'Next check-in';
+
+  @override
+  String get checkInStatusMissed => 'Missed';
+
+  @override
+  String get errorPenaltyNotFound => 'This penalty no longer exists';
+
+  @override
+  String get errorPenaltyClosed =>
+      'This penalty is settled or can no longer be changed';
 }

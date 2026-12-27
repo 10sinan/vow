@@ -3181,6 +3181,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sıradaki kanıt'**
   String get reviewNext;
+
+  /// A day the server recorded as missed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaçırıldı'**
+  String get checkInStatusMissed;
+
+  /// modules/leaderboard-penalties §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ceza artık yok'**
+  String get errorPenaltyNotFound;
+
+  /// §11.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ceza sonuçlandı veya artık değiştirilemez'**
+  String get errorPenaltyClosed;
 }
 
 class _AppLocalizationsDelegate

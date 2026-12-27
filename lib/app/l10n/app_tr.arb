@@ -1027,5 +1027,11 @@
   "photoIndex": "{index} / {count}",
   "@photoIndex": {"description": "Position in the photos of a check-in.", "placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
   "reviewNext": "Sıradaki kanıt",
-  "@reviewNext": {"description": "Button after a check-in disappeared."}
+  "@reviewNext": {"description": "Button after a check-in disappeared."},
+  "checkInStatusMissed": "Kaçırıldı",
+  "@checkInStatusMissed": {"description": "A day the server recorded as missed."},
+  "errorPenaltyNotFound": "Bu ceza artık yok",
+  "@errorPenaltyNotFound": {"description": "modules/leaderboard-penalties §11."},
+  "errorPenaltyClosed": "Bu ceza sonuçlandı veya artık değiştirilemez",
+  "@errorPenaltyClosed": {"description": "§11."}
 }

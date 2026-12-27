@@ -103,6 +103,36 @@ void main() {
       expect(c.photoPath('m13'), 'proofs/c1/u1/c1_u1_20270113/m13.jpg');
     });
 
+    test('a missed day, as the scheduler writes it', () async {
+      await firestore.doc('dailyCheckIns/c1_u1_20270112').set({
+        'challengeId': 'c1',
+        'userId': 'u1',
+        'dayKey': '20270112',
+        'note': null,
+        'mediaIds': <String>[],
+        'status': 'missed',
+        'submittedAt': null,
+        'statusDeadline': null,
+        'revision': 'x',
+        'lastReviewId': null,
+        'extraProofUsed': false,
+        'appealUsed': false,
+        'appealReason': null,
+        'pointsAwarded': -5,
+      });
+      final c = await checkIns.watch('c1_u1_20270112').first;
+      expect(c.status, CheckInStatus.missed);
+      expect((c.submittedAt, c.deadline, c.note), (null, null, null));
+      expect(c.mediaIds, isEmpty);
+      expect(c.pointsAwarded, -5);
+    });
+
+    test('no points before the result is final', () async {
+      await store(13);
+      final c = await checkIns.watch('c1_u1_20270113').first;
+      expect(c.pointsAwarded, isNull);
+    });
+
     test('every status of the server is known', () {
       final source = File('functions/src/domain/checkIn.ts').readAsStringSync();
       final union = source
@@ -322,7 +352,7 @@ void main() {
         ))
           m.group(1)!,
       };
-      expect(names, hasLength(14));
+      expect(names, hasLength(16));
       expect({for (final c in CheckInErrorCode.values) c.wire}, names);
     });
 

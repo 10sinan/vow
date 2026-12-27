@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CheckInDto {
 
- String get id; String get challengeId; String get userId; String get dayKey; String get status; String get revision; String? get note; List<String> get mediaIds;@TimestampConverter() DateTime? get statusDeadline; bool get extraProofUsed; bool get appealUsed; String? get appealReason; String? get lastReviewId;@TimestampConverter() DateTime? get submittedAt;
+ String get id; String get challengeId; String get userId; String get dayKey; String get status; String get revision; String? get note; List<String> get mediaIds;@TimestampConverter() DateTime? get statusDeadline; bool get extraProofUsed; bool get appealUsed; String? get appealReason; String? get lastReviewId;@TimestampConverter() DateTime? get submittedAt; int? get pointsAwarded;
 /// Create a copy of CheckInDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $CheckInDtoCopyWith<CheckInDto> get copyWith => _$CheckInDtoCopyWithImpl<CheckIn
 @override
 bool operator ==(Object other) {
   final _this = this as CheckInDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckInDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.challengeId, _this.challengeId) || other.challengeId == _this.challengeId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.dayKey, _this.dayKey) || other.dayKey == _this.dayKey)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.revision, _this.revision) || other.revision == _this.revision)&&(identical(other.note, _this.note) || other.note == _this.note)&&const DeepCollectionEquality().equals(other.mediaIds, _this.mediaIds)&&(identical(other.statusDeadline, _this.statusDeadline) || other.statusDeadline == _this.statusDeadline)&&(identical(other.extraProofUsed, _this.extraProofUsed) || other.extraProofUsed == _this.extraProofUsed)&&(identical(other.appealUsed, _this.appealUsed) || other.appealUsed == _this.appealUsed)&&(identical(other.appealReason, _this.appealReason) || other.appealReason == _this.appealReason)&&(identical(other.lastReviewId, _this.lastReviewId) || other.lastReviewId == _this.lastReviewId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckInDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.challengeId, _this.challengeId) || other.challengeId == _this.challengeId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.dayKey, _this.dayKey) || other.dayKey == _this.dayKey)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.revision, _this.revision) || other.revision == _this.revision)&&(identical(other.note, _this.note) || other.note == _this.note)&&const DeepCollectionEquality().equals(other.mediaIds, _this.mediaIds)&&(identical(other.statusDeadline, _this.statusDeadline) || other.statusDeadline == _this.statusDeadline)&&(identical(other.extraProofUsed, _this.extraProofUsed) || other.extraProofUsed == _this.extraProofUsed)&&(identical(other.appealUsed, _this.appealUsed) || other.appealUsed == _this.appealUsed)&&(identical(other.appealReason, _this.appealReason) || other.appealReason == _this.appealReason)&&(identical(other.lastReviewId, _this.lastReviewId) || other.lastReviewId == _this.lastReviewId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.pointsAwarded, _this.pointsAwarded) || other.pointsAwarded == _this.pointsAwarded));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CheckInDto;
-  return Object.hash(runtimeType,_this.id,_this.challengeId,_this.userId,_this.dayKey,_this.status,_this.revision,_this.note,const DeepCollectionEquality().hash(_this.mediaIds),_this.statusDeadline,_this.extraProofUsed,_this.appealUsed,_this.appealReason,_this.lastReviewId,_this.submittedAt);
+  return Object.hash(runtimeType,_this.id,_this.challengeId,_this.userId,_this.dayKey,_this.status,_this.revision,_this.note,const DeepCollectionEquality().hash(_this.mediaIds),_this.statusDeadline,_this.extraProofUsed,_this.appealUsed,_this.appealReason,_this.lastReviewId,_this.submittedAt,_this.pointsAwarded);
 }
 
 @override
 String toString() {
   final _this = this as CheckInDto;
-  return 'CheckInDto(id: ${_this.id}, challengeId: ${_this.challengeId}, userId: ${_this.userId}, dayKey: ${_this.dayKey}, status: ${_this.status}, revision: ${_this.revision}, note: ${_this.note}, mediaIds: ${_this.mediaIds}, statusDeadline: ${_this.statusDeadline}, extraProofUsed: ${_this.extraProofUsed}, appealUsed: ${_this.appealUsed}, appealReason: ${_this.appealReason}, lastReviewId: ${_this.lastReviewId}, submittedAt: ${_this.submittedAt})';
+  return 'CheckInDto(id: ${_this.id}, challengeId: ${_this.challengeId}, userId: ${_this.userId}, dayKey: ${_this.dayKey}, status: ${_this.status}, revision: ${_this.revision}, note: ${_this.note}, mediaIds: ${_this.mediaIds}, statusDeadline: ${_this.statusDeadline}, extraProofUsed: ${_this.extraProofUsed}, appealUsed: ${_this.appealUsed}, appealReason: ${_this.appealReason}, lastReviewId: ${_this.lastReviewId}, submittedAt: ${_this.submittedAt}, pointsAwarded: ${_this.pointsAwarded})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $CheckInDtoCopyWith<$Res>  {
   factory $CheckInDtoCopyWith(CheckInDto value, $Res Function(CheckInDto) _then) = _$CheckInDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String challengeId, String userId, String dayKey, String status, String revision, String? note, List<String> mediaIds,@TimestampConverter() DateTime? statusDeadline, bool extraProofUsed, bool appealUsed, String? appealReason, String? lastReviewId,@TimestampConverter() DateTime? submittedAt
+ String id, String challengeId, String userId, String dayKey, String status, String revision, String? note, List<String> mediaIds,@TimestampConverter() DateTime? statusDeadline, bool extraProofUsed, bool appealUsed, String? appealReason, String? lastReviewId,@TimestampConverter() DateTime? submittedAt, int? pointsAwarded
 });
 
 
@@ -71,7 +71,7 @@ class _$CheckInDtoCopyWithImpl<$Res>
 
 /// Create a copy of CheckInDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? challengeId = null,Object? userId = null,Object? dayKey = null,Object? status = null,Object? revision = null,Object? note = freezed,Object? mediaIds = null,Object? statusDeadline = freezed,Object? extraProofUsed = null,Object? appealUsed = null,Object? appealReason = freezed,Object? lastReviewId = freezed,Object? submittedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? challengeId = null,Object? userId = null,Object? dayKey = null,Object? status = null,Object? revision = null,Object? note = freezed,Object? mediaIds = null,Object? statusDeadline = freezed,Object? extraProofUsed = null,Object? appealUsed = null,Object? appealReason = freezed,Object? lastReviewId = freezed,Object? submittedAt = freezed,Object? pointsAwarded = freezed,}) {
   return _then(CheckInDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,challengeId: null == challengeId ? _self.challengeId : challengeId // ignore: cast_nullable_to_non_nullable
@@ -87,7 +87,8 @@ as bool,appealUsed: null == appealUsed ? _self.appealUsed : appealUsed // ignore
 as bool,appealReason: freezed == appealReason ? _self.appealReason : appealReason // ignore: cast_nullable_to_non_nullable
 as String?,lastReviewId: freezed == lastReviewId ? _self.lastReviewId : lastReviewId // ignore: cast_nullable_to_non_nullable
 as String?,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,pointsAwarded: freezed == pointsAwarded ? _self.pointsAwarded : pointsAwarded // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -172,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String challengeId,  String userId,  String dayKey,  String status,  String revision,  String? note,  List<String> mediaIds, @TimestampConverter()  DateTime? statusDeadline,  bool extraProofUsed,  bool appealUsed,  String? appealReason,  String? lastReviewId, @TimestampConverter()  DateTime? submittedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String challengeId,  String userId,  String dayKey,  String status,  String revision,  String? note,  List<String> mediaIds, @TimestampConverter()  DateTime? statusDeadline,  bool extraProofUsed,  bool appealUsed,  String? appealReason,  String? lastReviewId, @TimestampConverter()  DateTime? submittedAt,  int? pointsAwarded)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckInDto() when $default != null:
-return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.status,_that.revision,_that.note,_that.mediaIds,_that.statusDeadline,_that.extraProofUsed,_that.appealUsed,_that.appealReason,_that.lastReviewId,_that.submittedAt);case _:
+return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.status,_that.revision,_that.note,_that.mediaIds,_that.statusDeadline,_that.extraProofUsed,_that.appealUsed,_that.appealReason,_that.lastReviewId,_that.submittedAt,_that.pointsAwarded);case _:
   return orElse();
 
 }
@@ -193,10 +194,10 @@ return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.statu
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String challengeId,  String userId,  String dayKey,  String status,  String revision,  String? note,  List<String> mediaIds, @TimestampConverter()  DateTime? statusDeadline,  bool extraProofUsed,  bool appealUsed,  String? appealReason,  String? lastReviewId, @TimestampConverter()  DateTime? submittedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String challengeId,  String userId,  String dayKey,  String status,  String revision,  String? note,  List<String> mediaIds, @TimestampConverter()  DateTime? statusDeadline,  bool extraProofUsed,  bool appealUsed,  String? appealReason,  String? lastReviewId, @TimestampConverter()  DateTime? submittedAt,  int? pointsAwarded)  $default,) {final _that = this;
 switch (_that) {
 case _CheckInDto():
-return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.status,_that.revision,_that.note,_that.mediaIds,_that.statusDeadline,_that.extraProofUsed,_that.appealUsed,_that.appealReason,_that.lastReviewId,_that.submittedAt);case _:
+return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.status,_that.revision,_that.note,_that.mediaIds,_that.statusDeadline,_that.extraProofUsed,_that.appealUsed,_that.appealReason,_that.lastReviewId,_that.submittedAt,_that.pointsAwarded);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +214,10 @@ return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.statu
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String challengeId,  String userId,  String dayKey,  String status,  String revision,  String? note,  List<String> mediaIds, @TimestampConverter()  DateTime? statusDeadline,  bool extraProofUsed,  bool appealUsed,  String? appealReason,  String? lastReviewId, @TimestampConverter()  DateTime? submittedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String challengeId,  String userId,  String dayKey,  String status,  String revision,  String? note,  List<String> mediaIds, @TimestampConverter()  DateTime? statusDeadline,  bool extraProofUsed,  bool appealUsed,  String? appealReason,  String? lastReviewId, @TimestampConverter()  DateTime? submittedAt,  int? pointsAwarded)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckInDto() when $default != null:
-return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.status,_that.revision,_that.note,_that.mediaIds,_that.statusDeadline,_that.extraProofUsed,_that.appealUsed,_that.appealReason,_that.lastReviewId,_that.submittedAt);case _:
+return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.status,_that.revision,_that.note,_that.mediaIds,_that.statusDeadline,_that.extraProofUsed,_that.appealUsed,_that.appealReason,_that.lastReviewId,_that.submittedAt,_that.pointsAwarded);case _:
   return null;
 
 }
@@ -228,7 +229,7 @@ return $default(_that.id,_that.challengeId,_that.userId,_that.dayKey,_that.statu
 @JsonSerializable()
 
 class _CheckInDto extends CheckInDto {
-  const _CheckInDto({required this.id, required this.challengeId, required this.userId, required this.dayKey, required this.status, this.revision = '', this.note,  List<String> mediaIds = const <String>[], @TimestampConverter() this.statusDeadline, this.extraProofUsed = false, this.appealUsed = false, this.appealReason, this.lastReviewId, @TimestampConverter() this.submittedAt}): _mediaIds = mediaIds,super._();
+  const _CheckInDto({required this.id, required this.challengeId, required this.userId, required this.dayKey, required this.status, this.revision = '', this.note,  List<String> mediaIds = const <String>[], @TimestampConverter() this.statusDeadline, this.extraProofUsed = false, this.appealUsed = false, this.appealReason, this.lastReviewId, @TimestampConverter() this.submittedAt, this.pointsAwarded}): _mediaIds = mediaIds,super._();
   factory _CheckInDto.fromJson(Map<String, dynamic> json) => _$CheckInDtoFromJson(json);
 
 @override final  String id;
@@ -251,6 +252,7 @@ class _CheckInDto extends CheckInDto {
 @override final  String? appealReason;
 @override final  String? lastReviewId;
 @override@TimestampConverter() final  DateTime? submittedAt;
+@override final  int? pointsAwarded;
 
 /// Create a copy of CheckInDto
 /// with the given fields replaced by the non-null parameter values.
@@ -265,18 +267,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckInDto&&(identical(other.id, id) || other.id == id)&&(identical(other.challengeId, challengeId) || other.challengeId == challengeId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.dayKey, dayKey) || other.dayKey == dayKey)&&(identical(other.status, status) || other.status == status)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.mediaIds, _mediaIds)&&(identical(other.statusDeadline, statusDeadline) || other.statusDeadline == statusDeadline)&&(identical(other.extraProofUsed, extraProofUsed) || other.extraProofUsed == extraProofUsed)&&(identical(other.appealUsed, appealUsed) || other.appealUsed == appealUsed)&&(identical(other.appealReason, appealReason) || other.appealReason == appealReason)&&(identical(other.lastReviewId, lastReviewId) || other.lastReviewId == lastReviewId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckInDto&&(identical(other.id, id) || other.id == id)&&(identical(other.challengeId, challengeId) || other.challengeId == challengeId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.dayKey, dayKey) || other.dayKey == dayKey)&&(identical(other.status, status) || other.status == status)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.mediaIds, _mediaIds)&&(identical(other.statusDeadline, statusDeadline) || other.statusDeadline == statusDeadline)&&(identical(other.extraProofUsed, extraProofUsed) || other.extraProofUsed == extraProofUsed)&&(identical(other.appealUsed, appealUsed) || other.appealUsed == appealUsed)&&(identical(other.appealReason, appealReason) || other.appealReason == appealReason)&&(identical(other.lastReviewId, lastReviewId) || other.lastReviewId == lastReviewId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.pointsAwarded, pointsAwarded) || other.pointsAwarded == pointsAwarded));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,challengeId,userId,dayKey,status,revision,note,const DeepCollectionEquality().hash(_mediaIds),statusDeadline,extraProofUsed,appealUsed,appealReason,lastReviewId,submittedAt);
+    return Object.hash(runtimeType,id,challengeId,userId,dayKey,status,revision,note,const DeepCollectionEquality().hash(_mediaIds),statusDeadline,extraProofUsed,appealUsed,appealReason,lastReviewId,submittedAt,pointsAwarded);
 }
 
 @override
 String toString() {
-    return 'CheckInDto(id: $id, challengeId: $challengeId, userId: $userId, dayKey: $dayKey, status: $status, revision: $revision, note: $note, mediaIds: $mediaIds, statusDeadline: $statusDeadline, extraProofUsed: $extraProofUsed, appealUsed: $appealUsed, appealReason: $appealReason, lastReviewId: $lastReviewId, submittedAt: $submittedAt)';
+    return 'CheckInDto(id: $id, challengeId: $challengeId, userId: $userId, dayKey: $dayKey, status: $status, revision: $revision, note: $note, mediaIds: $mediaIds, statusDeadline: $statusDeadline, extraProofUsed: $extraProofUsed, appealUsed: $appealUsed, appealReason: $appealReason, lastReviewId: $lastReviewId, submittedAt: $submittedAt, pointsAwarded: $pointsAwarded)';
 }
 
 
@@ -287,7 +289,7 @@ abstract mixin class _$CheckInDtoCopyWith<$Res> implements $CheckInDtoCopyWith<$
   factory _$CheckInDtoCopyWith(_CheckInDto value, $Res Function(_CheckInDto) _then) = __$CheckInDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String challengeId, String userId, String dayKey, String status, String revision, String? note, List<String> mediaIds,@TimestampConverter() DateTime? statusDeadline, bool extraProofUsed, bool appealUsed, String? appealReason, String? lastReviewId,@TimestampConverter() DateTime? submittedAt
+ String id, String challengeId, String userId, String dayKey, String status, String revision, String? note, List<String> mediaIds,@TimestampConverter() DateTime? statusDeadline, bool extraProofUsed, bool appealUsed, String? appealReason, String? lastReviewId,@TimestampConverter() DateTime? submittedAt, int? pointsAwarded
 });
 
 
@@ -304,7 +306,7 @@ class __$CheckInDtoCopyWithImpl<$Res>
 
 /// Create a copy of CheckInDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? challengeId = null,Object? userId = null,Object? dayKey = null,Object? status = null,Object? revision = null,Object? note = freezed,Object? mediaIds = null,Object? statusDeadline = freezed,Object? extraProofUsed = null,Object? appealUsed = null,Object? appealReason = freezed,Object? lastReviewId = freezed,Object? submittedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? challengeId = null,Object? userId = null,Object? dayKey = null,Object? status = null,Object? revision = null,Object? note = freezed,Object? mediaIds = null,Object? statusDeadline = freezed,Object? extraProofUsed = null,Object? appealUsed = null,Object? appealReason = freezed,Object? lastReviewId = freezed,Object? submittedAt = freezed,Object? pointsAwarded = freezed,}) {
   return _then(_CheckInDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,challengeId: null == challengeId ? _self.challengeId : challengeId // ignore: cast_nullable_to_non_nullable
@@ -320,7 +322,8 @@ as bool,appealUsed: null == appealUsed ? _self.appealUsed : appealUsed // ignore
 as bool,appealReason: freezed == appealReason ? _self.appealReason : appealReason // ignore: cast_nullable_to_non_nullable
 as String?,lastReviewId: freezed == lastReviewId ? _self.lastReviewId : lastReviewId // ignore: cast_nullable_to_non_nullable
 as String?,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,pointsAwarded: freezed == pointsAwarded ? _self.pointsAwarded : pointsAwarded // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

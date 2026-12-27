@@ -44,6 +44,9 @@ _ChallengeDto _$ChallengeDtoFromJson(
   termsVersion: (json['termsVersion'] as num?)?.toInt() ?? 1,
   startedAt: const TimestampConverter().fromJson(json['startedAt']),
   cancelReason: json['cancelReason'] as String?,
+  winnerIds:
+      (json['winnerIds'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
   updatedAt: const TimestampConverter().fromJson(json['updatedAt']),
 );
 
@@ -74,5 +77,6 @@ Map<String, dynamic> _$ChallengeDtoToJson(_ChallengeDto instance) =>
       'termsVersion': instance.termsVersion,
       'startedAt': const TimestampConverter().toJson(instance.startedAt),
       'cancelReason': instance.cancelReason,
+      'winnerIds': instance.winnerIds,
       'updatedAt': const TimestampConverter().toJson(instance.updatedAt),
     };

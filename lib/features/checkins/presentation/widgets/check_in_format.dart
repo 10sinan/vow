@@ -88,9 +88,9 @@ StatusLook statusLook(
       label: l10n.checkInStatusAppealed,
     ),
     CheckInStatus.missed => (
-      icon: Icons.remove_circle_outline_rounded,
+      icon: Icons.event_busy_rounded,
       color: colors.missed,
-      label: l10n.checkInStatusNone,
+      label: l10n.checkInStatusMissed,
     ),
   };
 }
@@ -124,6 +124,11 @@ StatusLook dayLook(BuildContext context, DayState state) {
       icon: Icons.cancel_rounded,
       color: colors.rejected,
       label: l10n.checkInStatusRejected,
+    ),
+    DayState.missed => (
+      icon: Icons.event_busy_rounded,
+      color: colors.missed,
+      label: l10n.checkInStatusMissed,
     ),
     DayState.none => (
       icon: Icons.remove_rounded,

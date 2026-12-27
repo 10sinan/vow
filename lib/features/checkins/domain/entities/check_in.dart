@@ -51,6 +51,9 @@ abstract class CheckIn with _$CheckIn {
     String? appealReason,
     String? lastReviewId,
     DateTime? submittedAt,
+
+    /// What the result was worth; `null` until it is final.
+    int? pointsAwarded,
   }) = _CheckIn;
 
   const new _();

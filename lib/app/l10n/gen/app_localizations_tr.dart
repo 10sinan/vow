@@ -1710,4 +1710,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reviewNext => 'Sıradaki kanıt';
+
+  @override
+  String get checkInStatusMissed => 'Kaçırıldı';
+
+  @override
+  String get errorPenaltyNotFound => 'Bu ceza artık yok';
+
+  @override
+  String get errorPenaltyClosed =>
+      'Bu ceza sonuçlandı veya artık değiştirilemez';
 }

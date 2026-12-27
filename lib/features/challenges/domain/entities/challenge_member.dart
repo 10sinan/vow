@@ -50,6 +50,20 @@ abstract class ChallengeParticipant with _$ChallengeParticipant {
     @Default(PersonSnapshot()) PersonSnapshot person,
     @Default(1) int acceptedTermsVersion,
     DateTime? joinedAt,
+
+    /// Computed by the server only (modules/leaderboard-penalties BR-01).
+    @Default(0) int score,
+
+    /// Days, or weeks in a weekly challenge.
+    @Default(0) int currentStreak,
+    @Default(0) int longestStreak,
+    @Default(0) int approvedCount,
+    @Default(0) int rejectedCount,
+    @Default(0) int missedCount,
+    @Default(0) int penaltyCount,
+
+    /// Only once the challenge is completed.
+    int? rank,
   }) = _ChallengeParticipant;
 
   const new _();

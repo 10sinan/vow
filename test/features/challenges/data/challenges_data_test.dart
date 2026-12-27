@@ -282,6 +282,49 @@ void main() {
       );
     });
 
+    test('what the server counts', () async {
+      await firestore.doc('challengeParticipants/c1_u2').set({
+        'challengeId': 'c1',
+        'userId': 'u2',
+        'role': 'player',
+        'status': 'active',
+        'score': -4,
+        'currentStreak': 1,
+        'longestStreak': 2,
+        'approvedCount': 3,
+        'rejectedCount': 4,
+        'missedCount': 5,
+        'penaltyCount': 6,
+        'perfectBonus': 0,
+        'rank': 2,
+        'closedThrough': '20270112',
+      });
+      final p = (await repo.watchParticipants('c1').first).single;
+      expect(
+        (
+          p.score,
+          p.currentStreak,
+          p.longestStreak,
+          p.approvedCount,
+          p.rejectedCount,
+          p.missedCount,
+          p.penaltyCount,
+          p.rank,
+        ),
+        (-4, 1, 2, 3, 4, 5, 6, 2),
+      );
+    });
+
+    test('the winners, once it is completed', () async {
+      await seed('c1', {});
+      expect((await repo.watchChallenge('c1').first).winnerIds, isEmpty);
+      await seed('c2', {
+        'status': 'completed',
+        'winnerIds': ['u1', 'u2'],
+      });
+      expect((await repo.watchChallenge('c2').first).winnerIds, ['u1', 'u2']);
+    });
+
     test('participants and invites', () async {
       await firestore.doc('challengeParticipants/c1_u2').set({
         'challengeId': 'c1',
