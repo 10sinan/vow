@@ -171,13 +171,14 @@ Linki açtıktan sonra uygulamada **Doğruladım** butonuna bas. Şifre sıfırl
 
 Bir kullanıcıyı engelli durumuna almak için Emulator UI → **Firestore** → `users/{uid}` dokümanında `status` alanını `banned` ya da `suspended` yap; açık oturum hemen `/blocked` ekranına geçer.
 
-**Kategoriler:** Düello kurmak için kategori gerekir ve emülatör boş başlar. Emülatörler açıkken başka bir terminalde bir kez çalıştır:
+**Kategoriler ve rozetler:** Düello kurmak için kategori gerekir ve emülatör boş başlar. Emülatörler açıkken başka bir terminalde bir kez çalıştır:
 
 ```bash
 (cd functions && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed:categories)
+(cd functions && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed:badges)
 ```
 
-Var olan kategorilere dokunmaz. Gerçek projeye yazmak için: `npm run seed:categories -- --project vow-dev`.
+İkincisi başlangıç rozetlerini ekler; onlar olmadan rozet verilmez ve profilde rozet bölümü görünmez. İki betik de var olan kayıtlara dokunmaz. Gerçek projeye yazmak için: `npm run seed:categories -- --project vow-dev` (rozetler için `seed:badges`).
 
 ### 4. Uygulamayı çalıştırma
 
@@ -247,3 +248,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Düellolar: kurma, davet, katılma, başlama | ✅ Tamamlandı (Prompt 05) |
 | Check-in ve hakem incelemesi | ✅ Tamamlandı (Prompt 06) |
 | Puan, seri, ceza ve liderlik | ✅ Tamamlandı (Prompt 07) |
+| Yorumlar, tepkiler ve rozetler | 🟡 Kod tamam, telefonda denenecek (Prompt 08) |

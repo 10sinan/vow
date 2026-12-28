@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Tasarlandı, uygulanmadı (Prompt 08) |
+| Durum | 🟡 Uygulandı (Prompt 08); telefondaki manuel akış bekliyor |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-28 |
 | İlgili gereksinimler | FR-CM-01 … FR-CM-03, FR-BD-02, FR-BD-03, FR-SOC-04 (yorum bildirme) |
@@ -188,7 +188,7 @@ Arayüz düğmeleri yalnızca bu tablodan (`commentActions`, `canReact`) öğren
 
 | Ekran | Rota | İçerik |
 |---|---|---|
-| Kanıt detayı (S13) | `/check-ins/:id` | Karar geçmişinin altında tepki satırı ve yorumlar. Yazma alanı bölümün üstünde, en yeni yorum başta; 30'arlı sayfa, "Daha eski yorumlar" düğmesiyle. Yorumun menüsünde §6.3'teki eylemler |
+| Kanıt detayı (S13) | `/check-ins/:id` | Karar geçmişinin altında tepki satırı ve yorumlar. Yazma alanı bölümün üstünde, en yeni yorum başta; 30'arlı, "Daha eski yorumlar" düğmesiyle; uzayan liste de canlıdır. Yorumun menüsünde §6.3'teki eylemler |
 | Akış (S10) | `/challenges/:id` | Kartta tepkilerin emojileri ve toplamı, yorum sayısı. Sıfır olan yazılmaz |
 | Profilim (S20) | `/profile` | Vitrin: kazanılanlar önce, alınmamışlar soluk |
 | Kullanıcı profili (S19) | `/users/:uid` | Yalnızca kazanılanlar; hiç yoksa bölüm görünmez |
@@ -210,7 +210,7 @@ Arayüz düğmeleri yalnızca bu tablodan (`commentActions`, `canReact`) öğren
 | `deleteCheckIn` *(genişler)* | — | BR-07 |
 | `onUserDelete` *(genişler)* | trigger | BR-19 |
 
-- **Saf mantık:** `functions/src/domain/badge.ts` (`badgeIdOf`, `isRepeatable`, `earnedBadges(definitions, values)`) ve `reaction.ts`.
+- **Saf mantık:** `functions/src/domain/badge.ts` (`userBadgeIdOf`, `isRepeatable`, `earnedBadges(definitions, progress)`) ve `reaction.ts`.
 - **Yazma:** `functions/src/data/badgeStore.ts`. Rozet başına bir transaction: `users/{uid}` ve rozet kaydı okunur; kullanıcı yoksa veya kayıt varsa yazılmaz, yoksa `create` edilir. Trigger iki kez çalışsa da tek kayıt oluşur ve `awardedAt` değişmez.
 - Düelloda ayrılan ve çıkarılan oyuncuya rozet verilmez.
 - **`seed:badges`:** BR-13'teki altı tanımı ekler, var olanı değiştirmez (`seed:categories` gibi).
@@ -261,13 +261,14 @@ Yeni hata kodu yoktur.
 
 ## 12. Test Planı
 
-- [ ] **Birim (TS):** BR-10; BR-14'ün her türü; BR-15'te eşik 1 ve daha büyük; eşiğin iki yanı.
-- [ ] **Birim (Dart):** `commentActions` ve `canReact` (§6.3'ün her satırı), `CommentText` sınırları, `showcase`.
-- [ ] **Data:** DTO'lar (`reactions` alanı olmayan kanıt, bilinmeyen tepki), yorum sorgusu, sayfalama, bağlantı yokken yazma.
-- [ ] **Widget:** §9'daki dört durum; %200 yazı boyutu; tepkinin geri dönmesi; S15'te yorum olmaması; akış kartındaki sayılar.
-- [ ] **Security Rules (FR-CM-01, FR-CM-03):** BR-01–05; `status` filtresi olmayan sorgunun reddi; düellonun her durumunda yazma; `icon` alanı.
-- [ ] **Functions (emulator):** `reactToCheckIn` (FR-CM-02) izinleri ve yinelenmesi; bekleyen hakem kararının tepkiden sonra da geçmesi; BR-07; BR-08; her rozet (FR-BD-02, FR-BD-03); trigger'ların iki kez çalışması; rozet hatasında davetlerin kapanması ve tersi; BR-19.
-- [ ] **Uçtan uca:** `test:e2e` ve Prompt 08 §5'teki manuel akış.
+- [x] **Birim (TS):** BR-10; BR-14'ün her türü; BR-15'te eşik 1 ve daha büyük; eşiğin iki yanı.
+- [x] **Birim (Dart):** `commentActions` ve `canReact` (§6.3'ün her satırı), `CommentText` sınırları, `showcase`.
+- [x] **Data:** DTO'lar (`reactions` alanı olmayan kanıt, bilinmeyen tepki), yorum sorgusu, sayfalama, bağlantı yokken yazma.
+- [x] **Widget:** §9'daki dört durum; %200 yazı boyutu; tepkinin geri dönmesi; S15'te yorum olmaması; akış kartındaki sayılar.
+- [x] **Security Rules (FR-CM-01, FR-CM-03):** BR-01–05; `status` filtresi olmayan sorgunun reddi; düellonun her durumunda yazma; `icon` alanı.
+- [x] **Functions (emulator):** `reactToCheckIn` (FR-CM-02) izinleri ve yinelenmesi; bekleyen hakem kararının tepkiden sonra da geçmesi; BR-07; BR-08; her rozet (FR-BD-02, FR-BD-03); trigger'ların iki kez çalışması; rozet hatasında davetlerin kapanması ve tersi; BR-19.
+- [x] **Uçtan uca:** `test:e2e`.
+- [ ] **Manuel akış:** Prompt 08 §5, gerçek telefonda.
 
 ## 13. Açık Sorular
 

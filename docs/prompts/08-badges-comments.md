@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı, çalıştırılmadı |
+| Durum | 🟡 Kod ve testler tamam; telefondaki manuel akış bekliyor |
 | Tarih | 2026-12-28 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 06, 07 |
@@ -172,26 +172,26 @@ KURALLAR
 
 ## 4. Beklenen Çıktılar
 
-- [ ] `functions/src/domain/`: `badge.ts`, `reaction.ts`; `functions/src/data/badgeStore.ts`
-- [ ] Yeni Function'lar: `reactToCheckIn`, `onCommentWrite`, `onStreakWrite`; genişletilmiş `onChallengeStatusChange`, `deleteCheckIn`, `onUserDelete`
-- [ ] `seed:badges` betiği ve altı rozet tanımı
-- [ ] `firestore.rules`, `firestore.indexes.json`, `rules-tests/`
-- [ ] `lib/features/comments/` ve `lib/features/badges/`
-- [ ] S13'te yorum ve tepkiler, akış kartında sayılar, S19 ve S20'de vitrin
-- [ ] TR + EN ARB anahtarları
-- [ ] Genişletilmiş `backend-e2e.mjs`
-- [ ] Güncellenmiş dokümanlar (madde 9)
+- [x] `functions/src/domain/`: `badge.ts`, `reaction.ts`; `functions/src/data/badgeStore.ts`
+- [x] Yeni Function'lar: `reactToCheckIn`, `onCommentWrite`, `onStreakWrite`; genişletilmiş `onChallengeStatusChange`, `deleteCheckIn`, `onUserDelete`
+- [x] `seed:badges` betiği ve altı rozet tanımı
+- [x] `firestore.rules`, `firestore.indexes.json`, `rules-tests/`
+- [x] `lib/features/comments/` ve `lib/features/badges/`
+- [x] S13'te yorum ve tepkiler, akış kartında sayılar, S19 ve S20'de vitrin
+- [x] TR + EN ARB anahtarları
+- [x] Genişletilmiş `backend-e2e.mjs`
+- [x] Güncellenmiş dokümanlar (madde 9)
 
 ## 5. Kabul Kriterleri
 
-- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
-- [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
-- [ ] Üye, silinen veya gizlenen yorumu ne tek tek ne listeyle okuyabiliyor
-- [ ] Yorum veya tepki geldikten sonra hakemin açık ekrandaki kararı geçiyor
-- [ ] Silinip aynı gün yeniden yüklenen kanıt yorumsuz ve tepkisiz başlıyor
-- [ ] Rozet trigger'ları iki kez çalışınca ikinci çalıştırma hiçbir şeyi değiştirmiyor
-- [ ] İstemci tepki, yorum sayısı ve rozet yazamıyor
-- [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
+- [x] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [x] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
+- [x] Üye, silinen veya gizlenen yorumu ne tek tek ne listeyle okuyabiliyor
+- [x] Yorum veya tepki geldikten sonra hakemin açık ekrandaki kararı geçiyor
+- [x] Silinip aynı gün yeniden yüklenen kanıt yorumsuz ve tepkisiz başlıyor
+- [x] Rozet trigger'ları iki kez çalışınca ikinci çalıştırma hiçbir şeyi değiştirmiyor
+- [x] İstemci tepki, yorum sayısı ve rozet yazamıyor
+- [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
 - [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. A sahip-oyuncu, B oyuncu, H hakem; 3 günlük, her gün düello. `tick` anları Prompt 07 §5'teki gibidir:
   1. `seed:badges` çalıştırılır; A kendi profilinde altı soluk rozet görür, B'nin profilini açınca rozet bölümü görmez
   2. A kanıt gönderir. B 🔥 verir, sonra 👏'ye geçer: sayı 1 kalır. A kendi kanıtına tepki veremez
@@ -236,10 +236,43 @@ Emulator'da doğrulanamayan: yorumların bileşik indeksi. İlk gerçek projede 
 
 ## 7. Sonuç ve Notlar
 
-_Prompt çalıştırıldıktan sonra doldurulacak._
+**Durum:** Kod ve otomatik testler tamam. Gerçek telefondaki manuel akış (§5) yapılmadı: telefon bağlı değildi.
+
+### Doğrulananlar
+2026-12-28:
+- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 953/953. Android dev derlemesi geçti.
+- **Functions:** lint ve tip denetimi temiz, birim 402/402, emulator 306/306. `test:e2e` 90 kontrolün hepsi geçti.
+- **Security Rules:** 478/478.
+- **Eşzamanlılık (emulator'da):** tepki ile hakem kararı, sekiz kişinin aynı anda tepkisi, iki düellonun aynı anda bitmesi, aynı rozetin iki kez dağıtılması, tepki ile hesap silme. `test:e2e` içinde, gerçek kurallarla: kanıt silinirken aralıksız gönderilen yorumlardan silmeden önce yazılanların hepsi `deleted` oldu, sonrakiler reddedildi (iki çalıştırmada da).
+- **Testlerin sınanması:** Kodun kopyalarına yedi kasıtlı hata kondu (yorumların kanıtla silinmemesi, tepkinin `revision` değiştirmesi, rozette kullanıcı ve tekrar denetiminin kalkması, tepkinin geri dönmemesi, hakem ekranında yorum, "zaten silinmiş" denetiminin kalkması, taslağın kaybolması). Sonuncusunu ilk yazılan test yakalamadı; test sıkılaştırıldı, şimdi yedisi de yakalanıyor.
+- Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
+
+Emulator takımları aynı anda, her biri kendi kopyasında ve kendi portlarında çalıştırıldı; komutlar §6'dakilerle aynı testleri çalıştırır.
+
+### Doğrulanmayanlar
+- [ ] §5'teki manuel akışın on adımı, gerçek telefonda.
+- [ ] TalkBack ile kullanım ve koyu/açık temada rozet renkleri.
+- [ ] Yorumların bileşik indeksi: emulator eksik indeksi bildirmez, ilk gerçek projede denenmeli.
+- [ ] Bağımsız inceleme yapılmadı (Prompt 07'de yapılmıştı).
+
+### Kararlar ve sapmalar
+- **Yorum sayfalama:** "Daha eski yorumlar" ayrı bir sayfa eklemez, canlı sorgunun sınırını 30 artırır. Böylece eski bir yorum da silinince ekrandan kaybolur; karşılığında liste büyürken baştaki yorumlar yeniden okunur.
+- **Vitrin satır satırdır:** Alınmamış rozetin koşulu listede de yazdığı için ızgara yerine satır kullanıldı; %200 yazı boyutunda da sığar.
+- **Reddedilen yorum yazma ve silme** `ConflictFailure` olur ("Durum değişti…"): arayüz yalnızca az önce izinli olanı gösterdiği için ret, durumun değiştiği anlamına gelir.
+- `badgeIdOf` yerine `userBadgeIdOf`; `earnedBadges` sayılarla birlikte biten düelloda kazanılanları (`here`) da alır.
+- `runAll` (`functions/src/data/runAll.ts`): davet kapatma ve rozet dağıtımı gibi birbirini durdurmaması gereken adımlar için.
+- Akış kartındaki sayılar hakem kuyruğunda (S14) gösterilmez.
+
+### Anlamı değişen testler
+Yalnızca §2.4'te adı geçenler değişti.
+
+### Sonraki prompt'lara kalanlar
+- **Prompt 09:** `comment` ve `badge_awarded` bildirimleri; `onUserDelete` içindeki `TODO(prompt-09)`.
+- **Prompt 10:** Rozet yönetimi (CRUD) ve görseli, gizlenen yorumu geri açma, rapor kuyruğu, admin'in yorum gizleme ekranı (kural hazır).
 
 ## 8. Revizyon Geçmişi
 
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-28 | İlk sürüm: modül dokümanıyla birlikte yazıldı. D1–D14 onaylandı, kararlar docs/02–06'ya işlendi |
+| 2026-12-28 | Kod ve testler yazıldı; §7 dolduruldu. Telefondaki manuel akış bekliyor |
