@@ -36,22 +36,55 @@ describe("comments", () => {
     await seed("comments/k1", { ...comment("bob"), createdAt: new Date() });
   });
 
-  it("members and admins read them, also as a list", async () => {
-    const list = (uid: string | null) =>
-      query(
-        collection(as(uid), "comments"),
-        where("challengeId", "==", "c1"),
-        where("checkInId", "==", ID),
-        orderBy("createdAt"),
-      );
+  const ofCheckIn = (uid: string | null) =>
+    query(collection(as(uid), "comments"), where("challengeId", "==", "c1"), where("checkInId", "==", ID));
+  /** What the app asks for. */
+  const visible = (uid: string | null) =>
+    query(ofCheckIn(uid), where("status", "==", "visible"), orderBy("createdAt", "desc"));
+
+  it("members and admins read the visible ones, also as a list", async () => {
     for (const uid of ["alice", "mert", "root"]) {
       await assertSucceeds(getDoc(doc(as(uid), "comments/k1")));
-      expect((await assertSucceeds(getDocs(list(uid)))).size).toBe(1);
+      expect((await assertSucceeds(getDocs(visible(uid)))).size).toBe(1);
     }
     for (const uid of [null, "zed", "lena", "bora"]) {
       await assertFails(getDoc(doc(as(uid), "comments/k1")));
-      await assertFails(getDocs(list(uid)));
+      await assertFails(getDocs(visible(uid)));
     }
+  });
+
+  it.each(["deleted", "hidden"])("BR-05: only admins read a %s one, not even its author", async (status) => {
+    await patch("comments/k1", { status, hiddenBy: "mert" });
+    for (const uid of ["alice", "bob", "mert"]) {
+      await assertFails(getDoc(doc(as(uid), "comments/k1")));
+      expect((await assertSucceeds(getDocs(visible(uid)))).size).toBe(0);
+    }
+    await assertSucceeds(getDoc(doc(as("root"), "comments/k1")));
+  });
+
+  it("BR-05: a query that could return others is refused, except for admins", async () => {
+    await assertFails(getDocs(ofCheckIn("alice")));
+    await assertFails(getDocs(ofCheckIn("mert")));
+    expect((await assertSucceeds(getDocs(ofCheckIn("root")))).size).toBe(1);
+  });
+
+  it("BR-02: written while the challenge is active or completed", async () => {
+    await patch("challenges/c1", { status: "completed" });
+    await assertSucceeds(create("alice", comment("alice")));
+  });
+
+  it.each(["frozen", "cancelled", "pending"])("BR-02: a %s challenge takes no new ones", async (status) => {
+    await patch("challenges/c1", { status });
+    await assertFails(create("alice", comment("alice")));
+    await assertFails(create("root", comment("root")));
+    // What is there can still be read and taken away.
+    await assertSucceeds(getDoc(doc(as("alice"), "comments/k1")));
+    await assertSucceeds(update("bob", { status: "deleted" }));
+  });
+
+  it("BR-02: also under a missed day and by its player", async () => {
+    await patch(`dailyCheckIns/${ID}`, { status: "missed" });
+    await assertSucceeds(create("alice", comment("alice")));
   });
 
   it.each(["alice", "mert", "root"])("%s comments (K16)", async (uid) => {

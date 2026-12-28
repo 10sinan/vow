@@ -4,6 +4,7 @@
 // the real rules → publish → invite → code → start; a check-in from sending to
 // the accepted appeal, automatic approval, account deletion. Then points to the
 // end: a missed day, the penalty and its proof, completion, winner and stats.
+// On the way comments, reactions and the badges of the finished challenge.
 // Talks to the emulators over REST only.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -164,9 +165,11 @@ async function write(token, path, data, stamps, mask) {
 }
 const text = async (path, field) => (await doc(path))?.fields[field]?.stringValue;
 
-log("10) starter categories");
+log("10) starter categories and badges");
 script("./seed-categories.mjs");
 check(script("./seed-categories.mjs").includes("= other (already there)"), "seeding twice keeps what is there");
+script("./seed-badges.mjs");
+check(script("./seed-badges.mjs").includes("= champion (already there)"), "the same for badges");
 
 log("11) olga writes a draft through the rules and publishes it");
 const [olga, pia, sam] = [await member("olga"), await member("pia"), await member("sam")];
@@ -261,9 +264,48 @@ const statusOf = (id = checkInId) => text(`dailyCheckIns/${id}`, "status");
 const review = async (decision, reason) =>
   call("reviewCheckIn", mod.token, { checkInId, revision: await revision(), decision, reason });
 
+/** Comments through the rules, as the app does. */
+let comments = 0;
+async function comment(who, name, challengeId, id, displayName = name) {
+  const path = `comments/e2e${++comments}`;
+  const status = await write(who.token, path, {
+    challengeId, checkInId: id, authorId: who.uid, text: "Well done", status: "visible",
+    authorSnapshot: { username: name, displayName, photoUrl: null },
+  }, ["createdAt", "updatedAt"]);
+  return { path, status };
+}
+const countOf = async (id) => Number((await doc(`dailyCheckIns/${id}`))?.fields.commentCount?.integerValue ?? 0);
+
+const draftProof = await photo(ned, "zero");
+await call("submitCheckIn", ned.token, { challengeId: today, dayKey, note: null, photos: [draftProof.input] });
+const early = await comment(mod, "pia", today, checkInId);
+check(early.status === 200, `commented through the rules: ${early.status}`);
+await waitFor(async () => (await countOf(checkInId)) === 1, "comment counted");
+r = await call("reactToCheckIn", mod.token, { checkInId, reaction: "fire" });
+check(r.status === 200, `reacted: ${JSON.stringify(r.body)}`);
+// Comments keep coming in until it is gone.
+const racing = [];
+let isGone = false;
+const deleting = call("deleteCheckIn", ned.token, { checkInId, revision: await revision() }).finally(() => { isGone = true; });
+while (!isGone && racing.length < 100) {
+  racing.push(comment(mod, "pia", today, checkInId));
+  await sleep(40);
+}
+r = await deleting;
+racing.push(comment(mod, "pia", today, checkInId));
+const fates = {};
+for (const { path, status } of await Promise.all(racing)) {
+  const fate = status === 200 ? await text(path, "status") : `refused ${status}`;
+  fates[fate] = (fates[fate] ?? 0) + 1;
+}
+check(fates.deleted > 0 && fates["refused 403"] > 0 && !fates.visible, `comments sent meanwhile do not survive: ${JSON.stringify(fates)}`);
+check(r.status === 200 && (await text(early.path, "status")) === "deleted", "deleting the check-in removes its comment");
+
 const proof = await photo(ned, "first");
 r = await call("submitCheckIn", ned.token, { challengeId: today, dayKey, note: "done", photos: [proof.input] });
 check(r.body.result?.checkInId === checkInId, `sent: ${JSON.stringify(r.body)}`);
+const fresh = (await doc(`dailyCheckIns/${checkInId}`)).fields;
+check(!fresh.reactions && !fresh.commentCount, "the next one of the same day starts without comments and reactions");
 check((await write(ned.token, `dailyCheckIns/${checkInId}`, { status: "approved" }, ["updatedAt"], ["status"])) === 403, "closed to the client");
 const seen = await fetch(`${fileUrl(proof.path)}?alt=media`, { headers: { Authorization: `Firebase ${mod.token}` } });
 check(seen.status === 200, "the moderator sees the photo");
@@ -352,9 +394,18 @@ for (const who of [ada, ben]) {
   });
   check(r.body.result?.checkInId === idOf(who, 0), `sent: ${JSON.stringify(r.body)}`);
   const decision = who === ada ? "approve" : "reject";
+  const seenRevision = await text(`dailyCheckIns/${idOf(who, 0)}`, "revision");
+  if (who === ada) {
+    // What happens below the photo does not stand in the way of the decision.
+    check((await comment(ben, "ben", duel, idOf(ada, 0))).status === 200, "ben comments");
+    await waitFor(async () => (await countOf(idOf(ada, 0))) === 1, "ben's comment counted");
+    r = await call("reactToCheckIn", ben.token, { checkInId: idOf(ada, 0), reaction: "clap" });
+    check(r.status === 200, `ben reacts: ${JSON.stringify(r.body)}`);
+    r = await call("reactToCheckIn", ada.token, { checkInId: idOf(ada, 0), reaction: "clap" });
+    check(r.body.error?.message === "not-allowed", "nobody reacts to their own");
+  }
   r = await call("reviewCheckIn", hal.token, {
-    checkInId: idOf(who, 0), revision: await text(`dailyCheckIns/${idOf(who, 0)}`, "revision"),
-    decision, reason: "The photo is not readable",
+    checkInId: idOf(who, 0), revision: seenRevision, decision, reason: "The photo is not readable",
   });
   check(r.status === 200, `${decision}: ${JSON.stringify(r.body)}`);
 }
@@ -403,11 +454,25 @@ check((await statsOf(ben)).challengesWon.integerValue === "0", "ben has not won"
 r = await call("resolvePenalty", hal.token, { penaltyId: idOf(ben, 1), decision: "waive", reason: "They were ill that day" });
 check(r.status === 200 && (await number(recordOf(ben), "score")) === -30, "a late waiver changes no score");
 
-log("22) ada deletes her account");
+log("22) the badges of the duel");
+await waitFor(() => doc(`userBadges/${ada.uid}_champion_${duel}`), "champion awarded");
+await waitFor(() => doc(`userBadges/${ada.uid}_first-challenge`), "first challenge awarded");
+check(!(await doc(`userBadges/${ada.uid}_perfect-challenge_${duel}`)), "not perfect: a day was missed");
+check(!(await doc(`userBadges/${ben.uid}_first-challenge`)), "nothing for ben, who has no approval");
+check((await write(ben.token, `userBadges/${ben.uid}_champion`, { userId: ben.uid }, [])) === 403, "closed to the client");
+
+log("23) ada and ben delete their accounts");
+await idt("accounts:delete", { idToken: ben.token });
+await waitFor(async () => (await countOf(idOf(ada, 0))) === 0, "ben's comment deleted and counted");
+await waitFor(async () => {
+  const left = (await doc(`dailyCheckIns/${idOf(ada, 0)}`)).fields.reactions?.mapValue.fields ?? {};
+  return Object.keys(left).length === 0;
+}, "ben's reaction deleted");
 await idt("accounts:delete", { idToken: ada.token });
 await waitFor(async () => (await fetch(fileUrl(taskFile), { headers: owner })).status === 404, "penalty photo deleted");
 await waitFor(async () => !(await doc(`streaks/global_${ada.uid}`)), "global streak deleted");
 await waitFor(async () => (await doc(`penalties/${task}`)).fields.proofMediaIds.arrayValue.values === undefined, "photo IDs cleared");
+await waitFor(async () => !(await doc(`userBadges/${ada.uid}_champion_${duel}`)), "badges deleted");
 check(!(await doc(`proofMedia/${taskMedia}`)), "penalty photo and streak gone, the penalty stays");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");

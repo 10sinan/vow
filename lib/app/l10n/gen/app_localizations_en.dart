@@ -1935,4 +1935,141 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get globalStreak => 'Overall streak (days)';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get commentHint => 'Write a comment';
+
+  @override
+  String get commentSend => 'Send';
+
+  @override
+  String get commentsEmpty => 'Be the first to comment';
+
+  @override
+  String get commentsNone => 'No comments';
+
+  @override
+  String get commentsClosed => 'Comments are closed in this challenge';
+
+  @override
+  String get commentsOlder => 'Older comments';
+
+  @override
+  String commentMenu(String name) {
+    return 'Comment actions: $name';
+  }
+
+  @override
+  String get commentDelete => 'Delete comment';
+
+  @override
+  String get commentDeleteBody =>
+      'The comment disappears for everyone. This cannot be undone.';
+
+  @override
+  String get commentHide => 'Hide comment';
+
+  @override
+  String get commentHideBody =>
+      'The comment disappears for all members. This cannot be undone.';
+
+  @override
+  String get commentHideAction => 'Hide';
+
+  @override
+  String get commentReport => 'Report comment';
+
+  @override
+  String get commentReportBody =>
+      'Briefly describe the problem. The author is not told.';
+
+  @override
+  String commentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reactionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reactions',
+      one: '1 reaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reactionLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get reactionFire => 'Fire';
+
+  @override
+  String get reactionClap => 'Applause';
+
+  @override
+  String get reactionStrong => 'Strong';
+
+  @override
+  String get reactionLaugh => 'Laughter';
+
+  @override
+  String get reactionWow => 'Surprised';
+
+  @override
+  String get badgesTitle => 'Badges';
+
+  @override
+  String get badgeNotEarned => 'Not earned yet';
+
+  @override
+  String get badgeTierBronze => 'Bronze';
+
+  @override
+  String get badgeTierSilver => 'Silver';
+
+  @override
+  String get badgeTierGold => 'Gold';
+
+  @override
+  String badgeTimes(int count) {
+    return '×$count';
+  }
+
+  @override
+  String badgeEarnedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Earned $count times',
+      one: 'Earned once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgeLastEarned(String date) {
+    return 'Last earned: $date';
+  }
+
+  @override
+  String get close => 'Close';
 }

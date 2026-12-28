@@ -95,7 +95,8 @@ describe("dailyCheckIns write", () => {
       { statusDeadline: hoursFromNow(100) },
       { revision: "rev2" },
       { pointsAwarded: 100 },
-      { reactions: { "🔥": 3 } }, // K17
+      { reactions: { [`${uid}`]: "fire" } }, // K17, badges-comments D10
+      { commentCount: 3 },
     ];
     for (const change of changes) await assertFails(updateDoc(doc(as(uid), PATH), { ...change, ...touch() }));
     await assertFails(deleteDoc(doc(as(uid), PATH)));

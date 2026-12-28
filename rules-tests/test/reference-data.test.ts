@@ -43,7 +43,7 @@ const cases: [string, string, Data, [string, Data][]][] = [
       slug: "streak-7",
       name: text,
       description: text,
-      iconUrl: "badges/streak-7.png",
+      icon: "local_fire_department",
       criteria: { type: "streak", threshold: 7 },
       tier: "bronze",
       isActive: true,
@@ -53,6 +53,8 @@ const cases: [string, string, Data, [string, Data][]][] = [
       ["unknown criteria type", { criteria: { type: "luck", threshold: 7 } }],
       ["zero threshold", { criteria: { type: "streak", threshold: 0 } }],
       ["unknown tier", { tier: "platinum" }],
+      ["an icon that is no name", { icon: "x".repeat(65) }],
+      ["D14: the field from before", { iconUrl: "badges/streak-7.png" }],
     ],
   ],
 ];

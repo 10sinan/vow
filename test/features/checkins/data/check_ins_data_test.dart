@@ -22,6 +22,7 @@ import 'package:vow/features/checkins/data/repositories/proof_photo_repository_i
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/domain/entities/check_in_review.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
+import 'package:vow/features/checkins/domain/entities/reaction.dart';
 import 'package:vow/features/reviews/data/repositories/review_repository_impl.dart';
 
 import '../check_in_samples.dart';
@@ -313,6 +314,10 @@ void main() {
       });
       await checkIns.appeal('x', 'look again');
       expect(sent('appealCheckIn'), {'checkInId': 'x', 'reason': 'look again'});
+      await checkIns.react('x', Reaction.clap);
+      expect(sent('reactToCheckIn'), {'checkInId': 'x', 'reaction': 'clap'});
+      await checkIns.react('x', null);
+      expect(sent('reactToCheckIn'), {'checkInId': 'x', 'reaction': null});
       await reviews.decide(
         'x',
         revision: 'r1',

@@ -7,6 +7,7 @@ import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/domain/entities/check_in_review.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
+import 'package:vow/features/checkins/domain/entities/reaction.dart';
 import 'package:vow/features/checkins/domain/repositories/check_in_repository.dart';
 import 'package:vow/features/checkins/domain/repositories/proof_photo_repository.dart';
 import 'package:vow/features/checkins/domain/services/proof_photo_picker.dart';
@@ -139,6 +140,10 @@ class FakeCheckInRepository with _Writes implements CheckInRepository {
   @override
   Future<Result<void>> appeal(String id, String reason) =>
       _do('appeal $id $reason');
+
+  @override
+  Future<Result<void>> react(String id, Reaction? reaction) =>
+      _do('react $id ${reaction?.wire}');
 
   static String _ids(List<ProofPhoto> photos) =>
       photos.map((p) => p.mediaId).join(',');

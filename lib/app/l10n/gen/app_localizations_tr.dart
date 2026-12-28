@@ -1872,4 +1872,137 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get globalStreak => 'Genel seri (gün)';
+
+  @override
+  String get commentsTitle => 'Yorumlar';
+
+  @override
+  String get commentHint => 'Yorum yaz';
+
+  @override
+  String get commentSend => 'Gönder';
+
+  @override
+  String get commentsEmpty => 'İlk yorumu sen yaz';
+
+  @override
+  String get commentsNone => 'Yorum yok';
+
+  @override
+  String get commentsClosed => 'Bu düelloda artık yorum yazılamaz';
+
+  @override
+  String get commentsOlder => 'Daha eski yorumlar';
+
+  @override
+  String commentMenu(String name) {
+    return 'Yorum işlemleri: $name';
+  }
+
+  @override
+  String get commentDelete => 'Yorumu sil';
+
+  @override
+  String get commentDeleteBody =>
+      'Yorum herkes için kaybolur. Bu işlem geri alınamaz.';
+
+  @override
+  String get commentHide => 'Yorumu gizle';
+
+  @override
+  String get commentHideBody =>
+      'Yorum bütün üyeler için kaybolur. Bu işlem geri alınamaz.';
+
+  @override
+  String get commentHideAction => 'Gizle';
+
+  @override
+  String get commentReport => 'Yorumu bildir';
+
+  @override
+  String get commentReportBody =>
+      'Sorunu kısaca anlat. Yorumu yazana haber verilmez.';
+
+  @override
+  String commentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yorum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reactionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tepki',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reactionLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kişi',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get reactionFire => 'Alev';
+
+  @override
+  String get reactionClap => 'Alkış';
+
+  @override
+  String get reactionStrong => 'Güçlü';
+
+  @override
+  String get reactionLaugh => 'Kahkaha';
+
+  @override
+  String get reactionWow => 'Şaşkın';
+
+  @override
+  String get badgesTitle => 'Rozetler';
+
+  @override
+  String get badgeNotEarned => 'Henüz kazanılmadı';
+
+  @override
+  String get badgeTierBronze => 'Bronz';
+
+  @override
+  String get badgeTierSilver => 'Gümüş';
+
+  @override
+  String get badgeTierGold => 'Altın';
+
+  @override
+  String badgeTimes(int count) {
+    return '×$count';
+  }
+
+  @override
+  String badgeEarnedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kez kazanıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgeLastEarned(String date) {
+    return 'Son kazanma: $date';
+  }
+
+  @override
+  String get close => 'Kapat';
 }

@@ -3433,6 +3433,198 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Genel seri (gün)'**
   String get globalStreak;
+
+  /// Section below a check-in.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumlar'**
+  String get commentsTitle;
+
+  /// Label of the input.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum yaz'**
+  String get commentHint;
+
+  /// Button next to the input.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get commentSend;
+
+  /// Button; puts the cursor into the input.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk yorumu sen yaz'**
+  String get commentsEmpty;
+
+  /// Empty, where nobody can write any more.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum yok'**
+  String get commentsNone;
+
+  /// Instead of the input.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düelloda artık yorum yazılamaz'**
+  String get commentsClosed;
+
+  /// Button below the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eski yorumlar'**
+  String get commentsOlder;
+
+  /// Tooltip of the menu of one comment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum işlemleri: {name}'**
+  String commentMenu(String name);
+
+  /// Menu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu sil'**
+  String get commentDelete;
+
+  /// Asks before deleting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum herkes için kaybolur. Bu işlem geri alınamaz.'**
+  String get commentDeleteBody;
+
+  /// Menu of the moderator.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu gizle'**
+  String get commentHide;
+
+  /// Asks before hiding.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum bütün üyeler için kaybolur. Bu işlem geri alınamaz.'**
+  String get commentHideBody;
+
+  /// Confirms hiding.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizle'**
+  String get commentHideAction;
+
+  /// Menu and title of the dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu bildir'**
+  String get commentReport;
+
+  /// Report dialog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorunu kısaca anlat. Yorumu yazana haber verilmez.'**
+  String get commentReportBody;
+
+  /// Screen reader text in the feed.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} yorum}}'**
+  String commentCount(int count);
+
+  /// Screen reader text in the feed.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} tepki}}'**
+  String reactionCount(int count);
+
+  /// Screen reader text of a reaction button.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, {count, plural, other{{count} kişi}}'**
+  String reactionLabel(String name, int count);
+
+  /// Reaction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alev'**
+  String get reactionFire;
+
+  /// Reaction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alkış'**
+  String get reactionClap;
+
+  /// Reaction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güçlü'**
+  String get reactionStrong;
+
+  /// Reaction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kahkaha'**
+  String get reactionLaugh;
+
+  /// Reaction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şaşkın'**
+  String get reactionWow;
+
+  /// Section on a profile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rozetler'**
+  String get badgesTitle;
+
+  /// State of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kazanılmadı'**
+  String get badgeNotEarned;
+
+  /// Tier of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bronz'**
+  String get badgeTierBronze;
+
+  /// Tier of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gümüş'**
+  String get badgeTierSilver;
+
+  /// Tier of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Altın'**
+  String get badgeTierGold;
+
+  /// How often a badge was earned.
+  ///
+  /// In tr, this message translates to:
+  /// **'×{count}'**
+  String badgeTimes(int count);
+
+  /// Badge details and screen reader.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} kez kazanıldı}}'**
+  String badgeEarnedTimes(int count);
+
+  /// Badge details.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son kazanma: {date}'**
+  String badgeLastEarned(String date);
+
+  /// Button of a dialog that only tells something.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

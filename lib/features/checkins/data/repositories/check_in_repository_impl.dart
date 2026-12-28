@@ -5,6 +5,7 @@ import 'package:vow/features/checkins/data/datasources/check_in_firestore_data_s
 import 'package:vow/features/checkins/data/datasources/check_in_functions_data_source.dart';
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
+import 'package:vow/features/checkins/domain/entities/reaction.dart';
 import 'package:vow/features/checkins/domain/repositories/check_in_repository.dart';
 
 class CheckInRepositoryImpl implements CheckInRepository {
@@ -73,6 +74,10 @@ class CheckInRepositoryImpl implements CheckInRepository {
   @override
   Future<Result<void>> appeal(String id, String reason) =>
       _call('appealCheckIn', {'checkInId': id, 'reason': reason});
+
+  @override
+  Future<Result<void>> react(String id, Reaction? reaction) =>
+      _call('reactToCheckIn', {'checkInId': id, 'reaction': reaction?.wire});
 
   Future<Result<void>> _call(String name, Map<String, Object?> input) =>
       tryCheckIn(() => _functions.call(name, input));
