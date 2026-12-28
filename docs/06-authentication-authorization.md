@@ -70,12 +70,13 @@ Açıklama: ✅ izinli · ❌ yasak · 🔸 koşullu (dipnot)
 | Check-in ve kanıt medyasını görüntüleme | ❌ | ✅ | ✅ | ✅ |
 | Check-in onaylama / reddetme / ek kanıt isteme | ❌ | ❌ | 🔸⁹ | ❌¹⁰ |
 | Ret kararına itiraz | ❌ | 🔸¹¹ | ❌ | ❌ |
-| Emoji tepkisi (`reactions`) yazma | ❌ | ❌¹⁴ | ❌¹⁴ | ❌¹⁴ |
+| Emoji tepkisi verme | ❌ | 🔸¹⁴ | 🔸¹⁴ | ❌¹⁴ |
 | Puan / streak / sayaç yazma | ❌ | ❌ | ❌ | ❌ (yalnızca Function) |
 | Ceza oluşturma | ❌ | ❌ | ❌ | ❌ (yalnızca Function) |
 | Sosyal ceza kanıtı yükleme | ❌ | 🔸¹² | ❌ | ❌ |
 | Cezayı tamamlandı / affedildi işaretleme | ❌ | ❌ | 🔸¹³ | 🔸¹³ |
-| Yorum yazma | ❌ | ✅ | ✅ | ✅ |
+| Yorum yazma | ❌ | 🔸¹⁵ | 🔸¹⁵ | 🔸¹⁵ |
+| Silinen veya gizlenen yorumu okuma | ❌ | ❌ | ❌ | ✅ |
 | Kendi yorumunu silme | ❌ | ✅ | ✅ | ✅ |
 | Başkasının yorumunu gizleme | ❌ | ❌ | ✅ | ✅ |
 
@@ -105,7 +106,8 @@ Açıklama: ✅ izinli · ❌ yasak · 🔸 koşullu (dipnot)
 11. `appealCheckIn` ile: yalnızca kendi check-in'i, `status == rejected`, itiraz hakkı kullanılmamış, gerekçe 10–500 karakter, retten itibaren 24 saat içinde.
 12. `submitPenaltyProof` ile: yalnızca kendi cezası, düellodan ayrılmamış, `type in [social, both]`, `status == pending`, düello `active` veya `completed`.
 13. `resolvePenalty` ile: kendi cezası olamaz; hakem hakemliği kabul etmiş olmalıdır. Affetme gerekçesi 10–500 karakter. Yalnızca puan cezası (`applied`) düello `active` iken affedilir (modules/leaderboard-penalties §6.3).
-14. İstemciye kapalı; yazma yöntemi Prompt 08'de belirlenir.
+14. `reactToCheckIn` ile: aktif üye, düello `active` veya `completed`, kendi kanıtı değil. Admin yalnızca düellonun üyesiyse verebilir (modules/badges-comments BR-11).
+15. Düello `active` veya `completed` iken.
 
 ## 3. Firestore Security Rules Mantığı
 
@@ -162,7 +164,7 @@ function isChallengeOwner(cid) { return signedIn() && challenge(cid).data.ownerI
 | `penalties/{id}` | `isMember` \| admin | ❌ (Function) | ❌ (callable) | ❌ |
 | `streaks/*` | aktif kullanıcı; sorgu `scope == global` içerir | ❌ | ❌ | ❌ |
 | `userBadges/*` | aktif kullanıcı | ❌ | ❌ | ❌ |
-| `comments/{id}` | `isMember(challengeId)` \| admin | üye \| admin, `authorId == uid`, 1–300 karakter, check-in aynı düelloda | yazar: `visible→deleted`; hakem/admin: `visible→hidden`, `hiddenBy == uid` | ❌ |
+| `comments/{id}` | üye, yalnızca `status == visible` (sorguda da bulunur) \| admin | üye \| admin, `authorId == uid`, 1–300 karakter, check-in aynı düelloda, düello `active` veya `completed` | yazar: `visible→deleted`; hakem/admin: `visible→hidden`, `hiddenBy == uid` | ❌ |
 | `friendships/{a_b}` | `uid in userIds`; taraflar olmayan dokümanı `get` edebilir | `requesterId == uid`, ID = sıralı(a,b), `status == pending`; ilişki yokken `status == blocked` ve `blockedBy == uid` | addressee: `pending → accepted/declined`; iki taraf: `→ blocked`, `blockedBy == uid` (reddedilen istek sahibi hariç) | `pending/accepted`: iki taraf; `declined`: addressee; `blocked`: `blockedBy` |
 | `notifications/{id}` | `userId == uid` | ❌ (Function) | alıcı: yalnızca `isRead` | alıcı |
 | `reports/{id}` | admin | `reporterId == uid`, `status == open` | admin: `open→resolved/dismissed`, `resolvedBy`, `action` | ❌ |
@@ -201,7 +203,7 @@ Kimin hangi durumda ne yapabildiği: modules/checkins-review §6.2, modules/lead
 - `setUserRole`: çağıranın `role == admin` claim'i olmalı; kendi admin yetkisini kaldıramaz (son admin koruması).
 - Düello callable'ları (modules/challenges §8.4): çağıranın e-postası doğrulanmış; `users` dokümanı var, `active` ve profil kurulumu bitmiş. Hepsi yazmayla aynı transaction içinde denetlenir.
 - `joinChallengeByCode`: kod geçerli, düello `pending` ve başlangıcı gelmemiş, yer var, kullanıcı zaten üye değil, sahiple arasında engel yok, düellodan çıkarılmamış.
-- Check-in callable'ları (modules/checkins-review §8.4) aynı hesap denetimini yapar; düello, katılımcı kaydı ve kanıt yazmayla aynı transaction'da okunur. `replaceModerator` yalnızca hakemsiz kalmış aktif düelloda, düellodan ayrılmamış sahibe açıktır.
+- Check-in callable'ları (modules/checkins-review §8.4) aynı hesap denetimini yapar; düello, katılımcı kaydı ve kanıt yazmayla aynı transaction'da okunur. `reactToCheckIn` de böyledir. `replaceModerator` yalnızca hakemsiz kalmış aktif düelloda, düellodan ayrılmamış sahibe açıktır.
 - Ceza callable'ları (modules/leaderboard-penalties §8.4) aynı hesap denetimini yapar. `resolvePenalty`'de admin yetkisi token'daki `role == admin` claim'inden okunur.
 - Trigger Function'lar Admin SDK ile Rules'u bypass eder; bu nedenle her trigger kendi iş kuralı doğrulamasını yapar ve idempotenttir.
 
@@ -213,6 +215,7 @@ Her kural için `@firebase/rules-unit-testing` ile en az şu senaryolar yazılı
 - Üye olmayan kullanıcı düello, check-in, kanıt, yorum okuyamaz.
 - Hiçbir istemci (oyuncu, hakem, admin) check-in, fotoğraf kaydı, hakem kararı veya ceza yazamaz; kanıt ve ceza dosyasını silemez, klasörü listeleyemez.
 - Player `score`, `currentStreak`, `pointsAwarded` alanlarını yazamaz.
+- Üye, silinen veya gizlenen yorumu okuyamaz; `status` filtresi olmayan yorum sorgusu reddedilir.
 - Hakemliği kabul etmemiş kişi yorum gizleyemez. Ceza affedememesi `resolvePenalty` testlerindedir.
 - Admin olmayan kategori/rozet yazamaz.
 - Yasaklı kullanıcı yazma yapamaz.

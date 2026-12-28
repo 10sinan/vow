@@ -29,7 +29,7 @@ Sonuçlanan kanıtın ve kaçırılan günün puana, seriye ve cezaya nasıl dö
 - Hesap silinince ceza fotoğraflarının ve genel serinin temizlenmesi.
 
 ### 2.2 Hariç
-- **Rozetler (FR-BD-01 … 03) ve yorumlar.** Prompt 08. Biten düelloda rozetin nereden dağıtılacağına orada karar verilir.
+- **Rozetler (FR-BD-01 … 03) ve yorumlar.** [badges-comments](badges-comments.md) modülü (Prompt 08). Rozetler bitiş transaction'ının dışında, trigger'dan verilir.
 - **Bildirimler (FR-NT-03, FR-NT-07).** Prompt 09.
 - **Dondurulan günlerin telafisi, admin ekranı.** Prompt 10.
 - **Ceza katlanması (FR-SC-04, P2).** `escalation` her zaman `false`'tur.

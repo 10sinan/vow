@@ -151,16 +151,18 @@ Haftada X gün düellolarında kaçırma hafta bitince hesaplanır: hedeften, o 
 ### 6.4 Liderlik Tablosu ve Sonuç
 
 - Sıralama: `score` ↓, eşitlikte `longestStreak` ↓, sonra `approvedCount` ↓. Üçü de eşitse sıra numarası aynıdır; listede önce katılan üstte durur.
-- Düello bittiğinde sonuçlar kesinleşir ve 1. sıradaki herkes kazanan olur. Onaylı kanıtı olmayan kazanamaz; 1. sıradakilerin hiçbirinin onayı yoksa, onayı olanların en üst sırasındakiler kazanır. Rozetler Prompt 08'dedir.
+- Düello bittiğinde sonuçlar kesinleşir ve 1. sıradaki herkes kazanan olur. Onaylı kanıtı olmayan kazanamaz; 1. sıradakilerin hiçbirinin onayı yoksa, onayı olanların en üst sırasındakiler kazanır. Bitiş, düello rozetlerini de tetikler (§8).
 - Düellodan ayrılan oyuncu tablonun sonunda, sırasız görünür.
 
 ## 7. Sosyal Etkileşim (CM)
 
 | ID | Gereksinim | Öncelik |
 |---|---|---|
-| FR-CM-01 | Düello üyeleri check-in altına yorum yazabilir (max 300 karakter) | P1 |
-| FR-CM-02 | Check-in'lere emoji tepki verilebilir | P1 |
-| FR-CM-03 | Yorum sahibi yorumunu silebilir; hakem düellosundaki yorumu gizleyebilir | P1 |
+| FR-CM-01 | Düello üyeleri check-in altına yorum yazabilir (max 300 karakter). Düello `active` veya `completed` olmalıdır; yorum düzenlenemez | P1 |
+| FR-CM-02 | Başkasının check-in'ine emoji tepki verilebilir: 🔥 👏 💪 😂 😮, kişi başı bir tane | P1 |
+| FR-CM-03 | Yorum sahibi yorumunu silebilir; hakem düellosundaki yorumu gizleyebilir. İkisi de üyeler için tamamen kaybolur, metni yalnızca admin okur | P1 |
+
+Ayrıntı: [`modules/badges-comments.md`](modules/badges-comments.md) §4.
 
 ## 8. Rozetler (BD)
 
@@ -169,6 +171,10 @@ Haftada X gün düellolarında kaçırma hafta bitince hesaplanır: hedeften, o 
 | FR-BD-01 | Admin rozet tanımlar (ad, ikon, koşul türü, eşik) | P1 |
 | FR-BD-02 | Koşul sağlandığında rozet Function tarafından otomatik verilir | P1 |
 | FR-BD-03 | Başlangıç rozetleri: İlk Düello, 7 Gün Streak, 30 Gün Streak, Kusursuz Düello, Şampiyon, Adil Hakem (10 düello hakemliği) | P1 |
+
+- İlk Düello, ayrılmadan ve en az bir onayla bitirilen ilk düelloda verilir. Seri rozetleri genel seriye (§6.2) bakar.
+- Şampiyon ve Kusursuz Düello her düelloda yeniden kazanılır, diğerleri bir kez. Kazanılan rozet geri alınmaz.
+- Ayrıntı: [`modules/badges-comments.md`](modules/badges-comments.md) §4.
 
 ## 9. Bildirimler (NT)
 

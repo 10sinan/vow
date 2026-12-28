@@ -21,7 +21,7 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | 05 | [Düellolar](05-challenges.md) | Oluşturma sihirbazı (S09), listeler, detay, davet koduyla katılım (`joinChallengeByCode`), hakem atama | modules/challenges, docs/02 §3 | 04 | ✅ |
 | 06 | [Check-in ve hakem incelemesi](06-checkins-review.md) | Kanıt yükleme (fotoğraf + not), inceleme kuyruğu, onay/ret/ek kanıt, itiraz, süresi dolanların sonuçlanması; hesabı silinen hakemin yerine yenisi | modules/checkins-review, docs/02 §4–5 | 05 | ✅ |
 | 07 | [Puan, seri, ceza, liderlik](07-scoring-penalties-leaderboard.md) | Functions'ta puan/seri/ceza hesabı (idempotent), `dailyChallengeTick`'e kaçırılan günler ve düello bitişi, liderlik ve ceza ekranları, profilde genel seri | modules/leaderboard-penalties, docs/02 §6 | 06 | ✅ |
-| 08 | Rozetler ve yorumlar | Rozet dağıtımı (nereden yapılacağı bu prompt'ta belirlenir), rozet vitrini, check-in yorumları | docs/02 §7–8 | 07 | 📄 `modules/badges-comments.md` |
+| 08 | [Rozetler, yorumlar, tepkiler](08-badges-comments.md) | Rozetlerin otomatik dağıtımı ve vitrini, check-in yorumları (silme, gizleme, bildirme), emoji tepkileri | modules/badges-comments, docs/02 §7–8 | 07 | 🟡 |
 | 09 | Bildirimler | FCM token yönetimi, `onNotificationCreate`, uygulama içi bildirim listesi, hatırlatmalar | modules/notifications, docs/02 §9 | 06 | ⏳ |
 | 10 | Admin paneli | `setUserRole`, kategori/rozet CRUD, rapor kuyruğu, kullanıcı moderasyonu | docs/02 §10, docs/06 | 03, 08 | 📄 `modules/admin.md` |
 

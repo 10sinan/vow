@@ -26,7 +26,7 @@
 | 10 | Streaks | `streaks` | `global_{userId}` | Yalnızca Function |
 | 11 | Badges | `badges` | slug | Yalnızca Admin |
 | 12 | UserBadges | `userBadges` | `{userId}_{badgeId}[_{challengeId}]` | Yalnızca Function |
-| 13 | Comments | `comments` | auto | Düello üyeleri |
+| 13 | Comments | `comments` | auto | Düello üyeleri; temizlik Function |
 | 14 | Friendships | `friendships` | `{uidA}_{uidB}` (alfabetik) | İlgili kullanıcılar |
 | 15 | Notifications | `notifications` | auto | Yalnızca Function |
 | 16 | Reports *(ek)* | `reports` | auto | Kullanıcı (create), Admin |
@@ -164,8 +164,8 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `appealUsed` | bool | |
 | `appealReason` | string? | İtiraz gerekçesi, 10–500 karakter |
 | `pointsAwarded` | int? | Function. Onayda puan ve bonus, kaçırma ve kesin rette −5; sonuç kesin değilse 0 veya yok |
-| `commentCount` | int | Function |
-| `reactions` | map<string,int> | `{ "🔥": 3 }`. İstemciye kapalı; yazma yöntemi Prompt 08'de belirlenir |
+| `commentCount` | int? | Function. Görünür yorum sayısı; alan yoksa 0 |
+| `reactions` | map<string,string>? | `{ uid: "fire" }`: `fire` \| `clap` \| `strong` \| `laugh` \| `wow`. Kişi başı bir tane. Yalnızca `reactToCheckIn` yazar; alan ilk tepkiyle oluşur |
 
 İndeks: `challengeId ASC, status ASC, statusDeadline ASC` (hakem kuyruğu), `challengeId ASC, dayKey DESC` (akış), `challengeId ASC, userId ASC, dayKey ASC` (kişinin kanıtları), `status ASC, statusDeadline ASC` (süresi dolanlar).
 
@@ -246,7 +246,7 @@ ID, cezaya yol açan check-in'in ID'sidir; bir kaçırma veya ret için ikinci c
 | `slug` | string | ör. `streak-7` |
 | `name` | map | `{ tr, en }` |
 | `description` | map | |
-| `iconUrl` | string | |
+| `icon` | string | Material ikon adı. Görsel yükleme Prompt 10'da değerlendirilir |
 | `criteria` | map | `{ type: "streak"\|"challenges_completed"\|"perfect_challenge"\|"wins"\|"moderated", threshold: int }` |
 | `tier` | string | `bronze` \| `silver` \| `gold` |
 | `isActive` | bool | |
@@ -257,9 +257,11 @@ ID, cezaya yol açan check-in'in ID'sidir; bir kaçırma veya ret için ikinci c
 |---|---|---|
 | `userId` | string | |
 | `badgeId` | string | |
-| `challengeId` | string? | Düelloya bağlı rozetlerde |
+| `challengeId` | string? | Rozeti kazandıran düello; her düelloda yeniden kazanılan rozetlerde |
 | `awardedAt` | timestamp | |
-| `badgeSnapshot` | map | `{ name, iconUrl, tier }` |
+| `badgeSnapshot` | map | `{ name, icon, tier }` |
+
+ID'ye `challengeId`, yalnızca türü `wins` veya `perfect_challenge` ve eşiği 1 olan rozette girer; bunlar her düelloda yeniden kazanılır (modules/badges-comments BR-15).
 
 ### 3.13 Comments — `comments/{commentId}`
 
@@ -269,11 +271,11 @@ ID, cezaya yol açan check-in'in ID'sidir; bir kaçırma veya ret için ikinci c
 | `checkInId` | string | |
 | `authorId` | string | |
 | `text` | string | 1–300 karakter |
-| `status` | string | `visible` \| `hidden` \| `deleted` |
+| `status` | string | `visible` \| `hidden` \| `deleted`. Üyeler yalnızca `visible` olanı okur |
 | `hiddenBy` | string? | |
-| `authorSnapshot` | map | |
+| `authorSnapshot` | map | `{ username, displayName, photoUrl }`. Güncellenmez; ekran adı katılımcı kaydından okur, kaydı olmayan yazarda bunu kullanır |
 
-İndeks: `challengeId ASC, checkInId ASC, createdAt ASC` (`challengeId` filtresini Rules ister, docs/06 §3.1).
+İndeks: `challengeId ASC, checkInId ASC, status ASC, createdAt DESC` (`challengeId` ve `status` filtrelerini Rules ister, docs/06 §3.1).
 
 ### 3.14 Friendships — `friendships/{uidA}_{uidB}`
 
@@ -370,4 +372,5 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 - Silinen hesabın düelloları: kendi taslakları silinir, sahibi olduğu bekleyen düello iptal olur, aktif düello sürer. Bütün satırlar: modules/challenges BR-20.
 - Silinen hesabın kanıtları: fotoğraflar ve `proofMedia` silinir; sonuçlanmamış check-in'ler kayıtlarıyla silinir; sonuçlanmışların durumu kalır, notu ve itiraz gerekçesi silinir (modules/checkins-review BR-18).
 - Silinen hesabın cezaları: fotoğraflar silinir, ceza kaydı `proofMediaIds: []` ile kalır. `streaks/global_{uid}` silinir (modules/leaderboard-penalties BR-25).
+- Silinen hesabın yorumları ve tepkileri silinir. Silinen kanıtın yorumları `deleted` olur; aynı gün yüklenen kanıt aynı ID'yi aldığı için bu, silmeyle aynı transaction'dadır (modules/badges-comments BR-07, BR-19).
 - `notifications` 90 gün sonra TTL politikası ile silinir.

@@ -31,7 +31,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 
 ### 2.2 Hariç
 - **Düellolar sekmesi, (+) butonu, ortak düellolar.** Prompt 05.
-- **Global streak, rozet vitrini.** Prompt 07 ve 08. S19 ve S20'de bu bölümler o zamana kadar hiç gösterilmez.
+- **Global streak, rozet vitrini.** Prompt 07 ve 08 ([badges-comments](badges-comments.md) §8.3). S19 ve S20'de bu bölümler o zamana kadar hiç gösterilmez.
 - **Arkadaşlık bildirimleri (FR-NT-01).** Prompt 09. Bildirim tercihleri şimdiden kaydedilir, gönderim o zaman bunlara uyar.
 - **Check-in ve yorum bildirme (report).** İlgili modülün prompt'unda. `reports` repository'si burada kurulur.
 - **Rapor kuyruğu.** Prompt 10.
