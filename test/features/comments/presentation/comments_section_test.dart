@@ -334,6 +334,33 @@ void main() {
       ]);
     });
 
+    testWidgets('stay on one line on a phone, also when one is chosen', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 1600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      fakes.checkIns.put([
+        theirs.copyWith(
+          reactions: {for (final (i, r) in Reaction.values.indexed) 'x$i': r},
+        ),
+      ]);
+      await tester.openApp(location, fakes);
+      Set<double> lines() => {
+        for (final r in Reaction.values)
+          tester.getTopLeft(tester.byKey('reaction-${r.wire}')).dy,
+      };
+      expect(lines(), hasLength(1));
+      await tester.tapKey('reaction-strong');
+      expect(find.text('💪 2'), findsOne);
+      expect(lines(), hasLength(1));
+      for (final r in Reaction.values) {
+        final size = tester.getSize(tester.byKey('reaction-${r.wire}'));
+        expect(size.shortestSide, greaterThanOrEqualTo(48));
+      }
+    });
+
     testWidgets('go back if the server refuses', (tester) async {
       tester.useTallScreen();
       final l10n = await tester.openApp(location, fakes);

@@ -54,7 +54,7 @@ class ReactionBar extends ConsumerWidget {
     }
 
     return Wrap(
-      spacing: AppSpacing.xs,
+      spacing: AppSpacing.xxs,
       children: [
         for (final reaction in Reaction.values)
           _button(
@@ -63,6 +63,7 @@ class ReactionBar extends ConsumerWidget {
             count: counts[reaction] ?? 0,
             isMine: reaction == mine,
             onTap: isOpen ? () => unawaited(choose(reaction)) : null,
+            primary: Theme.of(context).colorScheme.primary,
           ),
       ],
     );
@@ -74,6 +75,7 @@ class ReactionBar extends ConsumerWidget {
     required int count,
     required bool isMine,
     required VoidCallback? onTap,
+    required Color primary,
   }) {
     final name = reactionName(l10n, reaction);
     return Semantics(
@@ -86,6 +88,15 @@ class ReactionBar extends ConsumerWidget {
       excludeSemantics: true,
       child: FilterChip(
         materialTapTargetSize: MaterialTapTargetSize.padded,
+        // All five fit on one line, and choosing one does not move the others.
+        // The border says which one it is, not only the colour.
+        showCheckmark: false,
+        side: isMine ? BorderSide(color: primary, width: 2) : null,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xxs,
+          vertical: AppSpacing.xs,
+        ),
+        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
         label: Text(count == 0 ? reaction.emoji : '${reaction.emoji} $count'),
         selected: isMine,
         onSelected: onTap == null ? null : (_) => onTap(),
