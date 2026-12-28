@@ -283,7 +283,22 @@ check(early.status === 200, `commented through the rules: ${early.status}`);
 await waitFor(async () => (await countOf(checkInId)) === 1, "comment counted");
 r = await call("reactToCheckIn", mod.token, { checkInId, reaction: "fire" });
 check(r.status === 200, `reacted: ${JSON.stringify(r.body)}`);
-r = await call("deleteCheckIn", ned.token, { checkInId, revision: await revision() });
+// Comments keep coming in until it is gone.
+const racing = [];
+let isGone = false;
+const deleting = call("deleteCheckIn", ned.token, { checkInId, revision: await revision() }).finally(() => { isGone = true; });
+while (!isGone) {
+  racing.push(comment(mod, "pia", today, checkInId));
+  await sleep(10);
+}
+racing.push(comment(mod, "pia", today, checkInId));
+r = await deleting;
+const fates = {};
+for (const { path, status } of await Promise.all(racing)) {
+  const fate = status === 200 ? await text(path, "status") : `refused ${status}`;
+  fates[fate] = (fates[fate] ?? 0) + 1;
+}
+check(fates.deleted > 0 && fates["refused 403"] > 0 && !fates.visible, `comments sent meanwhile do not survive: ${JSON.stringify(fates)}`);
 check(r.status === 200 && (await text(early.path, "status")) === "deleted", "deleting the check-in removes its comment");
 
 const proof = await photo(ned, "first");
