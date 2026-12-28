@@ -10,6 +10,7 @@ import 'package:vow/core/widgets/skeleton.dart';
 import 'package:vow/features/challenges/domain/entities/challenge_settings.dart';
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
+import 'package:vow/features/checkins/domain/entities/reaction.dart';
 
 import '../../../helpers/fake_check_ins.dart';
 import '../../../helpers/pump_app.dart';
@@ -584,6 +585,22 @@ void main() {
     expect(find.text('Yeni'), findsOne);
     await tester.tapKey('check-in-send');
     expect(fakes.checkIns.calls, ['edit $today r1 Yeni photo-1']);
+  });
+
+  testWidgets('comments and reactions do not disturb an edit', (tester) async {
+    fakes.checkIns.put([checkIn()]);
+    final l10n = await tester.openApp(edit, fakes);
+    await tester.enterText(tester.byKey('check-in-note'), 'Yeni');
+    await addPhoto(tester);
+    fakes.checkIns.put([
+      checkIn().copyWith(reactions: {'u2': Reaction.fire}, commentCount: 1),
+    ]);
+    await tester.settle();
+    expect(tester.byKey('check-in-form'), findsOne);
+    expect(find.text('Yeni'), findsOne);
+    expect(find.text(l10n.errorCheckInChanged), findsNothing);
+    await tester.tapKey('check-in-send');
+    expect(fakes.checkIns.calls, ['edit $today r1 Yeni photo-1,new-1']);
   });
 
   testWidgets('decided while it is edited', (tester) async {

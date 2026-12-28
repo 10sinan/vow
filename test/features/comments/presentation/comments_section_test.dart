@@ -369,6 +369,25 @@ void main() {
     expect(fakes.reviews.calls, ['approve $id r1 null']);
   });
 
+  for (final path in [location, '$location/review']) {
+    testWidgets('$path stays on the photo that is shown', (tester) async {
+      tester.useTallScreen();
+      fakes = moderatingFakes();
+      theirs = theirs.copyWith(mediaIds: ['photo-1', 'photo-2']);
+      fakes.checkIns.put([theirs]);
+      final l10n = await tester.openApp(path, fakes);
+      await tester.drag(tester.byKey('proof-gallery'), const Offset(-1000, 0));
+      await tester.settle();
+      expect(find.text(l10n.photoIndex(2, 2)), findsOne);
+      fakes.checkIns.put([
+        theirs.copyWith(reactions: {'u3': Reaction.fire}, commentCount: 1),
+      ]);
+      await tester.settle();
+      expect(find.text(l10n.photoIndex(2, 2)), findsOne);
+      expect(tester.byKey('photo-photo-2').hitTestable(), findsOne);
+    });
+  }
+
   testWidgets('the feed counts both, and leaves out zeros', (tester) async {
     tester.useTallScreen();
     fakes.checkIns.feedPages = [

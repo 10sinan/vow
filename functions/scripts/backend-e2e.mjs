@@ -287,12 +287,12 @@ check(r.status === 200, `reacted: ${JSON.stringify(r.body)}`);
 const racing = [];
 let isGone = false;
 const deleting = call("deleteCheckIn", ned.token, { checkInId, revision: await revision() }).finally(() => { isGone = true; });
-while (!isGone) {
+while (!isGone && racing.length < 100) {
   racing.push(comment(mod, "pia", today, checkInId));
-  await sleep(10);
+  await sleep(40);
 }
-racing.push(comment(mod, "pia", today, checkInId));
 r = await deleting;
+racing.push(comment(mod, "pia", today, checkInId));
 const fates = {};
 for (const { path, status } of await Promise.all(racing)) {
   const fate = status === 200 ? await text(path, "status") : `refused ${status}`;

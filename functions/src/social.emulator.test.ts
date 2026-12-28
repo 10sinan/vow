@@ -9,7 +9,13 @@ import { getStorage } from "firebase-admin/storage";
 import { HttpsError } from "firebase-functions/v2/https";
 import definitions from "../scripts/badges.json";
 import { CheckInHandler } from "./callable/checkInCallable";
-import { deleteCheckInHandler, submitCheckInHandler } from "./callable/checkIns";
+import {
+  addExtraProofHandler,
+  appealCheckInHandler,
+  deleteCheckInHandler,
+  submitCheckInHandler,
+  updateCheckInHandler,
+} from "./callable/checkIns";
 import { reactToCheckInHandler } from "./callable/reactToCheckIn";
 import { reviewCheckInHandler } from "./callable/reviewCheckIn";
 import { awardChallengeBadges, awardStreakBadges } from "./data/badgeStore";
@@ -250,6 +256,48 @@ describe("a deleted check-in takes its comments along (BR-07)", () => {
     expect(await errorOf(remove())).not.toBeNull();
     expect(await statusOf("k1")).toBe("visible");
   });
+});
+
+it("editing, extra proof and an appeal leave comments and reactions alone (BR-07)", async () => {
+  const first = "first".padEnd(16, "0");
+  await Promise.all([
+    setCheckIn(ID, { mediaIds: [first], reactions: { bob: "fire" }, commentCount: 1 }),
+    comment("k1"),
+  ]);
+  const kept = async (status: string) => {
+    expect(await checkIn()).toMatchObject({ status, reactions: { bob: "fire" }, commentCount: 1 });
+    expect(await statusOf("k1")).toBe("visible");
+  };
+  await call(updateCheckInHandler, "ali", {
+    checkInId: ID,
+    revision: "r1",
+    note: "changed",
+    photos: [{ mediaId: first }],
+  });
+  expect((await checkIn())?.note).toBe("changed");
+  await kept("pending_review");
+
+  const decide = async (decision: string) =>
+    call(reviewCheckInHandler, "mod", {
+      checkInId: ID,
+      revision: (await checkIn())?.revision,
+      decision,
+      reason: "The photo is not readable",
+    });
+  await decide("request_more_proof");
+  const mediaId = "extra".padEnd(16, "0");
+  await bucket()
+    .file(`proofs/c1/ali/${ID}/${mediaId}.jpg`)
+    .save(Buffer.alloc(10), { contentType: "image/jpeg", resumable: false });
+  await call(addExtraProofHandler, "ali", {
+    checkInId: ID,
+    photos: [{ mediaId, width: 3, height: 4, source: "camera" }],
+  });
+  expect((await checkIn())?.mediaIds).toEqual([first, mediaId]);
+  await kept("pending_review");
+  await decide("reject");
+  await call(appealCheckInHandler, "ali", { checkInId: ID, reason: "Look at the second photo" });
+  await kept("appealed");
 });
 
 describe("badges of a finished challenge (BR-13…17)", () => {
