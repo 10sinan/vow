@@ -195,12 +195,13 @@ service cloud.firestore {
       allow delete: if isAdmin() && isActiveUser();
 
       function validBadge() {
-        return hasFields(['slug', 'name', 'description', 'iconUrl', 'criteria', 'tier', 'isActive',
+        return hasFields(['slug', 'name', 'description', 'icon', 'criteria', 'tier', 'isActive',
                           'createdAt', 'updatedAt'], [])
           && incoming().slug == slug
           && isLocalized(incoming().name, 60)
           && isLocalized(incoming().description, 500)
-          && isText(incoming().iconUrl, 1, 2048)
+          // The name of a Material icon the app knows (badges-comments D14).
+          && isText(incoming().icon, 1, 64)
           && incoming().criteria is map
           && incoming().criteria.keys().hasOnly(['type', 'threshold'])
           && incoming().criteria.type in
@@ -424,10 +425,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ---- comments/{id} (docs/02 §7) ---------------------------------------
+    // ---- comments/{id} (modules/badges-comments) --------------------------
     match /comments/{commentId} {
+      // Removed and hidden ones keep their text for admins, who may have to
+      // look into a report (BR-05). Queries must name the status, too.
       allow read: if isActiveUser()
-        && (isAdmin() || isMember(resource.data.challengeId));
+        && (isAdmin()
+            || (resource.data.status == 'visible' && isMember(resource.data.challengeId)));
 
       allow create: if isActiveUser()
         && hasFields(['challengeId', 'checkInId', 'authorId', 'text', 'status', 'authorSnapshot',
@@ -435,6 +439,7 @@ service cloud.firestore {
         && stampedCreate()
         && incoming().authorId == uid()
         && (isAdmin() || isMember(incoming().challengeId))
+        && challenge(incoming().challengeId).data.status in ['active', 'completed']
         && get(checkInPath(incoming().checkInId)).data.challengeId == incoming().challengeId
         && isText(incoming().text, 1, 300)
         && incoming().status == 'visible'
