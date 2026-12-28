@@ -1,7 +1,8 @@
-import { FieldValue, Firestore } from "firebase-admin/firestore";
+import { FieldPath, FieldValue, Firestore, Timestamp } from "firebase-admin/firestore";
 import { CheckInStatus, OPEN_STATUSES } from "../domain/checkIn";
 import { globalStreakPath, participantPath, penaltyPrefix, proofPrefix } from "../paths";
 import { inTransaction } from "./challengeStore";
+import { loadCommentRefs, removeComments } from "./commentStore";
 import { BucketSource } from "./proofFiles";
 
 const BATCH_SIZE = 500;
@@ -59,8 +60,9 @@ export async function deleteFilesWithoutRecord(
   await deleteProofFiles(bucket, uid, [challengeId]);
 }
 
-export async function deleteProofMedia(db: Firestore, uid: string, batchSize = BATCH_SIZE): Promise<void> {
-  const query = db.collection("proofMedia").where("ownerId", "==", uid).limit(batchSize);
+/** Deletes every document that names the user in `field`, in batches. */
+async function deleteOwned(db: Firestore, collection: string, field: string, uid: string, batchSize: number): Promise<void> {
+  const query = db.collection(collection).where(field, "==", uid).limit(batchSize);
   for (;;) {
     const page = await query.get();
     if (page.empty) return;
@@ -68,6 +70,28 @@ export async function deleteProofMedia(db: Firestore, uid: string, batchSize = B
     page.docs.forEach((doc) => batch.delete(doc.ref));
     await batch.commit();
   }
+}
+
+export const deleteProofMedia = (db: Firestore, uid: string, batchSize = BATCH_SIZE): Promise<void> =>
+  deleteOwned(db, "proofMedia", "ownerId", uid, batchSize);
+
+/** modules/badges-comments BR-19, also those that were removed or hidden. */
+export const deleteComments = (db: Firestore, uid: string, batchSize = BATCH_SIZE): Promise<void> =>
+  deleteOwned(db, "comments", "authorId", uid, batchSize);
+
+export const deleteUserBadges = (db: Firestore, uid: string, batchSize = BATCH_SIZE): Promise<void> =>
+  deleteOwned(db, "userBadges", "userId", uid, batchSize);
+
+/** BR-19. No new one appears: the callable needs the user document. */
+export async function deleteReactions(db: Firestore, uid: string): Promise<void> {
+  const mine = new FieldPath("reactions", uid);
+  const checkIns = await db.collection("dailyCheckIns").where(mine, ">", "").select().get();
+  await forEach("reactions", checkIns.docs, ({ ref }) =>
+    inTransaction(db, async (tx) => {
+      // Its player may be deleting it at this moment.
+      if ((await tx.get(ref)).exists) tx.update(ref, mine, FieldValue.delete(), "updatedAt", FieldValue.serverTimestamp());
+    }),
+  );
 }
 
 /**
@@ -83,7 +107,10 @@ export async function forgetCheckIns(db: Firestore, uid: string): Promise<void> 
       if (!doc.exists) return;
       if (OPEN_STATUSES.includes(doc.get("status") as CheckInStatus)) {
         const log = await tx.get(db.collection("checkInReviews").where("checkInId", "==", ref.id));
+        // The comments of others go with it, as when a player deletes it.
+        const comments = await loadCommentRefs(tx, db, ref.id);
         log.docs.forEach((entry) => tx.delete(entry.ref));
+        removeComments(tx, comments, Timestamp.now());
         tx.delete(ref);
       } else {
         tx.update(ref, { note: null, appealReason: null, mediaIds: [], updatedAt: FieldValue.serverTimestamp() });
