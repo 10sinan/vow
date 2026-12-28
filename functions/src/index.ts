@@ -11,10 +11,12 @@ export { joinChallengeByCode, previewChallenge } from "./callable/joinChallenge"
 export { leaveChallenge, removeParticipant } from "./callable/leaveChallenge";
 export { resolvePenalty, submitPenaltyProof } from "./callable/penalties";
 export { publishChallenge, updateChallenge } from "./callable/publishChallenge";
+export { reactToCheckIn } from "./callable/reactToCheckIn";
 export { replaceModerator } from "./callable/replaceModerator";
 export { reviewCheckIn } from "./callable/reviewCheckIn";
 export { dailyChallengeTick } from "./scheduled/dailyChallengeTick";
 export { onChallengeStatusChange } from "./triggers/onChallengeStatusChange";
+export { onCommentWrite } from "./triggers/onCommentWrite";
 export { onStreakWrite } from "./triggers/onStreakWrite";
 export { onUserCreate } from "./triggers/onUserCreate";
 export { onUserDelete } from "./triggers/onUserDelete";

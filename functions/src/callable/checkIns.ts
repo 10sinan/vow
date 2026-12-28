@@ -11,6 +11,7 @@ import {
   requireUnusedPhotos,
   retirePhotos,
 } from "../data/checkInStore";
+import { loadCommentRefs, removeComments } from "../data/commentStore";
 import { BucketSource, codeOf, deletePhotos, findPhotos } from "../data/proofFiles";
 import { loadPlayer } from "../data/standingStore";
 import { dayKeyOf, isDayKey } from "../domain/calendar";
@@ -185,7 +186,9 @@ export const deleteCheckInHandler = checkInHandler(async ({ db, bucket }, auth, 
     const checkIn = checkInOf(doc);
     const { challenge, me } = await loadCheckInChallenge(tx, db, checkIn.challengeId, uid);
     requireCanEdit(challenge, checkIn, me, revision, now);
+    const comments = await loadCommentRefs(tx, db, checkInId);
     retirePhotos(tx, db, checkIn.mediaIds, now);
+    removeComments(tx, comments, Timestamp.fromMillis(now));
     tx.delete(doc.ref);
     return checkIn.mediaIds.map((id) => proofFilePath(checkIn.challengeId, uid, checkInId, id));
   });

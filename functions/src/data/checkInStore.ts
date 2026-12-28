@@ -53,13 +53,15 @@ export async function loadCheckInChallenge(
   db: Firestore,
   challengeId: string,
   uid: string,
-): Promise<{ challenge: CheckInChallenge; me: Actor }> {
+): Promise<{ challenge: CheckInChallenge; me: Actor & { isMember: boolean } }> {
   const [data, record] = await tx.getAll(
     db.doc(challengePath(challengeId)),
     db.doc(participantPath(challengeId, uid)),
   );
   // A missing challenge looks like somebody else's.
   if (!data.exists) throw new CheckInError("not-allowed");
+  // Also a moderator who does not play.
+  const isMember = record.get("status") === "active";
   return {
     challenge: {
       status: data.get("status"),
@@ -72,7 +74,7 @@ export async function loadCheckInChallenge(
       moderatorId: data.get("moderatorId"),
       moderatorAccepted: data.get("moderatorAccepted") === true,
     },
-    me: { uid, isPlayer: record.get("status") === "active" && record.get("role") === "player" },
+    me: { uid, isMember, isPlayer: isMember && record.get("role") === "player" },
   };
 }
 
