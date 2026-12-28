@@ -44,7 +44,7 @@
 | S18 | Arkadaşlar | `/friends`, `/friends/search` | Kullanıcı | Liste, istekler, kullanıcı arama |
 | S19 | Kullanıcı Profili | `/users/:uid` | Kullanıcı | İstatistik, global streak, kazandığı rozetler, ortak düellolar, arkadaş ekle |
 | S20 | Profilim & Rozetler | `/profile`, `/profile/edit` | Kullanıcı | Kendi istatistikleri, rozet vitrini (alınmamışlar soluk), global streak; profil düzenleme |
-| S21 | Bildirimler | `/notifications` | Kullanıcı | Liste, okundu işaretleme, deep link |
+| S21 | Bildirimler | `/notifications` | Kullanıcı | Liste, okundu işaretleme, ilgili ekrana geçiş |
 | S22 | Ayarlar | `/settings`, `/settings/blocked` | Kullanıcı | Bildirim tercihleri, tema, dil, engellenenler, çıkış, hesap sil |
 | S23 | Admin Paneli | `/admin` | Admin | Özet metrikler, rapor kuyruğu |
 | S24 | Admin – Kategoriler & Rozetler | `/admin/categories`, `/admin/badges` | Admin | CRUD |
@@ -75,7 +75,7 @@ Splash
 
 - **Alt çubuk** beş öğelidir. (+) bir sekme değildir, seçili sekmeyi değiştirmez. Arkadaşlar'da bekleyen istek, Düellolar'da bekleyen davet sayısı rozet olarak görünür.
 - **Ayarlar**: Profil'in üst çubuğundaki dişli ikonundan açılır.
-- **Bildirimler**: App bar'daki zil ikonu (okunmamış rozeti ile) → S21.
+- **Bildirimler**: Dört sekmenin üst çubuğundaki zil ikonu (okunmamış rozeti ile) → S21.
 - **(+) butonu**: Alt sayfa (bottom sheet) açar: "Düello Oluştur" / "Kodla Katıl".
 - **Admin**: Yalnızca `role == admin` claim'i olanlar için Ayarlar'da görünür; rota guard ile korunur.
 
@@ -95,7 +95,7 @@ Kurallar yukarıdan aşağıya sırayla değerlendirilir; ilk eşleşen uygulan�
 ### 4.3 Deep Link
 
 - `vow://join/ABC123` ve `https://<domain>/join/ABC123` → S11. **Ertelendi:** alan adı alınınca ayrı bir prompt olur; o zamana kadar kod, paylaşım menüsüyle metin olarak gönderilir.
-- Bildirim `data.route` alanı doğrudan go_router rotasıdır.
+- Bildirimin rotası kayıtta tutulmaz; uygulama türünden bulur (modules/notifications BR-11). Rota değişince eski bildirimler bozulmaz.
 
 ## 5. Durum (State) Kuralları
 

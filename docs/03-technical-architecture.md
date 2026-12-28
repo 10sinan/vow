@@ -148,16 +148,17 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
-| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18), ceza fotoğrafları ve genel seri (modules/leaderboard-penalties BR-25), yorumlar, tepkiler ve rozetler (modules/badges-comments BR-19). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
+| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18), ceza fotoğrafları ve genel seri (modules/leaderboard-penalties BR-25), yorumlar, tepkiler ve rozetler (modules/badges-comments BR-19), bildirimler (modules/notifications BR-09). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
 | `publishChallenge`, `updateChallenge` | Callable | Taslağı yayınlama, bekleyen düelloyu düzenleme (modules/challenges §8.4) |
 | `inviteToChallenge`, `withdrawInvite`, `respondToInvite` | Callable | Davet gönderme, geri çekme, yanıtlama |
 | `previewChallenge`, `joinChallengeByCode` | Callable | Katılmadan önce önizleme, davet koduyla güvenli katılım |
 | `leaveChallenge`, `removeParticipant` | Callable | Ayrılma, oyuncu çıkarma |
-| `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu, bitince bekleyen hakem davetini kapatma ve düello rozetlerini verme |
+| `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu, bitince bekleyen hakem davetini kapatma ve düello rozetlerini verme; başlama, bitiş, iptal ve şart değişikliği bildirimleri |
 | `onStreakWrite` | Firestore trigger | Genel serinin en uzunu artınca seri rozetlerini verme |
-| `onCommentWrite` | Firestore trigger | `commentCount`'u görünür yorumlardan yeniden sayma |
+| `onCommentWrite` | Firestore trigger | `commentCount`'u görünür yorumlardan yeniden sayma; yorum bildirimi |
+| `onFriendshipWrite`, `onInviteWrite`, `onCheckInWrite`, `onPenaltyWrite`, `onUserBadgeCreate` | Firestore trigger | Uygulama içi bildirimleri kaydın o anki hâline göre oluşturma, yenileme, silme (modules/notifications §8.4) |
 | `reactToCheckIn` | Callable | Kanıta tepki verme, değiştirme, kaldırma (modules/badges-comments §8.4) |
 | `onUserUpdate` | Firestore trigger | Ad, kullanıcı adı ve avatarı `userSnapshot` alanlarına yayma |
 | `submitCheckIn`, `updateCheckIn`, `deleteCheckIn`, `addExtraProof`, `appealCheckIn` | Callable | Oyuncunun kanıt işlemleri (modules/checkins-review §8.4) |
@@ -165,8 +166,8 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | `submitPenaltyProof`, `resolvePenalty` | Callable | Sosyal ceza kanıtı; hakemin cezayı kapatması veya affetmesi |
 | `replaceModerator` | Callable | Aktif düelloda hesabı silinen hakemin yerine yenisini çağırma |
 | `dailyChallengeTick` | Scheduled (15 dakikada bir) | Başlangıcı gelen düelloyu başlatma veya iptal etme; süresi dolan inceleme, ek kanıt ve itirazları sonuçlandırma; reddi kesinleştirme; kaçırılan günleri yazma; düelloyu bitirme (sıra, kazananlar, istatistik) |
-| `sendCheckInReminders` | Scheduled (saatlik) | Hatırlatma bildirimi |
-| `onNotificationCreate` | Firestore trigger | FCM push gönderimi |
+| `sendCheckInReminders` | Scheduled; sıklığı Prompt 09b'de | Hatırlatma bildirimi |
+| Push gönderimi (Prompt 09b) | Firestore trigger | FCM push. Bildirimler yerinde yenilendiği için yalnızca doküman oluşturmayı dinlemek yetmez |
 
 > Tüm skor/streak/ceza yazmaları **idempotent** olmalı ve **transaction** içinde yapılmalıdır (aynı review iki kez işlenmemeli). Bu yüzden puan artırılmaz, her seferinde oyuncunun bütün kayıtlarından yeniden hesaplanır.
 >
@@ -174,8 +175,10 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 
 ### 4.5 Firebase Cloud Messaging
 
-- Cihaz token'ları `users/{uid}.fcmTokens` (array) alanında tutulur, logout'ta silinir.
-- Bildirim içeriği önce `Notifications` koleksiyonuna yazılır; push gönderimi Function'dan yapılır.
+- Push, Prompt 09b'dedir; gerçek Firebase projesi gerektirir, emulator'da denenemez.
+- Cihaz token'ları `users/{uid}/private/data` dokümanının `fcmTokens` (array) alanında tutulur, logout'ta silinir.
+- Bildirim önce `notifications` koleksiyonuna yazılır (modules/notifications); push gönderimi Function'dan yapılır.
+- Bildirimler asıl işlemin transaction'ında değil, trigger'lardan yazılır: bildirim hatası kararı veya puanı durdurmaz.
 
 ## 5. Hata Yönetimi
 

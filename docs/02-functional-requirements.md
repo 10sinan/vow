@@ -189,8 +189,12 @@ Ayrıntı: [`modules/badges-comments.md`](modules/badges-comments.md) §4.
 | FR-NT-07 | Ceza oluştu / affedildi | Oyuncu | Push + in-app |
 | FR-NT-08 | Yeni yorum | Check-in sahibi | In-app |
 | FR-NT-09 | Rozet kazanıldı | Kullanıcı | Push + in-app |
+| FR-NT-10 | Bekleyen düello iptal oldu | Tüm üyeler; kendisi iptal eden sahip hariç | Push + in-app |
+| FR-NT-11 | Bekleyen düellonun şartları değişti | Eski şartları kabul etmiş üyeler | Push + in-app |
 
-Kullanıcı bildirim tercihlerini kategori bazında kapatabilmelidir.
+- Kullanıcı bildirim tercihlerini kategori bazında kapatabilmelidir. Tercihler yalnızca push'u kapatır, uygulama içi liste eksiksiz kalır.
+- Uygulama içi bildirimler Prompt 09'da, push ve hatırlatma (FR-NT-04, FR-CI-08) Prompt 09b'dedir.
+- Ayrıntı: [`modules/notifications.md`](modules/notifications.md) §4.
 
 ## 10. Admin (AD)
 

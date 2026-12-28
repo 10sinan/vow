@@ -33,7 +33,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 ### 2.2 Hariç
 - **Check-in, akış, ilerleme takvimi; aktif düelloda hesabı silinen hakemin yerine yenisi.** [`checkins-review.md`](checkins-review.md).
 - **Düellonun bitişi (`completed`), puan, liderlik, ceza.** Prompt 07.
-- **Davet ve başlangıç bildirimleri (FR-NT-02, FR-NT-03).** Prompt 09. O zamana kadar davetler Düellolar sekmesindeki rozetle görünür.
+- **Davet ve başlangıç bildirimleri (FR-NT-02, FR-NT-03), iptal ve şart değişikliği (FR-NT-10, FR-NT-11).** [notifications](notifications.md) modülü (Prompt 09). O zamana kadar davetler Düellolar sekmesindeki rozetle görünür.
 - **Dondurma, admin iptali ve kategori yönetimi ekranları.** Prompt 10. Kurallar hazır; bu modül `frozen` ve `cancelled` durumlarını yalnızca gösterir.
 - **Şablondan oluşturma (FR-CH-12, P2)** ve **ceza katlanması (FR-SC-04, P2).** `escalation` her zaman `false` yazılır, arayüzde gösterilmez.
 - **Deep link** (D11).

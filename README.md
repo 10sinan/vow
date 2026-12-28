@@ -100,6 +100,7 @@ docs/
 ├── 06-authentication-authorization.md# RBAC matrisi ve Security Rules mantığı
 ├── modules/                          # Modül bazlı spesifikasyonlar
 │   ├── auth.md
+│   ├── badges-comments.md
 │   ├── challenges.md
 │   ├── checkins-review.md
 │   ├── leaderboard-penalties.md
@@ -113,7 +114,9 @@ docs/
     ├── 04-profile-friends.md
     ├── 05-challenges.md
     ├── 06-checkins-review.md
-    └── 07-scoring-penalties-leaderboard.md
+    ├── 07-scoring-penalties-leaderboard.md
+    ├── 08-badges-comments.md
+    └── 09-notifications.md
 ```
 
 ## Başlarken
