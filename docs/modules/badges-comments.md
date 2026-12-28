@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Uygulandı (Prompt 08); telefondaki manuel akış bekliyor |
+| Durum | ✅ Uygulandı (Prompt 08) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-28 |
 | İlgili gereksinimler | FR-CM-01 … FR-CM-03, FR-BD-02, FR-BD-03, FR-SOC-04 (yorum bildirme) |
@@ -268,7 +268,7 @@ Yeni hata kodu yoktur.
 - [x] **Security Rules (FR-CM-01, FR-CM-03):** BR-01–05; `status` filtresi olmayan sorgunun reddi; düellonun her durumunda yazma; `icon` alanı.
 - [x] **Functions (emulator):** `reactToCheckIn` (FR-CM-02) izinleri ve yinelenmesi; bekleyen hakem kararının tepkiden sonra da geçmesi; BR-07; BR-08; her rozet (FR-BD-02, FR-BD-03); trigger'ların iki kez çalışması; rozet hatasında davetlerin kapanması ve tersi; BR-19.
 - [x] **Uçtan uca:** `test:e2e`.
-- [ ] **Manuel akış:** Prompt 08 §5, gerçek telefonda.
+- [x] **Manuel akış:** Prompt 08 §5, gerçek telefonda.
 
 ## 13. Açık Sorular
 

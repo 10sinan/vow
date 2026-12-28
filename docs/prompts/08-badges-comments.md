@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Kod ve testler tamam; telefondaki manuel akış bekliyor |
+| Durum | ✅ Tamamlandı |
 | Tarih | 2026-12-28 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 06, 07 |
@@ -192,7 +192,7 @@ KURALLAR
 - [x] Rozet trigger'ları iki kez çalışınca ikinci çalıştırma hiçbir şeyi değiştirmiyor
 - [x] İstemci tepki, yorum sayısı ve rozet yazamıyor
 - [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. A sahip-oyuncu, B oyuncu, H hakem; 3 günlük, her gün düello. `tick` anları Prompt 07 §5'teki gibidir:
+- [x] Gerçek Android telefonda (USB) manuel akış çalışıyor. A sahip-oyuncu, B oyuncu, H hakem; 3 günlük, her gün düello. `tick` anları Prompt 07 §5'teki gibidir:
   1. `seed:badges` çalıştırılır; A kendi profilinde altı soluk rozet görür, B'nin profilini açınca rozet bölümü görmez
   2. A kanıt gönderir. B 🔥 verir, sonra 👏'ye geçer: sayı 1 kalır. A kendi kanıtına tepki veremez
   3. B yorum yazar; A'nın açık ekranında belirir. Akış yenilenince kartta tepki ve yorum sayısı görünür
@@ -203,7 +203,7 @@ KURALLAR
   8. Üç günün üçünde de A'nın kanıtı onaylanır, B sonraki günleri kaçırır; son `tick` ile düello biter. A İlk Düello, Kusursuz Düello ve Şampiyon'u; B, bir onayı varsa yalnızca İlk Düello'yu alır
   9. A ikinci bir düelloyu kazanır (kayıtlar betikle hazırlanabilir): Şampiyon "×2", İlk Düello tek görünür
   10. Bağlantı kesikken yazılan yorum hata verir, metin alanda kalır; bağlantı gelince kendiliğinden gönderilmez
-- [ ] CI'daki tüm job'lar geçiyor
+- [x] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
 
@@ -236,24 +236,34 @@ Emulator'da doğrulanamayan: yorumların bileşik indeksi. İlk gerçek projede 
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod ve otomatik testler tamam. Gerçek telefondaki manuel akış (§5) yapılmadı: telefon bağlı değildi.
+**Durum:** Kod, testler ve gerçek telefondaki manuel akış tamam. CI geçti.
 
 ### Doğrulananlar
 2026-12-28:
-- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 956/956. Android dev derlemesi geçti.
+- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 957/957. Android dev derlemesi geçti.
 - **Functions:** lint ve tip denetimi temiz, birim 402/402, emulator 307/307. `test:e2e` 90 kontrolün hepsi geçti.
 - **Security Rules:** 478/478.
 - **Eşzamanlılık (emulator'da):** tepki ile hakem kararı, sekiz kişinin aynı anda tepkisi, iki düellonun aynı anda bitmesi, aynı rozetin iki kez dağıtılması, tepki ile hesap silme. `test:e2e` içinde, gerçek kurallarla: kanıt silinirken aralıksız gönderilen yorumlardan silmeden önce yazılanların hepsi `deleted` oldu, sonrakiler reddedildi (iki çalıştırmada da).
 - **Testlerin sınanması:** Kodun kopyalarına yedi kasıtlı hata kondu (yorumların kanıtla silinmemesi, tepkinin `revision` değiştirmesi, rozette kullanıcı ve tekrar denetiminin kalkması, tepkinin geri dönmemesi, hakem ekranında yorum, "zaten silinmiş" denetiminin kalkması, taslağın kaybolması). Sonuncusunu ilk yazılan test yakalamadı; test sıkılaştırıldı, şimdi yedisi de yakalanıyor.
 - Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
+- **CI:** PR #21'de 7 job'ın hepsi geçti (Flutter, Android, iOS dev/staging/prod, Functions, Security Rules).
+
+**Manuel akış (§5, 10 adım), 2026-12-28:** Android 13 telefon (Infinix X6833B), USB ile bilgisayardaki emulator'lara bağlı; telefon bilgisayardan kumandayla kullanıldı. On adımın hepsi beklendiği gibi sonuçlandı, sonuçlar sunucudaki kayıtlardan da denetlendi.
+- **Telefonda yapılanlar:** A ve B'nin ilk gün kanıtları (kamera), kanıtı silip yeniden yükleme, tepki verme ve değiştirme, yorum yazma ve silme, hakemin onayı ve yorum gizlemesi, bildirme, profiller ve rozet ayrıntısı.
+- **Betikle yapılanlar:** hesaplar, arkadaşlıklar ve düellolar; başka bir ekran açıkken gelen tepki ve yorumlar; sonraki günlerin kanıtları (gelecek tarihli oldukları için) ve onayları, `tick`, ikinci düello.
+- **Arada yeniden kurulan ortam:** 7. adımdan sonra emulator'lar kapandığı için 8. ve 9. adımlar yeni hesaplarla, aynı düzende yapıldı.
+- **Bağlantı kesikken yorum:** 8 saniyede hata çıktı, metin alanda kaldı; bağlantı dönünce kendiliğinden gitmedi, elle gönderilince gitti.
+- **Tema:** rozetler koyu ve açık temada okunaklı.
 
 Emulator takımları aynı anda, her biri kendi kopyasında ve kendi portlarında çalıştırıldı; komutlar §6'dakilerle aynı testleri çalıştırır.
 
 ### Doğrulanmayanlar
-- [ ] §5'teki manuel akışın on adımı, gerçek telefonda.
-- [ ] TalkBack ile kullanım ve koyu/açık temada rozet renkleri.
+- [ ] Telefonda TalkBack ile kullanım.
 - [ ] Yorumların bileşik indeksi: emulator eksik indeksi bildirmez, ilk gerçek projede denenmeli.
 - [ ] Bağımsız inceleme yapılmadı (Prompt 07'de yapılmıştı).
+
+### Bulunan ve düzeltilen hatalar
+- **Manuel akış:** Tepki seçilince çıkan onay işareti düğmeyi genişletiyor, beşinci emoji alt satıra kayıyor ve ekran zıplıyordu. Seçim artık kalın çerçeve ve dolguyla gösteriliyor; beş emoji tek satırda, her biri en az 48×48. Telefonda yeniden denendi, widget testi eklendi.
 
 ### Kararlar ve sapmalar
 - **Yorum sayfalama:** "Daha eski yorumlar" ayrı bir sayfa eklemez, canlı sorgunun sınırını 30 artırır. Böylece eski bir yorum da silinince ekrandan kaybolur; karşılığında liste büyürken baştaki yorumlar yeniden okunur.
@@ -276,3 +286,4 @@ Yalnızca §2.4'te adı geçenler değişti.
 |---|---|
 | 2026-12-28 | İlk sürüm: modül dokümanıyla birlikte yazıldı. D1–D14 onaylandı, kararlar docs/02–06'ya işlendi |
 | 2026-12-28 | Kod ve testler yazıldı; §7 dolduruldu. Telefondaki manuel akış bekliyor |
+| 2026-12-28 | Telefondaki manuel akış tamamlandı, tepki satırı düzeltildi |

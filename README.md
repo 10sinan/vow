@@ -248,4 +248,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Düellolar: kurma, davet, katılma, başlama | ✅ Tamamlandı (Prompt 05) |
 | Check-in ve hakem incelemesi | ✅ Tamamlandı (Prompt 06) |
 | Puan, seri, ceza ve liderlik | ✅ Tamamlandı (Prompt 07) |
-| Yorumlar, tepkiler ve rozetler | 🟡 Kod tamam, telefonda denenecek (Prompt 08) |
+| Yorumlar, tepkiler ve rozetler | ✅ Tamamlandı (Prompt 08) |
