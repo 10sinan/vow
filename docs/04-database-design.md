@@ -28,7 +28,7 @@
 | 12 | UserBadges | `userBadges` | `{userId}_{badgeId}[_{challengeId}]` | Yalnızca Function |
 | 13 | Comments | `comments` | auto | Düello üyeleri; temizlik Function |
 | 14 | Friendships | `friendships` | `{uidA}_{uidB}` (alfabetik) | İlgili kullanıcılar |
-| 15 | Notifications | `notifications` | auto | Yalnızca Function |
+| 15 | Notifications | `notifications` | tür ve konudan (§3.15) | Yalnızca Function |
 | 16 | Reports *(ek)* | `reports` | auto | Kullanıcı (create), Admin |
 | 17 | ChallengeInvites *(ek)* | `challengeInvites` | `{challengeId}_{inviteeUid}` | Yalnızca Function |
 | 18 | InviteCodes *(ek)* | `inviteCodes` | davet kodu | Yalnızca Function; istemciye kapalı |
@@ -295,14 +295,17 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `userId` | string | Alıcı |
-| `type` | string | `friend_request`, `challenge_invite`, `moderator_invite`, `challenge_started`, `challenge_ended`, `checkin_reminder`, `review_pending`, `checkin_approved`, `checkin_rejected`, `more_proof_requested`, `penalty_created`, `penalty_waived`, `comment`, `badge_awarded` |
-| `title` | string | Lokalize |
-| `body` | string | |
-| `data` | map | `{ challengeId?, checkInId?, route }` (deep link) |
+| `type` | string | `friend_request`, `friend_accepted`, `challenge_invite`, `moderator_invite`, `challenge_started`, `challenge_ended`, `challenge_cancelled`, `terms_changed`, `review_pending`, `checkin_approved`, `checkin_rejected`, `more_proof_requested`, `penalty_created`, `penalty_waived`, `comment`, `badge_awarded` |
+| `actorId` | string? | Eylemi yapan kişi. Adı kopyalanmaz, profilden okunur |
+| `challengeId`, `checkInId` | string? | Açılacak ekran için |
+| `params` | map | Metnin değişkenleri; metni uygulama seçili dilde kurar |
+| `source` | string? | Bildirimin ait olduğu hâl; aynıysa kayıt yenilenmez |
 | `isRead` | bool | Alıcı günceller |
-| `sentPush` | bool | Function |
+| `expiresAt` | timestamp | `createdAt` + 90 gün; TTL alanı |
 
-İndeks: `userId ASC, createdAt DESC`, `userId ASC, isRead ASC`.
+ID türden ve konudan kurulur, konu başına tek kayıt olur; konu değişince kayıt yerinde yenilenir (`createdAt` ve `expiresAt` dahil). ID, `source` ve `params` ayrıntısı: modules/notifications §5. Hatırlatma türünü ve push alanlarını Prompt 09b ekler.
+
+İndeks: `userId ASC, createdAt DESC`.
 
 ### 3.16 Ek Koleksiyonlar
 
@@ -373,4 +376,4 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 - Silinen hesabın kanıtları: fotoğraflar ve `proofMedia` silinir; sonuçlanmamış check-in'ler kayıtlarıyla silinir; sonuçlanmışların durumu kalır, notu ve itiraz gerekçesi silinir (modules/checkins-review BR-18).
 - Silinen hesabın cezaları: fotoğraflar silinir, ceza kaydı `proofMediaIds: []` ile kalır. `streaks/global_{uid}` silinir (modules/leaderboard-penalties BR-25).
 - Silinen hesabın yorumları ve tepkileri silinir. Silinen kanıtın yorumları `deleted` olur; aynı gün yüklenen kanıt aynı ID'yi aldığı için bu, silmeyle aynı transaction'dadır (modules/badges-comments BR-07, BR-19).
-- `notifications` 90 gün sonra TTL politikası ile silinir.
+- `notifications`, `expiresAt` alanındaki TTL politikası ile, oluşmasından veya yenilenmesinden 90 gün sonra silinir.

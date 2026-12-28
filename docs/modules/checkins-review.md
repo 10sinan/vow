@@ -34,7 +34,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 ### 2.2 Hariç
 - **`missed`, puan, seri, ceza, düellonun bitişi.** Prompt 07.
 - **Yorum ve tepki (FR-CM-01 … 03).** [badges-comments](badges-comments.md) modülü (Prompt 08). Silinen kanıtın yorumları da orada (BR-07).
-- **Hatırlatma ve karar bildirimleri (FR-CI-08, FR-NT-04 … 06).** Prompt 09.
+- **Kuyruk ve karar bildirimleri (FR-NT-05, FR-NT-06).** [notifications](notifications.md) modülü (Prompt 09). **Hatırlatma (FR-CI-08, FR-NT-04).** Prompt 09b.
 - **Admin'e eskalasyon (FR-RV-06'nın opsiyonel kısmı)** (D5), dondurulmuş düello, yasaklanan hakem. Prompt 10.
 - **Konum ve EXIF bilgisi (FR-CI-09, P2).** Yeniden kodlanan fotoğrafta üst veri kalmaz.
 - **Küçük resim üretimi** (D14).

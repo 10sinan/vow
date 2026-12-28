@@ -67,7 +67,7 @@ Kullanıcı kaydını, e-posta/şifre ve Google ile girişi, e-posta doğrulamay
   - `users/{uid}/private/data`: `{ email, fcmTokens: [] }`
 - **BR-06 Profil eksik:** `users/{uid}.username == null` ise kullanıcı `/setup-profile`'a yönlendirilir.
 - **BR-07 Engelleme:** `status` `banned` veya `suspended` ise kullanıcı `/blocked`'a yönlendirilir (FR-AUTH-06). Çıkış dışında hiçbir işlem yapılamaz.
-- **BR-08 Çıkış:** Firebase `signOut`, Riverpod state'inin sıfırlanması, Firestore önbelleğinin temizlenmesi (`clearPersistence`). FCM token silme Prompt 09'da eklenir.
+- **BR-08 Çıkış:** Firebase `signOut`, Riverpod state'inin sıfırlanması, Firestore önbelleğinin temizlenmesi (`clearPersistence`). FCM token silme Prompt 09b'de eklenir.
 - **BR-09 Hesap silme:**
   1. Şifreyle yeniden kimlik doğrulama yapılır.
   2. Onay diyaloğu gösterilir.

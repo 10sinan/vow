@@ -32,7 +32,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 ### 2.2 Hariç
 - **Düellolar sekmesi, (+) butonu, ortak düellolar.** Prompt 05.
 - **Global streak, rozet vitrini.** Prompt 07 ve 08 ([badges-comments](badges-comments.md) §8.3). S19 ve S20'de bu bölümler o zamana kadar hiç gösterilmez.
-- **Arkadaşlık bildirimleri (FR-NT-01).** Prompt 09. Bildirim tercihleri şimdiden kaydedilir, gönderim o zaman bunlara uyar.
+- **Arkadaşlık bildirimleri (FR-NT-01).** [notifications](notifications.md) modülü (Prompt 09). Bildirim tercihleri şimdiden kaydedilir; yalnızca push'u kapatır (Prompt 09b).
 - **Check-in ve yorum bildirme (report).** İlgili modülün prompt'unda. `reports` repository'si burada kurulur.
 - **Rapor kuyruğu.** Prompt 10.
 - **Kullanıcı adı değiştirme.** MVP'de yok (modules/auth BR-03).
@@ -234,7 +234,7 @@ Parametrelerde uid, kullanıcı adı veya serbest metin gönderilmez.
 
 ## 13. Açık Sorular
 
-- [ ] İsteği geri çekip yeniden göndererek üst üste bildirim yaratılabilir; sınırlama Prompt 09'da ele alınacak.
+- [x] İsteği geri çekip yeniden göndererek üst üste bildirim yaratılabilir. Uygulama içinde tek satır kalır (notifications BR-12, 2026-12-28); push sınırı Prompt 09b'de.
 
 ## 14. İlgili Prompt'lar
 
