@@ -240,8 +240,8 @@ Emulator'da doğrulanamayan: yorumların bileşik indeksi. İlk gerçek projede 
 
 ### Doğrulananlar
 2026-12-28:
-- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 953/953. Android dev derlemesi geçti.
-- **Functions:** lint ve tip denetimi temiz, birim 402/402, emulator 306/306. `test:e2e` 90 kontrolün hepsi geçti.
+- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 956/956. Android dev derlemesi geçti.
+- **Functions:** lint ve tip denetimi temiz, birim 402/402, emulator 307/307. `test:e2e` 90 kontrolün hepsi geçti.
 - **Security Rules:** 478/478.
 - **Eşzamanlılık (emulator'da):** tepki ile hakem kararı, sekiz kişinin aynı anda tepkisi, iki düellonun aynı anda bitmesi, aynı rozetin iki kez dağıtılması, tepki ile hesap silme. `test:e2e` içinde, gerçek kurallarla: kanıt silinirken aralıksız gönderilen yorumlardan silmeden önce yazılanların hepsi `deleted` oldu, sonrakiler reddedildi (iki çalıştırmada da).
 - **Testlerin sınanması:** Kodun kopyalarına yedi kasıtlı hata kondu (yorumların kanıtla silinmemesi, tepkinin `revision` değiştirmesi, rozette kullanıcı ve tekrar denetiminin kalkması, tepkinin geri dönmemesi, hakem ekranında yorum, "zaten silinmiş" denetiminin kalkması, taslağın kaybolması). Sonuncusunu ilk yazılan test yakalamadı; test sıkılaştırıldı, şimdi yedisi de yakalanıyor.
