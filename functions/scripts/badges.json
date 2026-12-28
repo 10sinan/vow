@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "first-challenge",
+    "name": { "tr": "İlk Düello", "en": "First Challenge" },
+    "description": {
+      "tr": "En az bir onaylı kanıtla ilk düellonu bitir.",
+      "en": "Finish your first challenge with at least one approved proof."
+    },
+    "icon": "flag",
+    "criteria": { "type": "challenges_completed", "threshold": 1 },
+    "tier": "bronze"
+  },
+  {
+    "slug": "streak-7",
+    "name": { "tr": "7 Gün Seri", "en": "7-Day Streak" },
+    "description": { "tr": "7 gün üst üste kanıtın onaylansın.", "en": "Have a proof approved 7 days in a row." },
+    "icon": "local_fire_department",
+    "criteria": { "type": "streak", "threshold": 7 },
+    "tier": "bronze"
+  },
+  {
+    "slug": "streak-30",
+    "name": { "tr": "30 Gün Seri", "en": "30-Day Streak" },
+    "description": { "tr": "30 gün üst üste kanıtın onaylansın.", "en": "Have a proof approved 30 days in a row." },
+    "icon": "whatshot",
+    "criteria": { "type": "streak", "threshold": 30 },
+    "tier": "gold"
+  },
+  {
+    "slug": "perfect-challenge",
+    "name": { "tr": "Kusursuz Düello", "en": "Perfect Challenge" },
+    "description": {
+      "tr": "Hiç gün kaçırmadan ve ret almadan bir düello bitir.",
+      "en": "Finish a challenge without a missed day or a rejection."
+    },
+    "icon": "verified",
+    "criteria": { "type": "perfect_challenge", "threshold": 1 },
+    "tier": "silver"
+  },
+  {
+    "slug": "champion",
+    "name": { "tr": "Şampiyon", "en": "Champion" },
+    "description": { "tr": "Bir düello kazan.", "en": "Win a challenge." },
+    "icon": "emoji_events",
+    "criteria": { "type": "wins", "threshold": 1 },
+    "tier": "gold"
+  },
+  {
+    "slug": "fair-moderator",
+    "name": { "tr": "Adil Hakem", "en": "Fair Moderator" },
+    "description": { "tr": "10 düelloda sonuna kadar hakemlik yap.", "en": "Moderate 10 challenges to the end." },
+    "icon": "gavel",
+    "criteria": { "type": "moderated", "threshold": 10 },
+    "tier": "silver"
+  }
+]

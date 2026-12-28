@@ -15,6 +15,7 @@ export { replaceModerator } from "./callable/replaceModerator";
 export { reviewCheckIn } from "./callable/reviewCheckIn";
 export { dailyChallengeTick } from "./scheduled/dailyChallengeTick";
 export { onChallengeStatusChange } from "./triggers/onChallengeStatusChange";
+export { onStreakWrite } from "./triggers/onStreakWrite";
 export { onUserCreate } from "./triggers/onUserCreate";
 export { onUserDelete } from "./triggers/onUserDelete";
 export { onUserUpdate } from "./triggers/onUserUpdate";

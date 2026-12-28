@@ -1,7 +1,9 @@
 import { FieldValue, Firestore, getFirestore } from "firebase-admin/firestore";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { REGION } from "../config";
+import { awardChallengeBadges } from "../data/badgeStore";
 import { inTransaction } from "../data/challengeStore";
+import { runAll } from "../data/runAll";
 import { challengePath, inviteCodePath } from "../paths";
 
 /**
@@ -40,11 +42,30 @@ export async function closeInvites(db: Firestore, challengeId: string, inviteCod
   });
 }
 
+export interface StatusFields {
+  status?: unknown;
+  inviteCode?: string | null;
+}
+
+/** Invites and badges have nothing to do with each other, so neither waits for the other to work. */
+export async function handleStatusChange(
+  db: Firestore,
+  id: string,
+  before: StatusFields,
+  after: StatusFields,
+  { close = closeInvites, award = awardChallengeBadges } = {},
+): Promise<void> {
+  await runAll("status change", [
+    ...(closesInvites(before.status, after.status) ? [() => close(db, id, before.inviteCode ?? null)] : []),
+    ...(before.status === "active" && after.status === "completed" ? [() => award(db, id)] : []),
+  ]);
+}
+
 export const onChallengeStatusChange = onDocumentUpdated(
   { document: "challenges/{challengeId}", region: REGION, retry: true },
   async (event) => {
-    const before = event.data?.before;
-    if (!before || !closesInvites(before.get("status"), event.data?.after.get("status"))) return;
-    await closeInvites(getFirestore(), event.params.challengeId, before.get("inviteCode") ?? null);
+    if (!event.data) return;
+    const { before, after } = event.data;
+    await handleStatusChange(getFirestore(), event.params.challengeId, before.data(), after.data());
   },
 );

@@ -18,6 +18,7 @@ export const checkInPath = (checkInId: string) => `dailyCheckIns/${checkInId}`;
 /** One penalty per missed day or rejection, under the ID of the check-in. */
 export const penaltyPath = (checkInId: string) => `penalties/${checkInId}`;
 export const globalStreakPath = (uid: string) => `streaks/global_${uid}`;
+export const userBadgePath = (userBadgeId: string) => `userBadges/${userBadgeId}`;
 export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
 export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;
 /** Trailing slash, as in `avatarPrefix`. */
