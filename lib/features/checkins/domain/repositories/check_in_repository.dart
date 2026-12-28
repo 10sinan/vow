@@ -2,6 +2,7 @@ import 'package:vow/core/result/result.dart';
 import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
+import 'package:vow/features/checkins/domain/entities/reaction.dart';
 
 /// `next` continues after this page; it is `null` on the last one.
 typedef CheckInPage = ({List<CheckIn> items, Object? next});
@@ -41,4 +42,7 @@ abstract interface class CheckInRepository {
   Future<Result<void>> addProof(String id, List<NewPhoto> photos);
 
   Future<Result<void>> appeal(String id, String reason);
+
+  /// Sets the one reaction of the signed-in user; `null` takes it back.
+  Future<Result<void>> react(String id, Reaction? reaction);
 }

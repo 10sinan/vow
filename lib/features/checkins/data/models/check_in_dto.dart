@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vow/core/firebase/timestamp_converter.dart';
 import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
+import 'package:vow/features/checkins/domain/entities/reaction.dart';
 
 part 'check_in_dto.freezed.dart';
 part 'check_in_dto.g.dart';
@@ -25,6 +26,8 @@ abstract class CheckInDto with _$CheckInDto {
     String? lastReviewId,
     @TimestampConverter() DateTime? submittedAt,
     int? pointsAwarded,
+    @Default(<String, String>{}) Map<String, String> reactions,
+    @Default(0) int commentCount,
   }) = _CheckInDto;
 
   const new _();
@@ -47,5 +50,10 @@ abstract class CheckInDto with _$CheckInDto {
     lastReviewId: lastReviewId,
     submittedAt: submittedAt,
     pointsAwarded: pointsAwarded,
+    reactions: {
+      for (final MapEntry(:key, :value) in reactions.entries)
+        key: ?Reaction.parse(value),
+    },
+    commentCount: commentCount,
   );
 }

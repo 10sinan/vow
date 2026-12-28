@@ -78,6 +78,17 @@ Set<CheckInAction> checkInActions(
   };
 }
 
+/// Whether comments and reactions are open (modules/badges-comments BR-02).
+bool takesFeedback(Challenge challenge) =>
+    challenge.status == ChallengeStatus.active ||
+    challenge.status == ChallengeStatus.completed;
+
+/// Members, but nobody to their own check-in (modules/badges-comments BR-11).
+bool canReact(CheckIn checkIn, Challenge challenge, {required String me}) =>
+    checkIn.userId != me &&
+    challenge.memberIds.contains(me) &&
+    takesFeedback(challenge);
+
 bool _isOpenOn(ChallengeSettings settings, CalendarDay day, DateTime now) {
   final window = windowState(settings, now);
   return window.day == day && window.phase == WindowPhase.open;

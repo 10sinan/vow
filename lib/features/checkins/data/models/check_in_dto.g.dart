@@ -24,6 +24,12 @@ _CheckInDto _$CheckInDtoFromJson(Map<String, dynamic> json) => _CheckInDto(
   lastReviewId: json['lastReviewId'] as String?,
   submittedAt: const TimestampConverter().fromJson(json['submittedAt']),
   pointsAwarded: (json['pointsAwarded'] as num?)?.toInt(),
+  reactions:
+      (json['reactions'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, e as String),
+      ) ??
+      const <String, String>{},
+  commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$CheckInDtoToJson(
@@ -44,4 +50,6 @@ Map<String, dynamic> _$CheckInDtoToJson(
   'lastReviewId': instance.lastReviewId,
   'submittedAt': const TimestampConverter().toJson(instance.submittedAt),
   'pointsAwarded': instance.pointsAwarded,
+  'reactions': instance.reactions,
+  'commentCount': instance.commentCount,
 };

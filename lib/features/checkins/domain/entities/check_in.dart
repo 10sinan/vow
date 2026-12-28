@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
+import 'package:vow/features/checkins/domain/entities/reaction.dart';
 
 part 'check_in.freezed.dart';
 
@@ -54,6 +55,12 @@ abstract class CheckIn with _$CheckIn {
 
     /// What the result was worth; `null` until it is final.
     int? pointsAwarded,
+
+    /// By user, one each (modules/badges-comments BR-10).
+    @Default(<String, Reaction>{}) Map<String, Reaction> reactions,
+
+    /// How many comments can be seen below it.
+    @Default(0) int commentCount,
   }) = _CheckIn;
 
   const new _();
