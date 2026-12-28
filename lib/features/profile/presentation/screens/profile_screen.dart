@@ -6,6 +6,7 @@ import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
+import 'package:vow/features/badges/presentation/widgets/badge_showcase.dart';
 import 'package:vow/features/profile/presentation/widgets/profile_header.dart';
 import 'package:vow/features/profile/presentation/widgets/streak_card.dart';
 
@@ -64,6 +65,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 StatsGrid(stats: user.stats),
+                BadgeShowcase(uid: user.uid),
               ],
             ),
     );
