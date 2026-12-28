@@ -14,8 +14,10 @@ import 'package:vow/core/time/clock.dart';
 import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
+import 'package:vow/features/badges/data/badges_data_providers.dart';
 import 'package:vow/features/challenges/data/challenges_data_providers.dart';
 import 'package:vow/features/checkins/data/check_ins_data_providers.dart';
+import 'package:vow/features/comments/data/comments_data_providers.dart';
 import 'package:vow/features/friends/data/friends_data_providers.dart';
 import 'package:vow/features/penalties/data/penalties_data_providers.dart';
 import 'package:vow/features/profile/data/profile_data_providers.dart';
@@ -27,6 +29,7 @@ import '../features/challenges/challenge_samples.dart';
 import 'fake_challenges.dart';
 import 'fake_check_ins.dart';
 import 'fake_penalties.dart';
+import 'fake_social.dart';
 import 'fakes.dart';
 
 extension PumpApp on WidgetTester {
@@ -151,6 +154,8 @@ List<Override> fakeOverrides({
     profileRepositoryProvider.overrideWithValue(f.profiles),
     streakRepositoryProvider.overrideWithValue(f.streaks),
     penaltyRepositoryProvider.overrideWithValue(f.penalties),
+    commentRepositoryProvider.overrideWithValue(f.comments),
+    badgeRepositoryProvider.overrideWithValue(f.badges),
     avatarPickerProvider.overrideWithValue(f.picker),
     reportRepositoryProvider.overrideWithValue(f.reports),
     deviceLanguageProvider.overrideWithValue(AppLanguage.tr),
@@ -183,6 +188,8 @@ class Fakes {
   final reviews = FakeReviewRepository();
   final penalties = FakePenaltyRepository();
   final streaks = FakeStreakRepository();
+  final comments = FakeCommentRepository();
+  final badges = FakeBadgeRepository();
   final proofPhotos = FakeProofPhotoRepository();
   final proofPicker = FakeProofPhotoPicker();
 

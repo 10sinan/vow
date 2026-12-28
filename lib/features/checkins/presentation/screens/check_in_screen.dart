@@ -23,6 +23,7 @@ import 'package:vow/features/checkins/presentation/providers/check_in_controller
 import 'package:vow/features/checkins/presentation/providers/check_ins_providers.dart';
 import 'package:vow/features/checkins/presentation/widgets/check_in_details.dart';
 import 'package:vow/features/checkins/presentation/widgets/reason_dialog.dart';
+import 'package:vow/features/comments/presentation/widgets/comments_section.dart';
 import 'package:vow/features/reports/domain/entities/report.dart';
 import 'package:vow/features/reports/presentation/widgets/report_dialog.dart';
 
@@ -271,7 +272,15 @@ class _CheckInViewState extends ConsumerState<CheckInView> {
       body: Column(
         children: [
           Expanded(
-            child: CheckInDetails(checkIn: c, challenge: widget.challenge),
+            child: CheckInDetails(
+              checkIn: c,
+              challenge: widget.challenge,
+              footer: CommentsSection(
+                key: ValueKey(c.id),
+                checkIn: c,
+                challenge: widget.challenge,
+              ),
+            ),
           ),
           if (buttons.isNotEmpty)
             SafeArea(

@@ -25,6 +25,7 @@ class CheckInDetails extends ConsumerWidget {
     required this.checkIn,
     required this.challenge,
     this.isTextFirst = false,
+    this.footer,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class CheckInDetails extends ConsumerWidget {
   /// Puts what the player wrote above the photos. Whoever decides must not
   /// have to scroll to learn that there is something to read.
   final bool isTextFirst;
+
+  /// Below everything else. The moderator decides without it.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,6 +84,7 @@ class CheckInDetails extends ConsumerWidget {
         ...written,
         if (isTextFirst) ...[const SizedBox(height: AppSpacing.md), ...photos],
         if (!isMissed) _History(checkIn: c, challenge: challenge),
+        ?footer,
       ],
     );
   }

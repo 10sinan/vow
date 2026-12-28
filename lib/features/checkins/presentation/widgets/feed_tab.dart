@@ -95,6 +95,7 @@ class FeedTab extends ConsumerWidget {
               key: Key('feed-${c.id}'),
               checkIn: c,
               isActive: challenge.status == ChallengeStatus.active,
+              showsFeedback: true,
               onTap: () => unawaited(context.push(AppRoutes.checkIn(c.id))),
             );
             // Grouped by day (US-08), also from one page to the next.

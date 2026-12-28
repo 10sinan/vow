@@ -8,6 +8,7 @@ import 'package:vow/features/challenges/presentation/widgets/challenge_format.da
 import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/presentation/widgets/check_in_format.dart';
 import 'package:vow/features/checkins/presentation/widgets/proof_photos.dart';
+import 'package:vow/features/checkins/presentation/widgets/reactions.dart';
 
 /// One check-in in a list, with its first photo.
 class CheckInTile extends ConsumerWidget {
@@ -17,6 +18,7 @@ class CheckInTile extends ConsumerWidget {
     this.title,
     this.showsTimeLeft = false,
     this.isActive = true,
+    this.showsFeedback = false,
     super.key,
   });
 
@@ -29,6 +31,10 @@ class CheckInTile extends ConsumerWidget {
 
   /// Whether the challenge is: nothing is settled while it is frozen (§11).
   final bool isActive;
+
+  /// Whether reactions and comments are counted; not where the moderator
+  /// decides (modules/badges-comments §8.3).
+  final bool showsFeedback;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,6 +99,7 @@ class CheckInTile extends ConsumerWidget {
                       ),
                     if (note != null)
                       Text(note, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    if (showsFeedback) FeedbackCounts(c),
                   ],
                 ),
               ),

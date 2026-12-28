@@ -7,7 +7,7 @@ import 'package:vow/features/auth/presentation/widgets/submit_button.dart';
 import 'package:vow/features/reports/domain/entities/report.dart';
 import 'package:vow/features/reports/presentation/providers/report_controller.dart';
 
-/// Asks for a reason and reports a person or a check-in (FR-SOC-04).
+/// Asks for a reason and reports a person, a check-in or a comment (FR-SOC-04).
 ///
 /// [messenger] shows the thank-you, as [context] may belong to the navigator.
 Future<void> showReportDialog(
@@ -61,16 +61,20 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(reportControllerProvider);
     final error = state.error;
-    final isCheckIn = widget.type == ReportTargetType.checkin;
+    final (title, body) = switch (widget.type) {
+      ReportTargetType.user => (l10n.userReportTitle, l10n.userReportBody),
+      ReportTargetType.checkin => (l10n.checkInReport, l10n.checkInReportBody),
+      ReportTargetType.comment => (l10n.commentReport, l10n.commentReportBody),
+    };
     return AlertDialog(
       scrollable: true,
-      title: Text(isCheckIn ? l10n.checkInReport : l10n.userReportTitle),
+      title: Text(title),
       content: Form(
         key: _form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(isCheckIn ? l10n.checkInReportBody : l10n.userReportBody),
+            Text(body),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               key: const Key('report-reason'),
