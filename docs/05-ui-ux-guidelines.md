@@ -33,17 +33,17 @@
 | S07 | Ana Sayfa (Dashboard) | `/home` | Player/Mod | Bekleyen davetler, aktif ve yaklaşan düellolar (Prompt 05); bugünkü check-in kartları, bekleyen incelemeler (Prompt 06) |
 | S08 | Düellolarım | `/challenges` | Player/Mod | Sekmeler: Aktif · Bekleyen · Biten |
 | S09 | Düello Oluştur / Düzenle (Wizard) | `/challenges/new`, `/challenges/:id/edit` | Kullanıcı | 4 adım: Temel bilgi → Takvim & pencere → Kurallar & ceza → Hakem & davet |
-| S10 | Düello Detay | `/challenges/:id`, `/challenges/:id/invite` | Üye | Özet ve arkadaş daveti (Prompt 05); ilerleme takvimi ve akış (Prompt 06); Liderlik sekmesi, son günden sonra "Sonuçlar kesinleşiyor" bilgisi, bitince sonuç kartı (Prompt 07) |
+| S10 | Düello Detay | `/challenges/:id`, `/challenges/:id/invite` | Üye | Özet ve arkadaş daveti (Prompt 05); ilerleme takvimi ve akış (Prompt 06); Liderlik sekmesi, son günden sonra "Sonuçlar kesinleşiyor" bilgisi, bitince sonuç kartı (Prompt 07); akış kartında tepki ve yorum sayısı (Prompt 08) |
 | S11 | Düelloya Katıl | `/join`, `/join/:code`, `/invites/:challengeId` | Kullanıcı | Davet kodu girişi; kod ve davet için ortak önizleme, kabul |
 | S12 | Check-in Yükle | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Player | Kamera/galeri, not, önizleme, gönder; düzenleme ve ek kanıt ikinci rotada |
-| S13 | Check-in Detay | `/check-ins/:id` | Üye | Fotoğraflar, not, durum, karar geçmişi, itiraz, bildirme; yorumlar (Prompt 08) |
+| S13 | Check-in Detay | `/check-ins/:id` | Üye | Fotoğraflar, not, durum, karar geçmişi, itiraz, bildirme; tepkiler ve yorumlar (Prompt 08) |
 | S14 | Hakem İnceleme Kuyruğu | `/challenges/:id/review` | Moderator | Bekleyen check-in'ler, süresi en yakın üstte. Dokununca S15 açılır; kaydırarak karar yoktur |
 | S15 | İnceleme Karar Sayfası | `/check-ins/:id/review` | Moderator | Tam ekran kanıt, Onayla / Reddet (gerekçe) / Ek kanıt iste; itirazda kabul / ret. Sonra sıradaki açılır |
 | S16 | Liderlik Tablosu | `/challenges/:id/leaderboard` | Üye | S10'un Liderlik sekmesi: sıra, puan, streak, ceza sayısı; Cezalar'a giriş |
 | S17 | Cezalar | `/challenges/:id/penalties`, `/penalties/:id/proof` | Üye | Ceza listesi; oyuncu: kanıt yükle (ikinci rota), hakem: tamamla/affet |
 | S18 | Arkadaşlar | `/friends`, `/friends/search` | Kullanıcı | Liste, istekler, kullanıcı arama |
-| S19 | Kullanıcı Profili | `/users/:uid` | Kullanıcı | İstatistik, global streak, rozetler, ortak düellolar, arkadaş ekle |
-| S20 | Profilim & Rozetler | `/profile`, `/profile/edit` | Kullanıcı | Kendi istatistikleri, rozet vitrini, global streak; profil düzenleme |
+| S19 | Kullanıcı Profili | `/users/:uid` | Kullanıcı | İstatistik, global streak, kazandığı rozetler, ortak düellolar, arkadaş ekle |
+| S20 | Profilim & Rozetler | `/profile`, `/profile/edit` | Kullanıcı | Kendi istatistikleri, rozet vitrini (alınmamışlar soluk), global streak; profil düzenleme |
 | S21 | Bildirimler | `/notifications` | Kullanıcı | Liste, okundu işaretleme, deep link |
 | S22 | Ayarlar | `/settings`, `/settings/blocked` | Kullanıcı | Bildirim tercihleri, tema, dil, engellenenler, çıkış, hesap sil |
 | S23 | Admin Paneli | `/admin` | Admin | Özet metrikler, rapor kuyruğu |

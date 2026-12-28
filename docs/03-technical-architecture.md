@@ -82,7 +82,7 @@ lib/
     │   ├── data/  domain/  presentation/
     ├── profile/
     ├── friends/
-    ├── reports/                 # bildirme (kullanıcı; check-in ve yorum sonra)
+    ├── reports/                 # bildirme (kullanıcı, check-in, yorum)
     ├── settings/
     ├── challenges/
     ├── checkins/
@@ -133,7 +133,7 @@ Yol şeması:
 proofs/{challengeId}/{userId}/{checkInId}/{mediaId}.jpg
 penalties/{challengeId}/{userId}/{penaltyId}/{mediaId}.jpg
 avatars/{userId}/avatar.jpg
-badges/{badgeId}.png               # yalnızca admin
+badges/{badgeId}.png               # yalnızca admin; Prompt 10'a kadar kullanılmaz
 ```
 
 - Kanıtlar en fazla 5 MB, avatarlar 2 MB ve yalnızca `image/jpeg`; rozetler 2 MB ve PNG, WebP veya JPEG. İstemci yüklerken `contentType`'ı açıkça belirtir.
@@ -148,14 +148,17 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
-| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18), ceza fotoğrafları ve genel seri (modules/leaderboard-penalties BR-25). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
+| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18), ceza fotoğrafları ve genel seri (modules/leaderboard-penalties BR-25), yorumlar, tepkiler ve rozetler (modules/badges-comments BR-19). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
 | `setUserRole` | Callable (admin) | Custom claim atama |
 | `publishChallenge`, `updateChallenge` | Callable | Taslağı yayınlama, bekleyen düelloyu düzenleme (modules/challenges §8.4) |
 | `inviteToChallenge`, `withdrawInvite`, `respondToInvite` | Callable | Davet gönderme, geri çekme, yanıtlama |
 | `previewChallenge`, `joinChallengeByCode` | Callable | Katılmadan önce önizleme, davet koduyla güvenli katılım |
 | `leaveChallenge`, `removeParticipant` | Callable | Ayrılma, oyuncu çıkarma |
-| `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu, bitince bekleyen hakem davetini kapatma |
+| `onChallengeStatusChange` | Firestore trigger | Düello `pending`'den çıkınca davetleri ve kodu, bitince bekleyen hakem davetini kapatma ve düello rozetlerini verme |
+| `onStreakWrite` | Firestore trigger | Genel serinin en uzunu artınca seri rozetlerini verme |
+| `onCommentWrite` | Firestore trigger | `commentCount`'u görünür yorumlardan yeniden sayma |
+| `reactToCheckIn` | Callable | Kanıta tepki verme, değiştirme, kaldırma (modules/badges-comments §8.4) |
 | `onUserUpdate` | Firestore trigger | Ad, kullanıcı adı ve avatarı `userSnapshot` alanlarına yayma |
 | `submitCheckIn`, `updateCheckIn`, `deleteCheckIn`, `addExtraProof`, `appealCheckIn` | Callable | Oyuncunun kanıt işlemleri (modules/checkins-review §8.4) |
 | `reviewCheckIn` | Callable | Hakem kararı: check-in durumu ve `checkInReviews` kaydı. Puan, streak ve ceza aynı transaction'da yazılır (modules/leaderboard-penalties §8.4) |
@@ -167,7 +170,7 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 
 > Tüm skor/streak/ceza yazmaları **idempotent** olmalı ve **transaction** içinde yapılmalıdır (aynı review iki kez işlenmemeli). Bu yüzden puan artırılmaz, her seferinde oyuncunun bütün kayıtlarından yeniden hesaplanır.
 >
-> Rozetlerin nereden dağıtılacağına Prompt 08'de karar verilir.
+> Rozetler bu transaction'ların dışında, trigger'lardan dağıtılır: rozetteki bir hata puanı veya bitişi durdurmaz. Değer her seferinde kayıtlardan bulunur, kayıt belirli ID ile yalnızca `create` edilir (modules/badges-comments BR-14–16).
 
 ### 4.5 Firebase Cloud Messaging
 
