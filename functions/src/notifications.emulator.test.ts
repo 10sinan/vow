@@ -5,6 +5,7 @@
  */
 import { deleteApp, getApps, initializeApp } from "firebase-admin/app";
 import { DocumentData, getFirestore, Timestamp } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
 import {
   syncBadge,
   syncComment,
@@ -15,6 +16,7 @@ import {
   syncPenalty,
   syncReviewQueue,
 } from "./data/notificationSources";
+import { deleteNotifications } from "./data/checkInCleanup";
 import { syncNotification, Wanted } from "./data/notificationStore";
 import { MemberNotification, RETENTION_MS } from "./domain/notification";
 import { friendshipPath, invitePath, participantPath } from "./paths";
@@ -24,6 +26,7 @@ import { handleCommentWrite } from "./triggers/onCommentWrite";
 import { changesFriendship } from "./triggers/onFriendshipWrite";
 import { changesInvite } from "./triggers/onInviteWrite";
 import { changesPenalty } from "./triggers/onPenaltyWrite";
+import { deleteUserData } from "./triggers/onUserDelete";
 
 const PROJECT = "demo-vow";
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("Run with `npm run test:emulator`.");
@@ -139,6 +142,11 @@ describe("syncNotification (§6)", () => {
     expect(after).toMatchObject({ isRead: false, source: "s2", params: { challengeTitle: "Walk" } });
     expect(after?.createdAt.toMillis()).toBeGreaterThan(before?.createdAt.toMillis());
     expect(after?.expiresAt.toMillis() - after?.createdAt.toMillis()).toBe(RETENTION_MS);
+  });
+
+  it("a record without a title does not fail for good", async () => {
+    await sync(draft(null, { params: { challengeTitle: undefined } }));
+    expect((await notification("n1"))?.params).toEqual({ challengeTitle: null });
   });
 
   it("goes when there is nothing to report, and stays when it is left alone", async () => {
@@ -859,6 +867,31 @@ describe("badges", () => {
     await badge();
     await db.doc("users/ali").delete();
     await sync();
+    expect(await ids()).toEqual([]);
+  });
+});
+
+describe("a deleted account (BR-09)", () => {
+  const bucket = () => getStorage().bucket();
+  const store = (id: string, userId: string) => db.doc(`notifications/${id}`).set({ userId, type: "comment", isRead: false });
+
+  it("takes its notifications along, those of others stay", async () => {
+    await Promise.all([store("n1", "bob"), store("n2", "bob"), store("n3", "ali")]);
+    await deleteUserData(db, bucket, "bob");
+    expect(await ids()).toEqual(["n3"]);
+    await expect(deleteUserData(db, bucket, "bob")).resolves.toBeUndefined();
+  });
+
+  it("more than one batch holds", async () => {
+    await Promise.all(["n1", "n2", "n3", "n4", "n5"].map((id) => store(id, "bob")));
+    await deleteNotifications(db, "bob", 2);
+    expect(await ids()).toEqual([]);
+  });
+
+  it("a decision at the same moment leaves nothing behind", async () => {
+    await Promise.all([setReview("r1", "approve"), setCheckIn("bob", { status: "approved", lastReviewId: "r1" })]);
+    await Promise.all([syncDecision(db, checkInId("bob")), deleteUserData(db, bucket, "bob")]);
+    await syncDecision(db, checkInId("bob"));
     expect(await ids()).toEqual([]);
   });
 });

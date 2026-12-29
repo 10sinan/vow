@@ -82,6 +82,10 @@ export const deleteComments = (db: Firestore, uid: string, batchSize = BATCH_SIZ
 export const deleteUserBadges = (db: Firestore, uid: string, batchSize = BATCH_SIZE): Promise<void> =>
   deleteOwned(db, "userBadges", "userId", uid, batchSize);
 
+/** modules/notifications BR-09. */
+export const deleteNotifications = (db: Firestore, uid: string, batchSize = BATCH_SIZE): Promise<void> =>
+  deleteOwned(db, "notifications", "userId", uid, batchSize);
+
 /** BR-19. No new one appears: the callable needs the user document. */
 export async function deleteReactions(db: Firestore, uid: string): Promise<void> {
   const mine = new FieldPath("reactions", uid);

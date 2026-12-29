@@ -4,7 +4,8 @@
 // the real rules → publish → invite → code → start; a check-in from sending to
 // the accepted appeal, automatic approval, account deletion. Then points to the
 // end: a missed day, the penalty and its proof, completion, winner and stats.
-// On the way comments, reactions and the badges of the finished challenge.
+// On the way comments, reactions, the badges of the finished challenge and the
+// notifications of all of it.
 // Talks to the emulators over REST only.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -165,6 +166,32 @@ async function write(token, path, data, stamps, mask) {
 }
 const text = async (path, field) => (await doc(path))?.fields[field]?.stringValue;
 
+/** Waits for a notification, of the given type and with these `params`. */
+async function notified(id, type, params = {}) {
+  const wanted = Object.entries(params);
+  await waitFor(async () => {
+    const stored = (await doc(`notifications/${id}`))?.fields;
+    const of = stored?.params.mapValue.fields ?? {};
+    return stored?.type.stringValue === type && wanted.every(([k, v]) => JSON.stringify(of[k]) === JSON.stringify(value(v)));
+  }, `notification ${id}: ${type} ${JSON.stringify(params)}`);
+  check(true, `notified: ${id} ${JSON.stringify(params)}`);
+}
+async function notNotified(id) {
+  await waitFor(async () => !(await doc(`notifications/${id}`)), `no notification ${id}`);
+  check(true, `not (any more): ${id}`);
+}
+async function notificationsOf(who) {
+  const r = await fetch(`${FS}:runQuery`, {
+    method: "POST",
+    headers: { ...owner, "content-type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "notifications" }],
+      where: { fieldFilter: { field: { fieldPath: "userId" }, op: "EQUAL", value: value(who.uid) } },
+    } }),
+  });
+  return (await r.json()).filter((row) => row.document).map((row) => row.document.name.split("/").pop());
+}
+
 log("10) starter categories and badges");
 script("./seed-categories.mjs");
 check(script("./seed-categories.mjs").includes("= other (already there)"), "seeding twice keeps what is there");
@@ -179,6 +206,23 @@ await fetch(`${FS}/friendships/${pair.join("_")}`, {
   headers: { ...owner, "content-type": "application/json" },
   body: JSON.stringify({ fields: fields({ userIds: pair, status: "accepted" }) }),
 });
+// sam asks olga, takes it back and asks again; olga accepts.
+const request = `friendships/${[olga.uid, sam.uid].sort().join("_")}`;
+const ask = () => write(sam.token, request, {
+  userIds: [olga.uid, sam.uid].sort(), requesterId: sam.uid, addresseeId: olga.uid, status: "pending",
+}, ["createdAt", "updatedAt"]);
+const asked = `friend_request_${olga.uid}_${sam.uid}`;
+check((await ask()) === 200, "asked through the rules");
+await notified(asked, "friend_request");
+await fetch(`${FS}/${request}`, { method: "DELETE", headers: { Authorization: `Bearer ${sam.token}` } });
+await notNotified(asked);
+await ask();
+await notified(asked, "friend_request");
+check((await write(olga.token, `notifications/${asked}`, { isRead: true }, ["updatedAt"], ["isRead"])) === 200, "read through the rules");
+await write(olga.token, request, { status: "accepted" }, ["respondedAt", "updatedAt"], ["status"]);
+await notNotified(asked);
+await notified(`friend_accepted_${sam.uid}_${olga.uid}`, "friend_accepted");
+
 // Istanbul has no clock changes: a day starts at 21:00 UTC the day before.
 const DAY = 86_400_000;
 const start = new Date(Math.floor((Date.now() + 3 * 3_600_000) / DAY) * DAY + 2 * DAY - 3 * 3_600_000);
@@ -200,10 +244,12 @@ check(/^[A-HJ-NP-Z2-9]{6}$/.test(code), `published: ${JSON.stringify(r.body)}`);
 check((await write(olga.token, `challenges/${cid}`, { title: "Changed" }, ["updatedAt"], ["title"])) === 403, "closed to the client now");
 
 log("12) pia accepts to moderate and play, sam joins with the code");
+await notified(`invite_${cid}_${pia.uid}`, "moderator_invite", { challengeTitle: "E2E duel" });
 r = await call("previewChallenge", pia.token, { challengeId: cid });
 check(r.body.result?.inviteRole === "moderator" && r.body.result?.startMs === +start, "pia previews the invite");
 r = await call("respondToInvite", pia.token, { challengeId: cid, accept: true, termsVersion: 1 });
 check(r.status === 200, `accepted: ${JSON.stringify(r.body)}`);
+await notNotified(`invite_${cid}_${pia.uid}`);
 r = await call("joinChallengeByCode", sam.token, { code: "ZZZZZZ", termsVersion: 1 });
 check(r.body.error?.message === "invalid-code", `wrong code: ${JSON.stringify(r.body.error)}`);
 r = await call("joinChallengeByCode", sam.token, { code: code.toLowerCase(), termsVersion: 1 });
@@ -227,6 +273,7 @@ check(script("./run-tick.mjs", "--at", start.toISOString()).includes(`"started":
 check((await text(`challenges/${cid}`, "status")) === "active", "status active");
 await waitFor(async () => !(await doc(`inviteCodes/${code}`)), "code released");
 check(true, "onChallengeStatusChange released the code");
+for (const who of [olga, pia, sam]) await notified(`challenge_started_${cid}_${who.uid}`, "challenge_started", { challengeTitle: "E2E duel" });
 
 log("15) a challenge that starts today: send, more proof, reject, appeal, accept");
 const today = "e2etoday";
@@ -309,11 +356,18 @@ check(!fresh.reactions && !fresh.commentCount, "the next one of the same day sta
 check((await write(ned.token, `dailyCheckIns/${checkInId}`, { status: "approved" }, ["updatedAt"], ["status"])) === 403, "closed to the client");
 const seen = await fetch(`${fileUrl(proof.path)}?alt=media`, { headers: { Authorization: `Firebase ${mod.token}` } });
 check(seen.status === 200, "the moderator sees the photo");
+const queued = `review_pending_${today}_${mod.uid}`;
+const decided = `decision_${checkInId}`;
+await notified(queued, "review_pending", { count: 1 });
 await review("request_more_proof");
 check((await statusOf()) === "needs_more_proof", "more proof requested");
+await notNotified(queued);
+await notified(decided, "more_proof_requested", { dayKey });
 const more = await photo(ned, "more");
 await call("addExtraProof", ned.token, { checkInId, photos: [more.input] });
 check((await statusOf()) === "pending_review", "extra proof added");
+await notNotified(decided);
+await notified(queued, "review_pending", { count: 1 });
 await review("reject", "The photo is not readable");
 check((await statusOf()) === "rejected", "rejected");
 await call("appealCheckIn", ned.token, { checkInId, reason: "Look at the second photo" });
@@ -321,6 +375,8 @@ r = await review("reject", "The photo is not readable");
 check((await statusOf()) === "appealed", "appealed, and the old rejection does not count twice");
 await review("appeal_approve");
 check((await statusOf()) === "approved", "appeal accepted");
+await notNotified(queued);
+await notified(decided, "checkin_approved", { decision: "appeal_approve" });
 
 log("16) nobody decides for 48 hours");
 const own1 = await photo(own, "olga");
@@ -339,6 +395,8 @@ await idt("accounts:delete", { idToken: olga.token });
 await waitFor(async () => (await text(`challengeParticipants/${cid}_${olga.uid}`, "status")) === "left", "olga left");
 check((await text(`challenges/${cid}`, "status")) === "active", "the challenge goes on");
 await waitFor(async () => !(await doc(`challengeInvites/${cid}_${pia.uid}`)), "invite deleted");
+for (const who of [sam, olga]) await waitFor(async () => (await notificationsOf(who)).length === 0, "notifications deleted");
+check((await notificationsOf(pia)).length > 0, "their notifications are gone, pia's stay");
 check((await doc(`challenges/${cid}`)).fields.participantCount.integerValue === "1", "1 player left");
 
 await waitFor(async () => (await fetch(fileUrl(proof.path), { headers: owner })).status === 404, "photos deleted");
@@ -399,6 +457,11 @@ for (const who of [ada, ben]) {
     // What happens below the photo does not stand in the way of the decision.
     check((await comment(ben, "ben", duel, idOf(ada, 0))).status === 200, "ben comments");
     await waitFor(async () => (await countOf(idOf(ada, 0))) === 1, "ben's comment counted");
+    const rude = (await comment(ben, "ben", duel, idOf(ada, 0))).path;
+    await notified(`comment_${rude.split("/")[1]}`, "comment", { challengeTitle: "E2E score" });
+    const hiding = await write(hal.token, rude, { status: "hidden", hiddenBy: hal.uid }, ["updatedAt"], ["status", "hiddenBy"]);
+    check(hiding === 200, `hal hides a comment: ${hiding}`);
+    await notNotified(`comment_${rude.split("/")[1]}`);
     r = await call("reactToCheckIn", ben.token, { checkInId: idOf(ada, 0), reaction: "clap" });
     check(r.status === 200, `ben reacts: ${JSON.stringify(r.body)}`);
     r = await call("reactToCheckIn", ada.token, { checkInId: idOf(ada, 0), reaction: "clap" });
@@ -418,6 +481,7 @@ const ticked = script("./run-tick.mjs", "--at", after(2));
 check(ticked.includes(idOf(ada, 1)) && ticked.includes(idOf(ben, 0)), "day closed, rejection final");
 check((await text(`dailyCheckIns/${idOf(ada, 1)}`, "status")) === "missed", "missed");
 check((await text(`penalties/${idOf(ada, 1)}`, "status")) === "pending", "a penalty waits for the task");
+await notified(`penalty_${idOf(ada, 1)}`, "penalty_created", { dayKey: dayOf(1), points: 5, hasTask: true });
 check((await number(recordOf(ada), "score")) === 1, "ada: 11 - 5 - 5");
 check((await number(recordOf(ben), "score")) === -20, "ben: a rejected and a missed day");
 
@@ -453,10 +517,13 @@ check(
 check((await statsOf(ben)).challengesWon.integerValue === "0", "ben has not won");
 r = await call("resolvePenalty", hal.token, { penaltyId: idOf(ben, 1), decision: "waive", reason: "They were ill that day" });
 check(r.status === 200 && (await number(recordOf(ben), "score")) === -30, "a late waiver changes no score");
+await notified(`penalty_${idOf(ben, 1)}`, "penalty_waived", { dayKey: dayOf(1) });
+for (const who of [ada, ben, hal]) await notified(`challenge_ended_${duel}_${who.uid}`, "challenge_ended");
 
 log("22) the badges of the duel");
 await waitFor(() => doc(`userBadges/${ada.uid}_champion_${duel}`), "champion awarded");
 await waitFor(() => doc(`userBadges/${ada.uid}_first-challenge`), "first challenge awarded");
+await notified(`badge_${ada.uid}_champion_${duel}`, "badge_awarded", { icon: "emoji_events" });
 check(!(await doc(`userBadges/${ada.uid}_perfect-challenge_${duel}`)), "not perfect: a day was missed");
 check(!(await doc(`userBadges/${ben.uid}_first-challenge`)), "nothing for ben, who has no approval");
 check((await write(ben.token, `userBadges/${ben.uid}_champion`, { userId: ben.uid }, [])) === 403, "closed to the client");
@@ -473,6 +540,7 @@ await waitFor(async () => (await fetch(fileUrl(taskFile), { headers: owner })).s
 await waitFor(async () => !(await doc(`streaks/global_${ada.uid}`)), "global streak deleted");
 await waitFor(async () => (await doc(`penalties/${task}`)).fields.proofMediaIds.arrayValue.values === undefined, "photo IDs cleared");
 await waitFor(async () => !(await doc(`userBadges/${ada.uid}_champion_${duel}`)), "badges deleted");
+for (const who of [ada, ben]) await waitFor(async () => (await notificationsOf(who)).length === 0, "notifications deleted");
 check(!(await doc(`proofMedia/${taskMedia}`)), "penalty photo and streak gone, the penalty stays");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");

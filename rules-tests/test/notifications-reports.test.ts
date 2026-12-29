@@ -10,11 +10,13 @@ describe("notifications", () => {
   const notification = {
     userId: "alice",
     type: "comment",
-    title: "Yeni yorum",
-    body: "…",
-    data: { route: "/x" },
+    actorId: "bob",
+    challengeId: "c1",
+    checkInId: "c1_alice_20270112",
+    params: { challengeTitle: "Morning run" },
+    source: null,
     isRead: false,
-    sentPush: false,
+    expiresAt: new Date(Date.now() + 90 * 86_400_000),
     createdAt: new Date(),
   };
   const update = (uid: string | null, data: Data) => updateDoc(doc(as(uid), PATH), { ...data, ...touch() });
@@ -39,6 +41,11 @@ describe("notifications", () => {
     await assertFails(update("alice", { sentPush: true }));
     await assertFails(update("bob", { isRead: true }));
     await assertFails(updateDoc(doc(as("alice"), PATH), { isRead: true })); // K15
+  });
+
+  // The app must not take this for an error: a notification can go at any time.
+  it("one that is gone is refused, not reported as missing", async () => {
+    await assertFails(getDoc(doc(as("alice"), "notifications/gone")));
   });
 
   it("nobody creates them; the recipient deletes them", async () => {

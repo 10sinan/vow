@@ -21,6 +21,10 @@ export interface NotificationDraft extends NotificationState {
  */
 export type Wanted = NotificationDraft | null | "leave";
 
+/** Firestore refuses `undefined`, and a trigger that fails is tried again for days. The app skips what is incomplete. */
+const complete = (params: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(params).map(([key, value]) => [key, value ?? null]));
+
 /** Brings one notification in line with the records. `load` only reads. */
 export async function syncNotification(
   db: Firestore,
@@ -52,7 +56,7 @@ export async function syncNotification(
       actorId: wanted.actorId ?? null,
       challengeId: wanted.challengeId ?? null,
       checkInId: wanted.checkInId ?? null,
-      params: wanted.params,
+      params: complete(wanted.params),
       source: before && wanted.type === "review_pending" ? latestSource(before.source, wanted.source) : wanted.source,
       isRead: false,
       expiresAt: Timestamp.fromMillis(at.toMillis() + RETENTION_MS),
