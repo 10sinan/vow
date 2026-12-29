@@ -25,10 +25,15 @@ AsyncValue<NotificationPage> notifications(Ref ref, int limit) =>
 Stream<int> unreadCountOf(Ref ref, String uid) =>
     ref.watch(notificationRepositoryProvider).watchUnreadCount(uid);
 
-/// The number on the bell. Zero, which shows none, until it is known.
+/// The number on the bell. Zero, which shows none, while it is not known; after
+/// an error the last one is not known to be right any more.
 @riverpod
 int unreadCount(Ref ref) =>
-    forSession(ref, (uid) => ref.watch(unreadCountOfProvider(uid))).value ?? 0;
+    forSession(
+      ref,
+      (uid) => ref.watch(unreadCountOfProvider(uid)),
+    ).unwrapPrevious().value ??
+    0;
 
 /// Marks notifications read. The state is that of "mark all".
 @riverpod
@@ -53,9 +58,10 @@ class NotificationReader extends _$NotificationReader {
     link.close();
   }
 
+  /// Marks everything up to [upTo], the time of the latest one on the screen.
   /// The outcome, or `null` if it was ignored because this is under way
   /// already or nobody is signed in.
-  Future<Result<void>?> markAll() async {
+  Future<Result<void>?> markAll({required DateTime upTo}) async {
     final uid = ref.read(activeUidProvider);
     if (state.isLoading || uid == null) return null;
     final analytics = ref.read(analyticsProvider);
@@ -63,7 +69,7 @@ class NotificationReader extends _$NotificationReader {
     state = const AsyncLoading();
     final result = await ref
         .read(notificationRepositoryProvider)
-        .markAllRead(uid);
+        .markAllRead(uid, upTo: upTo);
     if (ref.mounted) state = asyncFromResult(result);
     link.close();
     if (result.isSuccess) await analytics.log('notifications_all_read');

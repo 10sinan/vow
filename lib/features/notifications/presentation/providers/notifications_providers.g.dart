@@ -254,16 +254,19 @@ final class UnreadCountOfFamily extends $Family
   String toString() => r'unreadCountOfProvider';
 }
 
-/// The number on the bell. Zero, which shows none, until it is known.
+/// The number on the bell. Zero, which shows none, while it is not known; after
+/// an error the last one is not known to be right any more.
 
 @ProviderFor(unreadCount)
 final unreadCountProvider = UnreadCountProvider._();
 
-/// The number on the bell. Zero, which shows none, until it is known.
+/// The number on the bell. Zero, which shows none, while it is not known; after
+/// an error the last one is not known to be right any more.
 
 final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
     with $Provider<int> {
-  /// The number on the bell. Zero, which shows none, until it is known.
+  /// The number on the bell. Zero, which shows none, while it is not known; after
+  /// an error the last one is not known to be right any more.
   UnreadCountProvider._()
     : super(
         from: null,
@@ -297,7 +300,7 @@ final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$unreadCountHash() => r'cd87a88a8c41b142b5e716d361cd46495b46bac6';
+String _$unreadCountHash() => r'4eed7139738b045149b86e8531407411d2d31b78';
 
 /// Marks notifications read. The state is that of "mark all".
 
@@ -336,7 +339,7 @@ final class NotificationReaderProvider
 }
 
 String _$notificationReaderHash() =>
-    r'2367dd59b7b2dc324ff1b86b126e1715346fac20';
+    r'fb332cdbac723e2f11e42495db99d4941dd0e2c8';
 
 /// Marks notifications read. The state is that of "mark all".
 

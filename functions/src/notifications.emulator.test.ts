@@ -435,7 +435,9 @@ describe("news about a challenge (BR-06, BR-11, BR-18)", () => {
     const [active, completed] = [{ status: "active" }, { status: "completed" }];
     await patchChallenge(completed);
     await invite("zed", { role: "moderator" });
-    await expect(handleStatusChange(db, "c1", active, completed, { notify: broken })).rejects.toThrow("broken");
+    const award = jest.fn(() => Promise.resolve());
+    await expect(handleStatusChange(db, "c1", active, completed, { notify: broken, award })).rejects.toThrow("broken");
+    expect(award).toHaveBeenCalledTimes(1);
     expect((await get(invitePath("c1", "zed")))?.status).toBe("expired");
     expect(await ids()).toEqual([]);
     await expect(handleStatusChange(db, "c1", active, completed, { award: broken, close: broken })).rejects.toThrow("broken");
@@ -546,6 +548,13 @@ describe("decisions (BR-15)", () => {
     await setReview(reviewId, decision);
     await setCheckIn("ali", { status, lastReviewId: reviewId, statusDeadline: null });
   };
+
+  it("not for a player whose account is gone but who is still listed (BR-06)", async () => {
+    await decided("approve", "approved");
+    await db.doc("users/ali").delete();
+    await sync();
+    expect(await ids()).toEqual([]);
+  });
 
   it.each([
     ["approve", "approved", "checkin_approved"],
@@ -774,6 +783,13 @@ describe("comments (BR-17)", () => {
     });
   const sync = () => syncComment(db, "k1");
   beforeEach(() => setCheckIn("ali"));
+
+  it("not for a player whose account is gone but who is still listed (BR-06)", async () => {
+    await comment();
+    await db.doc("users/ali").delete();
+    await sync();
+    expect(await ids()).toEqual([]);
+  });
 
   it("for the player, without the text; hidden or deleted it goes", async () => {
     for (const status of ["hidden", "deleted"]) {

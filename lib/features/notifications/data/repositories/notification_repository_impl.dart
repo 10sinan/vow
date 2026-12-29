@@ -31,8 +31,8 @@ class NotificationRepositoryImpl implements NotificationRepository {
       _write(() => _store.markRead(notification.id, notification.createdAt));
 
   @override
-  Future<Result<void>> markAllRead(String uid) =>
-      _write(() => _store.markAllRead(uid));
+  Future<Result<void>> markAllRead(String uid, {required DateTime upTo}) =>
+      _write(() => _store.markAllRead(uid, upTo));
 
   /// The same ones are left out of the list and of the count (BR-21).
   static List<AppNotification> _known(Iterable<NotificationDto?> found) => [

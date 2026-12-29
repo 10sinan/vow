@@ -32,7 +32,9 @@ Future<T> onlineWrite<T>(
   timeout: timeout,
 );
 
-/// [onlineWrite] for several documents, which are read one after the other.
+/// [onlineWrite] for several documents. They are read one after the other, so
+/// [timeout] is for each of them, and all together get a second more for every
+/// further one. Offline it still fails after a single [timeout].
 Future<T> onlineWriteAll<T>(
   FirebaseFirestore firestore, {
   required List<DocumentReference<Map<String, dynamic>>> read,
@@ -43,6 +45,7 @@ Future<T> onlineWriteAll<T>(
   write,
   Duration timeout = onlineTimeout,
 }) {
+  final total = timeout + const Duration(seconds: 1) * (read.length - 1);
   var expired = false;
   var handedOver = false;
   Never giveUp() {
@@ -53,15 +56,15 @@ Future<T> onlineWriteAll<T>(
   final outcome = firestore.runTransaction<T>((tx) async {
     final current = <DocumentSnapshot<Map<String, dynamic>>>[];
     for (final ref in read) {
-      current.add(await tx.get(ref));
+      current.add(await tx.get(ref).timeout(timeout));
       if (expired) giveUp();
     }
     final result = write(tx, current);
     handedOver = true;
     return result;
-  }, timeout: timeout * 3);
+  }, timeout: total + timeout * 2);
   return outcome.timeout(
-    timeout,
+    total,
     onTimeout: () =>
         handedOver ? outcome.timeout(timeout * 2, onTimeout: giveUp) : giveUp(),
   );

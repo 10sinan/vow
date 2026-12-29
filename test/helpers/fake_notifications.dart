@@ -22,6 +22,9 @@ class FakeNotificationRepository implements NotificationRepository {
   /// The outcome of the next writes; success once used up.
   final failures = <Failure?>[];
 
+  /// The latest one that was to be marked with the others.
+  DateTime? readUpTo;
+
   /// Holds back the answers of the writes.
   Completer<void>? pending;
 
@@ -49,5 +52,8 @@ class FakeNotificationRepository implements NotificationRepository {
       _do('read ${notification.id}');
 
   @override
-  Future<Result<void>> markAllRead(String uid) => _do('read all $uid');
+  Future<Result<void>> markAllRead(String uid, {required DateTime upTo}) {
+    readUpTo = upTo;
+    return _do('read all $uid');
+  }
 }

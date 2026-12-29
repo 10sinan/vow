@@ -33,12 +33,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   /// Stays while a longer list loads.
   NotificationPage? _shown;
 
-  Future<void> _markAll() async {
+  Future<void> _markAll(DateTime upTo) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final result = await ref
         .read(notificationReaderProvider.notifier)
-        .markAll();
+        .markAll(upTo: upTo);
     if (result case Err(:final failure) when messenger.mounted) {
       messenger
         ..hideCurrentSnackBar()
@@ -58,6 +58,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (page.hasValue) _shown = page.value;
     final shown = page.value ?? _shown;
     final isMarking = ref.watch(notificationReaderProvider).isLoading;
+    final latest = shown?.items.firstOrNull;
     // The count may be unknown while the list is there.
     final hasUnread =
         ref.watch(unreadCountProvider) > 0 ||
@@ -71,9 +72,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             key: const Key('notifications-read-all'),
             tooltip: l10n.notificationsReadAll,
             icon: const Icon(Icons.done_all_rounded),
-            onPressed: isMarking || !hasUnread
+            onPressed: isMarking || !hasUnread || latest == null
                 ? null
-                : () => unawaited(_markAll()),
+                : () => unawaited(_markAll(latest.createdAt)),
           ),
         ],
       ),

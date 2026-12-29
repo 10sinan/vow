@@ -17,7 +17,7 @@ abstract interface class NotificationRepository {
   /// Leaves [notification] unread if it was renewed since it was shown (BR-20).
   Future<Result<void>> markRead(AppNotification notification);
 
-  /// Everything that is unread now. What arrives or is renewed meanwhile stays
-  /// unread.
-  Future<Result<void>> markAllRead(String uid);
+  /// Every unread one up to [upTo], the `createdAt` of the latest one the user
+  /// saw. What arrived or was renewed since then stays unread.
+  Future<Result<void>> markAllRead(String uid, {required DateTime upTo});
 }

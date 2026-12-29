@@ -37,10 +37,13 @@ class NotificationFirestoreDataSource {
   Future<void> markRead(String id, DateTime seenAt) =>
       _markRead([(_notifications.doc(id), seenAt)]);
 
-  /// What is unread now, whatever its type: a type this version does not know
-  /// would otherwise turn up as unread after an update.
-  Future<void> markAllRead(String uid) async {
-    var seen = await _loadUnread(uid);
+  /// What is unread and not newer than [upTo], whatever its type: a type this
+  /// version does not know would otherwise turn up as unread after an update.
+  Future<void> markAllRead(String uid, DateTime upTo) async {
+    var seen = [
+      for (final (ref, createdAt) in await _loadUnread(uid))
+        if (createdAt != null && !createdAt.isAfter(upTo)) (ref, createdAt),
+    ];
     for (var attempt = 1; ; attempt++) {
       try {
         for (var i = 0; i < seen.length; i += _groupSize) {
@@ -63,8 +66,9 @@ class NotificationFirestoreDataSource {
     }
   }
 
-  Future<List<_Seen>> _loadUnread(String uid) async {
-    final all = <_Seen>[];
+  Future<List<(DocumentReference<Map<String, dynamic>>, DateTime?)>>
+  _loadUnread(String uid) async {
+    final all = <(DocumentReference<Map<String, dynamic>>, DateTime?)>[];
     Object? after;
     do {
       final (page, next) = await readPage(
@@ -82,8 +86,6 @@ class NotificationFirestoreDataSource {
   Future<void> _markRead(List<_Seen> seen) => onlineWriteAll<void>(
     _firestore,
     read: [for (final (ref, _) in seen) ref],
-    // One after the other, so a full group takes a while.
-    timeout: seen.length > 1 ? onlineTimeout * 3 : onlineTimeout,
     write: (tx, current) {
       for (final (i, doc) in current.indexed) {
         final isSame = doc.exists && _createdAt(doc) == seen[i].$2;
@@ -104,4 +106,4 @@ class NotificationFirestoreDataSource {
 }
 
 /// A notification and the `createdAt` it had when the user saw it.
-typedef _Seen = (DocumentReference<Map<String, dynamic>>, DateTime?);
+typedef _Seen = (DocumentReference<Map<String, dynamic>>, DateTime);

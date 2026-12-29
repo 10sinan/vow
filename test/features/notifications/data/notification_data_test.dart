@@ -358,25 +358,39 @@ void main() {
   });
 
   group('marking all read', () {
+    Future<Result<void>> markAll() => notifications.markAllRead(
+      'u1',
+      upTo: start.add(const Duration(minutes: 5)),
+    );
+
+    test('not what is newer than what the user saw', () async {
+      // Already there when the query runs, but not on the screen at the tap.
+      await store('seen', minute: 5);
+      await store('older', minute: 1);
+      await store('newer', minute: 6);
+      expect((await markAll()).isSuccess, isTrue);
+      expect(await unreadIds(), {'newer'});
+    });
+
     test('in groups of a hundred', () async {
       for (var i = 0; i < 230; i++) {
         await store('n$i');
       }
       await store('theirs', userId: 'u2');
-      expect((await notifications.markAllRead('u1')).isSuccess, isTrue);
+      expect((await markAll()).isSuccess, isTrue);
       expect(firestore.reads, [100, 100, 30]);
       expect(await unreadIds(), {'theirs'});
     });
 
     test('includes types of a newer version', () async {
       await store('new', type: 'reminder');
-      await notifications.markAllRead('u1');
+      await markAll();
       expect(await unreadIds(), isEmpty);
     });
 
     test('nothing unread, nothing written', () async {
       await store('n', isRead: true);
-      expect((await notifications.markAllRead('u1')).isSuccess, isTrue);
+      expect((await markAll()).isSuccess, isTrue);
       expect(firestore.reads, isEmpty);
     });
 
@@ -390,7 +404,7 @@ void main() {
         await store('n005', minute: 9);
         await store('n100', minute: 9);
       };
-      expect((await notifications.markAllRead('u1')).isSuccess, isTrue);
+      expect((await markAll()).isSuccess, isTrue);
       expect(await unreadIds(), {'late', 'n005', 'n100'});
     });
 
@@ -405,7 +419,7 @@ void main() {
         await store('late', minute: 9);
         await store('n3', minute: 9);
       };
-      expect((await notifications.markAllRead('u1')).isSuccess, isTrue);
+      expect((await markAll()).isSuccess, isTrue);
       expect(await unreadIds(), {'late', 'n3'});
       expect(firestore.reads, hasLength(2));
     });
@@ -413,7 +427,7 @@ void main() {
     test('gives up when it is refused again and again', () async {
       await store('n');
       firestore.isClosed = true;
-      final result = await notifications.markAllRead('u1');
+      final result = await markAll();
       expect(result, isA<Err<void>>());
       expect((result as Err<void>).failure, isA<PermissionFailure>());
       expect(firestore.reads, hasLength(3));

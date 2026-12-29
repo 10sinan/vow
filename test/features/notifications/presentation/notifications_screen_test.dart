@@ -80,6 +80,8 @@ void main() {
       fakes.notifications.unread.fail(const Failure.permission());
       await tester.settle();
       expect(bell, findsOne);
+      // Not the last one that was known (§9).
+      expect(tooltip(), l10n.notificationsTitle);
       expect(find.text(l10n.errorPermission), findsNothing);
     });
   });
@@ -317,6 +319,10 @@ void main() {
       await tester.tapKey('notifications-read-all');
       expect(readAll(tester).onPressed, isNull);
       expect(fakes.notifications.calls, ['read all u1']);
+      expect(
+        fakes.notifications.readUpTo,
+        notification(commentEvent).createdAt,
+      );
       fakes.notifications.pending!.complete();
       show([notification(commentEvent, isRead: true)]);
       await tester.settle();
