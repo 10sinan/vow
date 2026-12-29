@@ -25,6 +25,23 @@ Future<T> onlineWrite<T>(
   )
   write,
   Duration timeout = onlineTimeout,
+}) => onlineWriteAll(
+  firestore,
+  read: [read],
+  write: (tx, current) => write(tx, current.single),
+  timeout: timeout,
+);
+
+/// [onlineWrite] for several documents, which are read one after the other.
+Future<T> onlineWriteAll<T>(
+  FirebaseFirestore firestore, {
+  required List<DocumentReference<Map<String, dynamic>>> read,
+  required T Function(
+    Transaction tx,
+    List<DocumentSnapshot<Map<String, dynamic>>> current,
+  )
+  write,
+  Duration timeout = onlineTimeout,
 }) {
   var expired = false;
   var handedOver = false;
@@ -34,8 +51,11 @@ Future<T> onlineWrite<T>(
   }
 
   final outcome = firestore.runTransaction<T>((tx) async {
-    final current = await tx.get(read);
-    if (expired) giveUp();
+    final current = <DocumentSnapshot<Map<String, dynamic>>>[];
+    for (final ref in read) {
+      current.add(await tx.get(ref));
+      if (expired) giveUp();
+    }
     final result = write(tx, current);
     handedOver = true;
     return result;
