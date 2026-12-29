@@ -3,7 +3,9 @@ import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { REGION } from "../config";
 import { awardChallengeBadges } from "../data/badgeStore";
 import { inTransaction } from "../data/challengeStore";
+import { syncMemberNews } from "../data/notificationSources";
 import { runAll } from "../data/runAll";
+import { MemberNotification } from "../domain/notification";
 import { challengePath, inviteCodePath } from "../paths";
 
 /**
@@ -45,19 +47,31 @@ export async function closeInvites(db: Firestore, challengeId: string, inviteCod
 export interface StatusFields {
   status?: unknown;
   inviteCode?: string | null;
+  termsVersion?: number;
 }
 
-/** Invites and badges have nothing to do with each other, so neither waits for the other to work. */
+/** What the members are told (modules/notifications BR-11, BR-18). */
+export function newsOf(before: StatusFields, after: StatusFields): MemberNotification[] {
+  if (before.status === "active" && after.status === "completed") return ["challenge_ended"];
+  // Not on publishing, and not when a frozen challenge goes on.
+  if (before.status !== "pending") return [];
+  if (after.status === "active") return ["challenge_started"];
+  if (after.status === "cancelled") return ["challenge_cancelled"];
+  return after.status === "pending" && (after.termsVersion ?? 0) > (before.termsVersion ?? 0) ? ["terms_changed"] : [];
+}
+
+/** Invites, badges and notifications have nothing to do with each other, so none waits for the others to work. */
 export async function handleStatusChange(
   db: Firestore,
   id: string,
   before: StatusFields,
   after: StatusFields,
-  { close = closeInvites, award = awardChallengeBadges } = {},
+  { close = closeInvites, award = awardChallengeBadges, notify = syncMemberNews } = {},
 ): Promise<void> {
   await runAll("status change", [
     ...(closesInvites(before.status, after.status) ? [() => close(db, id, before.inviteCode ?? null)] : []),
     ...(before.status === "active" && after.status === "completed" ? [() => award(db, id)] : []),
+    ...newsOf(before, after).map((type) => () => notify(db, id, type)),
   ]);
 }
 

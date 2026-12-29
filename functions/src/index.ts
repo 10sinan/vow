@@ -17,6 +17,8 @@ export { reviewCheckIn } from "./callable/reviewCheckIn";
 export { dailyChallengeTick } from "./scheduled/dailyChallengeTick";
 export { onChallengeStatusChange } from "./triggers/onChallengeStatusChange";
 export { onCommentWrite } from "./triggers/onCommentWrite";
+export { onFriendshipWrite } from "./triggers/onFriendshipWrite";
+export { onInviteWrite } from "./triggers/onInviteWrite";
 export { onStreakWrite } from "./triggers/onStreakWrite";
 export { onUserCreate } from "./triggers/onUserCreate";
 export { onUserDelete } from "./triggers/onUserDelete";
