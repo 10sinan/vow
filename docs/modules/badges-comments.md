@@ -28,7 +28,7 @@ Düello üyelerinin kanıtların altında nasıl konuştuğunu ve tepki verdiği
 
 ### 2.2 Hariç
 - **Yorum ve rozet bildirimleri (FR-NT-08, FR-NT-09).** Prompt 09.
-- **Rozet yönetimi (FR-BD-01), rapor kuyruğu, gizlenen yorumu geri açma, rozet görseli yükleme.** Prompt 10.
+- **Rozet yönetimi (FR-BD-01), rapor kuyruğu, gizlenen yorumu geri açma.** [`admin.md`](admin.md) (Prompt 10). Rozet görseli yüklenmez.
 - **Yorumu düzenleme, yanıtlama, etiketleme (@).** Gereksinimlerde yoktur.
 
 ## 3. Kullanıcı Hikâyeleri
@@ -50,7 +50,7 @@ Düello üyelerinin kanıtların altında nasıl konuştuğunu ve tepki verdiği
 - **BR-01 Yazma (FR-CM-01):** Düellonun aktif üyeleri (oyuncu, kabul etmiş hakem) ve admin yazar. Metin 1–300 karakterdir; yalnızca boşluk olamaz. Kişi kendi kanıtına da yazabilir. Yorum düzenlenemez.
 - **BR-02 Hangi düelloda (D5):** Düello `active` veya `completed` iken yazılır. Kaçırılan günün (`missed`) altına da yazılır. `frozen` ve `cancelled` düelloda yorumlar yalnızca okunur; silme ve gizleme her durumda açıktır.
 - **BR-03 Silme (FR-CM-03):** Yazan, yorumunu siler: `visible → deleted`. Geri alınamaz.
-- **BR-04 Gizleme (FR-CM-03):** Kabul etmiş hakem veya admin gizler: `visible → hidden`, `hiddenBy` kendisidir. Hakem geri açamaz. Kendi yorumunda yalnızca "Sil" görünür.
+- **BR-04 Gizleme (FR-CM-03):** Kabul etmiş hakem veya admin gizler: `visible → hidden`, `hiddenBy` kendisidir. Hakem uygulamadan doğrudan, admin yalnızca yönetim panelinden (`moderate`) gizler. Hakem geri açamaz; admin açabilir ve `hiddenBy` boşalır (admin BR-12). Kendi yorumunda yalnızca "Sil" görünür.
 - **BR-05 Görünürlük (D4):** Silinen ve gizlenen yorumu üyeler, yazanı ve gizleyen hakem dahil, hiç okuyamaz; listede iz kalmaz. Kayıt durur, metni yalnızca admin okur. Böylece bildirilen yorum, yazanı silse de incelenebilir.
 - **BR-06 Engel (D7):** Aralarında engel bulunan iki kişi ortak düelloda birbirinin yorumunu görür; kanıtlarını da görüyorlar. İstenmeyen yorum bildirilir.
 - **BR-07 Kanıt silinirse (D11):** Kanıtın ID'si gün ve kişiden oluşur; aynı gün yeniden yüklenen kanıt aynı ID'yi alır. Bu yüzden kanıtı silen işlem, aynı transaction'da görünür yorumlarını `deleted` yapar. Kanıtın düzenlenmesi yorumlara ve tepkilere dokunmaz.
@@ -88,7 +88,7 @@ Düello üyelerinin kanıtların altında nasıl konuştuğunu ve tepki verdiği
 
 - **BR-15 Tekrar (D2, D13):** `wins` ve `perfect_challenge` türü, **eşiği 1 ise** her düello için ayrı verilir ve vitrinde "×3" gibi sayılır. Diğer bütün rozetler kişiye bir kez verilir.
 - **BR-16 Dağıtım (FR-BD-02, D12):** Düello rozetleri düello `completed` olunca, seri rozetleri genel seri değişince verilir. Puanı ve bitişi yazan transaction'ların dışındadır: rozetteki hata sonucu durdurmaz, trigger yeniden dener.
-- **BR-17 Kalıcılık:** Kazanılan rozet geri alınmaz: seri bozulsa, rozetin tanımı değişse veya kapatılsa da durur. Rozet hazır olmadan önceki başarılar için ayrıca dağıtım yapılmaz; sayı baştan bulunduğu için kişi bir sonraki olayda alır.
+- **BR-17 Kalıcılık:** Kazanılan rozet geri alınmaz: seri bozulsa, rozetin tanımı değişse veya kapatılsa da durur. Rozet silinmez, kapatılır; koşulu sonradan değişmez (admin BR-22, BR-23). Rozet hazır olmadan önceki başarılar için ayrıca dağıtım yapılmaz; sayı baştan bulunduğu için kişi bir sonraki olayda alır.
 - **BR-18 Vitrin (D9):** Kendi profilinde bütün etkin rozetler görünür; alınmamış olan soluktur ve "Henüz kazanılmadı" yazar. Başkasının profilinde yalnızca kazandıkları görünür. Rozete dokununca ad, açıklama, derece, son kazanma tarihi ve kaç kez kazanıldığı açılır.
 - **BR-19 Hesap silme:** Kişinin yorumları, tepkileri ve `userBadges` kayıtları silinir. Sonuçlanmamış kanıtları da silindiği için (checkins-review BR-18) onların altındaki yorumlara BR-07 uygulanır. Sonuçlanmış kanıtlarının altındaki başkalarına ait yorumlar kalır.
 
@@ -98,9 +98,9 @@ Düello üyelerinin kanıtların altında nasıl konuştuğunu ve tepki verdiği
 
 | Koleksiyon | Okuma | Yazma |
 |---|---|---|
-| `comments/{id}` | üye, yalnızca `status == visible`; admin hepsini | Oluşturma, silme, gizleme: Rules. Temizlik: Function |
+| `comments/{id}` | üye, yalnızca `status == visible`; admin hepsini | Oluşturma, silme, hakemin gizlemesi: Rules. Adminin gizlemesi ve geri açması: `moderate`. Temizlik: Function |
 | `dailyCheckIns.reactions`, `commentCount` | üye, admin | Yalnızca Function |
-| `badges/{slug}` | aktif kullanıcı | admin (ekranı Prompt 10); başlangıç kayıtları `seed:badges` |
+| `badges/{slug}` | aktif kullanıcı | admin (yönetim paneli); silinmez, kapatılır. Başlangıç kayıtları `seed:badges` |
 | `userBadges/{id}` | aktif kullanıcı | Yalnızca Function |
 
 - **`dailyCheckIns.reactions` (D10):** Emoji sayacı değil, `{ uid: "fire" }` haritasıdır. Sayılar ve kişinin kendi tepkisi ek okuma olmadan bulunur, çift sayma olamaz, kanıt silinince tepkiler de gider. En çok 21 kayıttır (20 oyuncu ve oynamayan hakem). Alan ilk tepkiyle oluşur.
@@ -129,8 +129,10 @@ Düello üyelerinin kanıtların altında nasıl konuştuğunu ve tepki verdiği
 
 ```
  yaz ─► visible ──yazan siler / kanıt silinir──► deleted
-           │
-           └──────hakem veya admin gizler──────► hidden
+          │  ▲
+   gizle  │  │  admin geri açar
+          ▼  │
+         hidden          (gizleyen: hakem veya admin)
 ```
 
 ### 6.2 Rozet
@@ -165,7 +167,8 @@ Arayüz düğmeleri yalnızca bu tablodan (`commentActions`, `canReact`) öğren
 | Silinen veya gizlenen yorumu okuma | ❌ | ❌ | ❌ | ✅ | Rules |
 | Yorum yazma | ❌ | ✅ | ✅ | ✅ | Rules |
 | Kendi yorumunu silme | ❌ | ✅ | ✅ | ✅ | Rules |
-| Başkasının yorumunu gizleme | ❌ | ❌ | ✅ | ✅ | Rules |
+| Başkasının yorumunu gizleme | ❌ | ❌ | ✅ | ✅ | hakem: Rules, admin: `moderate` |
+| Gizlenen yorumu geri açma | ❌ | ❌ | ❌ | ✅ | `moderate` |
 | Tepki verme | ❌ | başkasınınkine | başkasınınkine | üyeyse | `reactToCheckIn` |
 | Rozetleri görme | ✅ | ✅ | ✅ | ✅ | Rules (aktif kullanıcı) |
 | Rozet verme | ❌ | ❌ | ❌ | ❌ | Yalnızca Function |

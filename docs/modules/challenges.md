@@ -34,7 +34,8 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 - **Check-in, akış, ilerleme takvimi; aktif düelloda hesabı silinen hakemin yerine yenisi.** [`checkins-review.md`](checkins-review.md).
 - **Düellonun bitişi (`completed`), puan, liderlik, ceza.** Prompt 07.
 - **Davet ve başlangıç bildirimleri (FR-NT-02, FR-NT-03), iptal ve şart değişikliği (FR-NT-10, FR-NT-11).** [notifications](notifications.md) modülü (Prompt 09). O zamana kadar davetler Düellolar sekmesindeki rozetle görünür.
-- **Dondurma, admin iptali ve kategori yönetimi ekranları.** Prompt 10. Kurallar hazır; bu modül `frozen` ve `cancelled` durumlarını yalnızca gösterir.
+- **Kategori yönetimi.** [`admin.md`](admin.md) (Prompt 10).
+- **Dondurma ve admin iptali.** Prompt 10b. Kurallar hazır; bu modül `frozen` ve `cancelled` durumlarını yalnızca gösterir.
 - **Şablondan oluşturma (FR-CH-12, P2)** ve **ceza katlanması (FR-SC-04, P2).** `escalation` her zaman `false` yazılır, arayüzde gösterilmez.
 - **Deep link** (D11).
 
@@ -83,7 +84,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
   - Hakem, sahibin kendisi veya bir arkadaşıdır (D5).
   - Sahip hakemse kabul gerekmez. Değilse hakem daveti gider; kabul edilene kadar `moderatorAccepted` `false` kalır.
   - `moderatorId` veya `allowModeratorAsPlayer` değişirse, sahibin kendisi olmayan hakemin yeniden kabul etmesi gerekir. Kayıtların durumu §6.3'tedir.
-  - Bunlar başlamadan önceki düello içindir. Aktif düelloda hakem yalnızca hesabını silmişse ve yalnızca `replaceModerator` ile değişir (checkins-review BR-17).
+  - Bunlar başlamadan önceki düello içindir. Aktif düelloda hakem yalnızca hesabını silmişse veya yasaklanmışsa ve yalnızca `replaceModerator` ile değişir (checkins-review BR-17).
 - **BR-10 Oyuncu-hakem (D9):** Hakem de oynar, kaydı `role: player` olur (docs/06 dipnot 7). Kendi kanıtını inceleyemediği için bu kanıtlar 48 saat sonra otomatik onaylanır (FR-RV-04). Sihirbaz bunu açıkça yazar.
 - **BR-11 Davet (D5, D6):**
   - Yalnızca arkadaşlar davet edilir. Kişi başına düelloda tek davet kaydı vardır.
@@ -131,6 +132,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 | Gönderdiği ve aldığı davetler | Silinir |
 
   Anonim kayıt: `userSnapshot = { username: null, displayName: "", photoUrl: null }`. Arayüz bunu "Silinmiş kullanıcı" olarak, uygulamanın dilinde yazar.
+- **BR-21 Yasaklanan üye:** Bekleyen düellonun sahibiyse düello `cancelled`, `cancelReason: moderation` olur; oyuncusuysa kaydı silinir; hakemiyse `moderatorAccepted: false` olur. Aktif veya dondurulmuş düelloda kaydı `left` olur. Ad ve avatarı anonimleşmez, taslakları durur. Askı hiçbir şeyi değiştirmez. Tablonun tamamı: admin BR-19.
 
 ## 5. Veri Modeli
 
@@ -150,7 +152,7 @@ Düellonun kurulmasını, davetle veya kodla katılımı, hakem atamasını ve d
 | `challenges.memberIds` | array<string> | Aktif katılımcılar: oyuncular ve kabul etmiş hakem. Katılma, ayrılma, çıkarma, hakem değişikliği ve hesap silme ile aynı transaction'da güncellenir. Taslakta yoktur (D2) |
 | `challenges.termsVersion` | int | Yayınlanınca 1 (BR-15) |
 | `challenges.startedAt` | timestamp? | Gerçek başlama anı |
-| `challenges.cancelReason` | string? | `moderator_missing` \| `not_enough_players` \| `owner_deleted`. Sahip veya admin iptal ettiyse alan yoktur |
+| `challenges.cancelReason` | string? | `moderator_missing` \| `not_enough_players` \| `owner_deleted` \| `moderation` (BR-21). Sahip iptal ettiyse alan yoktur |
 | `challengeParticipants.acceptedTermsVersion` | int | BR-15 |
 | `challengeInvites.challengeSnapshot` | map | `{ title, categorySnapshot, startDate, endDate, timezone }`. Ayar değişince bekleyen davetlerde yenilenir. Davet edenin adı kopyalanmaz, `users`'tan okunur |
 | `challengeInvites.sendCount` | int | 1–3 (BR-11) |
@@ -362,9 +364,9 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 ## 13. Açık Sorular
 
 - [x] Aktif düelloda hakemin hesabı silinirse sahip yeni hakem çağırır (checkins-review BR-17, 2026-12-26).
-- [ ] Aktif düelloda hakem yasaklanırsa yeni hakem atanabilmeli mi? Şimdilik 48 saat kuralı işler (Prompt 10).
+- [x] Aktif düelloda hakem yasaklanırsa hakemliği düşer, sahip yenisini çağırır (BR-21, 2026-12-29).
 - [x] Oyuncu sayısı düello sürerken 1'e düşerse düello son güne kadar sürer (leaderboard-penalties BR-13, 2026-12-27).
-- [ ] Yasaklanan üyenin düellodaki durumu (Prompt 10).
+- [x] Yasaklanan üye düellodan çıkar, yasak kalkınca geri dönmez (BR-21, admin BR-20, 2026-12-29).
 
 ## 14. İlgili Prompt'lar
 

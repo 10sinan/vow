@@ -24,7 +24,8 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | 08 | [Rozetler, yorumlar, tepkiler](08-badges-comments.md) | Rozetlerin otomatik dağıtımı ve vitrini, check-in yorumları (silme, gizleme, bildirme), emoji tepkileri | modules/badges-comments, docs/02 §7–8 | 07 | ✅ |
 | 09 | [Uygulama içi bildirimler](09-notifications.md) | Zil ve okunmamış sayısı, bildirim listesi, ilgili ekrana geçiş; bildirimleri üreten trigger'lar; 90 gün saklama | modules/notifications, docs/02 §9 | 04–08 | ✅ |
 | 09b | Push ve hatırlatmalar | FCM token yönetimi, bildirim izni, push gönderimi, kanıt hatırlatması, hakeme gruplanmış push, tercih anahtarları. Gerçek Firebase projesi gerektirir | modules/notifications, docs/02 §9, FR-CI-08 | 09 | ⏳ (Firebase projesi bekleniyor) |
-| 10 | [Admin paneli](10-admin.md) | `setUserRole`, kategori/rozet yönetimi, rapor kuyruğu, kullanıcı moderasyonu | modules/admin, docs/02 §10, docs/06 | 03, 08 | 🟡 Taslak; kararlar onay bekliyor |
+| 10 | [Admin paneli](10-admin.md) | `setUserRole`, kategori/rozet yönetimi, rapor kuyruğu, kullanıcı moderasyonu | modules/admin, docs/02 §10, docs/06 | 03, 04, 06–09 | 🟡 Kararlar onaylandı, uygulanıyor |
+| 10b | Düello moderasyonu | Dondurma, açma ve iptal; adminin düello ekranı, hakemsiz kalan cezaların kapatılması; dondurulan günlerin telafisi, dondurma bildirimleri | modules/admin §15, FR-AD-04 | 10 | ⏳ |
 
 ## Notlar
 

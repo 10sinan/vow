@@ -111,7 +111,7 @@ firebase.json / .firebaserc       # emulator + proje alias'ları (dev, staging, 
 ### 4.1 Firebase Authentication
 
 - Sağlayıcılar: E-posta/Şifre (e-posta doğrulama zorunlu), Google. Apple MVP dışı (docs/06 §1).
-- Global rol **Custom Claims** ile taşınır: `{ role: "admin" | "user" }` — yalnızca callable Function (`setUserRole`) ile atanır.
+- Global rol **Custom Claims** ile taşınır: `{ role: "admin" | "user" }` — yalnızca callable Function (`setUserRole`) ile atanır; ilk admini `grant-admin` betiği oluşturur. Token bir saate kadar eski kalabildiği için claim tek başına yetmez: Rules ve Functions `users.globalRole == admin` koşulunu da arar (modules/admin BR-01).
 - Düello bazlı roller (moderator/player) claim'de değil, Firestore'da `ChallengeParticipants` içinde tutulur.
 - `onCreate` (Auth trigger) → `users/{uid}` dokümanı ve varsayılan ayarlar oluşturulur.
 
@@ -133,7 +133,7 @@ Yol şeması:
 proofs/{challengeId}/{userId}/{checkInId}/{mediaId}.jpg
 penalties/{challengeId}/{userId}/{penaltyId}/{mediaId}.jpg
 avatars/{userId}/avatar.jpg
-badges/{badgeId}.png               # yalnızca admin; Prompt 10'a kadar kullanılmaz
+badges/{badgeId}.png               # yalnızca admin; kullanılmıyor, rozetler ikon adı taşır (Prompt 10 D9)
 ```
 
 - Kanıtlar en fazla 5 MB, avatarlar 2 MB ve yalnızca `image/jpeg`; rozetler 2 MB ve PNG, WebP veya JPEG. İstemci yüklerken `contentType`'ı açıkça belirtir.
@@ -148,9 +148,12 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | Function | Tür | Görev |
 |---|---|---|
 | `onUserCreate` | Auth trigger (v1) | Kullanıcı dokümanı oluşturma (idempotent) |
-| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18), ceza fotoğrafları ve genel seri (modules/leaderboard-penalties BR-25), yorumlar, tepkiler ve rozetler (modules/badges-comments BR-19), bildirimler (modules/notifications BR-09). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
+| `onUserDelete` | Auth trigger (v1) | KVKK temizliği: `users/{uid}`, `private/data`, `usernames/{ad}`, `friendships`, avatar dosyası, düello kayıtları (modules/challenges BR-20), kanıtlar ve dosyaları (modules/checkins-review BR-18), ceza fotoğrafları ve genel seri (modules/leaderboard-penalties BR-25), yorumlar, tepkiler ve rozetler (modules/badges-comments BR-19), bildirimler (modules/notifications BR-09), raporlar ve işlem kayıtları (modules/admin BR-25). Bir adımın hatası diğerlerini durdurmaz; diğer koleksiyonlar ilgili prompt'larda eklenir |
 | `completeProfile` | Callable | Kullanıcı adı rezervasyonu + profil kurulumu (transaction) |
-| `setUserRole` | Callable (admin) | Custom claim atama |
+| `setUserRole` | Callable (admin) | Admin yetkisi verme ve alma: claim ve `users.globalRole` (modules/admin BR-01–03) |
+| `moderate` | Callable (admin) | Rapor kararı: içerik kaldırma veya geri açma, uyarı, askı, yasak, engeli kaldırma; raporların kapanması ve işlem kaydı tek transaction'da (modules/admin §8.4) |
+| `onReportWrite` | Firestore trigger | Rapor kapanınca bildirene haber |
+| `onModerationActionCreate` | Firestore trigger | Uyarı bildirimi; kaldırılan kanıtın ve temizlenen profilin dosyalarını silme |
 | `publishChallenge`, `updateChallenge` | Callable | Taslağı yayınlama, bekleyen düelloyu düzenleme (modules/challenges §8.4) |
 | `inviteToChallenge`, `withdrawInvite`, `respondToInvite` | Callable | Davet gönderme, geri çekme, yanıtlama |
 | `previewChallenge`, `joinChallengeByCode` | Callable | Katılmadan önce önizleme, davet koduyla güvenli katılım |
@@ -160,12 +163,12 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 | `onCommentWrite` | Firestore trigger | `commentCount`'u görünür yorumlardan yeniden sayma; yorum bildirimi |
 | `onFriendshipWrite`, `onInviteWrite`, `onCheckInWrite`, `onPenaltyWrite`, `onUserBadgeCreate` | Firestore trigger | Uygulama içi bildirimleri kaydın o anki hâline göre oluşturma, yenileme, silme (modules/notifications §8.4) |
 | `reactToCheckIn` | Callable | Kanıta tepki verme, değiştirme, kaldırma (modules/badges-comments §8.4) |
-| `onUserUpdate` | Firestore trigger | Ad, kullanıcı adı ve avatarı `userSnapshot` alanlarına yayma |
+| `onUserUpdate` | Firestore trigger | Ad, kullanıcı adı ve avatarı `userSnapshot` alanlarına yayma; hesap yasaklanınca düellolardan çıkarma (modules/admin BR-19) |
 | `submitCheckIn`, `updateCheckIn`, `deleteCheckIn`, `addExtraProof`, `appealCheckIn` | Callable | Oyuncunun kanıt işlemleri (modules/checkins-review §8.4) |
 | `reviewCheckIn` | Callable | Hakem kararı: check-in durumu ve `checkInReviews` kaydı. Puan, streak ve ceza aynı transaction'da yazılır (modules/leaderboard-penalties §8.4) |
 | `submitPenaltyProof`, `resolvePenalty` | Callable | Sosyal ceza kanıtı; hakemin cezayı kapatması veya affetmesi |
-| `replaceModerator` | Callable | Aktif düelloda hesabı silinen hakemin yerine yenisini çağırma |
-| `dailyChallengeTick` | Scheduled (15 dakikada bir) | Başlangıcı gelen düelloyu başlatma veya iptal etme; süresi dolan inceleme, ek kanıt ve itirazları sonuçlandırma; reddi kesinleştirme; kaçırılan günleri yazma; düelloyu bitirme (sıra, kazananlar, istatistik) |
+| `replaceModerator` | Callable | Aktif düelloda hesabı silinen veya yasaklanan hakemin yerine yenisini çağırma |
+| `dailyChallengeTick` | Scheduled (15 dakikada bir) | Süresi biten askıları kaldırma; başlangıcı gelen düelloyu başlatma veya iptal etme; süresi dolan inceleme, ek kanıt ve itirazları sonuçlandırma; reddi kesinleştirme; kaçırılan günleri yazma; düelloyu bitirme (sıra, kazananlar, istatistik) |
 | `sendCheckInReminders` | Scheduled; sıklığı Prompt 09b'de | Hatırlatma bildirimi |
 | Push gönderimi (Prompt 09b) | Firestore trigger | FCM push. Bildirimler yerinde yenilendiği için yalnızca doküman oluşturmayı dinlemek yetmez |
 

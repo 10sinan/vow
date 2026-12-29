@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Taslak: kararlar onay bekliyor |
+| Durum | 🟡 Kararlar onaylandı (2026-12-29), uygulanıyor (Prompt 10) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-29 |
 | İlgili gereksinimler | FR-AD-01 … FR-AD-05, FR-BD-01, FR-SOC-04 (rapor kuyruğu) |
@@ -10,7 +10,7 @@
 | İlgili ekranlar | S23, S24, S25; ayrıca `/blocked`, S21, S22 |
 | İlgili prompt'lar | [10](../prompts/10-admin.md), 10b (yazılmadı; §15) |
 
-> "D1" gibi işaretler [Prompt 10 §2.3](../prompts/10-admin.md)'teki kararlardır. Hepsi şu an **öneridir**; onaylanınca bu not kalkar.
+> "D1" gibi işaretler [Prompt 10 §2.3](../prompts/10-admin.md)'teki kararlardır; hepsi 2026-12-29'da onaylandı.
 
 ---
 

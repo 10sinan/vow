@@ -34,7 +34,7 @@ Kullanıcının profilini ve ayarlarını yönetmesini; başka kullanıcıları 
 - **Global streak, rozet vitrini.** Prompt 07 ve 08 ([badges-comments](badges-comments.md) §8.3). S19 ve S20'de bu bölümler o zamana kadar hiç gösterilmez.
 - **Arkadaşlık bildirimleri (FR-NT-01).** [notifications](notifications.md) modülü (Prompt 09). Bildirim tercihleri şimdiden kaydedilir; yalnızca push'u kapatır (Prompt 09b).
 - **Check-in ve yorum bildirme (report).** İlgili modülün prompt'unda. `reports` repository'si burada kurulur.
-- **Rapor kuyruğu.** Prompt 10.
+- **Rapor kuyruğu.** [`admin.md`](admin.md) (Prompt 10).
 - **Kullanıcı adı değiştirme.** MVP'de yok (modules/auth BR-03).
 
 ## 3. Kullanıcı Hikâyeleri

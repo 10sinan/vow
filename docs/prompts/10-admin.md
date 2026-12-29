@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Taslak: D1–D16 onay bekliyor, çalıştırılmadı |
+| Durum | 🟡 D1–D16 onaylandı, uygulanıyor |
 | Tarih | 2026-12-29 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 04, 06, 07, 08, 09 |
@@ -52,7 +52,7 @@ Admin panelini Firebase Emulator üzerinde uçtan uca çalıştırmak:
 
 ### 2.3 Kararlar
 
-Hepsi **öneridir, onay bekliyor**. Onaylanana kadar kod yazılmaz.
+Hepsi 2026-12-29'da "Öneri" sütunundaki gibi **onaylandı**.
 
 **Ürün davranışını etkileyenler**
 
@@ -80,9 +80,7 @@ Hepsi **öneridir, onay bekliyor**. Onaylanana kadar kod yazılmaz.
 | D15 | Uyarının metni | Prompt 09, bildirimde serbest metin tutmuyor | İstisna: gerekçe **`params.reason`**'da |
 | D16 | Engelin nedeni | `users` herkese açık, bildirim okunamıyor | **`private/data.moderation`**; bitiş tarihi zamanlayıcı için `users.suspendedUntil`'de |
 
-### 2.4 Onaydan sonra güncellenecek dokümanlar
-
-Kararlar onaylanmadan bu dosyalara dokunulmaz.
+### 2.4 Kararların işlendiği dokümanlar
 
 | Doküman | Değişiklik |
 |---|---|
@@ -260,3 +258,4 @@ _Çalıştırılınca doldurulacak._
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-29 | İlk taslak: modül dokümanıyla birlikte yazıldı. D1–D16 onay bekliyor |
+| 2026-12-29 | D1–D16 önerildiği gibi onaylandı ve §2.4'teki dokümanlara işlendi |

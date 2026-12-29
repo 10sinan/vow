@@ -30,7 +30,7 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 - **Push, bildirim izni, cihaz token'ları, günlük hatırlatma (FR-NT-04, FR-CI-08), hakeme gruplanmış push.** Prompt 09b. Gerçek Firebase projesi gerektirir.
 - **Bildirim tercihleri.** Anahtarlar yalnızca push'u kapatır (D10); 09b'ye kadar etkileri yoktur.
 - **Bildirimi elle silme.** Gereksinimlerde yoktur.
-- **Dondurma ve rapor sonucu bildirimleri.** Prompt 10.
+- **Dondurma bildirimleri.** Prompt 10b.
 
 ## 3. Kullanıcı Hikâyeleri
 
@@ -52,7 +52,7 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 - **BR-04 Ayrı işlem (D2):** Bildirim, asıl işlemin transaction'ında yazılmaz. Bildirimdeki hata kararı, puanı veya düellonun başlamasını durdurmaz; trigger yeniden dener.
 - **BR-05 Kendi eylemi:** Kimseye kendi yaptığı iş bildirilmez.
 - **BR-06 Kim alır:** Alıcının hesabı var olmalıdır. Düelloyla ilgili bildirimi yalnızca aktif üyeler alır; davet bunun dışındadır.
-- **BR-07 Kişisel veri (D3, D4):** Kayıtta ad, avatar, yorum metni, ret gerekçesi veya ceza görevi tutulmaz. Kişinin `actorId`'si durur, ad ve avatar profilden canlı okunur.
+- **BR-07 Kişisel veri (D3, D4):** Kayıtta ad, avatar, yorum metni, ret gerekçesi veya ceza görevi tutulmaz. Tek istisna uyarıdır: yönetimin gerekçesi `params.reason`'da durur, çünkü alıcıya yazılmıştır (Prompt 10 D15). Kişinin `actorId`'si durur, ad ve avatar profilden canlı okunur.
 - **BR-08 Metin (D3):** Kayıtta hazır metin yoktur. Uygulama metni `type` ve `params`'tan, seçili dilde kurar.
 - **BR-09 Saklama:** Bildirim oluşmasından veya yenilenmesinden 90 gün sonra silinir. Hesap silinince kişinin bütün bildirimleri silinir.
 - **BR-10 Geriye dönük üretim yoktur:** Bu modülden önceki olaylar için bildirim oluşturulmaz.
@@ -79,11 +79,13 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 | `penalty_waived` | Hakem affetti | Oyuncu | "Sabah Koşusu: 12 Ocak cezan affedildi" | `/challenges/:id/penalties` |
 | `comment` | Kanıta yorum geldi | Kanıtın sahibi | "Ayşe kanıtına yorum yaptı" | `/check-ins/:id` |
 | `badge_awarded` | Rozet kazanıldı | Kazanan | "Şampiyon rozetini kazandın" | `/profile` |
+| `warning` | Yönetim uyardı | Uyarılan | "Yönetimden uyarı: …" ve gerekçe | — |
+| `report_reviewed` | Kişinin bildirimi incelendi | Bildiren | "Bildirimini inceledik. Teşekkürler" | — |
 
 - **BR-12 Arkadaşlık:** İstek `pending` olduğu sürece bildirimi durur; yanıtlanınca veya geri çekilince silinir. Arkadaşlık bitince ya da taraflardan biri engelleyince ikilinin arkadaşlık bildirimleri silinir. İstek geri çekilip yeniden gönderilirse yine tek satır görünür.
 - **BR-13 Davet:** Davet `pending` olduğu sürece bildirimi durur. Bekleyen davetteki düello başlığı veya tarihi değişince bildirim yenilenmez. Oyuncu daveti hakem davetine dönerse yenilenir.
 - **BR-14 İnceleme kuyruğu (D6):** Düello başına tek satırdır. Sayı, `pending_review` ve `appealed` kanıtlardan her seferinde baştan bulunur; oynayan hakemin kendi kanıtları sayılmaz. Yeni kanıt, ek kanıt veya itiraz gelince satır yenilenir. Kanıt azalınca yalnızca sayı düşer. Sıfır olunca satır silinir. Aktif düelloda hakemliği devralan kişi bekleyen kuyruğu hemen görür.
-- **BR-15 Karar:** Kanıt başına tek satırdır ve son kararı gösterir. Kalan süre yazılmaz, zamanla yanlış olurdu; süre kanıt ekranındadır. Ek kanıt yüklenince "ek fotoğraf istendi" satırı silinir; itiraz edilince ret satırı bir sonraki karara kadar durur. Metin `decision`'a göre değişir: süreyle verilen onay ve ret bunu söyler; itirazın reddinde "kesin" yazar, itiraz hakkından söz edilmez.
+- **BR-15 Karar:** Kanıt başına tek satırdır ve son kararı gösterir. Kalan süre yazılmaz, zamanla yanlış olurdu; süre kanıt ekranındadır. Ek kanıt yüklenince "ek fotoğraf istendi" satırı silinir; itiraz edilince ret satırı bir sonraki karara kadar durur. Metin `decision`'a göre değişir: süreyle verilen onay ve ret bunu söyler; itirazın reddinde "kesin" yazar, itiraz hakkından söz edilmez. Yönetimin kaldırdığı kanıtta (`remove`) "kurallara aykırı olduğu için kaldırıldı" yazar.
 - **BR-16 Ceza:** Ceza başına tek satırdır; affedilince yenilenir. Hakemin sosyal cezayı tamamlandı sayması bildirilmez.
 - **BR-17 Yorum (D7):** Yorum başına bir satırdır. Kişi kendi kanıtına yazınca oluşmaz. Aralarında engel bulunan kişinin yorumu kanıtta görünür (badges-comments BR-06), bildirimi oluşmaz.
 - **BR-18 Şartlar ve iptal:**
@@ -95,6 +97,7 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 - **BR-19 Zil:** Dört sekmenin üst çubuğundadır, okunmamış sayısını gösterir. 99'dan fazlası "99+" yazar.
 - **BR-20 Okundu:** Bildirime dokununca ekran hemen açılır ve bildirim okundu olur; okundu yazımının başarısızlığı geçişi engellemez. Yalnızca kullanıcının gördüğü hâl okundu olur: bildirim bu arada yenilendiyse okunmamış kalır. Listeyi açmak tek başına okundu yapmaz.
 - **BR-21 Tanınmayan tür:** Uygulamanın bilmediği tür listede ve sayıda atlanır. Yeni sürümün eklediği tür eski uygulamayı bozmaz.
+- **BR-22 Yönetim bildirimleri:** `warning` ve `report_reviewed` bir ekran açmaz; dokununca yalnızca okundu olur. `actorId` her zaman `null`'dır, işlemi yapan admin gösterilmez. `report_reviewed` sonucu söylemez; hesap silme yüzünden kapanan rapor için oluşmaz (admin BR-10, BR-11).
 
 ## 5. Veri Modeli
 
@@ -129,6 +132,8 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 | `penalty_*` | `penalty_{penaltyId}` | `created` veya `waived` | `challengeTitle`, `dayKey`, `points`, `hasTask` |
 | `comment` | `comment_{commentId}` | — | `challengeTitle` |
 | `badge_awarded` | `badge_{userBadgeId}` | — | `badgeName: { tr, en }`, `icon` |
+| `warning` | `warning_{actionId}` | — | `reason` |
+| `report_reviewed` | `report_{reportId}` | — | — |
 
 - **`review_pending` neden `statusDeadline`'a bakar:** Gönderim, ek kanıt ve itirazın hepsi 48 saatlik yeni süre başlatır, düzenleme başlatmaz. Kayıtlı değerden geç bir süre, yeni iş geldiği anlamına gelir. Kanıt silinip aynı gün yeniden yüklenince ID aynı kalsa da yeni süre fark edilir. Kayıtlı değer hiç küçülmez.
 - **Sayı artınca da yenilenir:** Aynı anda gönderilen iki kanıtın trigger'ları ters sırada çalışabilir. Bu durumda süre yeni görünmese de artan sayı yeni iş demektir.
@@ -190,7 +195,7 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 | Bildirimler (S21), `/notifications` | Tam ekran. En yeni üstte; 30'arlı, "Daha eski bildirimler" düğmesiyle; liste canlıdır. Üst çubukta "Tümünü okundu yap" (okunmamış yoksa pasif) |
 
 - **Satır:** Türün ikonu (kişi varsa avatarı), metin, geçen süre. Okunmamış satır nokta ve kalın yazıyla ayrılır, yalnızca renkle değil.
-- **Hedef:** `notificationLocation(notification)` saf fonksiyonu, BR-11'deki rotayı verir. `/profile` sekme olduğu için `go`, diğerleri `push` ile açılır. 09b aynı fonksiyonu push için kullanır.
+- **Hedef:** `notificationLocation(notification)` saf fonksiyonu, BR-11'deki rotayı verir; ekranı olmayan türde `null` döner (BR-22). `/profile` sekme olduğu için `go`, diğerleri `push` ile açılır. 09b aynı fonksiyonu push için kullanır.
 - **Kişi:** `userProfileProvider(actorId)`. Hesap yoksa veya aktif değilse "Kullanılamayan kullanıcı" yazar.
 - **Erişilebilirlik:** Zil "Bildirimler, 3 okunmamış", satır "Okunmadı. Ayşe kanıtına yorum yaptı, 5 dakika önce" diye okunur. Dokunma alanı en az 44×44'tür.
 
@@ -205,6 +210,7 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 | `onUserBadgeCreate` *(yeni)* | `userBadges/{id}` | `badge_awarded` |
 | `onCommentWrite` *(genişler)* | — | Yorum sayımının yanında BR-17 |
 | `onChallengeStatusChange` *(genişler)* | — | Başladı, bitti, iptal; `termsVersion` artınca BR-18; `moderatorAccepted` `true` olunca BR-14 |
+| `onReportWrite`, `onModerationActionCreate` *(Prompt 10)* | `reports/{id}` kapanınca; `moderationActions/{id}` oluşunca | BR-22 |
 | `onUserDelete` *(genişler)* | — | BR-09; `users/{uid}` silindikten sonra |
 
 - **Saf mantık:** `functions/src/domain/notification.ts` — ID'ler, karar → tür eşlemesi, "yenilensin mi" kararı.

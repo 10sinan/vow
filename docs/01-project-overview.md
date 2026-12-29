@@ -51,7 +51,7 @@ Vow'un amacı, kullanıcıların yeni alışkanlıkları **sosyal taahhüt, kan�
 - Wearable / sağlık API entegrasyonları (otomatik adım doğrulama)
 - Herkese açık (public) düellolar ve keşfet akışı
 - Yapay zekâ ile otomatik kanıt doğrulama
-- Web istemcisi (admin paneli hariç)
+- Web istemcisi (admin paneli de uygulamanın içindedir)
 
 ## 4. Roller
 
@@ -64,8 +64,8 @@ Sistemin bütününden sorumludur.
 - Kategori (`ChallengeCategories`) ve rozet (`Badges`) tanımlarını yönetir
 - Raporlanan check-in, yorum ve kullanıcıları inceler
 - Kullanıcıyı askıya alır / yasaklar
-- Gerektiğinde düelloyu dondurur veya kapatır
-- Hakem kararlarına itirazlarda son merci olur
+- Gerektiğinde düelloyu dondurur veya kapatır (Prompt 10b)
+- Hakem kararını bozmaz; itirazda da son söz hakemindir (docs/02 FR-RV-06)
 
 ### 4.2 Hakem / Moderator (Düello bazlı)
 

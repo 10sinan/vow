@@ -85,7 +85,7 @@ Gereksinim kimlikleri `FR-<ALAN>-<NO>` biçimindedir. Öncelikler: **P0** (MVP z
 | FR-RV-03 | Ret kararında gerekçe zorunludur (min 10 karakter) | P0 |
 | FR-RV-04 | İnceleme süresi: check-in'in veya ek kanıtın yüklenmesinden itibaren 48 saat; aşılırsa **otomatik onay**. İtiraz da 48 saat içinde karara bağlanmazsa onaylanır | P0 |
 | FR-RV-05 | Oyuncu ret kararına 24 saat içinde bir kez itiraz edebilir | P1 |
-| FR-RV-06 | İtirazı hakem yeniden değerlendirir; ikinci ret kesindir. Admin'e eskalasyon Prompt 10'da yeniden değerlendirilir | P2 |
+| FR-RV-06 | İtirazı hakem yeniden değerlendirir; ikinci ret kesindir, admin'e başvuru yoktur | P2 |
 | FR-RV-07 | Hakem kendi check-in'ini onaylayamaz | P0 |
 | FR-RV-08 | Her karar `CheckInReviews` içinde değiştirilemez (append-only) kayıt olarak saklanır | P0 |
 
@@ -191,6 +191,8 @@ Ayrıntı: [`modules/badges-comments.md`](modules/badges-comments.md) §4.
 | FR-NT-09 | Rozet kazanıldı | Kullanıcı | Push + in-app |
 | FR-NT-10 | Bekleyen düello iptal oldu | Tüm üyeler; kendisi iptal eden sahip hariç | Push + in-app |
 | FR-NT-11 | Bekleyen düellonun şartları değişti | Eski şartları kabul etmiş üyeler | Push + in-app |
+| FR-NT-12 | Yönetim uyardı | Uyarılan kullanıcı | Push + in-app |
+| FR-NT-13 | Bildirim (rapor) incelendi; sonuç yazılmaz | Bildiren | In-app |
 
 - Kullanıcı bildirim tercihlerini kategori bazında kapatabilmelidir. Tercihler yalnızca push'u kapatır, uygulama içi liste eksiksiz kalır.
 - Uygulama içi bildirimler Prompt 09'da, push ve hatırlatma (FR-NT-04, FR-CI-08) Prompt 09b'dedir.
@@ -200,10 +202,10 @@ Ayrıntı: [`modules/badges-comments.md`](modules/badges-comments.md) §4.
 
 | ID | Gereksinim | Öncelik |
 |---|---|---|
-| FR-AD-01 | Kategori CRUD | P0 |
-| FR-AD-02 | Rozet CRUD | P1 |
+| FR-AD-01 | Kategori ekleme, düzenleme, kapatma; silinmez | P0 |
+| FR-AD-02 | Rozet ekleme, düzenleme, kapatma; silinmez, koşulu sonradan değişmez | P1 |
 | FR-AD-03 | Rapor kuyruğu: içerik gizle / kullanıcı uyar / askıya al / yasakla | P1 |
-| FR-AD-04 | Düelloyu dondurma / iptal etme | P1 |
+| FR-AD-04 | Düelloyu dondurma / iptal etme (Prompt 10b) | P1 |
 | FR-AD-05 | Rol atama (Admin yetkisi verme) yalnızca mevcut Admin tarafından | P0 |
 
 ## 11. Fonksiyonel Olmayan Gereksinimler (NFR)
