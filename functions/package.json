@@ -13,6 +13,7 @@
     "test": "jest",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
+    "grant-admin": "npm run --silent build && node scripts/grant-admin.mjs",
     "seed:categories": "node scripts/seed-categories.mjs",
     "seed:badges": "node scripts/seed-badges.mjs",
     "start-now": "npm run --silent build && node scripts/start-now.mjs",

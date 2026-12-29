@@ -35,7 +35,7 @@ const REASON = "They were ill that day";
 const ID = "c1_ali_20270111";
 
 const auth = (uid: string, token: object = {}) => ({ uid, token: { email_verified: true, ...token } as never });
-/** `root` carries the admin claim. */
+/** `root` carries the admin claim, and has the role in `beforeEach`. */
 const call = <T>(handler: CheckInHandler<T>, uid: string, data: object, now = NOW) =>
   handler({ db, bucket }, auth(uid, uid === "root" ? { role: "admin" } : {}), data, now);
 const get = async (path: string): Promise<DocumentData | undefined> => (await db.doc(path).get()).data();
@@ -135,7 +135,8 @@ beforeEach(async () => {
     bucket().deleteFiles(),
   ]);
   await Promise.all([
-    ...["mod", "ali", "bob", "root", "eve"].map((uid) => user(uid)),
+    ...["mod", "ali", "bob", "eve"].map((uid) => user(uid)),
+    user("root", { globalRole: "admin" }),
     setChallenge(),
     ...["ali", "bob"].map((uid) => participant(uid)),
     participant("mod", { role: "moderator" }),
@@ -331,9 +332,11 @@ describe("resolvePenalty (BR-21, BR-22)", () => {
     expect(await errorOf(resolve("complete"))).toBe("not-allowed");
     await patchChallenge({ moderatorAccepted: true, moderatorId: "ali" });
     expect(await errorOf(resolve("complete", "ali"))).toBe("not-allowed");
-    // The claim decides, not the account document.
+    // An admin has the claim and the role (modules/admin BR-01).
     await user("eve", { globalRole: "admin" });
     expect(await errorOf(resolve("complete", "eve"))).toBe("not-allowed");
+    await user("root");
+    expect(await errorOf(resolve("complete", "root"))).toBe("not-allowed");
     expect(await penalty()).toMatchObject({ status: "pending" });
   });
 

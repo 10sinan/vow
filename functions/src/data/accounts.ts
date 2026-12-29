@@ -30,16 +30,42 @@ export function requireAuth(auth: AuthContext | undefined): string {
   return auth.uid;
 }
 
-/**
- * Reads the caller's account inside the transaction. onUserDelete removes the
- * user document first, so nothing can be written for an account that is going.
- */
-export async function requireCaller(tx: Transaction, db: Firestore, uid: string): Promise<UserSnapshot> {
+/** Throws unless the account exists, is active and finished the profile setup. */
+async function loadCaller(tx: Transaction, db: Firestore, uid: string): Promise<DocumentSnapshot> {
   const user = await tx.get(db.doc(userPath(uid)));
   if (!user.exists) throw new HttpsError("permission-denied", "account-missing");
   if (user.get("status") !== "active") throw new HttpsError("permission-denied", "account-blocked");
   if (user.get("username") == null) throw new HttpsError("failed-precondition", "profile-incomplete");
-  return snapshotOf(user);
+  return user;
+}
+
+/**
+ * Reads the caller's account inside the transaction. onUserDelete removes the
+ * user document first, so nothing can be written for an account that is going.
+ */
+export const requireCaller = async (tx: Transaction, db: Firestore, uid: string): Promise<UserSnapshot> =>
+  snapshotOf(await loadCaller(tx, db, uid));
+
+/**
+ * `requireCaller`, and whether they are an admin: the claim and the role
+ * together, because a token keeps its claim for up to an hour after the role is
+ * gone (modules/admin BR-01).
+ */
+export async function requireCallerRole(
+  tx: Transaction,
+  db: Firestore,
+  auth: AuthContext | undefined,
+): Promise<{ uid: string; isAdmin: boolean }> {
+  const uid = requireAuth(auth);
+  const user = await loadCaller(tx, db, uid);
+  return { uid, isAdmin: auth?.token.role === "admin" && user.get("globalRole") === "admin" };
+}
+
+/** Returns the uid of the admin who is calling. */
+export async function requireAdmin(tx: Transaction, db: Firestore, auth: AuthContext | undefined): Promise<string> {
+  const { uid, isAdmin } = await requireCallerRole(tx, db, auth);
+  if (!isAdmin) throw new HttpsError("permission-denied", "not-allowed");
+  return uid;
 }
 
 export async function isBlockedBetween(tx: Transaction, db: Firestore, a: string, b: string): Promise<boolean> {

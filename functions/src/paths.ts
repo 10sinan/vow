@@ -22,6 +22,8 @@ export const penaltyPath = (checkInId: string) => `penalties/${checkInId}`;
 export const globalStreakPath = (uid: string) => `streaks/global_${uid}`;
 export const userBadgePath = (userBadgeId: string) => `userBadges/${userBadgeId}`;
 export const commentPath = (commentId: string) => `comments/${commentId}`;
+export const reportPath = (reportId: string) => `reports/${reportId}`;
+export const moderationActionPath = (actionId: string) => `moderationActions/${actionId}`;
 export const notificationPath = (notificationId: string) => `notifications/${notificationId}`;
 export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
 export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;

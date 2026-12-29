@@ -14,6 +14,7 @@ export { publishChallenge, updateChallenge } from "./callable/publishChallenge";
 export { reactToCheckIn } from "./callable/reactToCheckIn";
 export { replaceModerator } from "./callable/replaceModerator";
 export { reviewCheckIn } from "./callable/reviewCheckIn";
+export { setUserRole } from "./callable/setUserRole";
 export { dailyChallengeTick } from "./scheduled/dailyChallengeTick";
 export { onChallengeStatusChange } from "./triggers/onChallengeStatusChange";
 export { onCheckInWrite } from "./triggers/onCheckInWrite";
