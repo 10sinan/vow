@@ -1,0 +1,259 @@
+# Prompt 10 — Admin Paneli ve Moderasyon
+
+| Alan | Değer |
+|---|---|
+| Durum | 🟡 Taslak: D1–D16 onay bekliyor, çalıştırılmadı |
+| Tarih | 2026-12-29 |
+| Model / Araç | Claude Code |
+| Bağımlı olduğu prompt'lar | 03, 04, 06, 07, 08, 09 |
+| Referans dokümanlar | `docs/modules/admin.md` (birincil), `docs/modules/auth.md`, `docs/modules/challenges.md`, `docs/modules/checkins-review.md`, `docs/modules/leaderboard-penalties.md`, `docs/modules/badges-comments.md`, `docs/modules/notifications.md`, `docs/02-functional-requirements.md` §10, `docs/04-database-design.md` §3, `docs/05-ui-ux-guidelines.md` §3–7, `docs/06-authentication-authorization.md` |
+
+---
+
+## 1. Hedef
+
+Admin panelini Firebase Emulator üzerinde uçtan uca çalıştırmak:
+
+- Admin yetkisi verme ve alma, ilk admini oluşturan betik
+- Rapor kuyruğu: içerik kaldırma, uyarma, askıya alma, yasaklama
+- Askının kendiliğinden bitmesi, yasaklının düellolardan çıkması, `/blocked` ekranında neden
+- Kategori ve rozet ekleme, düzenleme, kapatma
+
+**Kapsam dışı:**
+- Düello dondurma, iptal, adminin düello ekranı, dondurma bildirimleri, dondurulan günlerin telafisi (Prompt 10b, D1)
+- İkinci retten sonra admin'e başvuru (D3), rozet görseli yükleme (D9), `roles` düzenleme, push (Prompt 09b)
+
+## 2. Bağlam
+
+### 2.1 Mevcut durum
+
+- **Bildirme çalışıyor, okuyan yok:** Kullanıcı, kanıt ve yorum bildirilebiliyor (`features/reports`); raporlar `reports`'ta birikiyor. `features/admin` boş.
+- **Kurallar kısmen hazır:** Admin kategori ve rozet yazabiliyor, raporu kapatabiliyor, yorum gizleyebiliyor. Hepsi yalnızca token'daki `role` claim'ine bakıyor.
+- **Admin olmanın yolu yok:** `setUserRole` yazılmadı, claim'i yazan kod yok.
+- **Hesap durumu okunuyor, yazılmıyor:** `suspended` ve `banned` her yerde denetleniyor, `/blocked` ekranı var; durumu değiştiren kod ve neden alanı yok.
+- **`GlobalRole`** `AppUser`'da var; Ayarlar'da ve guard'da kullanılmıyor.
+- **Yeniden kullanılacaklar:** `requireCaller`, `inTransaction`, `runAll`, `forEachDocument`, `applyDecision`, `retirePhotos`, `deleteFiles`, `deleteInvites`, `forgetAccount`, `saveMembership`, `syncNotification`; Dart'ta `onlineWrite`, kullanıcı arama, `categoryIcon`, `badgeIcon`, kanıt fotoğrafı widget'ı.
+
+### 2.2 Dikkat edilecek noktalar
+
+- **Token bayat kalır:** Yeni admin, token yenilenene kadar yetkisizdir; yetkisi alınan kişi bir saate kadar claim'i taşır.
+- **`users/{uid}` herkese açıktır** (giriş yapmış). Engelin nedeni oraya yazılamaz.
+- **Engelli kullanıcı** yalnızca `users`, `private/data` ve `usernames` okuyabilir; bildirimlerini okuyamaz.
+- **Kanıt ID'si yeniden kullanılır.** Rapor, silinip yeniden yüklenmiş başka bir içeriği gösterebilir; gizlenen yorum da yeni kanıtın altında açılabilir.
+- **Fotoğrafsız kanıt 48 saatte otomatik onaylanır.** İçeriği silip durumu bırakmak puan kazandırır.
+- **`detach` (hesap silme) yasak için kullanılamaz:** adı anonimleştirir ve taslakları siler.
+- **`applyDecision`** düello durumuna bakmaz. Biten düelloda çağrılırsa kesinleşmiş puanı değiştirir.
+- **Genel seri azalmaz:** `addApprovedDay` yalnızca ekler; kaldırılan kanıtın günü seride kalır.
+- **Bildirim, listeden bir yere götürmeyebilir:** `notificationLocation` bugün her tür için bir rota döndürüyor.
+- **Bilinmeyen `decision` ve `cancelReason`:** Dart'taki eşlemelere yeni değerler eklenmeli.
+- **Storage kuralı** değerlendirme başına en çok iki Firestore dokümanı okuyabilir. Emulator bu sınırı göstermeyebilir.
+- **Emulator eksik bileşik indeksi göstermez**; üç yeni indeks var.
+- **`test:emulator` Auth ve Functions çalıştırmaz.** Claim'in gerçekten yazıldığını ve trigger'ların bağlı olduğunu `test:e2e` gösterir.
+
+### 2.3 Kararlar
+
+Hepsi **öneridir, onay bekliyor**. Onaylanana kadar kod yazılmaz.
+
+**Ürün davranışını etkileyenler**
+
+| # | Konu | Neden soruluyor | Öneri | Diğer seçenek |
+|---|---|---|---|---|
+| D1 | Dondurma ve iptal (FR-AD-04) | Puan hesabını ve bütün süreleri değiştiriyor; en riskli parça. Diğerlerinden bağımsız | **Ayrı prompt: 10b** | Hepsi bu prompt'ta; iş ve inceleme büyür |
+| D2 | Panel nerede? | docs/01 §3 "web istemcisi (admin paneli hariç)" diyerek web'i ima ediyor, docs/05 uygulama içi rota veriyor | **Uygulamanın içinde**, Ayarlar'dan | Ayrı web paneli |
+| D3 | İkinci ret admin'e gider mi? | docs/01 §4.1 admini son merci sayıyor; docs/02 bu soruyu bu prompt'a bırakmış | **Hayır.** İkinci ret kesin kalır, docs/01 düzeltilir | Admin kararı bozabilir |
+| D4 | Askı süresi | Bitiş tarihi olup olmayacağı açık soruydu | **1, 7 veya 30 gün**, kendiliğinden biter. Süresiz olan yasaktır | Admin elle kaldırana kadar |
+| D5 | Engellenen kişinin düelloları | Oyuncu ve hakem için açık soruydu | **Askıda** hiçbir şey değişmez, kaçırdığı günler sayılır. **Yasakta** düellolardan çıkar; hakemse sahip yenisini çağırır, bekleyen düellosu iptal olur. Yasak kalkınca geri dönmez | Yasakta da üyelik kalır |
+| D6 | Uygunsuz kanıt fotoğrafı | Gereksinim "içerik gizle" diyor; kanıtın gizli durumu yok | **Fotoğraf ve not kalıcı silinir**, süren düelloda kanıt **reddedilmiş sayılır**, itirazı yoktur | Yalnızca içerik silinir, sonucu hakem veya süre belirler |
+| D7 | Uygunsuz avatar veya ad | Askıdaki kişi profilini düzeltemiyor, avatarı görünür kalıyor | Admin **profili temizleyebilir**: avatar ve biyografi silinir, ad kullanıcı adı olur | Yalnızca hesap işlemi |
+| D8 | Bildirene haber | Gereksinimde yok | **"Bildirimini inceledik"**, sonuç söylenmez | Haber verilmez |
+| D9 | Kategori ve rozet | "CRUD" silmeyi de içeriyor; rozet görseli bu prompt'a bırakılmıştı | **Silinmez, kapatılır.** Rozetin koşulu sonradan değişmez. Görsel yükleme yok, ikon seçilir | Kalıcı silme; görsel yükleme |
+| D10 | Hesap silinince | Raporlar bugün hiç temizlenmiyor | Gönderdiği raporda **kimliği silinir**, metin kalır; hakkındaki açık rapor kapanır; işlem kaydının gerekçesi silinir | Hepsi silinir |
+
+**Teknik**
+
+| # | Konu | Neden soruluyor | Öneri |
+|---|---|---|---|
+| D11 | Admin denetimi | Yalnızca claim'e bakılıyor; yetkisi alınan kişi bir saate kadar admin kalır | Claim **ve** `users.globalRole` birlikte aranır |
+| D12 | Moderasyon yolu | docs/06 raporu ve yorum gizlemeyi istemciye bırakıyor; işlem ile raporun kapanması birbirinden kopabilir | Tek callable, **`moderate`**; bu iki kural kapanır |
+| D13 | İşlem kaydı | docs/04'te yok; kimin neyi neden yaptığı bilinmez, uyarı geçmişi görünmez | Yeni koleksiyon **`moderationActions`** |
+| D14 | İlk admin | `setUserRole` var olan bir admin ister | **`grant-admin` betiği** |
+| D15 | Uyarının metni | Prompt 09, bildirimde serbest metin tutmuyor | İstisna: gerekçe **`params.reason`**'da |
+| D16 | Engelin nedeni | `users` herkese açık, bildirim okunamıyor | **`private/data.moderation`**; bitiş tarihi zamanlayıcı için `users.suspendedUntil`'de |
+
+### 2.4 Onaydan sonra güncellenecek dokümanlar
+
+Kararlar onaylanmadan bu dosyalara dokunulmaz.
+
+| Doküman | Değişiklik |
+|---|---|
+| docs/01 §3, §4.1 | Panelin uygulama içinde olduğu (D2); "itirazlarda son merci" kalkar (D3) |
+| docs/02 §5.1, §9, §10 | FR-RV-06'daki "Prompt 10'da yeniden değerlendirilir" kalkar (D3); FR-NT-12 uyarı, FR-NT-13 bildirim incelendi (D8); FR-AD-02 silme yerine kapatma (D9); FR-AD-04 için "Prompt 10b" (D1) |
+| docs/03 §4.1, §4.3, §4.4 | İki koşullu admin (D11); rozet görseli (D9); yeni ve genişleyen Function'lar |
+| docs/04 §2, §3.1, §3.3, §3.4, §3.8, §3.11, §3.15, §3.16, §6 | Modül §5'teki alanlar ve koleksiyon; ikonun Storage adresi olamayacağı; silme satırları (D10) |
+| docs/05 §3, §4.2 | S23–S25 rotaları |
+| docs/06 §2, §3, §4, §5 | Modül §7'deki kural değişiklikleri; not 10 (D3) |
+| modules/auth | `/blocked` içeriği, askının bitişi (§13'teki soru kapanır) |
+| modules/challenges, modules/checkins-review | Yasaklanan üye ve hakem (§13'teki sorular kapanır); `cancelReason: moderation`; `remove` kararı |
+| modules/badges-comments | Admin gizlemesinin yolu, geri açma, rozetin kapatılması |
+| modules/notifications | İki yeni tür, `params.reason` istisnası |
+| Dondurmadan söz eden modüller | "Prompt 10" yazan yerler "Prompt 10b" olur (D1) |
+
+### 2.5 Değişecek testler
+
+| Dosya | Bugünkü beklenti | Yeni beklenti | Karar |
+|---|---|---|---|
+| `rules-tests/test/auth-collections.test.ts` | Yalnızca claim'i olan `root` özel veriyi okur | `root`'un `active` ve `globalRole: admin` dokümanı da olmalı | D11 |
+| `rules-tests/test/reference-data.test.ts` | Admin oluşturur, günceller ve siler | Kategori ve rozette silme reddedilir; rozetin `criteria`'sı değişmez | D9 |
+| `rules-tests/test/notifications-reports.test.ts` | Admin raporu kapatır | Kimse istemciden kapatamaz | D12 |
+| `rules-tests/test/social.test.ts` | Admin yorum gizler | Yalnızca kabul etmiş hakem gizler | D12 |
+| `functions/src/penalties.emulator.test.ts` | Claim yeterlidir | `root` kullanıcısının `globalRole`'u da `admin`'dir | D11 |
+
+## 3. Prompt
+
+```text
+Sen kıdemli bir Flutter + Firebase geliştiricisisin. Bu repo "Vow" uygulamasıdır ve PDD ile
+geliştirilir. Önce şu dosyaları oku:
+  - AGENTS.md
+  - docs/modules/admin.md               (birincil: BR-01…25, §5–§11)
+  - docs/prompts/10-admin.md §2         (mevcut durum, tuzaklar, D1–D16, değişecek testler)
+  - docs/06-authentication-authorization.md
+  - docs/modules/challenges.md          (BR-16–20, §6.3)
+  - docs/modules/checkins-review.md     (BR-10–18)
+  - docs/modules/leaderboard-penalties.md (BR-01, BR-02, BR-07, BR-11, BR-17)
+  - docs/modules/notifications.md       (BR-01, BR-02, §5, §6)
+  - docs/05-ui-ux-guidelines.md         (§3–§7)
+
+GÖREV: docs/modules/admin.md'yi §15 hariç uçtan uca uygula. Düello dondurma, iptal ve adminin
+düello ekranını YAZMA; adminStatusChange kuralına dokunma. Yeni paket ekleme.
+
+Sırayı koru: önce kurallar ve Functions (1–5), testleri geçtikten sonra uygulama (6–8). Her
+maddede önce testi yaz, başarısız olduğunu gör, sonra uygula. Her madde ayrı commit'tir.
+
+0) Dokümanlar
+   - §2.4'teki değişiklikleri işle.
+
+1) Kurallar ve indeksler — modül §5, §7
+   - isAdmin() claim ve globalRole; Storage'da tek get. private/data okumasına isActiveUser.
+   - reports güncellemesi, adminin yorum gizlemesi, kategori ve rozet silme kapanır.
+   - criteria sabit, slug biçimi, moderationActions, üç indeks.
+   - Var olan testlerden yalnızca §2.5'tekiler değişebilir. Başkası değişmek zorunda kalırsa
+     dur ve sor.
+
+2) Functions: yetki — BR-01–BR-04
+   - requireAdmin, setUserRole, grant-admin betiği; resolvePenalty ortak denetime geçer.
+   - Yarıda kalma: claim yazıldı ama globalRole yazılamadı ve tersi; ikisi de yetki vermemeli.
+
+3) Functions: moderate — BR-06–BR-18, BR-21
+   - Saf kurallar domain/moderation.ts'te. Tek transaction; dosyalar commit'ten sonra silinir.
+   - Kanıt kaldırma applyDecision üzerinden, yalnızca active ve frozen düelloda.
+
+4) Functions: askı bitişi, yasak, hesap silme — BR-17, BR-19, BR-20, BR-25
+   - Askı adımı zamanlayıcının ilk adımıdır; hatası diğer adımları durdurmaz.
+   - Yasak temizliği onUserUpdate'te; iki kez çalışınca ikinci çalışma hiçbir şeyi değiştirmez.
+     Ad ve fotoğraf anonimleşmez, taslaklar silinmez.
+
+5) Functions: bildirimler — modül §10
+   - warning, report_reviewed, remove kararının metni. actorId her zaman null.
+
+6) Domain ve data (Dart) — modül §8.1, §8.2
+   - actionId ekran açılınca bir kez üretilir. Token yenileme. Yeni decision ve cancelReason.
+
+7) Ekranlar: yetki, raporlar, kullanıcılar, /blocked — modül §8.3, §9
+   - Guard hem /admin/** rotalarını korur hem globalRole değişince yeniden çalışır.
+   - Bildirilen fotoğraf dokunulana kadar bulanık.
+
+8) Ekranlar: kategoriler ve rozetler — BR-22–BR-24
+   - İkon seçici, uygulamanın bildiği adları gösterir; liste categoryIcon ve badgeIcon ile aynı
+     yerden gelir, bir test ikisinin ayrışmadığını denetler.
+
+9) Testler
+   - Modül §12'deki plan. backend-e2e.mjs'e modül §12'deki uçtan uca akış.
+   - Eşzamanlılık, emulator'da: iki admin birbirinin yetkisini alır; iki admin aynı rapora karar
+     verir; hakem onaylarken admin kaldırır; zamanlayıcı düelloyu başlatırken sahibi yasaklanır.
+
+10) Dokümantasyon
+   - Bu dosyanın §7'si, Durum alanı, docs/prompts/README.md, README (proje durumu ve grant-admin),
+     modül dokümanının Durum alanı. 10b'ye kalanları §7'de listele.
+
+KURALLAR
+- docs/ veya onaylı kararlarla çelişen yeni bir durum çıkarsa uygulamadan önce bana sor.
+- Testi geçirmek için kuralı gevşetme.
+- Kullanıcıya ham Firebase hatası gösterme. Loglara ad, e-posta, gerekçe veya içerik yazma;
+  yalnızca doküman ID'si olabilir.
+- Her adımdan sonra kod derlenmeli. Ayrı branch'te çalış, sonunda draft PR aç; merge etme,
+  deploy etme.
+- Sonunda Doğrulama Adımları'nı çalıştır ve çıktıları raporla. Doğrulayamadığın bir şeyi
+  "tamamlandı" diye raporlama.
+```
+
+## 4. Beklenen Çıktılar
+
+- [ ] `firestore.rules`, `storage.rules`, `firestore.indexes.json` ve testleri
+- [ ] `setUserRole`, `moderate`, `onReportWrite`, `onModerationActionCreate`; genişletilmiş `dailyChallengeTick`, `onUserUpdate`, `onUserDelete`
+- [ ] `functions/scripts/grant-admin.mjs` ve `npm run grant-admin`
+- [ ] `lib/features/admin/`: domain, data ve modül §8.3'teki ekranlar
+- [ ] Ayarlar'da "Yönetim" satırı, `/admin/**` guard'ı, yenilenen `/blocked`
+- [ ] TR + EN ARB anahtarları
+- [ ] Genişletilmiş `backend-e2e.mjs`
+- [ ] Güncellenmiş dokümanlar (§2.4 ve madde 10)
+
+## 5. Kabul Kriterleri
+
+- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
+- [ ] §2.5 dışında var olan hiçbir testin beklentisi değişmedi
+- [ ] Yetkisi alınan admin, token'ı yenilenmeden de hiçbir admin işlemi yapamıyor
+- [ ] Her moderasyon işlemi `moderationActions`'ta; istemciden rapor kapatan veya kayıt atlayan yol yok
+- [ ] Yinelenen `moderate` çağrısı ikinci uyarı, ikinci askı veya ikinci kayıt oluşturmuyor
+- [ ] Kaldırılan fotoğraf Storage'da yok; biten düellonun puanı ve sırası değişmiyor
+- [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
+- [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. M admin; A sahip-oyuncu, B oyuncu, H hakem:
+  1. `grant-admin` M'yi admin yapar: Ayarlar'da "Yönetim" belirir. A'da satır yoktur, `/admin` açılmaz
+  2. M yeni kategori ekler: A'nın sihirbazında görünür. Kapatır: kaybolur
+  3. M yeni rozet ekler: A'nın vitrininde soluk görünür. Kapatır: kaybolur
+  4. A, B'nin yorumunu bildirir: M'nin kuyruğunda görünür. M kaldırır ve B'yi uyarır: yorum A'da kaybolur, B'ye gerekçeli uyarı, A'ya "inceledik" gelir
+  5. M, B'nin sayfasında geçmişi görür ve yorumu geri açar: yorum yeniden görünür
+  6. H, B'nin kanıtını bildirir. M fotoğrafı bulanık görür, açar ve kaldırır: kanıt reddedilmiş görünür, puan ve ceza değişir, itiraz düğmesi yoktur
+  7. M, B'yi 1 gün askıya alır: B'nin açık ekranı `/blocked` olur, neden ve tarih yazar. M engeli kaldırır: B uygulamaya döner ve düellodadır
+  8. M, H'yi yasaklar: A'nın düellosunda hakem düşer, A yeni hakem çağırabilir
+  9. M, A'ya admin yetkisi verir: A'da panel açılır. M yetkiyi A panelin içindeyken alır: A ana sayfaya döner
+  10. M kendi yetkisini alamaz ve kendisini yasaklayamaz
+- [ ] CI'daki tüm job'lar geçiyor
+
+## 6. Doğrulama Adımları
+
+```bash
+# Flutter
+flutter pub get
+dart run build_runner build
+flutter gen-l10n
+dart format --set-exit-if-changed .
+flutter analyze
+flutter test
+flutter build apk --flavor dev -t lib/main_dev.dart --debug
+
+# Security Rules ve Functions (Java 25+)
+(cd rules-tests && npm ci && npx tsc --noEmit -p . && npm run test:emulator)
+(cd functions && npm ci && npm run lint && npm run build && npm test && npm run test:emulator && npm run test:e2e)
+
+# Uçtan uca (manuel; telefon bağlantısı için README "Başlarken")
+npx firebase-tools emulators:start --project demo-vow
+flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.0.1
+
+# Değişen testler, gizli dosya ve domain saflığı
+git diff --stat main -- rules-tests functions/src/penalties.emulator.test.ts
+git ls-files | grep -E 'google-services|GoogleService-Info|firebase_options_' || echo "temiz"
+grep -rlE "package:(flutter|firebase_|cloud_)" lib/features/*/domain || echo "domain temiz"
+```
+
+Emulator'da doğrulanamayan: üç bileşik indeks ve Storage kuralının iki doküman sınırı. İlk gerçek projede denenmelidir.
+
+## 7. Sonuç ve Notlar
+
+_Çalıştırılınca doldurulacak._
+
+## 8. Revizyon Geçmişi
+
+| Tarih | Değişiklik |
+|---|---|
+| 2026-12-29 | İlk taslak: modül dokümanıyla birlikte yazıldı. D1–D16 onay bekliyor |
