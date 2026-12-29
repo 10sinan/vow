@@ -1,8 +1,10 @@
-import { DocumentReference, FieldValue, Firestore, getFirestore } from "firebase-admin/firestore";
+import { DocumentData, DocumentReference, FieldValue, Firestore, getFirestore } from "firebase-admin/firestore";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { REGION } from "../config";
-import { snapshotOf } from "../data/accounts";
+import { removeBanned } from "../data/accountCleanup";
+import { profileOf, snapshotOf } from "../data/accounts";
 import { inTransaction } from "../data/challengeStore";
+import { runAll } from "../data/runAll";
 import { userPath } from "../paths";
 
 /** Records updated in one transaction. */
@@ -29,12 +31,29 @@ export async function refreshUserSnapshots(db: Firestore, uid: string, pageSize 
   }
 }
 
+const STEPS = { refresh: refreshUserSnapshots, remove: removeBanned };
+
+/** The event only says what to look at; both steps read the account again. */
+export async function handleUserUpdate(
+  db: Firestore,
+  uid: string,
+  before: DocumentData,
+  after: DocumentData,
+  steps: { [K in keyof typeof STEPS]: (db: Firestore, uid: string) => Promise<void> } = STEPS,
+): Promise<void> {
+  const isRenamed = JSON.stringify(profileOf(before)) !== JSON.stringify(profileOf(after));
+  const isBanned = before.status !== "banned" && after.status === "banned";
+  await runAll("user update", [
+    ...(isRenamed ? [() => steps.refresh(db, uid)] : []),
+    ...(isBanned ? [() => steps.remove(db, uid)] : []),
+  ]);
+}
+
 export const onUserUpdate = onDocumentUpdated(
   { document: "users/{uid}", region: REGION, retry: true },
   async (event) => {
     if (!event.data) return;
-    const [before, after] = [snapshotOf(event.data.before), snapshotOf(event.data.after)];
-    if (JSON.stringify(before) === JSON.stringify(after)) return;
-    await refreshUserSnapshots(getFirestore(), event.params.uid);
+    const [before, after] = [event.data.before.data(), event.data.after.data()];
+    await handleUserUpdate(getFirestore(), event.params.uid, before, after);
   },
 );

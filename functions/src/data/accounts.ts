@@ -1,4 +1,4 @@
-import { DocumentSnapshot, Firestore, Transaction } from "firebase-admin/firestore";
+import { DocumentData, DocumentSnapshot, Firestore, Transaction } from "firebase-admin/firestore";
 import { CallableRequest, HttpsError } from "firebase-functions/v2/https";
 import { friendshipPath, userPath } from "../paths";
 
@@ -13,11 +13,14 @@ export interface UserSnapshot {
 /** What is left of a deleted account; the app shows a localized name (BR-20). */
 export const ANONYMOUS: UserSnapshot = { username: null, displayName: "", photoUrl: null };
 
-export const snapshotOf = (user: DocumentSnapshot): UserSnapshot => ({
-  username: (user.get("username") as string | null | undefined) ?? null,
-  displayName: (user.get("displayName") as string | undefined) ?? "",
-  photoUrl: (user.get("photoUrl") as string | null | undefined) ?? null,
+/** The part of a user document others are shown. */
+export const profileOf = (user: DocumentData): UserSnapshot => ({
+  username: (user.username as string | null | undefined) ?? null,
+  displayName: (user.displayName as string | undefined) ?? "",
+  photoUrl: (user.photoUrl as string | null | undefined) ?? null,
 });
+
+export const snapshotOf = (user: DocumentSnapshot): UserSnapshot => profileOf(user.data() ?? {});
 
 /** Exists, is neither suspended nor banned, and finished the profile setup. */
 export const isUsable = (user: DocumentSnapshot): boolean =>

@@ -305,6 +305,12 @@ describe("reports (BR-06–BR-08)", () => {
   });
 });
 
+it("an account is being deleted: the reason is not kept (BR-25)", async () => {
+  await db.doc("users/bob").delete();
+  await moderate({ ...onComment, content: "remove", reason: REASON });
+  expect(await list("moderationActions")).toMatchObject([{ subjectId: "bob", content: "remove", reason: null }]);
+});
+
 describe("a repeated call (§8.4)", () => {
   it("does nothing twice", async () => {
     const call = { actionId: "a1", ...onComment, content: "remove", account: "suspend", days: 7, reason: REASON, reportsUntil: NOW };

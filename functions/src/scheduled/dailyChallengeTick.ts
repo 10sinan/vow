@@ -7,6 +7,7 @@ import { memberIdsOf, playersOf, startBlocker } from "../domain/membership";
 import { userPath } from "../paths";
 import { closeDays } from "./closeDays";
 import { completeChallenges } from "./completeChallenges";
+import { endSuspensions } from "./endSuspensions";
 import { expireCheckIns, ExpiryResult } from "./expireCheckIns";
 import { finalizeRejections } from "./finalizeRejections";
 
@@ -79,7 +80,7 @@ export async function runDailyChallengeTick(db: Firestore, now: number, pageSize
 }
 
 export type TickSummary = TickResult &
-  ExpiryResult & { finalized: string[]; missed: string[]; completed: string[] };
+  ExpiryResult & { finalized: string[]; missed: string[]; completed: string[]; reinstated?: string[] };
 
 /**
  * One after the other: each step needs what the one before settled. A failed
@@ -87,6 +88,8 @@ export type TickSummary = TickResult &
  */
 export async function runTick(db: Firestore, now: number): Promise<TickSummary> {
   const steps: (() => Promise<Partial<TickSummary>>)[] = [
+    // First: a challenge that starts now needs the accounts open.
+    () => endSuspensions(db, now),
     () => runDailyChallengeTick(db, now),
     () => expireCheckIns(db, now),
     () => finalizeRejections(db, now),

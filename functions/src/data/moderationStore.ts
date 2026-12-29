@@ -217,7 +217,9 @@ export async function carryOut(
       const status = doesNothing ? "dismissed" : "resolved";
       tx.update(report, { status, resolvedBy: adminId, actionId, updatedAt: at });
     }
-    const { days, reason } = m;
+    const { days } = m;
+    // Of an account that is being deleted it would be kept forever (BR-25).
+    const reason = subjectId === null || subject?.exists ? m.reason : null;
     const reportCount = reports?.length ?? 0;
     recordAction(tx, db, actionId, { adminId, subjectId, targetType, targetId, content, account, days, reason, reportCount }, now);
   });
