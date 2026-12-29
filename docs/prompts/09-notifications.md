@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Onaylandı, çalıştırılmadı |
+| Durum | 🔵 Çalıştırıldı (2026-12-29); telefondaki manuel akış bekliyor |
 | Tarih | 2026-12-28 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 04, 05, 06, 07, 08 |
@@ -171,24 +171,24 @@ KURALLAR
 
 ## 4. Beklenen Çıktılar
 
-- [ ] `functions/src/domain/notification.ts`, `functions/src/data/notificationStore.ts`
-- [ ] Yeni trigger'lar: `onFriendshipWrite`, `onInviteWrite`, `onCheckInWrite`, `onPenaltyWrite`, `onUserBadgeCreate`; genişletilmiş `onChallengeStatusChange`, `onCommentWrite`, `onUserDelete`
-- [ ] `firestore.indexes.json`: liste indeksi ve TTL
-- [ ] `lib/features/notifications/`: domain, data, zil ve liste ekranı
-- [ ] `/notifications` rotası, dört sekmede zil
-- [ ] TR + EN ARB anahtarları
-- [ ] Genişletilmiş `backend-e2e.mjs`
-- [ ] Güncellenmiş dokümanlar (§2.4 ve madde 8)
+- [x] `functions/src/domain/notification.ts`, `functions/src/data/notificationStore.ts`
+- [x] Yeni trigger'lar: `onFriendshipWrite`, `onInviteWrite`, `onCheckInWrite`, `onPenaltyWrite`, `onUserBadgeCreate`; genişletilmiş `onChallengeStatusChange`, `onCommentWrite`, `onUserDelete`
+- [x] `firestore.indexes.json`: liste indeksi ve TTL
+- [x] `lib/features/notifications/`: domain, data, zil ve liste ekranı
+- [x] `/notifications` rotası, dört sekmede zil
+- [x] TR + EN ARB anahtarları
+- [x] Genişletilmiş `backend-e2e.mjs`
+- [x] Güncellenmiş dokümanlar (§2.4 ve madde 8)
 
 ## 5. Kabul Kriterleri
 
-- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
-- [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
-- [ ] `firestore.rules` değişmedi
-- [ ] Her trigger iki kez çalışınca ikinci çalıştırma hiçbir şeyi değiştirmiyor; okunmuş bildirim okunmuş kalıyor
-- [ ] Bildirim yazılamasa da karar, puan, düello başlangıcı ve bitişi etkilenmiyor
-- [ ] Kayıtlarda ad, yorum metni, gerekçe veya ceza görevi yok
-- [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
+- [x] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [x] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
+- [x] `firestore.rules` değişmedi
+- [x] Her trigger iki kez çalışınca ikinci çalıştırma hiçbir şeyi değiştirmiyor; okunmuş bildirim okunmuş kalıyor
+- [x] Bildirim yazılamasa da karar, puan, düello başlangıcı ve bitişi etkilenmiyor
+- [x] Kayıtlarda ad, yorum metni, gerekçe veya ceza görevi yok
+- [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
 - [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. A sahip-oyuncu, B oyuncu, H hakem; A ile H baştan arkadaştır:
   1. B, A'ya istek gönderir: A'nın zilinde 1 görünür. B geri çeker: kaybolur. Yeniden gönderir, A kabul eder: A'nınki silinir, B'ye kabul bildirimi gelir
   2. A düello açıp B'yi ve H'yi davet eder: ikisi de bildirimden daveti açıp kabul eder, davet bildirimi kaybolur
@@ -232,10 +232,56 @@ Emulator'da doğrulanamayan: liste indeksi ve TTL. İlk gerçek projede denenmel
 
 ## 7. Sonuç ve Notlar
 
-_Prompt çalıştırılınca doldurulacak._
+**Durum:** Kod ve testler tamam. Telefondaki manuel akış yapılmadı: çalıştırma sırasında bağlı telefon yoktu.
+
+### Doğrulananlar
+2026-12-29:
+- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 996/996. Android dev derlemesi geçti.
+- **Functions:** lint ve tip denetimi temiz, birim 418/418, emulator 382/382. `test:e2e` 119 kontrolün hepsi geçti; trigger'ların gerçekten bağlı olduğunu gösterir.
+- **Security Rules:** 479/479. `firestore.rules` değişmedi.
+- **Eşzamanlılık (emulator'da):** aynı anda yedi kanıt, karar ile yeni kanıt, bildirim ile hesap silme. Her üretici iki kez ve ters sırada denendi.
+- **Testlerin sınanması:** Okundu yazımındaki `createdAt` karşılaştırması ve silinen kayıttan sonraki yeniden deneme bilerek bozuldu; testler ikisini de yakaladı.
+- **Bağımsız inceleme:** Üç ayrı gözle okundu, bulgular ayrıca doğrulandı. Beş bulgunun beşi de düzeltildi (aşağıda).
+- Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
+
+Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'daki komutlarla aynı testlerdir.
+
+### Doğrulanmayanlar
+- [ ] §5'teki manuel akış (10 adım), gerçek Android telefonda.
+- [ ] Liste indeksi ve TTL: emulator ikisini de göstermez, ilk gerçek projede denenmeli.
+- [ ] TalkBack ile kullanım.
+- [ ] 100'den fazla okunmamış bildirimin gerçek ve yavaş bağlantıda topluca okunması.
+
+### İncelemede bulunan ve düzeltilen hatalar
+- **Tümünü okundu yap**, dokunuştan sonra ama sorgu bitmeden gelen bildirimi de okundu sayıyordu. Ekran artık gördüğü en yeni bildirimin zamanını iletir, daha yenisi okunmamış kalır.
+- **100'lük grup**, okuma başına yaklaşık 300 ms'den yavaş bağlantıda 30 saniyelik sınıra takılıp hiç ilerleyemezdi. Süre sınırı artık her okuma için ayrıdır; çevrimdışıyken yine 10 saniyede vazgeçilir.
+- **Zil**, sayı akışı hata verince son sayıyı göstermeyi sürdürüyordu; artık sayısız görünür (§9).
+- **Eksik testler:** bildirim hatasında rozet dağıtımı; hesabı silinmiş ama düelloda hâlâ kayıtlı alıcı (karar ve yorum).
+
+### Kararlar ve sapmalar
+- **Kuyruk satırı, sayı artınca da yenilenir** (modül §5). Aynı anda gönderilen iki kanıtın trigger'ları ters sırada çalışınca ikincisi haber verilmeden kalıyordu.
+- **Eksik `params` alanı `null` yazılır** (modül §5). Yoksa başlığı olmayan bir düello, trigger'ı günlerce yeniden denetirdi.
+- **Düellodan ayrılanın bildirimlerine dokunulmaz:** Yeni bildirim oluşmaz, eskisi de silinmez (§11).
+- **`markAllRead(uid)` yerine `markAllRead(uid, upTo)`** (modül §8.1): yukarıdaki ilk bulgunun gereği.
+- **`onlineWriteAll`** (`lib/core/firebase/online_write.dart`): `onlineWrite`'ın birden çok dokümanlı hâli.
+- **Satırda düello adı:** Metninde düello geçmeyen türlerde (karar, yorum) ad, sürenin yanında yazar. Bir haftadan eski bildirimde süre yerine tarih görünür.
+- **Bilinen sınır:** İstek geri çekilip trigger çalışmadan yeniden gönderilirse, okunmuş satır okunmuş kalabilir. Arkadaşlık bildirimlerinde `source` olmadığı için iki istek ayırt edilemez; satır yine doğrudur.
+
+### Anlamı değişen testler
+§2.5'teki örnek kayıt yeni alanları taşır. Aynı dosyaya bir test eklendi: silinmiş bildirimi okumak "bulunamadı" değil "izin yok" döner. Uygulamadaki yeniden deneme buna dayanır.
+
+### Prompt 09b'ye kalanlar
+- FCM token kaydı, çıkışta ve hesap silinince token'ın silinmesi
+- Bildirim izni isteme
+- Push gönderimi. Bildirim yerinde yenilenir, yani yeni olay her zaman yeni doküman değildir; `createdAt` değişimine bakılmalı. `notificationLocation` push için de kullanılır
+- Günlük kanıt hatırlatması (FR-NT-04, FR-CI-08)
+- Hakeme gruplanmış push
+- Ayarlardaki dört anahtarın etkisi (yalnızca push)
+- Geri çekilip yinelenen istek için push sınırı
 
 ## 8. Revizyon Geçmişi
 
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-28 | İlk sürüm: modül dokümanıyla birlikte yazıldı. D1–D14 onaylandı, kararlar docs/02–05'e ve ilgili modüllere işlendi |
+| 2026-12-29 | Kod ve testler yazıldı; §7 dolduruldu. Telefondaki manuel akış bekliyor |

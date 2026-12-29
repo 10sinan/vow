@@ -252,3 +252,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Check-in ve hakem incelemesi | ✅ Tamamlandı (Prompt 06) |
 | Puan, seri, ceza ve liderlik | ✅ Tamamlandı (Prompt 07) |
 | Yorumlar, tepkiler ve rozetler | ✅ Tamamlandı (Prompt 08) |
+| Uygulama içi bildirimler | 🔵 Kod ve testler tamam, telefondaki manuel test bekliyor (Prompt 09) |
