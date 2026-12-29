@@ -5,7 +5,8 @@
 // the accepted appeal, automatic approval, account deletion. Then points to the
 // end: a missed day, the penalty and its proof, completion, winner and stats.
 // On the way comments, reactions, the badges of the finished challenge and the
-// notifications of all of it.
+// notifications of all of it. In the end an admin decides about a report, a
+// check-in, a profile and accounts.
 // Talks to the emulators over REST only.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -542,6 +543,132 @@ await waitFor(async () => (await doc(`penalties/${task}`)).fields.proofMediaIds.
 await waitFor(async () => !(await doc(`userBadges/${ada.uid}_champion_${duel}`)), "badges deleted");
 for (const who of [ada, ben]) await waitFor(async () => (await notificationsOf(who)).length === 0, "notifications deleted");
 check(!(await doc(`proofMedia/${taskMedia}`)), "penalty photo and streak gone, the penalty stays");
+
+// ---- Admins ----------------------------------------------------------------
+log("24) the first admin comes from the script");
+const [rhea, vic, mia] = [await member("rhea"), await member("vic"), await member("mia")];
+/** A claim only arrives with a new token. */
+const refresh = async (who, name) => {
+  const s = await idt("accounts:signInWithPassword", { email: `${name}@x.co`, password: "secret123", returnSecureToken: true });
+  who.token = s.idToken;
+};
+let nextAction = 0;
+const act = (who, data) =>
+  call("moderate", who.token, { actionId: `e2eaction${++nextAction}`, content: "none", account: "none", ...data });
+const readable = async (who, path) =>
+  (await fetch(`${FS}/${path}`, { headers: { Authorization: `Bearer ${who.token}` } })).status === 200;
+const WHY = "Insulting another member";
+
+check(script("./grant-admin.mjs", "--uid", rhea.uid).includes("is an admin"), "granted");
+r = await act(rhea, { targetType: "user", targetId: vic.uid, account: "warn", reason: WHY });
+check(r.body.error?.message === "not-allowed", "not with the old token");
+await refresh(rhea, "rhea");
+
+log("25) mia reports a comment of vic; it is hidden and vic is warned");
+const court = "e2ecourt";
+const judges = [vic.uid, hal.uid].sort();
+await fetch(`${FS}/friendships/${judges.join("_")}`, {
+  method: "PATCH",
+  headers: { ...owner, "content-type": "application/json" },
+  body: JSON.stringify({ fields: fields({ userIds: judges, status: "accepted" }) }),
+});
+await write(vic.token, `challenges/${court}`, {
+  ...draft, title: "E2E court", ownerId: vic.uid, moderatorId: hal.uid, allowModeratorAsPlayer: false,
+  frequency: { type: "daily" }, checkInWindow: { startMinute: 0, endMinute: 1439 },
+}, ["createdAt", "updatedAt"]);
+r = await call("publishChallenge", vic.token, { challengeId: court, inviteeIds: [] });
+const courtCode = r.body.result?.inviteCode;
+await call("respondToInvite", hal.token, { challengeId: court, accept: true, termsVersion: 1 });
+await call("joinChallengeByCode", mia.token, { code: courtCode, termsVersion: 1 });
+check(script("./start-now.mjs", "--challenge", court).includes("started"), "started today");
+const courtDay = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10).replaceAll("-", "");
+const miaId = `${court}_${mia.uid}_${courtDay}`;
+const miaMedia = "miaday1".padEnd(16, "0");
+const miaFile = `proofs/${court}/${mia.uid}/${miaId}/${miaMedia}.jpg`;
+await upload(mia, miaFile);
+r = await call("submitCheckIn", mia.token, {
+  challengeId: court, dayKey: courtDay, note: "done", photos: [{ mediaId: miaMedia, width: 3, height: 4, source: "camera" }],
+});
+check(r.body.result?.checkInId === miaId, `sent: ${JSON.stringify(r.body)}`);
+const insult = (await comment(vic, "vic", court, miaId)).path;
+const insultId = insult.split("/")[1];
+const report = await write(mia.token, "reports/e2ereport", {
+  reporterId: mia.uid, targetType: "comment", targetId: insultId, reason: "Rude", status: "open", challengeId: court,
+}, ["createdAt", "updatedAt"]);
+check(report === 200, `reported through the rules: ${report}`);
+check((await readable(rhea, "reports/e2ereport")) && !(await readable(hal, "reports/e2ereport")), "only the admin reads it");
+check(await readable(rhea, `dailyCheckIns/${miaId}`), "the admin sees the check-in without being a member");
+const decision = {
+  targetType: "comment", targetId: insultId, content: "remove", account: "warn", reason: WHY, reportsUntil: Date.now() + 1000,
+};
+r = await act(hal, decision);
+check(r.body.error?.message === "not-allowed", "a moderator is no admin");
+r = await act(rhea, decision);
+check(r.status === 200, `decided: ${JSON.stringify(r.body)}`);
+check((await text(insult, "status")) === "hidden", "comment hidden");
+check((await text("reports/e2ereport", "status")) === "resolved", "report closed");
+await notified(`warning_e2eaction${nextAction}`, "warning", { reason: WHY });
+await notified("report_e2ereport", "report_reviewed");
+await notNotified(`comment_${insultId}`);
+
+log("26) a check-in is removed, for good");
+r = await act(rhea, {
+  targetType: "checkin", targetId: miaId, content: "remove", reason: WHY, revision: await text(`dailyCheckIns/${miaId}`, "revision"),
+});
+check(r.status === 200, `removed: ${JSON.stringify(r.body)}`);
+const emptied = (await doc(`dailyCheckIns/${miaId}`)).fields;
+check(emptied.status.stringValue === "rejected" && emptied.note.nullValue === null, "rejected, the note is gone");
+await waitFor(async () => (await fetch(fileUrl(miaFile), { headers: owner })).status === 404, "photo deleted");
+await notified(`decision_${miaId}`, "checkin_rejected", { decision: "remove" });
+r = await call("appealCheckIn", mia.token, { checkInId: miaId, reason: "Look at it once more" });
+check(r.body.error?.message === "deadline-passed", `no appeal: ${JSON.stringify(r.body.error)}`);
+
+log("27) a profile is cleaned, a ban ends memberships");
+const vicAvatar = `avatars/${vic.uid}/avatar.jpg`;
+await upload(vic, vicAvatar);
+// The avatar has to be older than the decision.
+await sleep(1100);
+r = await act(rhea, { targetType: "user", targetId: vic.uid, content: "remove", reason: WHY });
+// The name already is the username, so there is nothing to clean but the file.
+check(r.body.error?.message === "state-changed", "a clean profile has nothing to remove");
+await write(vic.token, `users/${vic.uid}`, { displayName: "Rude name" }, [], ["displayName"]);
+r = await act(rhea, { targetType: "user", targetId: vic.uid, content: "remove", reason: WHY });
+check(r.status === 200 && (await text(`users/${vic.uid}`, "displayName")) === "vic", `cleaned: ${JSON.stringify(r.body)}`);
+await waitFor(async () => (await fetch(fileUrl(vicAvatar), { headers: owner })).status === 404, "avatar deleted");
+const pendingId = "e2epending";
+await write(vic.token, `challenges/${pendingId}`, {
+  ...draft, title: "E2E pending", ownerId: vic.uid, moderatorId: hal.uid, allowModeratorAsPlayer: false,
+}, ["createdAt", "updatedAt"]);
+r = await call("publishChallenge", vic.token, { challengeId: pendingId, inviteeIds: [] });
+await call("joinChallengeByCode", mia.token, { code: r.body.result?.inviteCode, termsVersion: 1 });
+r = await act(rhea, { targetType: "user", targetId: vic.uid, account: "ban", reason: WHY });
+check(r.status === 200 && (await text(`users/${vic.uid}`, "status")) === "banned", `banned: ${JSON.stringify(r.body)}`);
+await waitFor(async () => (await text(`challenges/${pendingId}`, "status")) === "cancelled", "pending challenge cancelled");
+await notified(`challenge_cancelled_${pendingId}_${mia.uid}`, "challenge_cancelled", { cancelReason: "moderation" });
+await waitFor(async () => (await text(`challengeParticipants/${court}_${vic.uid}`, "status")) === "left", "vic has left");
+await waitFor(async () => !(await doc(`challengeInvites/${pendingId}_${hal.uid}`)), "open invite gone");
+r = await call("reactToCheckIn", vic.token, { checkInId: miaId, reaction: "clap" });
+check(r.body.error?.message === "account-blocked", "banned: the callables are closed");
+check(!(await readable(mia, "moderationActions/e2eaction1")), "members do not see the log");
+
+log("28) a suspension ends by itself");
+r = await act(rhea, { targetType: "user", targetId: mia.uid, account: "suspend", days: 1, reason: WHY });
+check(r.status === 200 && (await text(`users/${mia.uid}`, "status")) === "suspended", "suspended");
+check(await readable(mia, `users/${mia.uid}/private/data`), "mia can read why");
+check(script("./run-tick.mjs", "--at", inHours(23)).includes('"reinstated"') === false, "not after 23 hours");
+check(script("./run-tick.mjs", "--at", inHours(24.1)).includes(`"reinstated":["${mia.uid}"]`), "after 24 hours");
+check((await text(`users/${mia.uid}`, "status")) === "active", "active again");
+
+log("29) admins make each other, never themselves");
+const setRole = (who, userId, role) => call("setUserRole", who.token, { userId, role, actionId: `e2eaction${++nextAction}` });
+r = await setRole(rhea, rhea.uid, "user");
+check(r.body.error?.message === "not-allowed", "not oneself");
+r = await setRole(rhea, hal.uid, "admin");
+check(r.status === 200, `granted: ${JSON.stringify(r.body)}`);
+await refresh(hal, "hal");
+check(await readable(hal, "reports/e2ereport"), "hal reads reports");
+r = await setRole(hal, rhea.uid, "user");
+check(r.status === 200 && !(await readable(rhea, "reports/e2ereport")), "rhea lost it at once, the old token does not help");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall backend E2E checks passed");
 process.exit(failures ? 1 : 0);
