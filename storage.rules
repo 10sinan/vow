@@ -10,10 +10,14 @@ service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
     function uid()      { return request.auth.uid; }
-    function isAdmin()  { return signedIn() && request.auth.token.role == 'admin'; }
-    function isActiveUser() {
-      return signedIn()
-        && firestore.get(/databases/(default)/documents/users/$(uid())).data.status == 'active';
+    function account() {
+      return firestore.get(/databases/(default)/documents/users/$(uid())).data;
+    }
+    function isActiveUser() { return signedIn() && account().status == 'active'; }
+    // Claim and role, as in firestore.rules. The same document as isActiveUser,
+    // so the two together still access one.
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == 'admin' && account().globalRole == 'admin';
     }
     function participant(cid) {
       return firestore.get(/databases/(default)/documents/challengeParticipants/$(cid + '_' + uid())).data;

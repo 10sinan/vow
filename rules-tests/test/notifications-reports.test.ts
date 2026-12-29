@@ -78,8 +78,6 @@ describe("reports", () => {
 
   it("K15: needs server timestamps", async () => {
     await assertFails(setDoc(doc(as("alice"), PATH), { ...report(), ...stamps(), createdAt: new Date(0) }));
-    await seed(PATH, report());
-    await assertFails(updateDoc(doc(as("root"), PATH), resolution));
   });
 
   it("guests, banned users and impostors cannot", async () => {
@@ -105,16 +103,13 @@ describe("reports", () => {
     for (const uid of [null, "alice", "mert", "bannedroot"]) await assertFails(getDoc(doc(as(uid), PATH)));
   });
 
-  it("only admins resolve, once, and only the resolution fields", async () => {
+  // `moderate` closes them, together with the action and its record.
+  it("nobody resolves from the client, admins included (modules/admin §7)", async () => {
     await seed(PATH, report());
-    for (const uid of ["alice", "mert", "bannedroot"]) {
+    for (const uid of ["alice", "mert", "bannedroot", "root"]) {
       await assertFails(update(uid, { ...resolution, resolvedBy: uid }));
+      await assertFails(update(uid, { status: "dismissed", resolvedBy: uid }));
     }
-    await assertFails(update("root", { ...resolution, resolvedBy: "alice" }));
-    await assertFails(update("root", { ...resolution, reason: "rewritten" }));
-    await assertFails(update("root", { ...resolution, status: "open" }));
-    await assertSucceeds(update("root", resolution));
-    await assertFails(update("root", { ...resolution, status: "dismissed" }));
   });
 
   it("nobody deletes a report", async () => {
