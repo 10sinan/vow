@@ -16,6 +16,9 @@ export const friendshipPath = (a: string, b: string) => `friendships/${a < b ? `
 export const checkInIdOf = (challengeId: string, uid: string, dayKey: string) => `${challengeId}_${uid}_${dayKey}`;
 /** What `checkInIdOf` ends with. */
 export const dayKeyOfCheckIn = (checkInId: string) => checkInId.slice(-"yyyyMMdd".length);
+/** `null` if it is no such ID. Challenge IDs are letters and digits only. */
+export const uidOfCheckIn = (checkInId: string): string | null =>
+  /^[A-Za-z0-9]+_(.+)_[0-9]{8}$/.exec(checkInId)?.[1] ?? null;
 export const checkInPath = (checkInId: string) => `dailyCheckIns/${checkInId}`;
 /** One penalty per missed day or rejection, under the ID of the check-in. */
 export const penaltyPath = (checkInId: string) => `penalties/${checkInId}`;

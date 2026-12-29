@@ -156,7 +156,7 @@ export const MODERATOR_DECISIONS = [
 ] as const;
 export type ModeratorDecision = (typeof MODERATOR_DECISIONS)[number];
 /** Everything that is recorded in `checkInReviews`. */
-export type Decision = ModeratorDecision | "auto_approve" | "auto_reject" | "appeal";
+export type Decision = ModeratorDecision | "auto_approve" | "auto_reject" | "appeal" | "remove";
 
 const FROM: Record<ModeratorDecision, CheckInStatus> = {
   approve: "pending_review",
@@ -176,6 +176,8 @@ const OUTCOME: Record<Decision, { status: CheckInStatus; ms: number | null }> = 
   appeal_reject: { status: "rejected", ms: null },
   auto_approve: { status: "auto_approved", ms: null },
   auto_reject: { status: "rejected", ms: APPEAL_MS },
+  // By an admin (modules/admin BR-13). Without a deadline there is no appeal.
+  remove: { status: "rejected", ms: null },
 };
 
 export function outcomeOf(decision: Decision, now: number): { status: CheckInStatus; deadlineMs: number | null } {

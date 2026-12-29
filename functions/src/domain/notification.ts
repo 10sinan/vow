@@ -44,6 +44,7 @@ const DECISION_TYPE: Record<Decision, DecisionNotification | null> = {
   reject: "checkin_rejected",
   appeal_reject: "checkin_rejected",
   auto_reject: "checkin_rejected",
+  remove: "checkin_rejected",
   request_more_proof: "more_proof_requested",
   appeal: null,
 };

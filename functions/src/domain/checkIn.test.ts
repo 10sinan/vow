@@ -227,6 +227,7 @@ describe("outcomes (BR-13)", () => {
     ["appeal_reject", "rejected", null],
     ["auto_approve", "auto_approved", null],
     ["auto_reject", "rejected", 24],
+    ["remove", "rejected", null],
   ] as [Decision, CheckInStatus, number | null][])("%s leads to %s for %p hours", (decision, status, hours) => {
     expect(outcomeOf(decision, NOW)).toEqual({ status, deadlineMs: hours === null ? null : NOW + hours * HOUR });
   });

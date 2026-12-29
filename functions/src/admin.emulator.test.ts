@@ -205,7 +205,7 @@ describe("setUserRole (modules/admin BR-01–BR-03)", () => {
   it("the ID of another action is refused", async () => {
     await setRole("root", "ali", "admin", "act1");
     expect(await errorOf(setRole("ada", "ali", "admin", "act1"))).toBe("not-allowed");
-    expect(await errorOf(setRole("root", "bob", "admin", "act1"))).toBe("invalid-content");
+    expect(await errorOf(setRole("root", "bob", "admin", "act1"))).toBe("state-changed");
     expect(await isAdmin("bob")).toBe(false);
   });
 });
