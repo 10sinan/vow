@@ -2220,4 +2220,29 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notificationReportReviewed => 'Bildirimini inceledik. Teşekkürler';
+
+  @override
+  String get errorTargetNotFound => 'Bu içerik artık yok';
+
+  @override
+  String get errorContentChanged => 'İçerik değişti, yeniden incele';
+
+  @override
+  String get errorTargetIsAdmin => 'Önce admin yetkisini al';
+
+  @override
+  String get errorStateChanged => 'Durum değişti';
+
+  @override
+  String get errorInvalidDecision => 'Seçimini ve gerekçeyi kontrol et';
+
+  @override
+  String blockedReason(String reason) {
+    return 'Neden: $reason';
+  }
+
+  @override
+  String blockedUntil(String time) {
+    return '$time tarihinden sonra yeniden kullanabilirsin.';
+  }
 }

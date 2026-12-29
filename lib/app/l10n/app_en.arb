@@ -630,5 +630,12 @@
   "notificationCancelledModeration": "{title} was cancelled by the Vow team",
   "notificationRemoved": "Your proof for {day} was removed because it breaks the rules",
   "notificationWarning": "Warning from the Vow team: {reason}",
-  "notificationReportReviewed": "We looked into your report. Thank you"
+  "notificationReportReviewed": "We looked into your report. Thank you",
+  "errorTargetNotFound": "This content is gone",
+  "errorContentChanged": "The content changed, look at it again",
+  "errorTargetIsAdmin": "Take away the admin role first",
+  "errorStateChanged": "The state has changed",
+  "errorInvalidDecision": "Check your choice and the reason",
+  "blockedReason": "Reason: {reason}",
+  "blockedUntil": "You can use it again after {time}."
 }

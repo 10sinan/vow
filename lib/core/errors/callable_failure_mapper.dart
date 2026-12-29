@@ -4,6 +4,7 @@ import 'package:vow/core/errors/challenge_error_code.dart';
 import 'package:vow/core/errors/check_in_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/firebase_failure_mapper.dart';
+import 'package:vow/core/errors/moderation_error_code.dart';
 
 /// What a callable's status code means when its message says nothing more
 /// specific.
@@ -41,6 +42,14 @@ Failure mapCheckInFailure(Object error) => _map(error, (message, detail) {
           field: detail('field'),
           message: message,
         );
+});
+
+/// The same for the admin Functions (modules/admin §11).
+Failure mapModerationFailure(Object error) => _map(error, (message, detail) {
+  final code = ModerationErrorCode.parse(message);
+  return code == null
+      ? null
+      : Failure.moderation(code, field: detail('field'), message: message);
 });
 
 /// [byName] recognises the fixed names of one module.

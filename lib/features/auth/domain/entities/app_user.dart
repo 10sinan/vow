@@ -20,6 +20,10 @@ abstract class AppUser with _$AppUser {
     String? bio,
     @Default(NotificationPrefs()) NotificationPrefs notificationPrefs,
     @Default(UserStats()) UserStats stats,
+
+    /// When a suspension ends; it may take some minutes longer (modules/admin
+    /// BR-17). `null` unless suspended.
+    DateTime? suspendedUntil,
   }) = _AppUser;
 
   const new _();

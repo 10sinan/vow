@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/challenge_error_code.dart';
 import 'package:vow/core/errors/check_in_error_code.dart';
+import 'package:vow/core/errors/moderation_error_code.dart';
 
 part 'failure.freezed.dart';
 
@@ -44,5 +45,13 @@ sealed class Failure with _$Failure {
     String? field,
     String? message,
   }) = CheckInFailure;
+
+  /// An admin rule said no (modules/admin §11): which input it is about, if the
+  /// server named one.
+  const factory moderation(
+    ModerationErrorCode code, {
+    String? field,
+    String? message,
+  }) = ModerationFailure;
   const factory unknown({String? message}) = UnknownFailure;
 }

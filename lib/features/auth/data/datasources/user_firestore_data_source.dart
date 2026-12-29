@@ -26,6 +26,22 @@ class UserFirestoreDataSource {
   static AppUserDto _dto(String id, Map<String, dynamic> data) =>
       AppUserDto.fromJson({...data, 'uid': data['uid'] ?? id});
 
+  /// `users/{uid}/private/data` (docs/04 §3.1).
+  Stream<String?> watchBlockReason(String uid) =>
+      serverConfirmed(
+            _firestore
+                .doc('users/$uid/private/data')
+                .snapshots(includeMetadataChanges: true),
+            unconfirmed: (snap) => !snap.exists && snap.metadata.isFromCache,
+          )
+          .map(
+            (snap) => switch (snap.data()) {
+              {'moderation': {'reason': final String reason}} => reason,
+              _ => null,
+            },
+          )
+          .distinct();
+
   /// Writes exactly [fields]. `updatedAt` is not one of the fields the rules
   /// let the owner touch, so it is not added (docs/06 §3.1).
   Future<void> updateFields(String uid, Map<String, Object?> fields) {

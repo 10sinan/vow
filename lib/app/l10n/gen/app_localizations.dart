@@ -3883,6 +3883,48 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bildirimini inceledik. Teşekkürler'**
   String get notificationReportReviewed;
+
+  /// The reported content or account was deleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu içerik artık yok'**
+  String get errorTargetNotFound;
+
+  /// The player changed the check-in while the admin looked at it.
+  ///
+  /// In tr, this message translates to:
+  /// **'İçerik değişti, yeniden incele'**
+  String get errorContentChanged;
+
+  /// Admins cannot be warned or blocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce admin yetkisini al'**
+  String get errorTargetIsAdmin;
+
+  /// Somebody else decided about the account or content meanwhile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum değişti'**
+  String get errorStateChanged;
+
+  /// The server refused an input of the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimini ve gerekçeyi kontrol et'**
+  String get errorInvalidDecision;
+
+  /// Why the own account is blocked, written by an admin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Neden: {reason}'**
+  String blockedReason(String reason);
+
+  /// When the suspension ends; it may take some minutes longer.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} tarihinden sonra yeniden kullanabilirsin.'**
+  String blockedUntil(String time);
 }
 
 class _AppLocalizationsDelegate

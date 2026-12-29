@@ -2292,4 +2292,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationReportReviewed =>
       'We looked into your report. Thank you';
+
+  @override
+  String get errorTargetNotFound => 'This content is gone';
+
+  @override
+  String get errorContentChanged => 'The content changed, look at it again';
+
+  @override
+  String get errorTargetIsAdmin => 'Take away the admin role first';
+
+  @override
+  String get errorStateChanged => 'The state has changed';
+
+  @override
+  String get errorInvalidDecision => 'Check your choice and the reason';
+
+  @override
+  String blockedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String blockedUntil(String time) {
+    return 'You can use it again after $time.';
+  }
 }

@@ -25,6 +25,12 @@ class UserRepositoryImpl implements UserRepository {
       .handleError((Object e) => throw mapFirebaseFailure(e));
 
   @override
+  Stream<String?> watchBlockReason(String uid) => _users
+      .watchBlockReason(uid)
+      // ignore: only_throw_errors, the UI expects a Failure
+      .handleError((Object e) => throw mapFirebaseFailure(e));
+
+  @override
   Future<Result<void>> completeProfile({
     required Username username,
     required String displayName,

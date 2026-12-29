@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppUser {
 
- String get uid; String? get username; String get displayName; UserStatus get status; GlobalRole get globalRole; String get timezone; String get locale; String? get photoUrl; String? get bio; NotificationPrefs get notificationPrefs; UserStats get stats;
+ String get uid; String? get username; String get displayName; UserStatus get status; GlobalRole get globalRole; String get timezone; String get locale; String? get photoUrl; String? get bio; NotificationPrefs get notificationPrefs; UserStats get stats;/// When a suspension ends; it may take some minutes longer (modules/admin
+/// BR-17). `null` unless suspended.
+ DateTime? get suspendedUntil;
 /// Create a copy of AppUser
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +29,20 @@ $AppUserCopyWith<AppUser> get copyWith => _$AppUserCopyWithImpl<AppUser>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as AppUser;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppUser&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.globalRole, _this.globalRole) || other.globalRole == _this.globalRole)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.photoUrl, _this.photoUrl) || other.photoUrl == _this.photoUrl)&&(identical(other.bio, _this.bio) || other.bio == _this.bio)&&(identical(other.notificationPrefs, _this.notificationPrefs) || other.notificationPrefs == _this.notificationPrefs)&&(identical(other.stats, _this.stats) || other.stats == _this.stats));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppUser&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.globalRole, _this.globalRole) || other.globalRole == _this.globalRole)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.photoUrl, _this.photoUrl) || other.photoUrl == _this.photoUrl)&&(identical(other.bio, _this.bio) || other.bio == _this.bio)&&(identical(other.notificationPrefs, _this.notificationPrefs) || other.notificationPrefs == _this.notificationPrefs)&&(identical(other.stats, _this.stats) || other.stats == _this.stats)&&(identical(other.suspendedUntil, _this.suspendedUntil) || other.suspendedUntil == _this.suspendedUntil));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppUser;
-  return Object.hash(runtimeType,_this.uid,_this.username,_this.displayName,_this.status,_this.globalRole,_this.timezone,_this.locale,_this.photoUrl,_this.bio,_this.notificationPrefs,_this.stats);
+  return Object.hash(runtimeType,_this.uid,_this.username,_this.displayName,_this.status,_this.globalRole,_this.timezone,_this.locale,_this.photoUrl,_this.bio,_this.notificationPrefs,_this.stats,_this.suspendedUntil);
 }
 
 @override
 String toString() {
   final _this = this as AppUser;
-  return 'AppUser(uid: ${_this.uid}, username: ${_this.username}, displayName: ${_this.displayName}, status: ${_this.status}, globalRole: ${_this.globalRole}, timezone: ${_this.timezone}, locale: ${_this.locale}, photoUrl: ${_this.photoUrl}, bio: ${_this.bio}, notificationPrefs: ${_this.notificationPrefs}, stats: ${_this.stats})';
+  return 'AppUser(uid: ${_this.uid}, username: ${_this.username}, displayName: ${_this.displayName}, status: ${_this.status}, globalRole: ${_this.globalRole}, timezone: ${_this.timezone}, locale: ${_this.locale}, photoUrl: ${_this.photoUrl}, bio: ${_this.bio}, notificationPrefs: ${_this.notificationPrefs}, stats: ${_this.stats}, suspendedUntil: ${_this.suspendedUntil})';
 }
 
 
@@ -51,7 +53,7 @@ abstract mixin class $AppUserCopyWith<$Res>  {
   factory $AppUserCopyWith(AppUser value, $Res Function(AppUser) _then) = _$AppUserCopyWithImpl;
 @useResult
 $Res call({
- String uid, String? username, String displayName, UserStatus status, GlobalRole globalRole, String timezone, String locale, String? photoUrl, String? bio, NotificationPrefs notificationPrefs, UserStats stats
+ String uid, String? username, String displayName, UserStatus status, GlobalRole globalRole, String timezone, String locale, String? photoUrl, String? bio, NotificationPrefs notificationPrefs, UserStats stats, DateTime? suspendedUntil
 });
 
 
@@ -68,7 +70,7 @@ class _$AppUserCopyWithImpl<$Res>
 
 /// Create a copy of AppUser
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? photoUrl = freezed,Object? bio = freezed,Object? notificationPrefs = null,Object? stats = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? photoUrl = freezed,Object? bio = freezed,Object? notificationPrefs = null,Object? stats = null,Object? suspendedUntil = freezed,}) {
   return _then(AppUser(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -81,7 +83,8 @@ as String,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: c
 as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
 as String?,notificationPrefs: null == notificationPrefs ? _self.notificationPrefs : notificationPrefs // ignore: cast_nullable_to_non_nullable
 as NotificationPrefs,stats: null == stats ? _self.stats : stats // ignore: cast_nullable_to_non_nullable
-as UserStats,
+as UserStats,suspendedUntil: freezed == suspendedUntil ? _self.suspendedUntil : suspendedUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of AppUser
@@ -184,10 +187,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  UserStatus status,  GlobalRole globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  NotificationPrefs notificationPrefs,  UserStats stats)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  UserStatus status,  GlobalRole globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  NotificationPrefs notificationPrefs,  UserStats stats,  DateTime? suspendedUntil)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppUser() when $default != null:
-return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats);case _:
+return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats,_that.suspendedUntil);case _:
   return orElse();
 
 }
@@ -205,10 +208,10 @@ return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.gl
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  UserStatus status,  GlobalRole globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  NotificationPrefs notificationPrefs,  UserStats stats)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String? username,  String displayName,  UserStatus status,  GlobalRole globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  NotificationPrefs notificationPrefs,  UserStats stats,  DateTime? suspendedUntil)  $default,) {final _that = this;
 switch (_that) {
 case _AppUser():
-return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats);case _:
+return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats,_that.suspendedUntil);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -225,10 +228,10 @@ return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.gl
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String? username,  String displayName,  UserStatus status,  GlobalRole globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  NotificationPrefs notificationPrefs,  UserStats stats)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String? username,  String displayName,  UserStatus status,  GlobalRole globalRole,  String timezone,  String locale,  String? photoUrl,  String? bio,  NotificationPrefs notificationPrefs,  UserStats stats,  DateTime? suspendedUntil)?  $default,) {final _that = this;
 switch (_that) {
 case _AppUser() when $default != null:
-return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats);case _:
+return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.globalRole,_that.timezone,_that.locale,_that.photoUrl,_that.bio,_that.notificationPrefs,_that.stats,_that.suspendedUntil);case _:
   return null;
 
 }
@@ -240,7 +243,7 @@ return $default(_that.uid,_that.username,_that.displayName,_that.status,_that.gl
 
 
 class _AppUser extends AppUser {
-  const _AppUser({required this.uid, required this.username, required this.displayName, required this.status, required this.globalRole, required this.timezone, required this.locale, this.photoUrl, this.bio, this.notificationPrefs = const NotificationPrefs(), this.stats = const UserStats()}): super._();
+  const _AppUser({required this.uid, required this.username, required this.displayName, required this.status, required this.globalRole, required this.timezone, required this.locale, this.photoUrl, this.bio, this.notificationPrefs = const NotificationPrefs(), this.stats = const UserStats(), this.suspendedUntil}): super._();
   
 
 @override final  String uid;
@@ -254,6 +257,9 @@ class _AppUser extends AppUser {
 @override final  String? bio;
 @override@JsonKey() final  NotificationPrefs notificationPrefs;
 @override@JsonKey() final  UserStats stats;
+/// When a suspension ends; it may take some minutes longer (modules/admin
+/// BR-17). `null` unless suspended.
+@override final  DateTime? suspendedUntil;
 
 /// Create a copy of AppUser
 /// with the given fields replaced by the non-null parameter values.
@@ -265,18 +271,18 @@ _$AppUserCopyWith<_AppUser> get copyWith => __$AppUserCopyWithImpl<_AppUser>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppUser&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.status, status) || other.status == status)&&(identical(other.globalRole, globalRole) || other.globalRole == globalRole)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.notificationPrefs, notificationPrefs) || other.notificationPrefs == notificationPrefs)&&(identical(other.stats, stats) || other.stats == stats));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppUser&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.status, status) || other.status == status)&&(identical(other.globalRole, globalRole) || other.globalRole == globalRole)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.notificationPrefs, notificationPrefs) || other.notificationPrefs == notificationPrefs)&&(identical(other.stats, stats) || other.stats == stats)&&(identical(other.suspendedUntil, suspendedUntil) || other.suspendedUntil == suspendedUntil));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,uid,username,displayName,status,globalRole,timezone,locale,photoUrl,bio,notificationPrefs,stats);
+    return Object.hash(runtimeType,uid,username,displayName,status,globalRole,timezone,locale,photoUrl,bio,notificationPrefs,stats,suspendedUntil);
 }
 
 @override
 String toString() {
-    return 'AppUser(uid: $uid, username: $username, displayName: $displayName, status: $status, globalRole: $globalRole, timezone: $timezone, locale: $locale, photoUrl: $photoUrl, bio: $bio, notificationPrefs: $notificationPrefs, stats: $stats)';
+    return 'AppUser(uid: $uid, username: $username, displayName: $displayName, status: $status, globalRole: $globalRole, timezone: $timezone, locale: $locale, photoUrl: $photoUrl, bio: $bio, notificationPrefs: $notificationPrefs, stats: $stats, suspendedUntil: $suspendedUntil)';
 }
 
 
@@ -287,7 +293,7 @@ abstract mixin class _$AppUserCopyWith<$Res> implements $AppUserCopyWith<$Res> {
   factory _$AppUserCopyWith(_AppUser value, $Res Function(_AppUser) _then) = __$AppUserCopyWithImpl;
 @override @useResult
 $Res call({
- String uid, String? username, String displayName, UserStatus status, GlobalRole globalRole, String timezone, String locale, String? photoUrl, String? bio, NotificationPrefs notificationPrefs, UserStats stats
+ String uid, String? username, String displayName, UserStatus status, GlobalRole globalRole, String timezone, String locale, String? photoUrl, String? bio, NotificationPrefs notificationPrefs, UserStats stats, DateTime? suspendedUntil
 });
 
 
@@ -304,7 +310,7 @@ class __$AppUserCopyWithImpl<$Res>
 
 /// Create a copy of AppUser
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? photoUrl = freezed,Object? bio = freezed,Object? notificationPrefs = null,Object? stats = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? username = freezed,Object? displayName = null,Object? status = null,Object? globalRole = null,Object? timezone = null,Object? locale = null,Object? photoUrl = freezed,Object? bio = freezed,Object? notificationPrefs = null,Object? stats = null,Object? suspendedUntil = freezed,}) {
   return _then(_AppUser(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -317,7 +323,8 @@ as String,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: c
 as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
 as String?,notificationPrefs: null == notificationPrefs ? _self.notificationPrefs : notificationPrefs // ignore: cast_nullable_to_non_nullable
 as NotificationPrefs,stats: null == stats ? _self.stats : stats // ignore: cast_nullable_to_non_nullable
-as UserStats,
+as UserStats,suspendedUntil: freezed == suspendedUntil ? _self.suspendedUntil : suspendedUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

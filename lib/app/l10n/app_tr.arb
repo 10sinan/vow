@@ -1261,5 +1261,19 @@
   "notificationWarning": "Yönetimden uyarı: {reason}",
   "@notificationWarning": {"description": "Notification. The reason was written by an admin.", "placeholders": {"reason": {"type": "String"}}},
   "notificationReportReviewed": "Bildirimini inceledik. Teşekkürler",
-  "@notificationReportReviewed": {"description": "Notification. Does not say what came of it."}
+  "@notificationReportReviewed": {"description": "Notification. Does not say what came of it."},
+  "errorTargetNotFound": "Bu içerik artık yok",
+  "@errorTargetNotFound": {"description": "The reported content or account was deleted."},
+  "errorContentChanged": "İçerik değişti, yeniden incele",
+  "@errorContentChanged": {"description": "The player changed the check-in while the admin looked at it."},
+  "errorTargetIsAdmin": "Önce admin yetkisini al",
+  "@errorTargetIsAdmin": {"description": "Admins cannot be warned or blocked."},
+  "errorStateChanged": "Durum değişti",
+  "@errorStateChanged": {"description": "Somebody else decided about the account or content meanwhile."},
+  "errorInvalidDecision": "Seçimini ve gerekçeyi kontrol et",
+  "@errorInvalidDecision": {"description": "The server refused an input of the decision form."},
+  "blockedReason": "Neden: {reason}",
+  "@blockedReason": {"description": "Why the own account is blocked, written by an admin.", "placeholders": {"reason": {"type": "String"}}},
+  "blockedUntil": "{time} tarihinden sonra yeniden kullanabilirsin.",
+  "@blockedUntil": {"description": "When the suspension ends; it may take some minutes longer.", "placeholders": {"time": {"type": "String"}}}
 }
