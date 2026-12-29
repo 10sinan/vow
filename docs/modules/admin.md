@@ -57,7 +57,7 @@ Adminin kategori ve rozetleri nasıl yönettiğini, bildirilen içeriği nasıl 
 
 - **BR-01 İki koşul (D11):** Kişi, token'ında `role == admin` **ve** `users.globalRole == admin` ise ve hesabı `active` ise admindir. Token bir saate kadar eski kalabilir; yalnızca ona bakılsaydı yetkisi alınan kişi bu süre boyunca admin kalırdı.
 - **BR-02 Verme ve alma (FR-AD-05):** Yalnızca admin, `setUserRole` ile yapar. Yetki, e-postası doğrulanmış, profili tamam ve `active` hesaba verilir. Kimse kendi yetkisini alamaz; böylece bu yolla her zaman en az bir admin kalır.
-- **BR-03 Sıra:** Verirken önce claim, sonra `globalRole` yazılır; alırken önce `globalRole`, sonra claim. İki koşul birden arandığı için yarıda kalan işlem yetki vermez. İşlem yinelenerek tamamlanır.
+- **BR-03 Sıra:** Verirken önce claim, sonra `globalRole` yazılır; alırken önce `globalRole`, sonra claim. İki koşul birden arandığı için yarıda kalan işlem yetki vermez. İşlem yinelenince claim adımı, kayıt zaten yazılmış olsa da yeniden çalışır; yoksa yetkisi alınan kişinin claim'i kalırdı.
 - **BR-04 İlk admin (D14):** `npm run grant-admin` betiğiyle atanır. Son admin hesabını silerse kurtarma yolu da budur.
 
 **Raporlar**
@@ -66,14 +66,14 @@ Adminin kategori ve rozetleri nasıl yönettiğini, bildirilen içeriği nasıl 
 - **BR-06 Karar:** Admin iki şeyi birlikte seçebilir: içerik işlemi ve hesap işlemi. İkisi de yoksa rapor "geçersiz" kapanır (`dismissed`), en az biri varsa `resolved` olur. İşlem varsa 10–500 karakter gerekçe zorunludur.
 - **BR-07 Birlikte kapanma:** Karar, aynı hedefin adminin ekranında gördüğü bütün açık raporlarını kapatır. Karar verilirken gelen yeni rapor açık kalır.
 - **BR-08 Hedef yok:** İçerik silinmişse "Bu içerik artık yok" yazar. Rapor kapatılabilir, hesap işlemi yine yapılabilir. Yazanın sildiği yorumun metnini admin yine okur.
-- **BR-09 Hedef değişmiş:** Kanıt silinip aynı gün yeniden yüklenince ID'si aynı kalır. Kanıt rapordan sonra oluşturulduysa ekran "Bildirimden sonra yeniden yüklendi" der. Kaldırma, adminin gördüğü içeriğe (`revision`) bağlıdır; içerik değiştiyse reddedilir.
-- **BR-10 Gizlilik:** Bildirilen kişi raporu ve bildireni hiçbir ekranda görmez. İşlemi yapan adminin adı da kullanıcıya gösterilmez.
-- **BR-11 Bildirene haber (D8):** Raporu kapanınca bildirene "Bildirimini inceledik" gider. Sonuç yazılmaz.
+- **BR-09 Hedef değişmiş:** Kanıt silinip aynı gün yeniden yüklenince ID'si aynı kalır. Düzenleme ve ek kanıt da fotoğrafı değiştirebilir. Kanıtın fotoğraflarından biri (`proofMedia.createdAt`) rapordan yeniyse ekran "Bildirimden sonra fotoğraf değişti" der. Kaldırma, adminin gördüğü içeriğe (`revision`) bağlıdır; içerik değiştiyse reddedilir.
+- **BR-10 Gizlilik:** Bildirilen kişi raporu ve bildireni görmez. İşlemi yapan adminin kimliği, üyelerin okuyabildiği hiçbir kayda yazılmaz. Tek istisna bildirilen kişinin admin olmasıdır: kuyruğu okuyabildiği için kendi raporunu görür, ama karar veremez (BR-16).
+- **BR-11 Bildirene haber (D8):** Bir admin raporu kapatınca bildirene "Bildirimini inceledik" gider. Sonuç yazılmaz. Hesap silme yüzünden kendiliğinden kapanan rapor için gitmez.
 
 **İçerik kaldırma**
 
-- **BR-12 Yorum:** `visible → hidden`. Admin `hidden` yorumu geri açabilir; `deleted` olanı açamaz. Ait olduğu kanıt silinip yeniden yüklendiyse geri açılamaz, yoksa yeni kanıtın altında belirirdi.
-- **BR-13 Kanıt (D6):** Fotoğraf dosyaları ve not **kalıcı silinir**, geri alınamaz. `proofMedia` kayıtları kalır: aynı fotoğraf ID'si yeniden kullanılamamalıdır.
+- **BR-12 Yorum:** `visible → hidden`. Admin `hidden` yorumu, hakem gizlemiş olsa da geri açabilir; `deleted` olanı açamaz. Gizlenmiş yorumlar yazanın kullanıcı sayfasında listelenir; hakemin gizlediğinin raporu olmayabilir. Ait olduğu kanıt silinip yeniden yüklendiyse geri açılamaz, yoksa yeni kanıtın altında belirirdi.
+- **BR-13 Kanıt (D6):** Fotoğraf dosyaları, not ve itiraz gerekçesi (karar geçmişindeki dahil) **kalıcı silinir**, geri alınamaz. `proofMedia` kayıtları kalır: aynı fotoğraf ID'si yeniden kullanılamamalıdır.
   - Düello `active` veya `frozen` ise kanıt kesin ret olur, itiraz edilemez; puan ve ceza leaderboard-penalties kurallarıyla yeniden hesaplanır. Yoksa süresi dolan fotoğrafsız kanıt otomatik onaylanıp puan kazandırırdı.
   - Düello bitmiş veya iptalse yalnızca içerik silinir; puan, sıra ve kazanan değişmez.
   - Genel seri ve kazanılmış rozet geri alınmaz (badges-comments BR-17).
@@ -91,7 +91,7 @@ Adminin kategori ve rozetleri nasıl yönettiğini, bildirilen içeriği nasıl 
 | Yasakla | `active`, `suspended` | `banned`, süresiz |
 | Engeli kaldır | `suspended`, `banned` | `active` |
 
-- **BR-16 Sınır:** Admin kendisine hesap işlemi yapamaz. Başka bir admine yapmak için önce yetkisi alınır.
+- **BR-16 Sınır:** Admin kendi hesabı, kanıtı veya yorumu hakkında karar veremez; raporunu kapatmak dahil. Başka bir admin bakar. Başka bir admine yapmak için önce yetkisi alınır.
 - **BR-17 Askının bitişi:** `suspendedUntil` geçince zamanlayıcı hesabı `active` yapar; en fazla 15 dakika gecikir. Ekranda bu yüzden "… tarihinden sonra" yazar.
 - **BR-18 Neden:** Gerekçe ve tarih `private/data` içinde tutulur, `/blocked` ekranı oradan okur. `users` dokümanını giriş yapmış herkes okuyabildiği için oraya yazılmaz.
 - **BR-19 Düellolara etkisi (D5):**
@@ -111,7 +111,7 @@ Adminin kategori ve rozetleri nasıl yönettiğini, bildirilen içeriği nasıl 
 
 **Kategori ve rozet**
 
-- **BR-22 Silinmez, kapatılır (D9):** Kayıt silinmez, `isActive: false` olur. Silinen başlangıç kaydını seed betiği geri getirirdi, taslaklar da kategoriye bağlıdır. Kapalı kategori yeni düelloda seçilemez, var olan düellolar etkilenmez. Kapalı rozet dağıtılmaz ve alınmamışsa vitrinde görünmez; kazananlarda kalır.
+- **BR-22 Silinmez, kapatılır (D9):** Kayıt silinmez, `isActive: false` olur. Silinen başlangıç kaydını seed betiği geri getirirdi, taslaklar da kategoriye bağlıdır. Kapalı kategori seçilemez; onu kullanan taslak, kategorisi değişmeden yayınlanamaz (`category-inactive`). Yayınlanmış düellolar etkilenmez. Kapalı rozet dağıtılmaz ve alınmamışsa vitrinde görünmez; kazananlarda kalır.
 - **BR-23 Sabit alanlar:** `slug` oluşturulunca değişmez: küçük harf, rakam ve tire, 2–40 karakter. Rozetin koşulu (`criteria`) da değişmez: türü veya eşiği değişen rozet, tekrar kuralını (badges-comments BR-15) değiştirip aynı kişiye ikinci kez verilebilirdi. Farklı koşul için yeni rozet açılır.
 - **BR-24 Alanlar:** Ad iki dilde zorunludur; rozette açıklama da. İkon, uygulamanın bildiği adlardan seçilir. Kategori rengi hazır paletten seçilir. `suggestedRules` hiçbir ekranda okunmaz; formda yer almaz, düzenlemede korunur.
 
@@ -130,7 +130,7 @@ Adminin kategori ve rozetleri nasıl yönettiğini, bildirilen içeriği nasıl 
 | `reports` | `reporterId` | Hesap silinince `null` |
 | `reports` | `resolvedBy`, `actionId` | Yalnızca Function yazar. `actionId`, `moderationActions` ID'sidir ve serbest metin `action` alanının yerini alır |
 | `challenges` | `cancelReason` | Yeni değer: `moderation` |
-| `checkInReviews` | `decision` | Yeni değer: `remove` (`reviewerId` = admin; arayüz "Yönetim" yazar) |
+| `checkInReviews` | `decision` | Yeni değer: `remove`. Kaydı bütün üyeler okur; bu yüzden `reviewerId` sabit `admin`, `reason` `null` olur ve arayüz "Yönetim" yazar. Kimin neden kaldırdığı yalnızca `moderationActions`'tadır |
 
 **`moderationActions/{actionId}`** — ID'yi istemci üretir (§8.4):
 
@@ -152,6 +152,7 @@ Adminin kategori ve rozetleri nasıl yönettiğini, bildirilen içeriği nasıl 
 | Kuyruk: `reports`, `status == open`, `orderBy createdAt asc` | **yeni:** `status ASC, createdAt ASC` |
 | Aynı hedefin açık raporları: `targetType ==`, `targetId ==`, `status ==` | gerekmez |
 | Hesabın geçmişi: `moderationActions`, `subjectId ==`, `orderBy createdAt desc` | **yeni:** `subjectId ASC, createdAt DESC` |
+| Kişinin gizlenmiş yorumları: `comments`, `authorId ==`, `status == hidden` | gerekmez |
 | Biten askılar: `users`, `status == suspended`, `suspendedUntil <=` | **yeni:** `status ASC, suspendedUntil ASC` |
 | Özet sayıları: `count()`; açık rapor, askıdaki ve yasaklı hesap, aktif düello | gerekmez |
 
@@ -181,8 +182,7 @@ Emulator eksik bileşik indeksi bildirmez; üçü de ilk gerçek projede denenme
 ```
  Rapor ayrıntısı ─► içerik işlemi + hesap işlemi + gerekçe ─► onay ─► moderate
    tek transaction: içerik · hesap durumu · raporlar · moderationActions
-   sonra, trigger ile: düellolardan çıkarma (yasak) · bildirimler
-   sonra, en iyi çabayla: dosyaların silinmesi
+   sonra, yeniden denenen trigger'larla: dosyaların silinmesi · düellolardan çıkarma (yasak) · bildirimler
 ```
 
 Yasak önce hesabın durumunu değiştirir; o andan sonra kişi hiçbir şey yazamaz. Düellolar yeniden denenebilen trigger'da tek tek işlenir.
@@ -232,7 +232,7 @@ Yasak önce hesabın durumunu değiştirir; o andan sonra kişi hiçbir şey yaz
 | Raporlar (S23) | `/admin/reports` | Açık raporlar, en eski üstte, 20'şerli |
 | Rapor ayrıntısı (S23) | `/admin/reports/:id` | Neden, içerik (fotoğraf, not veya yorum metni), yazan kişi, aynı hedefin rapor sayısı, karar formu |
 | Kullanıcılar (S25) | `/admin/users` | Kullanıcı adıyla arama |
-| Kullanıcı (S25) | `/admin/users/:uid` | Profil, durum, rol, geçmiş; hesap işlemleri, profili temizleme, yetki verme ve alma |
+| Kullanıcı (S25) | `/admin/users/:uid` | Profil, durum, rol, geçmiş, gizlenmiş yorumları (geri açma); hesap işlemleri, profili temizleme, yetki verme ve alma |
 | Kategoriler (S24) | `/admin/categories`, `/admin/categories/:slug` | Liste (kapalılar soluk) ve form |
 | Rozetler (S24) | `/admin/badges`, `/admin/badges/:slug` | Liste (kapalılar soluk) ve form |
 | Engellendi | `/blocked` | Neden, askıda bitiş tarihi |
@@ -251,7 +251,7 @@ Yasak önce hesabın durumunu değiştirir; o andan sonra kişi hiçbir şey yaz
 | `dailyChallengeTick` *(genişler)* | — | İlk adım: biten askılar (BR-17). Önce çalışır ki aynı turda başlayan düello hesabı açık görsün |
 | `onUserUpdate` *(genişler)* | trigger | `status` `banned` olunca BR-19. Güncel durumu transaction içinde yeniden okur; yasak bu arada kalktıysa dokunmaz |
 | `onReportWrite` *(yeni)* | trigger | BR-11 |
-| `onModerationActionCreate` *(yeni)* | trigger | Uyarı bildirimi |
+| `onModerationActionCreate` *(yeni)* | trigger | Uyarı bildirimi; kaldırılan kanıtın dosyalarını klasörüyle, temizlenen profilin avatarını silme. Kişi bu arada yeni avatar yüklediyse ona dokunmaz |
 | `onUserDelete` *(genişler)* | trigger | BR-25 |
 | `resolvePenalty` *(değişir)* | — | Admin denetimi ortak yardımcıya geçer (BR-01) |
 
@@ -292,7 +292,7 @@ Onay isteyen eylemler: içerik kaldırma, askı, yasak, engeli kaldırma, yetki 
 
 | Hata | Ne zaman | Kullanıcıya |
 |---|---|---|
-| `not-allowed` | Admin değil, yetkisi alınmış veya kendisine işlem | "Bu işlem için yetkin yok" |
+| `not-allowed` | Admin değil, yetkisi alınmış veya kendisi hakkında karar | "Bu işlem için yetkin yok" |
 | `target-not-found` | İçerik veya hesap silinmiş | "Bu içerik artık yok" |
 | `content-changed` | `revision` tutmuyor | "İçerik değişti, yeniden incele"; ekran yenilenir |
 | `target-is-admin` | Admine hesap işlemi | "Önce admin yetkisini al" |
@@ -302,7 +302,7 @@ Onay isteyen eylemler: içerik kaldırma, askı, yasak, engeli kaldırma, yetki 
 - **İki admin aynı raporu açtı.** İlk karar geçer. İkincisi yalnızca raporu kapatacaksa hatasız döner; başka işlem seçtiyse `state-changed` alır ve yeni durumu görür.
 - **Karar verilirken oyuncu kanıtı sildi.** `target-not-found`; hiçbir şey yazılmaz, rapor açık kalır.
 - **Hakem ile admin aynı anda.** İkisi de kanıtı transaction'da okur. Hakemin onayından sonra gelen kaldırma onu kesin rede çevirir.
-- **Dosya silinemedi.** Kayıt zaten boşalmıştır, fotoğraf hiçbir ekranda görünmez. Hata loglanır; dosya hesap silinince temizlenir.
+- **Dosya silinemedi.** Kayıt zaten boşalmıştır, fotoğraf hiçbir ekranda görünmez. Trigger silinene kadar yeniden dener.
 - **Askı bitmeden zamanlayıcı durdu.** Hesap, zamanlayıcı çalışana kadar askıda kalır.
 - **Yasak, düello başlarken geldi.** Zamanlayıcı ve trigger aynı düelloyu transaction ile yazar; trigger düellonun o anki durumuna göre davranır.
 - **Yasaklı kişinin açık kanıtları** incelenmeye devam eder (checkins-review BR-16).
@@ -322,6 +322,7 @@ Onay isteyen eylemler: içerik kaldırma, askı, yasak, engeli kaldırma, yetki 
 ## 13. Açık Sorular
 
 - [ ] Yasaklı kişi hesabını silebilmeli mi? Bugün `/blocked` ekranında yalnızca çıkış var. KVKK silme hakkı ile yasağın aynı e-postayla aşılması birbiriyle çelişiyor; yayından önce karar verilmeli.
+- [ ] Tek admin varken onun hakkındaki rapora kim bakacak? BR-16 yüzünden kuyrukta kalır; ikinci admin gerekir.
 - [ ] Üst üste asılsız rapor gönderene sınır gerekir mi? Şimdilik admin hesabı uyarır.
 - [ ] Yasaya aykırı içerik silinmeden önce delil olarak saklanmalı mı? D6 kalıcı siler; hukuki görüş gerekir.
 - [ ] Ceza kanıtı fotoğrafı bildirilebilmeli mi? Bugün bildirilemiyor.
@@ -341,4 +342,4 @@ Burada karar yoktur; kodu incelerken bulunanlar kaybolmasın diye yazılmıştı
 - **Telafi seçenekleri:** Dondurulan günleri saymamak (bitiş tarihi sabit) ya da bitişi ertelemek. İlkinde günlük puanlama değişmez, `missedDays` değişir; haftalık hedef hem `closing.ts` hem `scoring.ts` içinde o günler kadar azalır.
 - **Süreler:** Açılırken dolu bütün `statusDeadline` değerleri, itiraz süresi dahil, aynı transaction'da donma süresi kadar ileri alınmalıdır. Yoksa ilk zamanlayıcı turu hepsini birden sonuçlandırır. Süre değişince hakemin kuyruk bildirimi yenilenir (`onCheckInWrite`).
 - **Aktif düellonun iptali:** Bugün kimseye bildirim gitmez (`newsOf`), bekleyen hakem daveti kapanmaz (`closesInvites`). Açık kanıtların süresi dolu kalırsa zamanlayıcı onları her turda yeniden okur. Süreler `null` yapılırsa `syncReviewQueue`, düellonun durumuna bakmadığı için hata verir.
-- **Sahipsiz cezalar:** Sunucu ve Dart'taki `penaltyActions` admini zaten kabul ediyor; eksik olan, adminin düelloya ve cezalarına ulaşacağı ekrandır. Aktif düellonun hakemi yoksa ve bitmişse açık sosyal cezalar burada kapanır.
+- **Sahipsiz cezalar:** Sunucu ve Dart'taki `penaltyActions` admini zaten kabul ediyor; eksik olan, adminin düelloya ve cezalarına ulaşacağı ekrandır. `resolvedBy` adminin kimliğini üyelere gösterir; BR-10'a göre düzeltilmelidir. Aktif düellonun hakemi yoksa ve bitmişse açık sosyal cezalar burada kapanır.

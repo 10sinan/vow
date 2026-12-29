@@ -20,7 +20,7 @@ Admin panelini Firebase Emulator üzerinde uçtan uca çalıştırmak:
 - Kategori ve rozet ekleme, düzenleme, kapatma
 
 **Kapsam dışı:**
-- Düello dondurma, iptal, adminin düello ekranı, dondurma bildirimleri, dondurulan günlerin telafisi (Prompt 10b, D1)
+- Düello dondurma ve iptal, adminin düello ekranı ve ceza affetme düğmeleri, dondurma bildirimleri, dondurulan günlerin telafisi (Prompt 10b, D1)
 - İkinci retten sonra admin'e başvuru (D3), rozet görseli yükleme (D9), `roles` düzenleme, push (Prompt 09b)
 
 ## 2. Bağlam
@@ -58,7 +58,7 @@ Hepsi **öneridir, onay bekliyor**. Onaylanana kadar kod yazılmaz.
 
 | # | Konu | Neden soruluyor | Öneri | Diğer seçenek |
 |---|---|---|---|---|
-| D1 | Dondurma ve iptal (FR-AD-04) | Puan hesabını ve bütün süreleri değiştiriyor; en riskli parça. Diğerlerinden bağımsız | **Ayrı prompt: 10b** | Hepsi bu prompt'ta; iş ve inceleme büyür |
+| D1 | Düelloya müdahale (FR-AD-04) | Dondurma puan hesabını ve bütün süreleri değiştiriyor; en riskli parça. Diğerlerinden bağımsız | **Ayrı prompt: 10b.** Dondurma ve iptalle birlikte adminin düello ekranı ve hakemsiz kalmış cezaları kapatması da oraya kalır | Hepsi bu prompt'ta; iş ve inceleme büyür |
 | D2 | Panel nerede? | docs/01 §3 "web istemcisi (admin paneli hariç)" diyerek web'i ima ediyor, docs/05 uygulama içi rota veriyor | **Uygulamanın içinde**, Ayarlar'dan | Ayrı web paneli |
 | D3 | İkinci ret admin'e gider mi? | docs/01 §4.1 admini son merci sayıyor; docs/02 bu soruyu bu prompt'a bırakmış | **Hayır.** İkinci ret kesin kalır, docs/01 düzeltilir | Admin kararı bozabilir |
 | D4 | Askı süresi | Bitiş tarihi olup olmayacağı açık soruydu | **1, 7 veya 30 gün**, kendiliğinden biter. Süresiz olan yasaktır | Admin elle kaldırana kadar |
@@ -96,7 +96,8 @@ Kararlar onaylanmadan bu dosyalara dokunulmaz.
 | modules/challenges, modules/checkins-review | Yasaklanan üye ve hakem (§13'teki sorular kapanır); `cancelReason: moderation`; `remove` kararı |
 | modules/badges-comments | Admin gizlemesinin yolu, geri açma, rozetin kapatılması |
 | modules/notifications | İki yeni tür, `params.reason` istisnası |
-| Dondurmadan söz eden modüller | "Prompt 10" yazan yerler "Prompt 10b" olur (D1) |
+| modules/leaderboard-penalties, diğer modüller | Dondurma, adminin ceza ekranı ve hakemsiz kalan cezalar için "Prompt 10" yazan yerler "Prompt 10b" olur (D1) |
+| docs/prompts/README.md | 10b satırı eklenir (D1) |
 
 ### 2.5 Değişecek testler
 
@@ -142,9 +143,11 @@ maddede önce testi yaz, başarısız olduğunu gör, sonra uygula. Her madde ay
 2) Functions: yetki — BR-01–BR-04
    - requireAdmin, setUserRole, grant-admin betiği; resolvePenalty ortak denetime geçer.
    - Yarıda kalma: claim yazıldı ama globalRole yazılamadı ve tersi; ikisi de yetki vermemeli.
+     Yinelenen çağrı, işlem kaydı var olsa da claim'i tamamlar.
 
 3) Functions: moderate — BR-06–BR-18, BR-21
-   - Saf kurallar domain/moderation.ts'te. Tek transaction; dosyalar commit'ten sonra silinir.
+   - Saf kurallar domain/moderation.ts'te. Tek transaction; dosyaları trigger siler.
+   - Adminin kimliği ve gerekçesi üyelerin okuduğu kayda (checkInReviews) yazılmaz.
    - Kanıt kaldırma applyDecision üzerinden, yalnızca active ve frozen düelloda.
 
 4) Functions: askı bitişi, yasak, hesap silme — BR-17, BR-19, BR-20, BR-25
@@ -203,7 +206,7 @@ KURALLAR
 - [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
 - [ ] §2.5 dışında var olan hiçbir testin beklentisi değişmedi
 - [ ] Yetkisi alınan admin, token'ı yenilenmeden de hiçbir admin işlemi yapamıyor
-- [ ] Her moderasyon işlemi `moderationActions`'ta; istemciden rapor kapatan veya kayıt atlayan yol yok
+- [ ] Her moderasyon işlemi `moderationActions`'ta; istemciden rapor kapatan veya kayıt atlayan yol yok. Bilinen istisna: `adminStatusChange` kuralı 10b'ye kadar açık kalır, arayüzü yoktur
 - [ ] Yinelenen `moderate` çağrısı ikinci uyarı, ikinci askı veya ikinci kayıt oluşturmuyor
 - [ ] Kaldırılan fotoğraf Storage'da yok; biten düellonun puanı ve sırası değişmiyor
 - [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
