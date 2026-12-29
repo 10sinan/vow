@@ -285,7 +285,10 @@ Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'
 - **`test:e2e`** bilgisayar çok yüklüyken bir kez, düello adımlarına gelmeden durdu: Auth emulator'ı boşta kalan bağlantıyı kapatmıştı. Tek başına yeniden çalıştırınca hepsi geçti; betik değiştirilmedi.
 
 ### Değişen testler
-§2.5'teki beş dosya planlandığı gibi değişti. Başka hiçbir testin beklentisi değişmedi; var olan bazı dosyalara yeni değerler (`remove` kararı, `moderation` iptal nedeni, iki bildirim türü) ve durumlar eklendi. `notification_samples.dart`'ta rota artık boş olabilir, çünkü uyarı ve "inceledik" bildirimleri bir ekrana götürmez.
+§2.5'teki beş dosya planlandığı gibi değişti. Başka hiçbir testin beklentisi değişmedi; var olan bazı dosyalara yeni değerler (`remove` kararı, `moderation` iptal nedeni, iki bildirim türü) ve durumlar eklendi. Bildirimlerde iki yeni tür bir ekrana götürmediği için var olan üç dosyanın ortak döngüleri de genişledi, eski türlerin beklentisi aynı kaldı:
+- `notification_samples.dart`: rota boş olabilir.
+- `notifications_screen_test.dart`: rotası olmayan bildirime dokununca liste açık kalır.
+- `notification_data_test.dart`: `report_reviewed`'in alanı olmadığı için "eksik alan" denetimi onu atlar.
 
 ### Prompt 10b'ye kalanlar
 Ayrıntısı modül §15'te:

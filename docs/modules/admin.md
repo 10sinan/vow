@@ -255,7 +255,7 @@ Yasak önce hesabın durumunu değiştirir; o andan sonra kişi hiçbir şey yaz
 | `onUserDelete` *(genişler)* | trigger | BR-25 |
 | `resolvePenalty` *(değişir)* | — | Admin denetimi ortak yardımcıya geçer (BR-01) |
 
-- **Yinelenen istek:** `moderationActions/{actionId}` varsa ve aynı admininse işlem yapılmış demektir, hatasız döner. Yanıtı kaybolan uyarı iki kez gitmez.
+- **Yinelenen istek:** `moderationActions/{actionId}` varsa ve aynı admininse işlem yapılmış demektir, hatasız döner. Yanıtı kaybolan uyarı iki kez gitmez. Aynı ID ile farklı bir karar gelirse `state-changed` döner: ilk işlem yapılmıştır, admin güncel durumu görüp yeniden karar verir.
 - **`requireAdmin`:** `data/accounts.ts`'te, `requireCaller`'ın yanında. Claim'i ve transaction'da okunan `globalRole`'u birlikte arar.
 - **Kanıt kaldırma** `applyDecision`'dan geçer: yeni `remove` kararı → `rejected`, süre `null`. Puan, ceza ve bildirim var olan yoldan gelir. Biten düelloda `applyDecision` çağrılmaz.
 - **`grant-admin` betiği:** `functions/scripts/grant-admin.mjs --uid <uid> [--project <id>]`. `seed.mjs` gibi emulator'da çalışır, gerçek proje için `--project` ister.
