@@ -32,7 +32,7 @@ class _StrictFirestore extends FakeFirebaseFirestore {
     final index = reads.length;
     reads.add(0);
     await before?.call(index);
-    return super.runTransaction(
+    return await super.runTransaction(
       (tx) => transactionHandler(_StrictTransaction(tx, this, index)),
     );
   }

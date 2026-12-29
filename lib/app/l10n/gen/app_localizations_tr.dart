@@ -2005,4 +2005,194 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get close => 'Kapat';
+
+  @override
+  String get notificationsTitle => 'Bildirimler';
+
+  @override
+  String notificationsUnread(String count) {
+    return 'Bildirimler, $count okunmamış';
+  }
+
+  @override
+  String get notificationsReadAll => 'Tümünü okundu yap';
+
+  @override
+  String get notificationsEmptyTitle => 'Her şey sessiz';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Arkadaşların ve düelloların hakkındaki haberler burada görünür.';
+
+  @override
+  String get notificationsOlder => 'Daha eski bildirimler';
+
+  @override
+  String get notificationUnread => 'Okunmadı';
+
+  @override
+  String notificationFriendRequest(String name) {
+    return '$name sana arkadaşlık isteği gönderdi';
+  }
+
+  @override
+  String notificationFriendAccepted(String name) {
+    return '$name arkadaşlık isteğini kabul etti';
+  }
+
+  @override
+  String notificationChallengeInvite(String name, String title) {
+    return '$name seni $title düellosuna davet etti';
+  }
+
+  @override
+  String notificationModeratorInvite(String name, String title) {
+    return '$name, $title için hakem olmanı istiyor';
+  }
+
+  @override
+  String notificationStarted(String title) {
+    return '$title başladı';
+  }
+
+  @override
+  String notificationEnded(String title) {
+    return '$title bitti, sonuçlara bak';
+  }
+
+  @override
+  String notificationCancelled(String title) {
+    return '$title iptal edildi';
+  }
+
+  @override
+  String notificationCancelledModerator(String title) {
+    return '$title iptal edildi: başlangıçta kabul etmiş bir hakem yoktu';
+  }
+
+  @override
+  String notificationCancelledPlayers(String title) {
+    return '$title iptal edildi: başlangıçta en az iki oyuncu yoktu';
+  }
+
+  @override
+  String notificationCancelledOwner(String title) {
+    return '$title iptal edildi: sahibi hesabını sildi';
+  }
+
+  @override
+  String notificationTermsChanged(String title) {
+    return '$title düellosunun şartları değişti';
+  }
+
+  @override
+  String notificationReviewPending(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kanıt incelemeni bekliyor',
+    );
+    return '$title: $_temp0';
+  }
+
+  @override
+  String notificationApproved(String day) {
+    return '$day kanıtın onaylandı';
+  }
+
+  @override
+  String notificationAutoApproved(String day) {
+    return '$day kanıtın, inceleme süresi dolunca otomatik onaylandı';
+  }
+
+  @override
+  String notificationAppealApproved(String day) {
+    return 'İtirazın kabul edildi, $day kanıtın onaylandı';
+  }
+
+  @override
+  String notificationRejected(String day) {
+    return '$day kanıtın reddedildi. İtiraz edebilirsin';
+  }
+
+  @override
+  String notificationAutoRejected(String day) {
+    return '$day kanıtın, ek fotoğraf süresi dolduğu için reddedildi. İtiraz edebilirsin';
+  }
+
+  @override
+  String notificationAppealRejected(String day) {
+    return 'İtirazın reddedildi, $day kanıtı için karar kesin';
+  }
+
+  @override
+  String notificationMoreProof(String day) {
+    return '$day kanıtın için ek fotoğraf istendi';
+  }
+
+  @override
+  String notificationPenalty(String title, String day, String what) {
+    return '$title: $day için ceza aldın ($what)';
+  }
+
+  @override
+  String notificationPenaltyPoints(int points) {
+    return '−$points puan';
+  }
+
+  @override
+  String get notificationPenaltyTask => 'görev';
+
+  @override
+  String notificationPenaltyBoth(int points) {
+    return '−$points puan ve görev';
+  }
+
+  @override
+  String notificationPenaltyWaived(String title, String day) {
+    return '$title: $day cezan affedildi';
+  }
+
+  @override
+  String notificationComment(String name) {
+    return '$name kanıtına yorum yaptı';
+  }
+
+  @override
+  String notificationBadge(String badge) {
+    return '$badge rozetini kazandın';
+  }
+
+  @override
+  String get timeJustNow => 'az önce';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dakika önce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saat önce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün önce',
+    );
+    return '$_temp0';
+  }
 }

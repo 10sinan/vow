@@ -7,6 +7,7 @@ import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/features/friends/domain/entities/friend_relation.dart';
 import 'package:vow/features/friends/presentation/providers/friends_providers.dart';
 import 'package:vow/features/friends/presentation/widgets/user_list_view.dart';
+import 'package:vow/features/notifications/presentation/widgets/notification_bell.dart';
 
 /// S18: friends and requests.
 class FriendsScreen extends ConsumerWidget {
@@ -30,6 +31,7 @@ class FriendsScreen extends ConsumerWidget {
               icon: const Icon(Icons.person_add_rounded),
               onPressed: search,
             ),
+            const NotificationBell(),
           ],
           bottom: TabBar(
             tabs: [

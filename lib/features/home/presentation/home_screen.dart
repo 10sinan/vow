@@ -8,6 +8,7 @@ import 'package:vow/features/challenges/presentation/screens/challenges_screen.d
 import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
 import 'package:vow/features/challenges/presentation/widgets/create_actions.dart';
 import 'package:vow/features/home/presentation/today_sections.dart';
+import 'package:vow/features/notifications/presentation/widgets/notification_bell.dart';
 
 /// S07: open invites, what there is to do today, active challenges and the
 /// next ones to start.
@@ -28,7 +29,10 @@ class HomeScreen extends ConsumerWidget {
     ], onRetry: () => retryMyChallenges(ref));
     return Scaffold(
       key: const Key('home'),
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: const [NotificationBell()],
+      ),
       body:
           waiting ??
           _content(l10n, challenges.requireValue, [
