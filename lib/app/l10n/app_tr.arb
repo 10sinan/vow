@@ -1249,5 +1249,17 @@
   "timeHoursAgo": "{count, plural, other{{count} saat önce}}",
   "@timeHoursAgo": {"description": "How long ago.", "placeholders": {"count": {"type": "int"}}},
   "timeDaysAgo": "{count, plural, other{{count} gün önce}}",
-  "@timeDaysAgo": {"description": "How long ago.", "placeholders": {"count": {"type": "int"}}}
+  "@timeDaysAgo": {"description": "How long ago.", "placeholders": {"count": {"type": "int"}}},
+  "cancelReasonModeration": "Bu düello yönetim tarafından iptal edildi.",
+  "@cancelReasonModeration": {"description": "Why a challenge was cancelled: its owner was banned."},
+  "decisionRemove": "Yönetim kaldırdı",
+  "@decisionRemove": {"description": "Check-in history: an admin removed the content."},
+  "notificationCancelledModeration": "{title} yönetim tarafından iptal edildi",
+  "@notificationCancelledModeration": {"description": "Notification.", "placeholders": {"title": {"type": "String"}}},
+  "notificationRemoved": "{day} kanıtın kurallara aykırı olduğu için kaldırıldı",
+  "@notificationRemoved": {"description": "Notification.", "placeholders": {"day": {"type": "String"}}},
+  "notificationWarning": "Yönetimden uyarı: {reason}",
+  "@notificationWarning": {"description": "Notification. The reason was written by an admin.", "placeholders": {"reason": {"type": "String"}}},
+  "notificationReportReviewed": "Bildirimini inceledik. Teşekkürler",
+  "@notificationReportReviewed": {"description": "Notification. Does not say what came of it."}
 }

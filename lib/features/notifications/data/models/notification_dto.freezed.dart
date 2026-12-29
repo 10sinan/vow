@@ -325,7 +325,7 @@ $NotificationParamsDtoCopyWith<$Res> get params {
 /// @nodoc
 mixin _$NotificationParamsDto {
 
- String? get challengeTitle; String? get cancelReason; int? get count; String? get dayKey; String? get decision; int? get points; bool? get hasTask; LocalizedTextDto? get badgeName; String? get icon;
+ String? get challengeTitle; String? get cancelReason; int? get count; String? get dayKey; String? get decision; int? get points; bool? get hasTask; LocalizedTextDto? get badgeName; String? get icon; String? get reason;
 /// Create a copy of NotificationParamsDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -339,20 +339,20 @@ $NotificationParamsDtoCopyWith<NotificationParamsDto> get copyWith => _$Notifica
 @override
 bool operator ==(Object other) {
   final _this = this as NotificationParamsDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationParamsDto&&(identical(other.challengeTitle, _this.challengeTitle) || other.challengeTitle == _this.challengeTitle)&&(identical(other.cancelReason, _this.cancelReason) || other.cancelReason == _this.cancelReason)&&(identical(other.count, _this.count) || other.count == _this.count)&&(identical(other.dayKey, _this.dayKey) || other.dayKey == _this.dayKey)&&(identical(other.decision, _this.decision) || other.decision == _this.decision)&&(identical(other.points, _this.points) || other.points == _this.points)&&(identical(other.hasTask, _this.hasTask) || other.hasTask == _this.hasTask)&&(identical(other.badgeName, _this.badgeName) || other.badgeName == _this.badgeName)&&(identical(other.icon, _this.icon) || other.icon == _this.icon));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationParamsDto&&(identical(other.challengeTitle, _this.challengeTitle) || other.challengeTitle == _this.challengeTitle)&&(identical(other.cancelReason, _this.cancelReason) || other.cancelReason == _this.cancelReason)&&(identical(other.count, _this.count) || other.count == _this.count)&&(identical(other.dayKey, _this.dayKey) || other.dayKey == _this.dayKey)&&(identical(other.decision, _this.decision) || other.decision == _this.decision)&&(identical(other.points, _this.points) || other.points == _this.points)&&(identical(other.hasTask, _this.hasTask) || other.hasTask == _this.hasTask)&&(identical(other.badgeName, _this.badgeName) || other.badgeName == _this.badgeName)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.reason, _this.reason) || other.reason == _this.reason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as NotificationParamsDto;
-  return Object.hash(runtimeType,_this.challengeTitle,_this.cancelReason,_this.count,_this.dayKey,_this.decision,_this.points,_this.hasTask,_this.badgeName,_this.icon);
+  return Object.hash(runtimeType,_this.challengeTitle,_this.cancelReason,_this.count,_this.dayKey,_this.decision,_this.points,_this.hasTask,_this.badgeName,_this.icon,_this.reason);
 }
 
 @override
 String toString() {
   final _this = this as NotificationParamsDto;
-  return 'NotificationParamsDto(challengeTitle: ${_this.challengeTitle}, cancelReason: ${_this.cancelReason}, count: ${_this.count}, dayKey: ${_this.dayKey}, decision: ${_this.decision}, points: ${_this.points}, hasTask: ${_this.hasTask}, badgeName: ${_this.badgeName}, icon: ${_this.icon})';
+  return 'NotificationParamsDto(challengeTitle: ${_this.challengeTitle}, cancelReason: ${_this.cancelReason}, count: ${_this.count}, dayKey: ${_this.dayKey}, decision: ${_this.decision}, points: ${_this.points}, hasTask: ${_this.hasTask}, badgeName: ${_this.badgeName}, icon: ${_this.icon}, reason: ${_this.reason})';
 }
 
 
@@ -363,7 +363,7 @@ abstract mixin class $NotificationParamsDtoCopyWith<$Res>  {
   factory $NotificationParamsDtoCopyWith(NotificationParamsDto value, $Res Function(NotificationParamsDto) _then) = _$NotificationParamsDtoCopyWithImpl;
 @useResult
 $Res call({
- String? challengeTitle, String? cancelReason, int? count, String? dayKey, String? decision, int? points, bool? hasTask, LocalizedTextDto? badgeName, String? icon
+ String? challengeTitle, String? cancelReason, int? count, String? dayKey, String? decision, int? points, bool? hasTask, LocalizedTextDto? badgeName, String? icon, String? reason
 });
 
 
@@ -380,7 +380,7 @@ class _$NotificationParamsDtoCopyWithImpl<$Res>
 
 /// Create a copy of NotificationParamsDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? challengeTitle = freezed,Object? cancelReason = freezed,Object? count = freezed,Object? dayKey = freezed,Object? decision = freezed,Object? points = freezed,Object? hasTask = freezed,Object? badgeName = freezed,Object? icon = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? challengeTitle = freezed,Object? cancelReason = freezed,Object? count = freezed,Object? dayKey = freezed,Object? decision = freezed,Object? points = freezed,Object? hasTask = freezed,Object? badgeName = freezed,Object? icon = freezed,Object? reason = freezed,}) {
   return _then(NotificationParamsDto(
 challengeTitle: freezed == challengeTitle ? _self.challengeTitle : challengeTitle // ignore: cast_nullable_to_non_nullable
 as String?,cancelReason: freezed == cancelReason ? _self.cancelReason : cancelReason // ignore: cast_nullable_to_non_nullable
@@ -391,6 +391,7 @@ as String?,points: freezed == points ? _self.points : points // ignore: cast_nul
 as int?,hasTask: freezed == hasTask ? _self.hasTask : hasTask // ignore: cast_nullable_to_non_nullable
 as bool?,badgeName: freezed == badgeName ? _self.badgeName : badgeName // ignore: cast_nullable_to_non_nullable
 as LocalizedTextDto?,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -488,10 +489,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? challengeTitle,  String? cancelReason,  int? count,  String? dayKey,  String? decision,  int? points,  bool? hasTask,  LocalizedTextDto? badgeName,  String? icon)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? challengeTitle,  String? cancelReason,  int? count,  String? dayKey,  String? decision,  int? points,  bool? hasTask,  LocalizedTextDto? badgeName,  String? icon,  String? reason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationParamsDto() when $default != null:
-return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey,_that.decision,_that.points,_that.hasTask,_that.badgeName,_that.icon);case _:
+return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey,_that.decision,_that.points,_that.hasTask,_that.badgeName,_that.icon,_that.reason);case _:
   return orElse();
 
 }
@@ -509,10 +510,10 @@ return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? challengeTitle,  String? cancelReason,  int? count,  String? dayKey,  String? decision,  int? points,  bool? hasTask,  LocalizedTextDto? badgeName,  String? icon)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? challengeTitle,  String? cancelReason,  int? count,  String? dayKey,  String? decision,  int? points,  bool? hasTask,  LocalizedTextDto? badgeName,  String? icon,  String? reason)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationParamsDto():
-return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey,_that.decision,_that.points,_that.hasTask,_that.badgeName,_that.icon);case _:
+return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey,_that.decision,_that.points,_that.hasTask,_that.badgeName,_that.icon,_that.reason);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -529,10 +530,10 @@ return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? challengeTitle,  String? cancelReason,  int? count,  String? dayKey,  String? decision,  int? points,  bool? hasTask,  LocalizedTextDto? badgeName,  String? icon)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? challengeTitle,  String? cancelReason,  int? count,  String? dayKey,  String? decision,  int? points,  bool? hasTask,  LocalizedTextDto? badgeName,  String? icon,  String? reason)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationParamsDto() when $default != null:
-return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey,_that.decision,_that.points,_that.hasTask,_that.badgeName,_that.icon);case _:
+return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey,_that.decision,_that.points,_that.hasTask,_that.badgeName,_that.icon,_that.reason);case _:
   return null;
 
 }
@@ -544,7 +545,7 @@ return $default(_that.challengeTitle,_that.cancelReason,_that.count,_that.dayKey
 @JsonSerializable()
 
 class _NotificationParamsDto implements NotificationParamsDto {
-  const _NotificationParamsDto({this.challengeTitle, this.cancelReason, this.count, this.dayKey, this.decision, this.points, this.hasTask, this.badgeName, this.icon});
+  const _NotificationParamsDto({this.challengeTitle, this.cancelReason, this.count, this.dayKey, this.decision, this.points, this.hasTask, this.badgeName, this.icon, this.reason});
   factory _NotificationParamsDto.fromJson(Map<String, dynamic> json) => _$NotificationParamsDtoFromJson(json);
 
 @override final  String? challengeTitle;
@@ -556,6 +557,7 @@ class _NotificationParamsDto implements NotificationParamsDto {
 @override final  bool? hasTask;
 @override final  LocalizedTextDto? badgeName;
 @override final  String? icon;
+@override final  String? reason;
 
 /// Create a copy of NotificationParamsDto
 /// with the given fields replaced by the non-null parameter values.
@@ -570,18 +572,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationParamsDto&&(identical(other.challengeTitle, challengeTitle) || other.challengeTitle == challengeTitle)&&(identical(other.cancelReason, cancelReason) || other.cancelReason == cancelReason)&&(identical(other.count, count) || other.count == count)&&(identical(other.dayKey, dayKey) || other.dayKey == dayKey)&&(identical(other.decision, decision) || other.decision == decision)&&(identical(other.points, points) || other.points == points)&&(identical(other.hasTask, hasTask) || other.hasTask == hasTask)&&(identical(other.badgeName, badgeName) || other.badgeName == badgeName)&&(identical(other.icon, icon) || other.icon == icon));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationParamsDto&&(identical(other.challengeTitle, challengeTitle) || other.challengeTitle == challengeTitle)&&(identical(other.cancelReason, cancelReason) || other.cancelReason == cancelReason)&&(identical(other.count, count) || other.count == count)&&(identical(other.dayKey, dayKey) || other.dayKey == dayKey)&&(identical(other.decision, decision) || other.decision == decision)&&(identical(other.points, points) || other.points == points)&&(identical(other.hasTask, hasTask) || other.hasTask == hasTask)&&(identical(other.badgeName, badgeName) || other.badgeName == badgeName)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,challengeTitle,cancelReason,count,dayKey,decision,points,hasTask,badgeName,icon);
+    return Object.hash(runtimeType,challengeTitle,cancelReason,count,dayKey,decision,points,hasTask,badgeName,icon,reason);
 }
 
 @override
 String toString() {
-    return 'NotificationParamsDto(challengeTitle: $challengeTitle, cancelReason: $cancelReason, count: $count, dayKey: $dayKey, decision: $decision, points: $points, hasTask: $hasTask, badgeName: $badgeName, icon: $icon)';
+    return 'NotificationParamsDto(challengeTitle: $challengeTitle, cancelReason: $cancelReason, count: $count, dayKey: $dayKey, decision: $decision, points: $points, hasTask: $hasTask, badgeName: $badgeName, icon: $icon, reason: $reason)';
 }
 
 
@@ -592,7 +594,7 @@ abstract mixin class _$NotificationParamsDtoCopyWith<$Res> implements $Notificat
   factory _$NotificationParamsDtoCopyWith(_NotificationParamsDto value, $Res Function(_NotificationParamsDto) _then) = __$NotificationParamsDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String? challengeTitle, String? cancelReason, int? count, String? dayKey, String? decision, int? points, bool? hasTask, LocalizedTextDto? badgeName, String? icon
+ String? challengeTitle, String? cancelReason, int? count, String? dayKey, String? decision, int? points, bool? hasTask, LocalizedTextDto? badgeName, String? icon, String? reason
 });
 
 
@@ -609,7 +611,7 @@ class __$NotificationParamsDtoCopyWithImpl<$Res>
 
 /// Create a copy of NotificationParamsDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? challengeTitle = freezed,Object? cancelReason = freezed,Object? count = freezed,Object? dayKey = freezed,Object? decision = freezed,Object? points = freezed,Object? hasTask = freezed,Object? badgeName = freezed,Object? icon = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? challengeTitle = freezed,Object? cancelReason = freezed,Object? count = freezed,Object? dayKey = freezed,Object? decision = freezed,Object? points = freezed,Object? hasTask = freezed,Object? badgeName = freezed,Object? icon = freezed,Object? reason = freezed,}) {
   return _then(_NotificationParamsDto(
 challengeTitle: freezed == challengeTitle ? _self.challengeTitle : challengeTitle // ignore: cast_nullable_to_non_nullable
 as String?,cancelReason: freezed == cancelReason ? _self.cancelReason : cancelReason // ignore: cast_nullable_to_non_nullable
@@ -620,6 +622,7 @@ as String?,points: freezed == points ? _self.points : points // ignore: cast_nul
 as int?,hasTask: freezed == hasTask ? _self.hasTask : hasTask // ignore: cast_nullable_to_non_nullable
 as bool?,badgeName: freezed == badgeName ? _self.badgeName : badgeName // ignore: cast_nullable_to_non_nullable
 as LocalizedTextDto?,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

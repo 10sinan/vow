@@ -354,7 +354,7 @@ extension NotificationEventPatterns on NotificationEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FriendRequestEvent value)?  friendRequest,TResult Function( FriendAcceptedEvent value)?  friendAccepted,TResult Function( ChallengeInviteEvent value)?  challengeInvite,TResult Function( ModeratorInviteEvent value)?  moderatorInvite,TResult Function( ChallengeStartedEvent value)?  challengeStarted,TResult Function( ChallengeEndedEvent value)?  challengeEnded,TResult Function( ChallengeCancelledEvent value)?  challengeCancelled,TResult Function( TermsChangedEvent value)?  termsChanged,TResult Function( ReviewPendingEvent value)?  reviewPending,TResult Function( CheckInDecidedEvent value)?  checkInDecided,TResult Function( PenaltyCreatedEvent value)?  penaltyCreated,TResult Function( PenaltyWaivedEvent value)?  penaltyWaived,TResult Function( CommentEvent value)?  comment,TResult Function( BadgeAwardedEvent value)?  badgeAwarded,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FriendRequestEvent value)?  friendRequest,TResult Function( FriendAcceptedEvent value)?  friendAccepted,TResult Function( ChallengeInviteEvent value)?  challengeInvite,TResult Function( ModeratorInviteEvent value)?  moderatorInvite,TResult Function( ChallengeStartedEvent value)?  challengeStarted,TResult Function( ChallengeEndedEvent value)?  challengeEnded,TResult Function( ChallengeCancelledEvent value)?  challengeCancelled,TResult Function( TermsChangedEvent value)?  termsChanged,TResult Function( ReviewPendingEvent value)?  reviewPending,TResult Function( CheckInDecidedEvent value)?  checkInDecided,TResult Function( PenaltyCreatedEvent value)?  penaltyCreated,TResult Function( PenaltyWaivedEvent value)?  penaltyWaived,TResult Function( CommentEvent value)?  comment,TResult Function( BadgeAwardedEvent value)?  badgeAwarded,TResult Function( WarningEvent value)?  warning,TResult Function( ReportReviewedEvent value)?  reportReviewed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case FriendRequestEvent() when friendRequest != null:
@@ -371,7 +371,9 @@ return checkInDecided(_that);case PenaltyCreatedEvent() when penaltyCreated != n
 return penaltyCreated(_that);case PenaltyWaivedEvent() when penaltyWaived != null:
 return penaltyWaived(_that);case CommentEvent() when comment != null:
 return comment(_that);case BadgeAwardedEvent() when badgeAwarded != null:
-return badgeAwarded(_that);case _:
+return badgeAwarded(_that);case WarningEvent() when warning != null:
+return warning(_that);case ReportReviewedEvent() when reportReviewed != null:
+return reportReviewed(_that);case _:
   return orElse();
 
 }
@@ -389,7 +391,7 @@ return badgeAwarded(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FriendRequestEvent value)  friendRequest,required TResult Function( FriendAcceptedEvent value)  friendAccepted,required TResult Function( ChallengeInviteEvent value)  challengeInvite,required TResult Function( ModeratorInviteEvent value)  moderatorInvite,required TResult Function( ChallengeStartedEvent value)  challengeStarted,required TResult Function( ChallengeEndedEvent value)  challengeEnded,required TResult Function( ChallengeCancelledEvent value)  challengeCancelled,required TResult Function( TermsChangedEvent value)  termsChanged,required TResult Function( ReviewPendingEvent value)  reviewPending,required TResult Function( CheckInDecidedEvent value)  checkInDecided,required TResult Function( PenaltyCreatedEvent value)  penaltyCreated,required TResult Function( PenaltyWaivedEvent value)  penaltyWaived,required TResult Function( CommentEvent value)  comment,required TResult Function( BadgeAwardedEvent value)  badgeAwarded,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FriendRequestEvent value)  friendRequest,required TResult Function( FriendAcceptedEvent value)  friendAccepted,required TResult Function( ChallengeInviteEvent value)  challengeInvite,required TResult Function( ModeratorInviteEvent value)  moderatorInvite,required TResult Function( ChallengeStartedEvent value)  challengeStarted,required TResult Function( ChallengeEndedEvent value)  challengeEnded,required TResult Function( ChallengeCancelledEvent value)  challengeCancelled,required TResult Function( TermsChangedEvent value)  termsChanged,required TResult Function( ReviewPendingEvent value)  reviewPending,required TResult Function( CheckInDecidedEvent value)  checkInDecided,required TResult Function( PenaltyCreatedEvent value)  penaltyCreated,required TResult Function( PenaltyWaivedEvent value)  penaltyWaived,required TResult Function( CommentEvent value)  comment,required TResult Function( BadgeAwardedEvent value)  badgeAwarded,required TResult Function( WarningEvent value)  warning,required TResult Function( ReportReviewedEvent value)  reportReviewed,}){
 final _that = this;
 switch (_that) {
 case FriendRequestEvent():
@@ -406,7 +408,9 @@ return checkInDecided(_that);case PenaltyCreatedEvent():
 return penaltyCreated(_that);case PenaltyWaivedEvent():
 return penaltyWaived(_that);case CommentEvent():
 return comment(_that);case BadgeAwardedEvent():
-return badgeAwarded(_that);}
+return badgeAwarded(_that);case WarningEvent():
+return warning(_that);case ReportReviewedEvent():
+return reportReviewed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -420,7 +424,7 @@ return badgeAwarded(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FriendRequestEvent value)?  friendRequest,TResult? Function( FriendAcceptedEvent value)?  friendAccepted,TResult? Function( ChallengeInviteEvent value)?  challengeInvite,TResult? Function( ModeratorInviteEvent value)?  moderatorInvite,TResult? Function( ChallengeStartedEvent value)?  challengeStarted,TResult? Function( ChallengeEndedEvent value)?  challengeEnded,TResult? Function( ChallengeCancelledEvent value)?  challengeCancelled,TResult? Function( TermsChangedEvent value)?  termsChanged,TResult? Function( ReviewPendingEvent value)?  reviewPending,TResult? Function( CheckInDecidedEvent value)?  checkInDecided,TResult? Function( PenaltyCreatedEvent value)?  penaltyCreated,TResult? Function( PenaltyWaivedEvent value)?  penaltyWaived,TResult? Function( CommentEvent value)?  comment,TResult? Function( BadgeAwardedEvent value)?  badgeAwarded,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FriendRequestEvent value)?  friendRequest,TResult? Function( FriendAcceptedEvent value)?  friendAccepted,TResult? Function( ChallengeInviteEvent value)?  challengeInvite,TResult? Function( ModeratorInviteEvent value)?  moderatorInvite,TResult? Function( ChallengeStartedEvent value)?  challengeStarted,TResult? Function( ChallengeEndedEvent value)?  challengeEnded,TResult? Function( ChallengeCancelledEvent value)?  challengeCancelled,TResult? Function( TermsChangedEvent value)?  termsChanged,TResult? Function( ReviewPendingEvent value)?  reviewPending,TResult? Function( CheckInDecidedEvent value)?  checkInDecided,TResult? Function( PenaltyCreatedEvent value)?  penaltyCreated,TResult? Function( PenaltyWaivedEvent value)?  penaltyWaived,TResult? Function( CommentEvent value)?  comment,TResult? Function( BadgeAwardedEvent value)?  badgeAwarded,TResult? Function( WarningEvent value)?  warning,TResult? Function( ReportReviewedEvent value)?  reportReviewed,}){
 final _that = this;
 switch (_that) {
 case FriendRequestEvent() when friendRequest != null:
@@ -437,7 +441,9 @@ return checkInDecided(_that);case PenaltyCreatedEvent() when penaltyCreated != n
 return penaltyCreated(_that);case PenaltyWaivedEvent() when penaltyWaived != null:
 return penaltyWaived(_that);case CommentEvent() when comment != null:
 return comment(_that);case BadgeAwardedEvent() when badgeAwarded != null:
-return badgeAwarded(_that);case _:
+return badgeAwarded(_that);case WarningEvent() when warning != null:
+return warning(_that);case ReportReviewedEvent() when reportReviewed != null:
+return reportReviewed(_that);case _:
   return null;
 
 }
@@ -454,7 +460,7 @@ return badgeAwarded(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String actorId)?  friendRequest,TResult Function( String actorId)?  friendAccepted,TResult Function( String actorId,  String challengeId,  String title)?  challengeInvite,TResult Function( String actorId,  String challengeId,  String title)?  moderatorInvite,TResult Function( String challengeId,  String title)?  challengeStarted,TResult Function( String challengeId,  String title)?  challengeEnded,TResult Function( String challengeId,  String title,  CancelReason? reason)?  challengeCancelled,TResult Function( String challengeId,  String title)?  termsChanged,TResult Function( String challengeId,  String title,  int count)?  reviewPending,TResult Function( String checkInId,  String title,  CalendarDay day,  ReviewDecision decision)?  checkInDecided,TResult Function( String challengeId,  String title,  CalendarDay day,  int points,  bool hasTask)?  penaltyCreated,TResult Function( String challengeId,  String title,  CalendarDay day)?  penaltyWaived,TResult Function( String actorId,  String checkInId,  String title)?  comment,TResult Function( LocalizedText name,  String icon)?  badgeAwarded,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String actorId)?  friendRequest,TResult Function( String actorId)?  friendAccepted,TResult Function( String actorId,  String challengeId,  String title)?  challengeInvite,TResult Function( String actorId,  String challengeId,  String title)?  moderatorInvite,TResult Function( String challengeId,  String title)?  challengeStarted,TResult Function( String challengeId,  String title)?  challengeEnded,TResult Function( String challengeId,  String title,  CancelReason? reason)?  challengeCancelled,TResult Function( String challengeId,  String title)?  termsChanged,TResult Function( String challengeId,  String title,  int count)?  reviewPending,TResult Function( String checkInId,  String title,  CalendarDay day,  ReviewDecision decision)?  checkInDecided,TResult Function( String challengeId,  String title,  CalendarDay day,  int points,  bool hasTask)?  penaltyCreated,TResult Function( String challengeId,  String title,  CalendarDay day)?  penaltyWaived,TResult Function( String actorId,  String checkInId,  String title)?  comment,TResult Function( LocalizedText name,  String icon)?  badgeAwarded,TResult Function( String reason)?  warning,TResult Function()?  reportReviewed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FriendRequestEvent() when friendRequest != null:
 return friendRequest(_that.actorId);case FriendAcceptedEvent() when friendAccepted != null:
@@ -470,7 +476,9 @@ return checkInDecided(_that.checkInId,_that.title,_that.day,_that.decision);case
 return penaltyCreated(_that.challengeId,_that.title,_that.day,_that.points,_that.hasTask);case PenaltyWaivedEvent() when penaltyWaived != null:
 return penaltyWaived(_that.challengeId,_that.title,_that.day);case CommentEvent() when comment != null:
 return comment(_that.actorId,_that.checkInId,_that.title);case BadgeAwardedEvent() when badgeAwarded != null:
-return badgeAwarded(_that.name,_that.icon);case _:
+return badgeAwarded(_that.name,_that.icon);case WarningEvent() when warning != null:
+return warning(_that.reason);case ReportReviewedEvent() when reportReviewed != null:
+return reportReviewed();case _:
   return orElse();
 
 }
@@ -488,7 +496,7 @@ return badgeAwarded(_that.name,_that.icon);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String actorId)  friendRequest,required TResult Function( String actorId)  friendAccepted,required TResult Function( String actorId,  String challengeId,  String title)  challengeInvite,required TResult Function( String actorId,  String challengeId,  String title)  moderatorInvite,required TResult Function( String challengeId,  String title)  challengeStarted,required TResult Function( String challengeId,  String title)  challengeEnded,required TResult Function( String challengeId,  String title,  CancelReason? reason)  challengeCancelled,required TResult Function( String challengeId,  String title)  termsChanged,required TResult Function( String challengeId,  String title,  int count)  reviewPending,required TResult Function( String checkInId,  String title,  CalendarDay day,  ReviewDecision decision)  checkInDecided,required TResult Function( String challengeId,  String title,  CalendarDay day,  int points,  bool hasTask)  penaltyCreated,required TResult Function( String challengeId,  String title,  CalendarDay day)  penaltyWaived,required TResult Function( String actorId,  String checkInId,  String title)  comment,required TResult Function( LocalizedText name,  String icon)  badgeAwarded,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String actorId)  friendRequest,required TResult Function( String actorId)  friendAccepted,required TResult Function( String actorId,  String challengeId,  String title)  challengeInvite,required TResult Function( String actorId,  String challengeId,  String title)  moderatorInvite,required TResult Function( String challengeId,  String title)  challengeStarted,required TResult Function( String challengeId,  String title)  challengeEnded,required TResult Function( String challengeId,  String title,  CancelReason? reason)  challengeCancelled,required TResult Function( String challengeId,  String title)  termsChanged,required TResult Function( String challengeId,  String title,  int count)  reviewPending,required TResult Function( String checkInId,  String title,  CalendarDay day,  ReviewDecision decision)  checkInDecided,required TResult Function( String challengeId,  String title,  CalendarDay day,  int points,  bool hasTask)  penaltyCreated,required TResult Function( String challengeId,  String title,  CalendarDay day)  penaltyWaived,required TResult Function( String actorId,  String checkInId,  String title)  comment,required TResult Function( LocalizedText name,  String icon)  badgeAwarded,required TResult Function( String reason)  warning,required TResult Function()  reportReviewed,}) {final _that = this;
 switch (_that) {
 case FriendRequestEvent():
 return friendRequest(_that.actorId);case FriendAcceptedEvent():
@@ -504,7 +512,9 @@ return checkInDecided(_that.checkInId,_that.title,_that.day,_that.decision);case
 return penaltyCreated(_that.challengeId,_that.title,_that.day,_that.points,_that.hasTask);case PenaltyWaivedEvent():
 return penaltyWaived(_that.challengeId,_that.title,_that.day);case CommentEvent():
 return comment(_that.actorId,_that.checkInId,_that.title);case BadgeAwardedEvent():
-return badgeAwarded(_that.name,_that.icon);}
+return badgeAwarded(_that.name,_that.icon);case WarningEvent():
+return warning(_that.reason);case ReportReviewedEvent():
+return reportReviewed();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -518,7 +528,7 @@ return badgeAwarded(_that.name,_that.icon);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String actorId)?  friendRequest,TResult? Function( String actorId)?  friendAccepted,TResult? Function( String actorId,  String challengeId,  String title)?  challengeInvite,TResult? Function( String actorId,  String challengeId,  String title)?  moderatorInvite,TResult? Function( String challengeId,  String title)?  challengeStarted,TResult? Function( String challengeId,  String title)?  challengeEnded,TResult? Function( String challengeId,  String title,  CancelReason? reason)?  challengeCancelled,TResult? Function( String challengeId,  String title)?  termsChanged,TResult? Function( String challengeId,  String title,  int count)?  reviewPending,TResult? Function( String checkInId,  String title,  CalendarDay day,  ReviewDecision decision)?  checkInDecided,TResult? Function( String challengeId,  String title,  CalendarDay day,  int points,  bool hasTask)?  penaltyCreated,TResult? Function( String challengeId,  String title,  CalendarDay day)?  penaltyWaived,TResult? Function( String actorId,  String checkInId,  String title)?  comment,TResult? Function( LocalizedText name,  String icon)?  badgeAwarded,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String actorId)?  friendRequest,TResult? Function( String actorId)?  friendAccepted,TResult? Function( String actorId,  String challengeId,  String title)?  challengeInvite,TResult? Function( String actorId,  String challengeId,  String title)?  moderatorInvite,TResult? Function( String challengeId,  String title)?  challengeStarted,TResult? Function( String challengeId,  String title)?  challengeEnded,TResult? Function( String challengeId,  String title,  CancelReason? reason)?  challengeCancelled,TResult? Function( String challengeId,  String title)?  termsChanged,TResult? Function( String challengeId,  String title,  int count)?  reviewPending,TResult? Function( String checkInId,  String title,  CalendarDay day,  ReviewDecision decision)?  checkInDecided,TResult? Function( String challengeId,  String title,  CalendarDay day,  int points,  bool hasTask)?  penaltyCreated,TResult? Function( String challengeId,  String title,  CalendarDay day)?  penaltyWaived,TResult? Function( String actorId,  String checkInId,  String title)?  comment,TResult? Function( LocalizedText name,  String icon)?  badgeAwarded,TResult? Function( String reason)?  warning,TResult? Function()?  reportReviewed,}) {final _that = this;
 switch (_that) {
 case FriendRequestEvent() when friendRequest != null:
 return friendRequest(_that.actorId);case FriendAcceptedEvent() when friendAccepted != null:
@@ -534,7 +544,9 @@ return checkInDecided(_that.checkInId,_that.title,_that.day,_that.decision);case
 return penaltyCreated(_that.challengeId,_that.title,_that.day,_that.points,_that.hasTask);case PenaltyWaivedEvent() when penaltyWaived != null:
 return penaltyWaived(_that.challengeId,_that.title,_that.day);case CommentEvent() when comment != null:
 return comment(_that.actorId,_that.checkInId,_that.title);case BadgeAwardedEvent() when badgeAwarded != null:
-return badgeAwarded(_that.name,_that.icon);case _:
+return badgeAwarded(_that.name,_that.icon);case WarningEvent() when warning != null:
+return warning(_that.reason);case ReportReviewedEvent() when reportReviewed != null:
+return reportReviewed();case _:
   return null;
 
 }
@@ -1549,5 +1561,105 @@ $LocalizedTextCopyWith<$Res> get name {
   });
 }
 }
+
+/// @nodoc
+
+
+class WarningEvent implements NotificationEvent {
+  const WarningEvent({required this.reason});
+  
+
+ final  String reason;
+
+/// Create a copy of NotificationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WarningEventCopyWith<WarningEvent> get copyWith => _$WarningEventCopyWithImpl<WarningEvent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WarningEvent&&(identical(other.reason, reason) || other.reason == reason));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
+
+@override
+String toString() {
+    return 'NotificationEvent.warning(reason: $reason)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WarningEventCopyWith<$Res> implements $NotificationEventCopyWith<$Res> {
+  factory $WarningEventCopyWith(WarningEvent value, $Res Function(WarningEvent) _then) = _$WarningEventCopyWithImpl;
+@useResult
+$Res call({
+ String reason
+});
+
+
+
+
+}
+/// @nodoc
+class _$WarningEventCopyWithImpl<$Res>
+    implements $WarningEventCopyWith<$Res> {
+  _$WarningEventCopyWithImpl(this._self, this._then);
+
+  final WarningEvent _self;
+  final $Res Function(WarningEvent) _then;
+
+/// Create a copy of NotificationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? reason = null,}) {
+  return _then(WarningEvent(
+reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ReportReviewedEvent implements NotificationEvent {
+  const ReportReviewedEvent();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReportReviewedEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'NotificationEvent.reportReviewed()';
+}
+
+
+}
+
+
+
 
 // dart format on

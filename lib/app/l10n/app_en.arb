@@ -624,5 +624,11 @@
   "timeJustNow": "just now",
   "timeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
   "timeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
-  "timeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}"
+  "timeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "cancelReasonModeration": "This challenge was cancelled by the Vow team.",
+  "decisionRemove": "Removed by the Vow team",
+  "notificationCancelledModeration": "{title} was cancelled by the Vow team",
+  "notificationRemoved": "Your proof for {day} was removed because it breaks the rules",
+  "notificationWarning": "Warning from the Vow team: {reason}",
+  "notificationReportReviewed": "We looked into your report. Thank you"
 }

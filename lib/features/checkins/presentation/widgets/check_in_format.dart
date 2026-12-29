@@ -148,6 +148,7 @@ String decisionLabel(AppLocalizations l10n, ReviewDecision decision) =>
       ReviewDecision.appealReject => l10n.decisionAppealReject,
       ReviewDecision.autoApprove => l10n.decisionAutoApprove,
       ReviewDecision.autoReject => l10n.decisionAutoReject,
+      ReviewDecision.remove => l10n.decisionRemove,
     };
 
 /// Icon and label: colour alone never carries the meaning (docs/05 §1.3).

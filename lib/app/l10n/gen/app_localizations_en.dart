@@ -2266,4 +2266,30 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cancelReasonModeration =>
+      'This challenge was cancelled by the Vow team.';
+
+  @override
+  String get decisionRemove => 'Removed by the Vow team';
+
+  @override
+  String notificationCancelledModeration(String title) {
+    return '$title was cancelled by the Vow team';
+  }
+
+  @override
+  String notificationRemoved(String day) {
+    return 'Your proof for $day was removed because it breaks the rules';
+  }
+
+  @override
+  String notificationWarning(String reason) {
+    return 'Warning from the Vow team: $reason';
+  }
+
+  @override
+  String get notificationReportReviewed =>
+      'We looked into your report. Thank you';
 }

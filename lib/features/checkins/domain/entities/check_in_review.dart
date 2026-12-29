@@ -11,7 +11,10 @@ enum ReviewDecision {
   appealReject('appeal_reject'),
   autoApprove('auto_approve'),
   autoReject('auto_reject'),
-  appeal('appeal');
+  appeal('appeal'),
+
+  /// By an admin, for good (modules/admin BR-13).
+  remove('remove');
 
   new(this.wire);
 
@@ -30,7 +33,8 @@ abstract class CheckInReview with _$CheckInReview {
   const factory({
     required String id,
 
-    /// The player for an appeal, `system` for an automatic result.
+    /// The player for an appeal, `system` for an automatic result, `admin` for
+    /// a removal: nobody learns which one it was.
     required String reviewerId,
     required ReviewDecision decision,
     String? reason,

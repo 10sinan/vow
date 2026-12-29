@@ -17,17 +17,20 @@ enum ChallengeStatus {
       values.asNameMap()[value] ?? cancelled;
 }
 
-/// Why the server cancelled it. Nothing is stored when the owner or an admin
-/// did.
+/// Why the server cancelled it. Nothing is stored when the owner did.
 enum CancelReason {
   moderatorMissing,
   notEnoughPlayers,
-  ownerDeleted;
+  ownerDeleted,
+
+  /// The owner was banned (modules/admin BR-19).
+  moderation;
 
   static CancelReason? parse(String? value) => switch (value) {
     'moderator_missing' => moderatorMissing,
     'not_enough_players' => notEnoughPlayers,
     'owner_deleted' => ownerDeleted,
+    'moderation' => moderation,
     _ => null,
   };
 }

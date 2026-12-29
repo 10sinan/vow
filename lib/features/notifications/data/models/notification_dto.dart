@@ -166,6 +166,12 @@ abstract class NotificationDto with _$NotificationDto {
         ),
         null => null,
       },
+      NotificationType.warning => switch (params.reason) {
+        final reason? => NotificationEvent.warning(reason: reason),
+        null => null,
+      },
+      NotificationType.reportReviewed =>
+        const NotificationEvent.reportReviewed(),
     };
   }
 }
@@ -184,6 +190,7 @@ abstract class NotificationParamsDto with _$NotificationParamsDto {
     bool? hasTask,
     LocalizedTextDto? badgeName,
     String? icon,
+    String? reason,
   }) = _NotificationParamsDto;
 
   factory fromJson(Map<String, dynamic> json) =>

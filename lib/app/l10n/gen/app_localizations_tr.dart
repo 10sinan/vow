@@ -2195,4 +2195,29 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cancelReasonModeration =>
+      'Bu düello yönetim tarafından iptal edildi.';
+
+  @override
+  String get decisionRemove => 'Yönetim kaldırdı';
+
+  @override
+  String notificationCancelledModeration(String title) {
+    return '$title yönetim tarafından iptal edildi';
+  }
+
+  @override
+  String notificationRemoved(String day) {
+    return '$day kanıtın kurallara aykırı olduğu için kaldırıldı';
+  }
+
+  @override
+  String notificationWarning(String reason) {
+    return 'Yönetimden uyarı: $reason';
+  }
+
+  @override
+  String get notificationReportReviewed => 'Bildirimini inceledik. Teşekkürler';
 }

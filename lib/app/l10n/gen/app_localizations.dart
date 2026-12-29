@@ -3847,6 +3847,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{count, plural, other{{count} gün önce}}'**
   String timeDaysAgo(int count);
+
+  /// Why a challenge was cancelled: its owner was banned.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düello yönetim tarafından iptal edildi.'**
+  String get cancelReasonModeration;
+
+  /// Check-in history: an admin removed the content.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetim kaldırdı'**
+  String get decisionRemove;
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} yönetim tarafından iptal edildi'**
+  String notificationCancelledModeration(String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day} kanıtın kurallara aykırı olduğu için kaldırıldı'**
+  String notificationRemoved(String day);
+
+  /// Notification. The reason was written by an admin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetimden uyarı: {reason}'**
+  String notificationWarning(String reason);
+
+  /// Notification. Does not say what came of it.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimini inceledik. Teşekkürler'**
+  String get notificationReportReviewed;
 }
 
 class _AppLocalizationsDelegate
