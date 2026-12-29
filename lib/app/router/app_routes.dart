@@ -85,6 +85,31 @@ abstract final class AppRoutes {
   static bool isFromSummary(Uri uri) =>
       uri.queryParameters['from'] == 'summary';
 
+  /// S23–S25, only for admins (modules/admin §8.3).
+  static const admin = '/admin';
+  static const adminReports = '/admin/reports';
+  static const adminReportPattern = '/admin/reports/:id';
+  static const adminUsers = '/admin/users';
+  static const adminUserPattern = '/admin/users/:uid';
+  static const adminCategories = '/admin/categories';
+  static const newCategory = '/admin/categories/new';
+  static const categoryPattern = '/admin/categories/:slug';
+  static const adminBadges = '/admin/badges';
+  static const newBadge = '/admin/badges/new';
+  static const badgePattern = '/admin/badges/:slug';
+
+  static String adminReport(String id) =>
+      '$adminReports/${Uri.encodeComponent(id)}';
+  static String adminUser(String uid) =>
+      '$adminUsers/${Uri.encodeComponent(uid)}';
+  static String category(String slug) =>
+      '$adminCategories/${Uri.encodeComponent(slug)}';
+  static String badge(String slug) =>
+      '$adminBadges/${Uri.encodeComponent(slug)}';
+
+  static bool isAdminPath(String path) =>
+      path == admin || path.startsWith('$admin/');
+
   /// Reachable only while signed out (modules/auth §6).
   static const Set<String> guestOnly = {
     onboarding,

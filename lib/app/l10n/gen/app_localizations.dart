@@ -3925,6 +3925,516 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{time} tarihinden sonra yeniden kullanabilirsin.'**
   String blockedUntil(String time);
+
+  /// S23. Title of the admin panel and its row in the settings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetim'**
+  String get adminTitle;
+
+  /// Snackbar after somebody without the role was sent to the home screen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sayfayı yalnızca adminler açabilir'**
+  String get adminOnly;
+
+  /// S23. The queue of reports.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporlar'**
+  String get adminReports;
+
+  /// S25.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcılar'**
+  String get adminUsers;
+
+  /// S24.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler'**
+  String get adminCategories;
+
+  /// S24.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rozetler'**
+  String get adminBadges;
+
+  /// Below a number on the panel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık rapor'**
+  String get adminCountReports;
+
+  /// Below a number on the panel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Askıdaki hesap'**
+  String get adminCountSuspended;
+
+  /// Below a number on the panel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yasaklı hesap'**
+  String get adminCountBanned;
+
+  /// Below a number on the panel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif düello'**
+  String get adminCountChallenges;
+
+  /// Empty queue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen rapor yok'**
+  String get adminReportsEmpty;
+
+  /// Button below the queue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha fazla rapor'**
+  String get adminReportsMore;
+
+  /// Kind of a report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı bildirimi'**
+  String get adminTargetUser;
+
+  /// Kind of a report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıt bildirimi'**
+  String get adminTargetCheckIn;
+
+  /// Kind of a report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum bildirimi'**
+  String get adminTargetComment;
+
+  /// Section of a report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim nedeni'**
+  String get adminReportReason;
+
+  /// How many open reports have the same target; one decision closes them all.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{Tek açık rapor} other{Bu içerik hakkında {count} açık rapor var}}'**
+  String adminReportCount(int count);
+
+  /// Shown instead of the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu rapor kapatıldı'**
+  String get adminReportClosed;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor bulunamadı'**
+  String get adminReportGone;
+
+  /// Section of a report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirilen içerik'**
+  String get adminContent;
+
+  /// The reported content was deleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu içerik artık yok'**
+  String get adminContentGone;
+
+  /// A check-in without content, e.g. after an admin removed it.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ve not yok'**
+  String get adminContentEmpty;
+
+  /// A photo is newer than the report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimden sonra fotoğraf değişti'**
+  String get adminPhotoChanged;
+
+  /// On a blurred photo that was reported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görmek için dokun'**
+  String get adminReveal;
+
+  /// State of a comment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yorum gizli'**
+  String get adminCommentHidden;
+
+  /// State of a comment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yorumu yazan kişi sildi'**
+  String get adminCommentDeleted;
+
+  /// Section of a report: whoever wrote the content.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlgili kişi'**
+  String get adminSubject;
+
+  /// The account of whoever wrote the content was deleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesap artık yok'**
+  String get adminSubjectGone;
+
+  /// Section with the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karar'**
+  String get adminDecision;
+
+  /// Instead of the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendin hakkında karar veremezsin. Başka bir admin bakmalı.'**
+  String get adminOwnSubject;
+
+  /// In the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişi admin. Hesap işlemi için önce admin yetkisini al.'**
+  String get adminSubjectIsAdmin;
+
+  /// Group of choices in the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'İçerik'**
+  String get adminContentAction;
+
+  /// Group of choices in the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap'**
+  String get adminAccountAction;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'İçeriğe dokunma'**
+  String get adminKeepContent;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafları ve notu kaldır'**
+  String get adminRemoveCheckIn;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu gizle'**
+  String get adminRemoveComment;
+
+  /// Choice and button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu geri aç'**
+  String get adminRestoreComment;
+
+  /// Choice: photo, bio and display name go.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili temizle'**
+  String get adminCleanProfile;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesaba dokunma'**
+  String get adminLeaveAccount;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyar'**
+  String get adminWarn;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Askıya al'**
+  String get adminSuspend;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yasakla'**
+  String get adminBan;
+
+  /// Choice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli kaldır'**
+  String get adminReinstate;
+
+  /// Length of a suspension.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün'**
+  String adminDays(int days);
+
+  /// Field of the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerekçe'**
+  String get adminReason;
+
+  /// Helper text of the reason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi bu gerekçeyi görür'**
+  String get adminReasonShown;
+
+  /// Helper text of the reason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca adminler görür'**
+  String get adminReasonHidden;
+
+  /// Button: closes the report without doing anything.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporu geçersiz say'**
+  String get adminDismiss;
+
+  /// Button of the decision form.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararı uygula'**
+  String get adminApply;
+
+  /// Title of the confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karar uygulansın mı?'**
+  String get adminApplyTitle;
+
+  /// In the confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflar kalıcı silinir. Düello sürüyorsa kanıt reddedilmiş sayılır.'**
+  String get adminConfirmRemoveCheckIn;
+
+  /// In the confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum gizlenir. Kişinin sayfasından geri açabilirsin.'**
+  String get adminConfirmRemoveComment;
+
+  /// In the confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ve biyografi kalıcı silinir, görünen ad kullanıcı adına döner.'**
+  String get adminConfirmCleanProfile;
+
+  /// In the confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap {days} gün kapalı kalır. Kişi düellolarında kalır, yükleyemediği günler kaçırılmış sayılır.'**
+  String adminConfirmSuspend(int days);
+
+  /// In the confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap süresiz kapanır ve kişi düellolarından çıkar. Engel kalksa da düellolarına dönmez.'**
+  String get adminConfirmBan;
+
+  /// In the confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap hemen yeniden açılır.'**
+  String get adminConfirmReinstate;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karar uygulandı'**
+  String get adminDone;
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor kapatıldı'**
+  String get adminDismissed;
+
+  /// State of an account.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap açık'**
+  String get adminStatusActive;
+
+  /// State of an account.
+  ///
+  /// In tr, this message translates to:
+  /// **'Askıda'**
+  String get adminStatusSuspended;
+
+  /// State of an account.
+  ///
+  /// In tr, this message translates to:
+  /// **'Askıda, bitiş: {time}'**
+  String adminStatusSuspendedUntil(String time);
+
+  /// State of an account.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yasaklı'**
+  String get adminStatusBanned;
+
+  /// Role of an account.
+  ///
+  /// In tr, this message translates to:
+  /// **'Admin'**
+  String get adminRole;
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Admin yap'**
+  String get adminGrant;
+
+  /// Confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} raporlara bakabilecek, hesapları kapatabilecek ve başkalarını admin yapabilecek.'**
+  String adminGrantBody(String name);
+
+  /// Button.
+  ///
+  /// In tr, this message translates to:
+  /// **'Admin yetkisini al'**
+  String get adminRevoke;
+
+  /// Confirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} artık yönetim ekranlarını açamayacak.'**
+  String adminRevokeBody(String name);
+
+  /// Snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetki değişti'**
+  String get adminRoleChanged;
+
+  /// Section of the page of a user.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlenmiş yorumlar'**
+  String get adminHiddenComments;
+
+  /// Empty section.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlenmiş yorum yok'**
+  String get adminNoHiddenComments;
+
+  /// Below a hidden comment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ait olduğu kanıt silindiği için geri açılamaz'**
+  String get adminCannotRestore;
+
+  /// Section of the page of a user.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş'**
+  String get adminHistory;
+
+  /// Empty section.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yok'**
+  String get adminNoHistory;
+
+  /// Button below the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eski kayıtlar'**
+  String get adminHistoryMore;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyarıldı'**
+  String get adminDidWarn;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün askıya alındı'**
+  String adminDidSuspend(int days);
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yasaklandı'**
+  String get adminDidBan;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli kaldırıldı'**
+  String get adminDidReinstate;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Admin yapıldı'**
+  String get adminDidGrant;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Admin yetkisi alındı'**
+  String get adminDidRevoke;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kanıtı kaldırıldı'**
+  String get adminDidRemoveCheckIn;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu gizlendi'**
+  String get adminDidRemoveComment;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu geri açıldı'**
+  String get adminDidRestoreComment;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili temizlendi'**
+  String get adminDidCleanProfile;
+
+  /// Entry of the history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkındaki rapor geçersiz bulundu'**
+  String get adminDidDismiss;
 }
 
 class _AppLocalizationsDelegate

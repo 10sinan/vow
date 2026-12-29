@@ -2317,4 +2317,303 @@ class AppLocalizationsEn extends AppLocalizations {
   String blockedUntil(String time) {
     return 'You can use it again after $time.';
   }
+
+  @override
+  String get adminTitle => 'Administration';
+
+  @override
+  String get adminOnly => 'Only admins can open this page';
+
+  @override
+  String get adminReports => 'Reports';
+
+  @override
+  String get adminUsers => 'Users';
+
+  @override
+  String get adminCategories => 'Categories';
+
+  @override
+  String get adminBadges => 'Badges';
+
+  @override
+  String get adminCountReports => 'Open reports';
+
+  @override
+  String get adminCountSuspended => 'Suspended accounts';
+
+  @override
+  String get adminCountBanned => 'Banned accounts';
+
+  @override
+  String get adminCountChallenges => 'Active challenges';
+
+  @override
+  String get adminReportsEmpty => 'No reports waiting';
+
+  @override
+  String get adminReportsMore => 'More reports';
+
+  @override
+  String get adminTargetUser => 'Reported user';
+
+  @override
+  String get adminTargetCheckIn => 'Reported proof';
+
+  @override
+  String get adminTargetComment => 'Reported comment';
+
+  @override
+  String get adminReportReason => 'Why it was reported';
+
+  @override
+  String adminReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open reports about this',
+      one: 'The only open report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReportClosed => 'This report is closed';
+
+  @override
+  String get adminReportGone => 'Report not found';
+
+  @override
+  String get adminContent => 'What was reported';
+
+  @override
+  String get adminContentGone => 'This content is gone';
+
+  @override
+  String get adminContentEmpty => 'No photos and no note';
+
+  @override
+  String get adminPhotoChanged => 'The photo changed after the report';
+
+  @override
+  String get adminReveal => 'Tap to see it';
+
+  @override
+  String get adminCommentHidden => 'This comment is hidden';
+
+  @override
+  String get adminCommentDeleted => 'Its author deleted this comment';
+
+  @override
+  String get adminSubject => 'Whose it is';
+
+  @override
+  String get adminSubjectGone => 'This account is gone';
+
+  @override
+  String get adminDecision => 'Decision';
+
+  @override
+  String get adminOwnSubject =>
+      'You cannot decide about yourself. Another admin has to.';
+
+  @override
+  String get adminSubjectIsAdmin =>
+      'This is an admin. Take away the role before acting on the account.';
+
+  @override
+  String get adminContentAction => 'Content';
+
+  @override
+  String get adminAccountAction => 'Account';
+
+  @override
+  String get adminKeepContent => 'Leave the content';
+
+  @override
+  String get adminRemoveCheckIn => 'Remove the photos and the note';
+
+  @override
+  String get adminRemoveComment => 'Hide the comment';
+
+  @override
+  String get adminRestoreComment => 'Bring the comment back';
+
+  @override
+  String get adminCleanProfile => 'Clean the profile';
+
+  @override
+  String get adminLeaveAccount => 'Leave the account';
+
+  @override
+  String get adminWarn => 'Warn';
+
+  @override
+  String get adminSuspend => 'Suspend';
+
+  @override
+  String get adminBan => 'Ban';
+
+  @override
+  String get adminReinstate => 'Lift the block';
+
+  @override
+  String adminDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReason => 'Reason';
+
+  @override
+  String get adminReasonShown => 'The person will read this';
+
+  @override
+  String get adminReasonHidden => 'Only admins will read this';
+
+  @override
+  String get adminDismiss => 'Close as unfounded';
+
+  @override
+  String get adminApply => 'Carry out';
+
+  @override
+  String get adminApplyTitle => 'Carry this out?';
+
+  @override
+  String get adminConfirmRemoveCheckIn =>
+      'The photos are deleted for good. If the challenge is running, the proof counts as rejected.';
+
+  @override
+  String get adminConfirmRemoveComment =>
+      'The comment is hidden. You can bring it back on the page of the user.';
+
+  @override
+  String get adminConfirmCleanProfile =>
+      'Photo and bio are deleted for good, the display name becomes the username.';
+
+  @override
+  String adminConfirmSuspend(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'The account is closed for $_temp0. They stay in their challenges, and days without a proof count as missed.';
+  }
+
+  @override
+  String get adminConfirmBan =>
+      'The account is closed for good and leaves its challenges. Lifting the ban does not bring them back.';
+
+  @override
+  String get adminConfirmReinstate => 'The account opens again at once.';
+
+  @override
+  String get adminDone => 'Done';
+
+  @override
+  String get adminDismissed => 'Report closed';
+
+  @override
+  String get adminStatusActive => 'Active';
+
+  @override
+  String get adminStatusSuspended => 'Suspended';
+
+  @override
+  String adminStatusSuspendedUntil(String time) {
+    return 'Suspended until $time';
+  }
+
+  @override
+  String get adminStatusBanned => 'Banned';
+
+  @override
+  String get adminRole => 'Admin';
+
+  @override
+  String get adminGrant => 'Make admin';
+
+  @override
+  String adminGrantBody(String name) {
+    return '$name will be able to look at reports, close accounts and make others admins.';
+  }
+
+  @override
+  String get adminRevoke => 'Take away the admin role';
+
+  @override
+  String adminRevokeBody(String name) {
+    return '$name will not be able to open the admin screens any more.';
+  }
+
+  @override
+  String get adminRoleChanged => 'Role changed';
+
+  @override
+  String get adminHiddenComments => 'Hidden comments';
+
+  @override
+  String get adminNoHiddenComments => 'No hidden comments';
+
+  @override
+  String get adminCannotRestore => 'Cannot come back: its proof was deleted';
+
+  @override
+  String get adminHistory => 'History';
+
+  @override
+  String get adminNoHistory => 'Nothing on record';
+
+  @override
+  String get adminHistoryMore => 'Older entries';
+
+  @override
+  String get adminDidWarn => 'Warned';
+
+  @override
+  String adminDidSuspend(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Suspended for $_temp0';
+  }
+
+  @override
+  String get adminDidBan => 'Banned';
+
+  @override
+  String get adminDidReinstate => 'Block lifted';
+
+  @override
+  String get adminDidGrant => 'Made an admin';
+
+  @override
+  String get adminDidRevoke => 'Admin role taken away';
+
+  @override
+  String get adminDidRemoveCheckIn => 'Proof removed';
+
+  @override
+  String get adminDidRemoveComment => 'Comment hidden';
+
+  @override
+  String get adminDidRestoreComment => 'Comment brought back';
+
+  @override
+  String get adminDidCleanProfile => 'Profile cleaned';
+
+  @override
+  String get adminDidDismiss => 'A report was unfounded';
 }

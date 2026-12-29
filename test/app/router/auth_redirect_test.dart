@@ -34,6 +34,16 @@ void main() {
     authUser: verifiedUser,
     appUser: appUser(),
   );
+  final admin = AuthSnapshot(
+    isLoading: false,
+    authUser: verifiedUser,
+    appUser: appUser(role: GlobalRole.admin),
+  );
+  final bannedAdmin = AuthSnapshot(
+    isLoading: false,
+    authUser: verifiedUser,
+    appUser: appUser(role: GlobalRole.admin, status: UserStatus.banned),
+  );
   final otherUsersDoc = AuthSnapshot(
     isLoading: false,
     authUser: verifiedUser,
@@ -42,6 +52,14 @@ void main() {
 
   // (description, state, location, expected redirect; null = stay)
   final cases = <(String, AuthSnapshot, String, String?)>[
+    // Admin pages
+    ('an admin opens the panel', admin, '/admin', null),
+    ('an admin opens a report', admin, '/admin/reports/r1', null),
+    ('nobody else opens the panel', ready, '/admin', '/home'),
+    ('nobody else opens a report', ready, '/admin/reports/r1', '/home'),
+    ('only whole segments count', ready, '/administration', null),
+    ('a banned admin', bannedAdmin, '/admin', '/blocked'),
+    ('signed out', signedOutSeen, '/admin', '/login?from=%2Fadmin'),
     // Loading
     ('loading stays on splash', loading, '/splash', null),
     (

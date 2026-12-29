@@ -5,6 +5,7 @@ import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/core/errors/failure_message.dart';
+import 'package:vow/features/admin/presentation/providers/admin_providers.dart';
 import 'package:vow/features/auth/presentation/providers/auth_controllers.dart';
 import 'package:vow/features/auth/presentation/widgets/password_field.dart';
 import 'package:vow/features/auth/presentation/widgets/validators.dart';
@@ -61,6 +62,16 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.push(AppRoutes.blockedUsers),
           ),
+          if (ref.watch(isAdminProvider)) ...[
+            SettingsHeader(l10n.adminTitle),
+            ListTile(
+              key: const Key('settings-admin'),
+              leading: const Icon(Icons.admin_panel_settings_rounded),
+              title: Text(l10n.adminTitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.admin),
+            ),
+          ],
           SettingsHeader(l10n.settingsAccountSection),
           ListTile(
             key: const Key('settings-sign-out'),

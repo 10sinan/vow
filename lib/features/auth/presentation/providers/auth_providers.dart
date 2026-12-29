@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vow/core/result/no_retry.dart';
 import 'package:vow/core/storage/preferences_provider.dart';
 import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
@@ -24,6 +25,15 @@ Stream<AppUser?> currentAppUser(Ref ref) {
   );
   if (uid == null) return Stream.value(null);
   return ref.watch(userRepositoryProvider).watchUser(uid);
+}
+
+/// Why the signed-in account is blocked (modules/admin BR-18). Not for
+/// [activeUid], which such an account does not have.
+@Riverpod(retry: noRetry)
+Stream<String?> blockReason(Ref ref) {
+  final uid = ref.watch(authStateProvider.select((s) => s.value?.uid));
+  if (uid == null) return const Stream.empty();
+  return ref.watch(userRepositoryProvider).watchBlockReason(uid);
 }
 
 /// Whether the onboarding (S02) has been seen on this device.

@@ -28,6 +28,7 @@ extension ChallengeApp on WidgetTester {
     String location,
     Fakes fakes, {
     FakeAuthRepository? auth,
+    FakeUserRepository? users,
   }) async {
     // The app follows the phone.
     platformDispatcher.localesTestValue = const [Locale('tr')];
@@ -35,7 +36,7 @@ extension ChallengeApp on WidgetTester {
     await pumpVowApp(
       this,
       auth: auth ?? FakeAuthRepository(initial: verifiedUser),
-      users: usersWithFriends(),
+      users: users ?? usersWithFriends(),
       fakes: fakes,
     );
     goTo(this, location);

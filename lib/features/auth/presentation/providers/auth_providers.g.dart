@@ -89,6 +89,47 @@ final class CurrentAppUserProvider
 
 String _$currentAppUserHash() => r'2a940ec4b57c6f4db6fdc0a286c488be0160a98e';
 
+/// Why the signed-in account is blocked (modules/admin BR-18). Not for
+/// [activeUid], which such an account does not have.
+
+@ProviderFor(blockReason)
+final blockReasonProvider = BlockReasonProvider._();
+
+/// Why the signed-in account is blocked (modules/admin BR-18). Not for
+/// [activeUid], which such an account does not have.
+
+final class BlockReasonProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, Stream<String?>>
+    with $FutureModifier<String?>, $StreamProvider<String?> {
+  /// Why the signed-in account is blocked (modules/admin BR-18). Not for
+  /// [activeUid], which such an account does not have.
+  BlockReasonProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: noRetry,
+        name: r'blockReasonProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$blockReasonHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<String?> create(Ref ref) {
+    return blockReason(ref);
+  }
+}
+
+String _$blockReasonHash() => r'7481d6938bbce8b8da2594c5e5c03f563f5d8749';
+
 /// Whether the onboarding (S02) has been seen on this device.
 
 @ProviderFor(OnboardingSeen)

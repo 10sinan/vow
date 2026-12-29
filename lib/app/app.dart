@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/router/app_router.dart';
+import 'package:vow/app/router/root_messenger.dart';
 import 'package:vow/app/theme/app_theme.dart';
 import 'package:vow/features/profile/presentation/providers/avatar_controller.dart';
 import 'package:vow/features/settings/presentation/providers/appearance_providers.dart';
@@ -24,6 +25,7 @@ class VowApp extends ConsumerWidget {
       themeMode: ref.watch(themeModeSettingProvider),
       locale: language == null ? null : Locale(language.name),
       routerConfig: ref.watch(appRouterProvider),
+      scaffoldMessengerKey: ref.watch(rootMessengerKeyProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       // Chosen language, or the device language if supported, otherwise Turkish (docs/05 §7).
       localeResolutionCallback: (locale, supported) => supported.firstWhere(

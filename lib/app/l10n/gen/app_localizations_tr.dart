@@ -2245,4 +2245,286 @@ class AppLocalizationsTr extends AppLocalizations {
   String blockedUntil(String time) {
     return '$time tarihinden sonra yeniden kullanabilirsin.';
   }
+
+  @override
+  String get adminTitle => 'Yönetim';
+
+  @override
+  String get adminOnly => 'Bu sayfayı yalnızca adminler açabilir';
+
+  @override
+  String get adminReports => 'Raporlar';
+
+  @override
+  String get adminUsers => 'Kullanıcılar';
+
+  @override
+  String get adminCategories => 'Kategoriler';
+
+  @override
+  String get adminBadges => 'Rozetler';
+
+  @override
+  String get adminCountReports => 'Açık rapor';
+
+  @override
+  String get adminCountSuspended => 'Askıdaki hesap';
+
+  @override
+  String get adminCountBanned => 'Yasaklı hesap';
+
+  @override
+  String get adminCountChallenges => 'Aktif düello';
+
+  @override
+  String get adminReportsEmpty => 'Bekleyen rapor yok';
+
+  @override
+  String get adminReportsMore => 'Daha fazla rapor';
+
+  @override
+  String get adminTargetUser => 'Kullanıcı bildirimi';
+
+  @override
+  String get adminTargetCheckIn => 'Kanıt bildirimi';
+
+  @override
+  String get adminTargetComment => 'Yorum bildirimi';
+
+  @override
+  String get adminReportReason => 'Bildirim nedeni';
+
+  @override
+  String adminReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu içerik hakkında $count açık rapor var',
+      one: 'Tek açık rapor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReportClosed => 'Bu rapor kapatıldı';
+
+  @override
+  String get adminReportGone => 'Rapor bulunamadı';
+
+  @override
+  String get adminContent => 'Bildirilen içerik';
+
+  @override
+  String get adminContentGone => 'Bu içerik artık yok';
+
+  @override
+  String get adminContentEmpty => 'Fotoğraf ve not yok';
+
+  @override
+  String get adminPhotoChanged => 'Bildirimden sonra fotoğraf değişti';
+
+  @override
+  String get adminReveal => 'Görmek için dokun';
+
+  @override
+  String get adminCommentHidden => 'Bu yorum gizli';
+
+  @override
+  String get adminCommentDeleted => 'Bu yorumu yazan kişi sildi';
+
+  @override
+  String get adminSubject => 'İlgili kişi';
+
+  @override
+  String get adminSubjectGone => 'Bu hesap artık yok';
+
+  @override
+  String get adminDecision => 'Karar';
+
+  @override
+  String get adminOwnSubject =>
+      'Kendin hakkında karar veremezsin. Başka bir admin bakmalı.';
+
+  @override
+  String get adminSubjectIsAdmin =>
+      'Bu kişi admin. Hesap işlemi için önce admin yetkisini al.';
+
+  @override
+  String get adminContentAction => 'İçerik';
+
+  @override
+  String get adminAccountAction => 'Hesap';
+
+  @override
+  String get adminKeepContent => 'İçeriğe dokunma';
+
+  @override
+  String get adminRemoveCheckIn => 'Fotoğrafları ve notu kaldır';
+
+  @override
+  String get adminRemoveComment => 'Yorumu gizle';
+
+  @override
+  String get adminRestoreComment => 'Yorumu geri aç';
+
+  @override
+  String get adminCleanProfile => 'Profili temizle';
+
+  @override
+  String get adminLeaveAccount => 'Hesaba dokunma';
+
+  @override
+  String get adminWarn => 'Uyar';
+
+  @override
+  String get adminSuspend => 'Askıya al';
+
+  @override
+  String get adminBan => 'Yasakla';
+
+  @override
+  String get adminReinstate => 'Engeli kaldır';
+
+  @override
+  String adminDays(int days) {
+    return '$days gün';
+  }
+
+  @override
+  String get adminReason => 'Gerekçe';
+
+  @override
+  String get adminReasonShown => 'Kişi bu gerekçeyi görür';
+
+  @override
+  String get adminReasonHidden => 'Yalnızca adminler görür';
+
+  @override
+  String get adminDismiss => 'Raporu geçersiz say';
+
+  @override
+  String get adminApply => 'Kararı uygula';
+
+  @override
+  String get adminApplyTitle => 'Karar uygulansın mı?';
+
+  @override
+  String get adminConfirmRemoveCheckIn =>
+      'Fotoğraflar kalıcı silinir. Düello sürüyorsa kanıt reddedilmiş sayılır.';
+
+  @override
+  String get adminConfirmRemoveComment =>
+      'Yorum gizlenir. Kişinin sayfasından geri açabilirsin.';
+
+  @override
+  String get adminConfirmCleanProfile =>
+      'Fotoğraf ve biyografi kalıcı silinir, görünen ad kullanıcı adına döner.';
+
+  @override
+  String adminConfirmSuspend(int days) {
+    return 'Hesap $days gün kapalı kalır. Kişi düellolarında kalır, yükleyemediği günler kaçırılmış sayılır.';
+  }
+
+  @override
+  String get adminConfirmBan =>
+      'Hesap süresiz kapanır ve kişi düellolarından çıkar. Engel kalksa da düellolarına dönmez.';
+
+  @override
+  String get adminConfirmReinstate => 'Hesap hemen yeniden açılır.';
+
+  @override
+  String get adminDone => 'Karar uygulandı';
+
+  @override
+  String get adminDismissed => 'Rapor kapatıldı';
+
+  @override
+  String get adminStatusActive => 'Hesap açık';
+
+  @override
+  String get adminStatusSuspended => 'Askıda';
+
+  @override
+  String adminStatusSuspendedUntil(String time) {
+    return 'Askıda, bitiş: $time';
+  }
+
+  @override
+  String get adminStatusBanned => 'Yasaklı';
+
+  @override
+  String get adminRole => 'Admin';
+
+  @override
+  String get adminGrant => 'Admin yap';
+
+  @override
+  String adminGrantBody(String name) {
+    return '$name raporlara bakabilecek, hesapları kapatabilecek ve başkalarını admin yapabilecek.';
+  }
+
+  @override
+  String get adminRevoke => 'Admin yetkisini al';
+
+  @override
+  String adminRevokeBody(String name) {
+    return '$name artık yönetim ekranlarını açamayacak.';
+  }
+
+  @override
+  String get adminRoleChanged => 'Yetki değişti';
+
+  @override
+  String get adminHiddenComments => 'Gizlenmiş yorumlar';
+
+  @override
+  String get adminNoHiddenComments => 'Gizlenmiş yorum yok';
+
+  @override
+  String get adminCannotRestore =>
+      'Ait olduğu kanıt silindiği için geri açılamaz';
+
+  @override
+  String get adminHistory => 'Geçmiş';
+
+  @override
+  String get adminNoHistory => 'Kayıt yok';
+
+  @override
+  String get adminHistoryMore => 'Daha eski kayıtlar';
+
+  @override
+  String get adminDidWarn => 'Uyarıldı';
+
+  @override
+  String adminDidSuspend(int days) {
+    return '$days gün askıya alındı';
+  }
+
+  @override
+  String get adminDidBan => 'Yasaklandı';
+
+  @override
+  String get adminDidReinstate => 'Engeli kaldırıldı';
+
+  @override
+  String get adminDidGrant => 'Admin yapıldı';
+
+  @override
+  String get adminDidRevoke => 'Admin yetkisi alındı';
+
+  @override
+  String get adminDidRemoveCheckIn => 'Kanıtı kaldırıldı';
+
+  @override
+  String get adminDidRemoveComment => 'Yorumu gizlendi';
+
+  @override
+  String get adminDidRestoreComment => 'Yorumu geri açıldı';
+
+  @override
+  String get adminDidCleanProfile => 'Profili temizlendi';
+
+  @override
+  String get adminDidDismiss => 'Hakkındaki rapor geçersiz bulundu';
 }

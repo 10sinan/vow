@@ -11,6 +11,7 @@ import 'package:vow/core/analytics/analytics.dart';
 import 'package:vow/core/share/share_text.dart';
 import 'package:vow/core/storage/preferences_provider.dart';
 import 'package:vow/core/time/clock.dart';
+import 'package:vow/features/admin/data/admin_data_providers.dart';
 import 'package:vow/features/auth/data/auth_data_providers.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
@@ -27,6 +28,7 @@ import 'package:vow/features/reviews/data/reviews_data_providers.dart';
 import 'package:vow/features/settings/presentation/providers/appearance_providers.dart';
 
 import '../features/challenges/challenge_samples.dart';
+import 'fake_admin.dart';
 import 'fake_challenges.dart';
 import 'fake_check_ins.dart';
 import 'fake_notifications.dart';
@@ -161,6 +163,9 @@ List<Override> fakeOverrides({
     notificationRepositoryProvider.overrideWithValue(f.notifications),
     avatarPickerProvider.overrideWithValue(f.picker),
     reportRepositoryProvider.overrideWithValue(f.reports),
+    moderationRepositoryProvider.overrideWithValue(f.moderation),
+    roleRepositoryProvider.overrideWithValue(f.roles),
+    catalogRepositoryProvider.overrideWithValue(f.catalog),
     deviceLanguageProvider.overrideWithValue(AppLanguage.tr),
     deviceTimezoneProvider.overrideWith((_) async => 'Europe/Istanbul'),
     challengeRepositoryProvider.overrideWithValue(f.challenges),
@@ -184,6 +189,9 @@ class Fakes {
   final profiles = FakeProfileRepository();
   final picker = FakeAvatarPicker();
   final reports = FakeReportRepository();
+  final moderation = FakeModerationRepository();
+  final roles = FakeRoleRepository();
+  final catalog = FakeCatalogRepository();
   final analytics = NoopAnalytics();
   final challenges = FakeChallengeRepository();
   final categories = FakeChallengeCategoryRepository();
