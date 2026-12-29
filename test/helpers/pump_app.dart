@@ -19,6 +19,7 @@ import 'package:vow/features/challenges/data/challenges_data_providers.dart';
 import 'package:vow/features/checkins/data/check_ins_data_providers.dart';
 import 'package:vow/features/comments/data/comments_data_providers.dart';
 import 'package:vow/features/friends/data/friends_data_providers.dart';
+import 'package:vow/features/notifications/data/notifications_data_providers.dart';
 import 'package:vow/features/penalties/data/penalties_data_providers.dart';
 import 'package:vow/features/profile/data/profile_data_providers.dart';
 import 'package:vow/features/reports/data/reports_data_providers.dart';
@@ -28,6 +29,7 @@ import 'package:vow/features/settings/presentation/providers/appearance_provider
 import '../features/challenges/challenge_samples.dart';
 import 'fake_challenges.dart';
 import 'fake_check_ins.dart';
+import 'fake_notifications.dart';
 import 'fake_penalties.dart';
 import 'fake_social.dart';
 import 'fakes.dart';
@@ -156,6 +158,7 @@ List<Override> fakeOverrides({
     penaltyRepositoryProvider.overrideWithValue(f.penalties),
     commentRepositoryProvider.overrideWithValue(f.comments),
     badgeRepositoryProvider.overrideWithValue(f.badges),
+    notificationRepositoryProvider.overrideWithValue(f.notifications),
     avatarPickerProvider.overrideWithValue(f.picker),
     reportRepositoryProvider.overrideWithValue(f.reports),
     deviceLanguageProvider.overrideWithValue(AppLanguage.tr),
@@ -190,6 +193,7 @@ class Fakes {
   final streaks = FakeStreakRepository();
   final comments = FakeCommentRepository();
   final badges = FakeBadgeRepository();
+  final notifications = FakeNotificationRepository();
   final proofPhotos = FakeProofPhotoRepository();
   final proofPicker = FakeProofPhotoPicker();
 

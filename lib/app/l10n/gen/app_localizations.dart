@@ -3625,6 +3625,228 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kapat'**
   String get close;
+
+  /// App bar title (S21) and tooltip of the bell.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notificationsTitle;
+
+  /// Tooltip and screen reader label of the bell; the count may be 99+.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler, {count} okunmamış'**
+  String notificationsUnread(String count);
+
+  /// App bar action.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü okundu yap'**
+  String get notificationsReadAll;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her şey sessiz'**
+  String get notificationsEmptyTitle;
+
+  /// Empty state.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşların ve düelloların hakkındaki haberler burada görünür.'**
+  String get notificationsEmptyBody;
+
+  /// Button at the end of the list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eski bildirimler'**
+  String get notificationsOlder;
+
+  /// Screen reader: before an unread notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okunmadı'**
+  String get notificationUnread;
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} sana arkadaşlık isteği gönderdi'**
+  String notificationFriendRequest(String name);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} arkadaşlık isteğini kabul etti'**
+  String notificationFriendAccepted(String name);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} seni {title} düellosuna davet etti'**
+  String notificationChallengeInvite(String name, String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, {title} için hakem olmanı istiyor'**
+  String notificationModeratorInvite(String name, String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} başladı'**
+  String notificationStarted(String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} bitti, sonuçlara bak'**
+  String notificationEnded(String title);
+
+  /// Notification: cancelled by the owner.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} iptal edildi'**
+  String notificationCancelled(String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} iptal edildi: başlangıçta kabul etmiş bir hakem yoktu'**
+  String notificationCancelledModerator(String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} iptal edildi: başlangıçta en az iki oyuncu yoktu'**
+  String notificationCancelledPlayers(String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} iptal edildi: sahibi hesabını sildi'**
+  String notificationCancelledOwner(String title);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} düellosunun şartları değişti'**
+  String notificationTermsChanged(String title);
+
+  /// Notification for the moderator.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title}: {count, plural, other{{count} kanıt incelemeni bekliyor}}'**
+  String notificationReviewPending(String title, int count);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day} kanıtın onaylandı'**
+  String notificationApproved(String day);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day} kanıtın, inceleme süresi dolunca otomatik onaylandı'**
+  String notificationAutoApproved(String day);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtirazın kabul edildi, {day} kanıtın onaylandı'**
+  String notificationAppealApproved(String day);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day} kanıtın reddedildi. İtiraz edebilirsin'**
+  String notificationRejected(String day);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day} kanıtın, ek fotoğraf süresi dolduğu için reddedildi. İtiraz edebilirsin'**
+  String notificationAutoRejected(String day);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'İtirazın reddedildi, {day} kanıtı için karar kesin'**
+  String notificationAppealRejected(String day);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day} kanıtın için ek fotoğraf istendi'**
+  String notificationMoreProof(String day);
+
+  /// Notification; what is penaltyPoints, penaltyTask or both.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title}: {day} için ceza aldın ({what})'**
+  String notificationPenalty(String title, String day, String what);
+
+  /// Part of notificationPenalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'−{points} puan'**
+  String notificationPenaltyPoints(int points);
+
+  /// Part of notificationPenalty: the penalty is something to do.
+  ///
+  /// In tr, this message translates to:
+  /// **'görev'**
+  String get notificationPenaltyTask;
+
+  /// Part of notificationPenalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'−{points} puan ve görev'**
+  String notificationPenaltyBoth(int points);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title}: {day} cezan affedildi'**
+  String notificationPenaltyWaived(String title, String day);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kanıtına yorum yaptı'**
+  String notificationComment(String name);
+
+  /// Notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'{badge} rozetini kazandın'**
+  String notificationBadge(String badge);
+
+  /// How long ago: under a minute.
+  ///
+  /// In tr, this message translates to:
+  /// **'az önce'**
+  String get timeJustNow;
+
+  /// How long ago.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} dakika önce}}'**
+  String timeMinutesAgo(int count);
+
+  /// How long ago.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} saat önce}}'**
+  String timeHoursAgo(int count);
+
+  /// How long ago.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} gün önce}}'**
+  String timeDaysAgo(int count);
 }
 
 class _AppLocalizationsDelegate

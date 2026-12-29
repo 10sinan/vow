@@ -2072,4 +2072,198 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String notificationsUnread(String count) {
+    return 'Notifications, $count unread';
+  }
+
+  @override
+  String get notificationsReadAll => 'Mark all as read';
+
+  @override
+  String get notificationsEmptyTitle => 'All quiet';
+
+  @override
+  String get notificationsEmptyBody =>
+      'News about your friends and challenges shows up here.';
+
+  @override
+  String get notificationsOlder => 'Older notifications';
+
+  @override
+  String get notificationUnread => 'Unread';
+
+  @override
+  String notificationFriendRequest(String name) {
+    return '$name sent you a friend request';
+  }
+
+  @override
+  String notificationFriendAccepted(String name) {
+    return '$name accepted your friend request';
+  }
+
+  @override
+  String notificationChallengeInvite(String name, String title) {
+    return '$name invited you to $title';
+  }
+
+  @override
+  String notificationModeratorInvite(String name, String title) {
+    return '$name wants you to moderate $title';
+  }
+
+  @override
+  String notificationStarted(String title) {
+    return '$title has started';
+  }
+
+  @override
+  String notificationEnded(String title) {
+    return '$title is over, see the results';
+  }
+
+  @override
+  String notificationCancelled(String title) {
+    return '$title was cancelled';
+  }
+
+  @override
+  String notificationCancelledModerator(String title) {
+    return '$title was cancelled: no moderator had accepted by the start';
+  }
+
+  @override
+  String notificationCancelledPlayers(String title) {
+    return '$title was cancelled: there were fewer than two players at the start';
+  }
+
+  @override
+  String notificationCancelledOwner(String title) {
+    return '$title was cancelled: its owner deleted their account';
+  }
+
+  @override
+  String notificationTermsChanged(String title) {
+    return 'The terms of $title have changed';
+  }
+
+  @override
+  String notificationReviewPending(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count check-ins are waiting for your review',
+      one: '1 check-in is waiting for your review',
+    );
+    return '$title: $_temp0';
+  }
+
+  @override
+  String notificationApproved(String day) {
+    return 'Your check-in of $day was approved';
+  }
+
+  @override
+  String notificationAutoApproved(String day) {
+    return 'Your check-in of $day was approved automatically when the time for the review was up';
+  }
+
+  @override
+  String notificationAppealApproved(String day) {
+    return 'Your appeal was accepted, your check-in of $day is approved';
+  }
+
+  @override
+  String notificationRejected(String day) {
+    return 'Your check-in of $day was rejected. You can appeal';
+  }
+
+  @override
+  String notificationAutoRejected(String day) {
+    return 'Your check-in of $day was rejected because the time for more photos was up. You can appeal';
+  }
+
+  @override
+  String notificationAppealRejected(String day) {
+    return 'Your appeal was rejected, the decision on your check-in of $day is final';
+  }
+
+  @override
+  String notificationMoreProof(String day) {
+    return 'More photos are needed for your check-in of $day';
+  }
+
+  @override
+  String notificationPenalty(String title, String day, String what) {
+    return '$title: you got a penalty for $day ($what)';
+  }
+
+  @override
+  String notificationPenaltyPoints(int points) {
+    return '−$points points';
+  }
+
+  @override
+  String get notificationPenaltyTask => 'a task';
+
+  @override
+  String notificationPenaltyBoth(int points) {
+    return '−$points points and a task';
+  }
+
+  @override
+  String notificationPenaltyWaived(String title, String day) {
+    return '$title: your penalty for $day was waived';
+  }
+
+  @override
+  String notificationComment(String name) {
+    return '$name commented on your check-in';
+  }
+
+  @override
+  String notificationBadge(String badge) {
+    return 'You earned the $badge badge';
+  }
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
 }

@@ -28,6 +28,7 @@ import 'package:vow/features/friends/presentation/screens/friends_screen.dart';
 import 'package:vow/features/friends/presentation/screens/user_profile_screen.dart';
 import 'package:vow/features/friends/presentation/screens/user_search_screen.dart';
 import 'package:vow/features/home/presentation/home_screen.dart';
+import 'package:vow/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:vow/features/penalties/presentation/screens/penalties_screen.dart';
 import 'package:vow/features/penalties/presentation/screens/penalty_proof_screen.dart';
 import 'package:vow/features/profile/presentation/screens/edit_profile_screen.dart';
@@ -221,6 +222,10 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.blockedUsers,
         builder: (_, _) => const BlockedUsersScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (_, _) => const NotificationsScreen(),
       ),
     ],
   );

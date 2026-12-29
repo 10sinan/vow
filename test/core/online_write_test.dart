@@ -39,7 +39,80 @@ class _SlowCommitFirestore extends FakeFirebaseFirestore {
   }
 }
 
+/// Every read in a transaction takes the next of [delays], in milliseconds.
+class _PacedFirestore extends FakeFirebaseFirestore {
+  final delays = <int>[];
+
+  @override
+  Future<T> runTransaction<T>(
+    TransactionHandler<T> transactionHandler, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxAttempts = 5,
+  }) => super.runTransaction(
+    (tx) => transactionHandler(_PacedTransaction(tx, delays)),
+  );
+}
+
+class _PacedTransaction extends Fake implements Transaction {
+  new(this._inner, this._delays);
+
+  final Transaction _inner;
+  final List<int> _delays;
+
+  @override
+  Future<DocumentSnapshot<T>> get<T extends Object?>(
+    DocumentReference<T> documentReference,
+  ) async {
+    await Future<void>.delayed(Duration(milliseconds: _delays.removeAt(0)));
+    return await _inner.get(documentReference);
+  }
+
+  @override
+  Transaction set<T>(
+    DocumentReference<T> documentReference,
+    T data, [
+    SetOptions? options,
+  ]) => _inner.set(documentReference, data, options);
+}
+
 void main() {
+  group('several documents', () {
+    late _PacedFirestore firestore;
+    setUp(() => firestore = _PacedFirestore());
+
+    Future<void> write(List<int> delays, {required int timeout}) async {
+      firestore.delays.addAll(delays);
+      final refs = [
+        for (var i = 0; i < delays.length; i++) firestore.doc('n/$i'),
+      ];
+      await onlineWriteAll<void>(
+        firestore,
+        read: refs,
+        timeout: Duration(milliseconds: timeout),
+        write: (tx, _) {
+          for (final ref in refs) {
+            tx.set(ref, {'x': 1});
+          }
+        },
+      );
+    }
+
+    test('take longer together than one may', () async {
+      await write([40, 40, 40, 40], timeout: 100);
+      expect((await firestore.collection('n').get()).docs, hasLength(4));
+    });
+
+    test('fail as soon as one does not come back', () async {
+      final watch = Stopwatch()..start();
+      await expectLater(
+        write([0, 3000, 0, 0], timeout: 100),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(watch.elapsedMilliseconds, lessThan(1500));
+      expect((await firestore.collection('n').get()).docs, isEmpty);
+    });
+  });
+
   test('a write that is already on its way reports its real outcome', () async {
     final firestore = _SlowCommitFirestore();
     final ref = firestore.doc('friendships/a_b');

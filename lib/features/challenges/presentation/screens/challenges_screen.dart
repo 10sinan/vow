@@ -13,6 +13,7 @@ import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/presentation/providers/challenges_providers.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
 import 'package:vow/features/challenges/presentation/widgets/create_actions.dart';
+import 'package:vow/features/notifications/presentation/widgets/notification_bell.dart';
 
 const _listPadding = EdgeInsets.symmetric(
   horizontal: AppSpacing.md,
@@ -32,6 +33,7 @@ class ChallengesScreen extends ConsumerWidget {
         key: const Key('challenges'),
         appBar: AppBar(
           title: Text(l10n.navChallenges),
+          actions: const [NotificationBell()],
           bottom: TabBar(
             // Labels do not wrap: with large text they need more than a third.
             isScrollable: true,

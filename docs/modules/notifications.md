@@ -2,9 +2,9 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Onaylandı (2026-12-28), uygulanmadı |
+| Durum | ✅ Uygulandı (Prompt 09) |
 | Sahip | _TBD_ |
-| Son güncelleme | 2026-12-28 |
+| Son güncelleme | 2026-12-29 |
 | İlgili gereksinimler | FR-NT-01 … FR-NT-03, FR-NT-05 … FR-NT-11 (uygulama içi). FR-NT-04, FR-CI-08 ve push: Prompt 09b |
 | İlgili koleksiyonlar | `notifications` |
 | İlgili ekranlar | S21; S07, S08, S18 ve S20'nin üst çubuğu |
@@ -130,7 +130,9 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 | `comment` | `comment_{commentId}` | — | `challengeTitle` |
 | `badge_awarded` | `badge_{userBadgeId}` | — | `badgeName: { tr, en }`, `icon` |
 
-- **`review_pending` neden `statusDeadline`'a bakar:** Gönderim, ek kanıt ve itirazın hepsi 48 saatlik yeni süre başlatır, düzenleme başlatmaz. Kayıtlı değerden geç bir süre, yeni iş geldiği anlamına gelir. Kanıt silinip aynı gün yeniden yüklenince ID aynı kalsa da yeni süre fark edilir.
+- **`review_pending` neden `statusDeadline`'a bakar:** Gönderim, ek kanıt ve itirazın hepsi 48 saatlik yeni süre başlatır, düzenleme başlatmaz. Kayıtlı değerden geç bir süre, yeni iş geldiği anlamına gelir. Kanıt silinip aynı gün yeniden yüklenince ID aynı kalsa da yeni süre fark edilir. Kayıtlı değer hiç küçülmez.
+- **Sayı artınca da yenilenir:** Aynı anda gönderilen iki kanıtın trigger'ları ters sırada çalışabilir. Bu durumda süre yeni görünmese de artan sayı yeni iş demektir.
+- **Kaynakta bulunmayan `params` alanı `null` yazılır.** Eksik bir başlık yüzünden trigger günlerce yeniden denenmez; uygulama böyle bir bildirimi atlar (BR-21).
 
 | İşlem | Kim |
 |---|---|
@@ -173,12 +175,12 @@ Kullanıcıyı ilgilendiren olayların uygulama içinde nasıl bildirildiğini t
 ## 8. Katman Tasarımı
 
 ### 8.1 Domain
-- **`features/notifications/domain`:** `AppNotification` (sealed: her türün kendi alanları), `ReviewDecision` (metin için), `NotificationRepository`: `watch(uid, limit)`, `watchUnreadCount(uid)`, `markRead(notification)`, `markAllRead(uid)`.
+- **`features/notifications/domain`:** `AppNotification` (sealed: her türün kendi alanları), `ReviewDecision` (metin için), `NotificationRepository`: `watch(uid, limit)`, `watchUnreadCount(uid)`, `markRead(notification)`, `markAllRead(uid, upTo)`.
 
 ### 8.2 Data
 - `NotificationDto`, `NotificationFirestoreDataSource`. Bilinmeyen tür veya eksik alan taşıyan kayıt atlanır, akışı düşürmez.
-- `markRead`, `onlineWrite` ile kaydı okur ve yalnızca `createdAt` kullanıcının gördüğüyle aynıysa yazar (BR-20). Ekran geçişi onu beklemez; çevrimdışıyken yazılmaz, bildirim okunmamış kalır.
-- `markAllRead` okunmamışları 100'erli gruplarla, aynı denetimle transaction içinde yazar ve sonucu bildirir. Düğmeye basıldıktan sonra gelen veya yenilenen bildirim okunmamış kalır.
+- `markRead`, `onlineWrite` ile kaydı okur ve yalnızca `createdAt` kullanıcının gördüğüyle aynıysa yazar (BR-20). Ekran geçişi onu beklemez; çevrimdışıyken yazılmaz, bildirim okunmamış kalır. Silinmiş bildirimi kurallar okutmaz; bu hata kullanıcıya gösterilmez.
+- `markAllRead` okunmamışları 100'erli gruplarla, aynı denetimle transaction içinde yazar ve sonucu bildirir. `upTo`, ekrandaki en yeni bildirimin `createdAt` değeridir; ondan sonra gelen veya yenilenen bildirim okunmamış kalır. Arada silinen bir kayıt grubu düşürürse kalanlarla yeniden denenir (en çok üç kez). Süre sınırı her okuma için ayrıdır (`onlineWriteAll`).
 
 ### 8.3 Presentation
 
@@ -241,14 +243,14 @@ Parametrelerde kimlik, ad veya başlık gönderilmez.
 
 ## 12. Test Planı
 
-- [ ] **Birim (TS):** ID'ler, karar eşlemesi (sekiz karar), yenileme kararı, trigger'ların erken çıkışları.
-- [ ] **Birim (Dart):** her türün rotası; bilinmeyen tür ve eksik alan.
-- [ ] **Data:** DTO'lar, sayfalama, `markAllRead`'in 100'den fazla kayıtta gruplaması; dokunma ile yazma arasında yenilenen bildirimin okunmamış kalması.
-- [ ] **Widget:** S21'in dört durumu; her türün TR ve EN metni; zil 0, 1 ve 99+; %200 yazı boyutu; okundu yazımı başarısızken geçiş.
-- [ ] **Functions (emulator):** BR-11'in her satırı; BR-12–18; her üreticinin iki kez ve ters sırada çalışması; yedi kanıtın aynı anda gelmesi; bildirim hatasında rozet, davet kapatma ve yorum sayımının sürmesi; BR-09.
-- [ ] **Security Rules:** mevcut testler, yeni alanlarla.
-- [ ] **Uçtan uca:** `test:e2e`, trigger'ların gerçekten bağlı olduğunu gösterir.
-- [ ] **Manuel akış:** Prompt 09 §5, gerçek telefonda.
+- [x] **Birim (TS):** ID'ler, karar eşlemesi (sekiz karar), yenileme kararı, trigger'ların erken çıkışları.
+- [x] **Birim (Dart):** her türün rotası; bilinmeyen tür ve eksik alan.
+- [x] **Data:** DTO'lar, sayfalama, `markAllRead`'in 100'den fazla kayıtta gruplaması; dokunma ile yazma arasında yenilenen bildirimin okunmamış kalması.
+- [x] **Widget:** S21'in dört durumu; her türün TR ve EN metni; zil 0, 1 ve 99+; %200 yazı boyutu; okundu yazımı başarısızken geçiş.
+- [x] **Functions (emulator):** BR-11'in her satırı; BR-12–18; her üreticinin iki kez ve ters sırada çalışması; yedi kanıtın aynı anda gelmesi; bildirim hatasında rozet, davet kapatma ve yorum sayımının sürmesi; BR-09.
+- [x] **Security Rules:** mevcut testler, yeni alanlarla.
+- [x] **Uçtan uca:** `test:e2e`, trigger'ların gerçekten bağlı olduğunu gösterir.
+- [x] **Manuel akış:** Prompt 09 §5, gerçek telefonda.
 
 ## 13. Açık Sorular
 

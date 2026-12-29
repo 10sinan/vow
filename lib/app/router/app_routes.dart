@@ -16,6 +16,9 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const blockedUsers = '/settings/blocked';
 
+  /// S21.
+  static const notifications = '/notifications';
+
   /// S19; [user] builds the location for one user.
   static const userPattern = '/users/:uid';
   static String user(String uid) => '/users/${Uri.encodeComponent(uid)}';
