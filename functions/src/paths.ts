@@ -19,6 +19,7 @@ export const checkInPath = (checkInId: string) => `dailyCheckIns/${checkInId}`;
 export const penaltyPath = (checkInId: string) => `penalties/${checkInId}`;
 export const globalStreakPath = (uid: string) => `streaks/global_${uid}`;
 export const userBadgePath = (userBadgeId: string) => `userBadges/${userBadgeId}`;
+export const notificationPath = (notificationId: string) => `notifications/${notificationId}`;
 export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
 export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;
 /** Trailing slash, as in `avatarPrefix`. */
