@@ -10,22 +10,25 @@ import 'package:vow/features/challenges/domain/value_objects/challenge_schedule.
 
 /// Icons a category can name. Flutter cannot look one up by name, and unused
 /// icons are removed from the build, so the supported ones are listed here.
-IconData categoryIcon(String name) => switch (name) {
-  'fitness_center' => Icons.fitness_center_rounded,
-  'directions_walk' => Icons.directions_walk_rounded,
-  'directions_run' => Icons.directions_run_rounded,
-  'directions_bike' => Icons.directions_bike_rounded,
-  'menu_book' => Icons.menu_book_rounded,
-  'alarm' => Icons.alarm_rounded,
-  'bedtime' => Icons.bedtime_rounded,
-  'restaurant' => Icons.restaurant_rounded,
-  'water_drop' => Icons.water_drop_rounded,
-  'school' => Icons.school_rounded,
-  'self_improvement' => Icons.self_improvement_rounded,
-  'music_note' => Icons.music_note_rounded,
-  'savings' => Icons.savings_rounded,
-  _ => Icons.category_rounded,
+const categoryIcons = <String, IconData>{
+  'fitness_center': Icons.fitness_center_rounded,
+  'directions_walk': Icons.directions_walk_rounded,
+  'directions_run': Icons.directions_run_rounded,
+  'directions_bike': Icons.directions_bike_rounded,
+  'menu_book': Icons.menu_book_rounded,
+  'alarm': Icons.alarm_rounded,
+  'bedtime': Icons.bedtime_rounded,
+  'restaurant': Icons.restaurant_rounded,
+  'water_drop': Icons.water_drop_rounded,
+  'school': Icons.school_rounded,
+  'self_improvement': Icons.self_improvement_rounded,
+  'music_note': Icons.music_note_rounded,
+  'savings': Icons.savings_rounded,
+  'category': Icons.category_rounded,
 };
+
+IconData categoryIcon(String name) =>
+    categoryIcons[name] ?? Icons.category_rounded;
 
 /// Dates and times of a challenge in the language of the app. Times are in the
 /// time zone of the challenge unless they say otherwise (docs/05 §6).

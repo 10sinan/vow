@@ -2527,4 +2527,123 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminDidDismiss => 'Hakkındaki rapor geçersiz bulundu';
+
+  @override
+  String get adminCatalogEmpty => 'Henüz kayıt yok';
+
+  @override
+  String get adminAddCategory => 'Kategori ekle';
+
+  @override
+  String get adminAddBadge => 'Rozet ekle';
+
+  @override
+  String get adminEditCategory => 'Kategoriyi düzenle';
+
+  @override
+  String get adminEditBadge => 'Rozeti düzenle';
+
+  @override
+  String get adminOff => 'Kapalı';
+
+  @override
+  String get adminRecordGone => 'Böyle bir kayıt yok';
+
+  @override
+  String get adminSlug => 'Kısa ad (slug)';
+
+  @override
+  String get adminSlugHint => 'Küçük harf, rakam ve tire. Sonradan değişmez.';
+
+  @override
+  String get adminSlugInvalid =>
+      '2–40 küçük harf, rakam veya tire kullan. \"new\" olamaz.';
+
+  @override
+  String get adminSlugTaken => 'Bu kısa ad kullanılıyor.';
+
+  @override
+  String get adminNameTr => 'Ad (Türkçe)';
+
+  @override
+  String get adminNameEn => 'Ad (İngilizce)';
+
+  @override
+  String get adminDescriptionTr => 'Açıklama (Türkçe)';
+
+  @override
+  String get adminDescriptionEn => 'Açıklama (İngilizce)';
+
+  @override
+  String get adminIcon => 'İkon';
+
+  @override
+  String get adminColor => 'Renk';
+
+  @override
+  String get adminChooseOne => 'Birini seç.';
+
+  @override
+  String get adminOrder => 'Sıra';
+
+  @override
+  String get adminOrderHint => 'Küçük sayı önce görünür.';
+
+  @override
+  String get adminOrderInvalid => '0 veya daha büyük bir sayı yaz.';
+
+  @override
+  String get adminActive => 'Açık';
+
+  @override
+  String get adminCategoryOffHint =>
+      'Kapalı kategori yeni düellolarda seçilemez. Yayınlanmış düellolar etkilenmez.';
+
+  @override
+  String get adminBadgeOffHint =>
+      'Kapalı rozet dağıtılmaz. Kazananlarda kalır.';
+
+  @override
+  String get adminTier => 'Seviye';
+
+  @override
+  String get adminCriteria => 'Koşul';
+
+  @override
+  String get adminCriteriaHint =>
+      'Koşul ve eşik sonradan değişmez. Farklı koşul için yeni rozet aç.';
+
+  @override
+  String get adminCriteriaStreak => 'En uzun genel seri (gün)';
+
+  @override
+  String get adminCriteriaCompleted => 'Tamamlanan düello';
+
+  @override
+  String get adminCriteriaPerfect => 'Kusursuz düello';
+
+  @override
+  String get adminCriteriaWins => 'Kazanılan düello';
+
+  @override
+  String get adminCriteriaModerated => 'Hakemlik yapılan düello';
+
+  @override
+  String get adminCriteriaUnknown => 'Bu sürümün tanımadığı bir koşul';
+
+  @override
+  String get adminThreshold => 'Eşik';
+
+  @override
+  String adminThresholdInvalid(int max) {
+    return '1 ile $max arasında bir sayı yaz.';
+  }
+
+  @override
+  String adminCriteriaValue(String criteria, int threshold) {
+    return '$criteria: $threshold';
+  }
+
+  @override
+  String get adminSaved => 'Kaydedildi.';
 }

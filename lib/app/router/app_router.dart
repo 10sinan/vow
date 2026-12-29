@@ -11,6 +11,9 @@ import 'package:vow/features/admin/presentation/providers/admin_providers.dart';
 import 'package:vow/features/admin/presentation/screens/admin_panel_screen.dart';
 import 'package:vow/features/admin/presentation/screens/admin_user_screen.dart';
 import 'package:vow/features/admin/presentation/screens/admin_users_screen.dart';
+import 'package:vow/features/admin/presentation/screens/badge_form_screen.dart';
+import 'package:vow/features/admin/presentation/screens/catalog_screens.dart';
+import 'package:vow/features/admin/presentation/screens/category_form_screen.dart';
 import 'package:vow/features/admin/presentation/screens/report_screen.dart';
 import 'package:vow/features/admin/presentation/screens/reports_screen.dart';
 import 'package:vow/features/admin/presentation/widgets/admin_gate.dart';
@@ -256,6 +259,19 @@ GoRouter appRouter(Ref ref) {
         (
           AppRoutes.adminUserPattern,
           (state) => AdminUserScreen(uid: state.pathParameters['uid']!),
+        ),
+        (AppRoutes.adminCategories, (_) => const CategoriesScreen()),
+        // Before the pattern, which would take "new" for a slug.
+        (AppRoutes.newCategory, (_) => const CategoryFormScreen()),
+        (
+          AppRoutes.categoryPattern,
+          (state) => CategoryFormScreen(slug: state.pathParameters['slug']),
+        ),
+        (AppRoutes.adminBadges, (_) => const BadgesScreen()),
+        (AppRoutes.newBadge, (_) => const BadgeFormScreen()),
+        (
+          AppRoutes.badgePattern,
+          (state) => BadgeFormScreen(slug: state.pathParameters['slug']),
         ),
       ])
         GoRoute(

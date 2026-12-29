@@ -2616,4 +2616,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDidDismiss => 'A report was unfounded';
+
+  @override
+  String get adminCatalogEmpty => 'Nothing here yet';
+
+  @override
+  String get adminAddCategory => 'Add category';
+
+  @override
+  String get adminAddBadge => 'Add badge';
+
+  @override
+  String get adminEditCategory => 'Edit category';
+
+  @override
+  String get adminEditBadge => 'Edit badge';
+
+  @override
+  String get adminOff => 'Off';
+
+  @override
+  String get adminRecordGone => 'There is no such record';
+
+  @override
+  String get adminSlug => 'Short name (slug)';
+
+  @override
+  String get adminSlugHint =>
+      'Lowercase letters, digits and hyphens. It cannot be changed later.';
+
+  @override
+  String get adminSlugInvalid =>
+      'Use 2–40 lowercase letters, digits or hyphens. It cannot be \"new\".';
+
+  @override
+  String get adminSlugTaken => 'This short name is taken.';
+
+  @override
+  String get adminNameTr => 'Name (Turkish)';
+
+  @override
+  String get adminNameEn => 'Name (English)';
+
+  @override
+  String get adminDescriptionTr => 'Description (Turkish)';
+
+  @override
+  String get adminDescriptionEn => 'Description (English)';
+
+  @override
+  String get adminIcon => 'Icon';
+
+  @override
+  String get adminColor => 'Color';
+
+  @override
+  String get adminChooseOne => 'Choose one.';
+
+  @override
+  String get adminOrder => 'Order';
+
+  @override
+  String get adminOrderHint => 'Lower numbers come first.';
+
+  @override
+  String get adminOrderInvalid => 'Enter a number, 0 or higher.';
+
+  @override
+  String get adminActive => 'On';
+
+  @override
+  String get adminCategoryOffHint =>
+      'A category that is off cannot be chosen for new challenges. Published ones are not affected.';
+
+  @override
+  String get adminBadgeOffHint =>
+      'A badge that is off is not awarded. Those who earned it keep it.';
+
+  @override
+  String get adminTier => 'Tier';
+
+  @override
+  String get adminCriteria => 'Condition';
+
+  @override
+  String get adminCriteriaHint =>
+      'The condition and threshold cannot be changed later. Add a new badge for another condition.';
+
+  @override
+  String get adminCriteriaStreak => 'Longest overall streak (days)';
+
+  @override
+  String get adminCriteriaCompleted => 'Challenges completed';
+
+  @override
+  String get adminCriteriaPerfect => 'Perfect challenges';
+
+  @override
+  String get adminCriteriaWins => 'Challenges won';
+
+  @override
+  String get adminCriteriaModerated => 'Challenges moderated';
+
+  @override
+  String get adminCriteriaUnknown => 'A condition this version does not know';
+
+  @override
+  String get adminThreshold => 'Threshold';
+
+  @override
+  String adminThresholdInvalid(int max) {
+    return 'Enter a number from 1 to $max.';
+  }
+
+  @override
+  String adminCriteriaValue(String criteria, int threshold) {
+    return '$criteria: $threshold';
+  }
+
+  @override
+  String get adminSaved => 'Saved.';
 }

@@ -4435,6 +4435,228 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Hakkındaki rapor geçersiz bulundu'**
   String get adminDidDismiss;
+
+  /// S24, empty list.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kayıt yok'**
+  String get adminCatalogEmpty;
+
+  /// S24, button and title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori ekle'**
+  String get adminAddCategory;
+
+  /// S24, button and title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rozet ekle'**
+  String get adminAddBadge;
+
+  /// S24, title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriyi düzenle'**
+  String get adminEditCategory;
+
+  /// S24, title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rozeti düzenle'**
+  String get adminEditBadge;
+
+  /// S24, a category or badge that is switched off.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get adminOff;
+
+  /// S24, unknown slug.
+  ///
+  /// In tr, this message translates to:
+  /// **'Böyle bir kayıt yok'**
+  String get adminRecordGone;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısa ad (slug)'**
+  String get adminSlug;
+
+  /// S24, below the slug.
+  ///
+  /// In tr, this message translates to:
+  /// **'Küçük harf, rakam ve tire. Sonradan değişmez.'**
+  String get adminSlugHint;
+
+  /// S24, field error.
+  ///
+  /// In tr, this message translates to:
+  /// **'2–40 küçük harf, rakam veya tire kullan. \"new\" olamaz.'**
+  String get adminSlugInvalid;
+
+  /// S24, field error.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kısa ad kullanılıyor.'**
+  String get adminSlugTaken;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad (Türkçe)'**
+  String get adminNameTr;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad (İngilizce)'**
+  String get adminNameEn;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (Türkçe)'**
+  String get adminDescriptionTr;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (İngilizce)'**
+  String get adminDescriptionEn;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'İkon'**
+  String get adminIcon;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Renk'**
+  String get adminColor;
+
+  /// S24, error when no icon or color is chosen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birini seç.'**
+  String get adminChooseOne;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıra'**
+  String get adminOrder;
+
+  /// S24, below the order.
+  ///
+  /// In tr, this message translates to:
+  /// **'Küçük sayı önce görünür.'**
+  String get adminOrderHint;
+
+  /// S24, field error.
+  ///
+  /// In tr, this message translates to:
+  /// **'0 veya daha büyük bir sayı yaz.'**
+  String get adminOrderInvalid;
+
+  /// S24, switch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get adminActive;
+
+  /// S24, below the switch (BR-22).
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı kategori yeni düellolarda seçilemez. Yayınlanmış düellolar etkilenmez.'**
+  String get adminCategoryOffHint;
+
+  /// S24, below the switch (BR-22).
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı rozet dağıtılmaz. Kazananlarda kalır.'**
+  String get adminBadgeOffHint;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviye'**
+  String get adminTier;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koşul'**
+  String get adminCriteria;
+
+  /// S24, below the condition (BR-23).
+  ///
+  /// In tr, this message translates to:
+  /// **'Koşul ve eşik sonradan değişmez. Farklı koşul için yeni rozet aç.'**
+  String get adminCriteriaHint;
+
+  /// S24, condition of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'En uzun genel seri (gün)'**
+  String get adminCriteriaStreak;
+
+  /// S24, condition of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlanan düello'**
+  String get adminCriteriaCompleted;
+
+  /// S24, condition of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kusursuz düello'**
+  String get adminCriteriaPerfect;
+
+  /// S24, condition of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazanılan düello'**
+  String get adminCriteriaWins;
+
+  /// S24, condition of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakemlik yapılan düello'**
+  String get adminCriteriaModerated;
+
+  /// S24, condition of a badge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sürümün tanımadığı bir koşul'**
+  String get adminCriteriaUnknown;
+
+  /// S24, field.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşik'**
+  String get adminThreshold;
+
+  /// S24, field error.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ile {max} arasında bir sayı yaz.'**
+  String adminThresholdInvalid(int max);
+
+  /// S24, condition of a badge with its threshold.
+  ///
+  /// In tr, this message translates to:
+  /// **'{criteria}: {threshold}'**
+  String adminCriteriaValue(String criteria, int threshold);
+
+  /// S24, snackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi.'**
+  String get adminSaved;
 }
 
 class _AppLocalizationsDelegate
