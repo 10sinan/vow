@@ -3,6 +3,8 @@ import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { REGION } from "../config";
 import { inTransaction } from "../data/challengeStore";
 import { visibleComments } from "../data/commentStore";
+import { syncComment } from "../data/notificationSources";
+import { runAll } from "../data/runAll";
 import { checkInPath } from "../paths";
 
 export const changesCount = (before: unknown, after: unknown): boolean => (before === "visible") !== (after === "visible");
@@ -21,12 +23,20 @@ export async function recountComments(db: Firestore, checkInId: string): Promise
   });
 }
 
+/** The number under the check-in, and the notification of its player (modules/notifications BR-17). */
+export const handleCommentWrite = (
+  db: Firestore,
+  commentId: string,
+  checkInId: string,
+  { recount = recountComments, notify = syncComment } = {},
+): Promise<void> => runAll("comment", [() => recount(db, checkInId), () => notify(db, commentId)]);
+
 export const onCommentWrite = onDocumentWritten(
   { document: "comments/{commentId}", region: REGION, retry: true },
   async (event) => {
     const { before, after } = event.data ?? {};
     if (!changesCount(before?.get("status"), after?.get("status"))) return;
     const checkInId = (after?.get("checkInId") ?? before?.get("checkInId")) as string;
-    await recountComments(getFirestore(), checkInId);
+    await handleCommentWrite(getFirestore(), event.params.commentId, checkInId);
   },
 );

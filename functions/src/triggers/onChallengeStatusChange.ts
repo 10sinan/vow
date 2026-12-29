@@ -3,7 +3,7 @@ import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { REGION } from "../config";
 import { awardChallengeBadges } from "../data/badgeStore";
 import { inTransaction } from "../data/challengeStore";
-import { syncMemberNews } from "../data/notificationSources";
+import { syncMemberNews, syncReviewQueue } from "../data/notificationSources";
 import { runAll } from "../data/runAll";
 import { MemberNotification } from "../domain/notification";
 import { challengePath, inviteCodePath } from "../paths";
@@ -48,7 +48,12 @@ export interface StatusFields {
   status?: unknown;
   inviteCode?: string | null;
   termsVersion?: number;
+  moderatorAccepted?: boolean;
 }
+
+/** Somebody took over a running challenge, whose check-ins may be waiting (modules/notifications BR-14). */
+export const hasNewModerator = (before: StatusFields, after: StatusFields): boolean =>
+  after.status === "active" && before.moderatorAccepted === false && after.moderatorAccepted === true;
 
 /** What the members are told (modules/notifications BR-11, BR-18). */
 export function newsOf(before: StatusFields, after: StatusFields): MemberNotification[] {
@@ -66,12 +71,13 @@ export async function handleStatusChange(
   id: string,
   before: StatusFields,
   after: StatusFields,
-  { close = closeInvites, award = awardChallengeBadges, notify = syncMemberNews } = {},
+  { close = closeInvites, award = awardChallengeBadges, notify = syncMemberNews, queue = syncReviewQueue } = {},
 ): Promise<void> {
   await runAll("status change", [
     ...(closesInvites(before.status, after.status) ? [() => close(db, id, before.inviteCode ?? null)] : []),
     ...(before.status === "active" && after.status === "completed" ? [() => award(db, id)] : []),
     ...newsOf(before, after).map((type) => () => notify(db, id, type)),
+    ...(hasNewModerator(before, after) ? [() => queue(db, id)] : []),
   ]);
 }
 

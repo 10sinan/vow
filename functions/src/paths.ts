@@ -14,11 +14,14 @@ export const categoryPath = (slug: string) => `challengeCategories/${slug}`;
 export const friendshipPath = (a: string, b: string) => `friendships/${a < b ? `${a}_${b}` : `${b}_${a}`}`;
 /** One check-in per player and day (BR-03). */
 export const checkInIdOf = (challengeId: string, uid: string, dayKey: string) => `${challengeId}_${uid}_${dayKey}`;
+/** What `checkInIdOf` ends with. */
+export const dayKeyOfCheckIn = (checkInId: string) => checkInId.slice(-"yyyyMMdd".length);
 export const checkInPath = (checkInId: string) => `dailyCheckIns/${checkInId}`;
 /** One penalty per missed day or rejection, under the ID of the check-in. */
 export const penaltyPath = (checkInId: string) => `penalties/${checkInId}`;
 export const globalStreakPath = (uid: string) => `streaks/global_${uid}`;
 export const userBadgePath = (userBadgeId: string) => `userBadges/${userBadgeId}`;
+export const commentPath = (commentId: string) => `comments/${commentId}`;
 export const notificationPath = (notificationId: string) => `notifications/${notificationId}`;
 export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
 export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;
