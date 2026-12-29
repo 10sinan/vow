@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Kararlar onaylandı (2026-12-29), uygulanıyor (Prompt 10) |
+| Durum | 🔵 Uygulandı (Prompt 10); telefondaki manuel akış bekliyor. §15 Prompt 10b'de |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-29 |
 | İlgili gereksinimler | FR-AD-01 … FR-AD-05, FR-BD-01, FR-SOC-04 (rapor kuyruğu) |
@@ -57,7 +57,7 @@ Adminin kategori ve rozetleri nasıl yönettiğini, bildirilen içeriği nasıl 
 
 - **BR-01 İki koşul (D11):** Kişi, token'ında `role == admin` **ve** `users.globalRole == admin` ise ve hesabı `active` ise admindir. Token bir saate kadar eski kalabilir; yalnızca ona bakılsaydı yetkisi alınan kişi bu süre boyunca admin kalırdı.
 - **BR-02 Verme ve alma (FR-AD-05):** Yalnızca admin, `setUserRole` ile yapar. Yetki, e-postası doğrulanmış, profili tamam ve `active` hesaba verilir. Kimse kendi yetkisini alamaz; böylece bu yolla her zaman en az bir admin kalır.
-- **BR-03 Sıra:** Verirken önce claim, sonra `globalRole` yazılır; alırken önce `globalRole`, sonra claim. İki koşul birden arandığı için yarıda kalan işlem yetki vermez. İşlem yinelenince claim adımı, kayıt zaten yazılmış olsa da yeniden çalışır; yoksa yetkisi alınan kişinin claim'i kalırdı.
+- **BR-03 Sıra:** Verirken önce claim, sonra `globalRole` yazılır; alırken önce `globalRole`, sonra claim. İki koşul birden arandığı için yarıda kalan işlem yetki vermez. İşlem yinelenince claim adımı, kayıt zaten yazılmış olsa da yeniden çalışır; yoksa yetkisi alınan kişinin claim'i kalırdı. Claim yazıldıktan sonra rol yeniden okunur ve ikisi eşitlenene kadar yinelenir: aynı anda verilen ve alınan yetki ayrı düşmez.
 - **BR-04 İlk admin (D14):** `npm run grant-admin` betiğiyle atanır. Son admin hesabını silerse kurtarma yolu da budur.
 
 **Raporlar**
@@ -220,7 +220,7 @@ Yasak önce hesabın durumunu değiştirir; o andan sonra kişi hiçbir şey yaz
 
 ### 8.2 Data
 - Kategori ve rozet yazmaları `onlineWrite` ile, çevrimdışı kuyruğa girmeden.
-- `moderate` çağrısı `actionId`'yi ekran açılınca bir kez üretir; yeniden deneme aynı ID'yi gönderir.
+- `moderate` ve `setUserRole` çağrıları `actionId`'yi ekran açılınca üretir. Yanıtı kaybolan işlem aynı ID ile yinelenir; kesin bir yanıttan (başarı veya kural reddi) sonra yeni ID üretilir. Yoksa aynı ekrandan verilen ikinci uyarı yineleme sayılırdı.
 - **Token yenileme:** `globalRole` `admin` olduğu hâlde token'da claim yoksa token zorla yenilenir. Panel bunu beklerken yükleniyor gösterir.
 - Var olan veri kaynakları kullanılır: kullanıcı arama, kanıt ve fotoğraf okuma. Yorum, üyelerin `status == visible` sorgusuyla değil doğrudan ID ile okunur.
 
@@ -238,7 +238,7 @@ Yasak önce hesabın durumunu değiştirir; o andan sonra kişi hiçbir şey yaz
 | Engellendi | `/blocked` | Neden, askıda bitiş tarihi |
 
 - Giriş: Ayarlar'da, yalnızca adminlere görünen "Yönetim" satırı. Admin olmayan `/admin/**` rotasında ana sayfaya döner ve bilgi görür (docs/05 §4.2).
-- Yetki ekran açıkken alınırsa guard kişiyi panelden çıkarır; yönlendirici `globalRole` değişimini de dinler.
+- Yetki ekran açıkken alınırsa kişi ana sayfaya döner. Guard yalnızca en alttaki rotayı gördüğü için yönlendirici `globalRole` değişimini ayrıca dinler.
 - Yeni kayıt rotası `/admin/categories/new` ve `/admin/badges/new`'dur; bu yüzden `new` slug olarak kabul edilmez.
 - Bildirilen fotoğraf, üstüne dokununca açılana kadar bulanık gösterilir.
 
@@ -311,13 +311,13 @@ Onay isteyen eylemler: içerik kaldırma, askı, yasak, engeli kaldırma, yetki 
 
 ## 12. Test Planı
 
-- [ ] **Birim (TS):** hesap ve içerik işlemlerinin bütün durumları (BR-12–BR-16), askı bitişi.
-- [ ] **Birim (Dart):** `accountActions`, `contentActions`, `CategoryDraft`, `BadgeDraft`, `authRedirect` (admin, admin değil, yetkisi alınmış).
-- [ ] **Data:** DTO'lar, sorgular, hata kodları, yeniden denemede aynı `actionId`, token yenileme.
-- [ ] **Widget:** §9'daki her ekran için dört durum; onay diyalogları; %200 yazı boyutu; admin olmayana Ayarlar'da satır görünmemesi.
-- [ ] **Security Rules:** claim'i olup `globalRole`'u olmayan ve tersi; yasaklı admin; kapanan yazma yolları; `moderationActions`; Storage okumaları.
-- [ ] **Functions (emulator):** `moderate`'in her bileşimi ve ret nedeni; yinelenen istek; BR-19'un her hücresi; iki adminin aynı anda işlemi; hakemle çakışma; BR-25.
-- [ ] **Uçtan uca:** `test:e2e`: bildir → kaldır → rapor kapandı → bildirim; askı → giriş engeli → süre doldu; yasak → düellodan çıktı; yetki verme ve alma. Ardından Prompt 10 §5'teki manuel akış.
+- [x] **Birim (TS):** hesap ve içerik işlemlerinin bütün durumları (BR-12–BR-16), askı bitişi.
+- [x] **Birim (Dart):** `accountActions`, `contentActions`, `CategoryDraft`, `BadgeDraft`, `authRedirect` (admin, admin değil, yetkisi alınmış).
+- [x] **Data:** DTO'lar, sorgular, hata kodları, yeniden denemede aynı `actionId`, token yenileme.
+- [x] **Widget:** §9'daki her ekran için dört durum; onay diyalogları; %200 yazı boyutu; admin olmayana Ayarlar'da satır görünmemesi.
+- [x] **Security Rules:** claim'i olup `globalRole`'u olmayan ve tersi; yasaklı admin; kapanan yazma yolları; `moderationActions`; Storage okumaları.
+- [x] **Functions (emulator):** `moderate`'in her bileşimi ve ret nedeni; yinelenen istek; BR-19'un her hücresi; iki adminin aynı anda işlemi; hakemle çakışma; BR-25.
+- [x] **Uçtan uca:** `test:e2e`: bildir → kaldır → rapor kapandı → bildirim; askı → giriş engeli → süre doldu; yasak → düellodan çıktı; yetki verme ve alma. Prompt 10 §5'teki manuel akış henüz yapılmadı.
 
 ## 13. Açık Sorular
 

@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 D1–D16 onaylandı, uygulanıyor |
+| Durum | 🔵 Kod ve testler tamam; telefondaki manuel akış (§5) bekliyor |
 | Tarih | 2026-12-29 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 04, 06, 07, 08, 09 |
@@ -189,25 +189,25 @@ KURALLAR
 
 ## 4. Beklenen Çıktılar
 
-- [ ] `firestore.rules`, `storage.rules`, `firestore.indexes.json` ve testleri
-- [ ] `setUserRole`, `moderate`, `onReportWrite`, `onModerationActionCreate`; genişletilmiş `dailyChallengeTick`, `onUserUpdate`, `onUserDelete`
-- [ ] `functions/scripts/grant-admin.mjs` ve `npm run grant-admin`
-- [ ] `lib/features/admin/`: domain, data ve modül §8.3'teki ekranlar
-- [ ] Ayarlar'da "Yönetim" satırı, `/admin/**` guard'ı, yenilenen `/blocked`
-- [ ] TR + EN ARB anahtarları
-- [ ] Genişletilmiş `backend-e2e.mjs`
-- [ ] Güncellenmiş dokümanlar (§2.4 ve madde 10)
+- [x] `firestore.rules`, `storage.rules`, `firestore.indexes.json` ve testleri
+- [x] `setUserRole`, `moderate`, `onReportWrite`, `onModerationActionCreate`; genişletilmiş `dailyChallengeTick`, `onUserUpdate`, `onUserDelete`
+- [x] `functions/scripts/grant-admin.mjs` ve `npm run grant-admin`
+- [x] `lib/features/admin/`: domain, data ve modül §8.3'teki ekranlar
+- [x] Ayarlar'da "Yönetim" satırı, `/admin/**` guard'ı, yenilenen `/blocked`
+- [x] TR + EN ARB anahtarları
+- [x] Genişletilmiş `backend-e2e.mjs`
+- [x] Güncellenmiş dokümanlar (§2.4 ve madde 10)
 
 ## 5. Kabul Kriterleri
 
-- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
-- [ ] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
-- [ ] §2.5 dışında var olan hiçbir testin beklentisi değişmedi
-- [ ] Yetkisi alınan admin, token'ı yenilenmeden de hiçbir admin işlemi yapamıyor
-- [ ] Her moderasyon işlemi `moderationActions`'ta; istemciden rapor kapatan veya kayıt atlayan yol yok. Bilinen istisna: `adminStatusChange` kuralı 10b'ye kadar açık kalır, arayüzü yoktur
-- [ ] Yinelenen `moderate` çağrısı ikinci uyarı, ikinci askı veya ikinci kayıt oluşturmuyor
-- [ ] Kaldırılan fotoğraf Storage'da yok; biten düellonun puanı ve sırası değişmiyor
-- [ ] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
+- [x] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [x] `functions/` (birim, emulator, e2e) ve `rules-tests/` testlerinin tamamı geçiyor
+- [x] §2.5 dışında var olan hiçbir testin beklentisi değişmedi
+- [x] Yetkisi alınan admin, token'ı yenilenmeden de hiçbir admin işlemi yapamıyor
+- [x] Her moderasyon işlemi `moderationActions`'ta; istemciden rapor kapatan veya kayıt atlayan yol yok. Bilinen istisna: `adminStatusChange` kuralı 10b'ye kadar açık kalır, arayüzü yoktur
+- [x] Yinelenen `moderate` çağrısı ikinci uyarı, ikinci askı veya ikinci kayıt oluşturmuyor
+- [x] Kaldırılan fotoğraf Storage'da yok; biten düellonun puanı ve sırası değişmiyor
+- [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
 - [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. M admin; A sahip-oyuncu, B oyuncu, H hakem:
   1. `grant-admin` M'yi admin yapar: Ayarlar'da "Yönetim" belirir. A'da satır yoktur, `/admin` açılmaz
   2. M yeni kategori ekler: A'nın sihirbazında görünür. Kapatır: kaybolur
@@ -251,7 +251,48 @@ Emulator'da doğrulanamayan: üç bileşik indeks ve Storage kuralının iki dok
 
 ## 7. Sonuç ve Notlar
 
-_Çalıştırılınca doldurulacak._
+**Durum:** Kod ve otomatik testler tamam. Telefondaki manuel akış yapılmadı, CI'ın sonucu bekleniyor.
+
+### Doğrulananlar
+2026-12-29, geliştirme bilgisayarında:
+- **Uygulama:** `flutter analyze` ve `dart format` temiz, `flutter test` 1106/1106. Android dev derlemesi geçti.
+- **Functions:** lint ve tip denetimi temiz, birim 459/459, emulator 500/500. `test:e2e` 152 kontrolün hepsi geçti; claim'in gerçekten yazıldığını ve trigger'ların bağlı olduğunu gösterir.
+- **Security Rules:** 520/520.
+- **Eşzamanlılık (emulator'da):** iki admin birbirinin yetkisini alır; biri yetkiyi alırken öteki geri verir; iki admin aynı rapora karar verir; hakem onaylarken admin kaldırır; zamanlayıcı düelloyu başlatırken sahibi yasaklanır.
+- Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
+
+Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'daki komutlarla aynı testlerdir.
+
+### Doğrulanmayanlar
+- [ ] §5'teki 10 adımlık manuel akış: telefon gerektirir.
+- [ ] iOS derlemesi: yalnızca CI'da denenir.
+- [ ] Üç bileşik indeks ve Storage kuralının iki doküman sınırı: emulator ikisini de göstermez, ilk gerçek projede denenmeli.
+- [ ] `grant-admin`'in gerçek projede (`--project`) çalışması.
+- [ ] TalkBack ile kullanım.
+
+### Test ve incelemede bulunan, düzeltilen hatalar
+- **Aynı anda verilen ve alınan yetki:** Token'daki claim ile `globalRole` ayrı düşebiliyordu. İki koşul birden arandığı için kimse fazladan yetki almazdı, ama yetkili kişi paneli kullanamazdı. Claim yazıldıktan sonra rol yeniden okunur, eşitlenene kadar yinelenir.
+- **Yetki, panel açıkken alınınca** Ayarlar'ın üstüne açılmış admin ekranları açık kalıyordu; guard yalnızca en alttaki rotayı görüyor. Yönlendirici artık rol değişimini ayrıca dinler ve ana sayfaya döndürür. Veri zaten kurallarla korunuyordu.
+- **Bozuk hedef kimlikli rapor** (bildiren yazar, `a/b` gibi) kapatılamıyordu; artık yalnızca kapatılabilir.
+
+### Kararlar ve sapmalar
+- **`actionId` her kesin yanıttan sonra yenilenir** (modül §8.2). Kimlik yalnızca ekran açılınca üretilseydi, aynı ekrandan verilen ikinci uyarı yineleme sayılır ve kaybolurdu. Yanıtı kaybolan işlem yine aynı kimlikle gider.
+- **Fotoğraf rapordan yeniyse** ekran bunu söyler: kanıt ID'si yeniden kullanıldığı için bildirilen içerik bu olmayabilir (BR-09).
+- **Arama ekranı paylaşılır:** Kullanıcı aramasının çerçevesi `UserSearchScaffold`'a çıkarıldı. Admin araması engellenmiş kişileri ve adminin kendisini de gösterir.
+- **İkonlar tek listeden gelir:** `categoryIcon` ve `badgeIcon` artık `categoryIcons` ve `badgeIcons` haritalarını okur, form da onları gösterir. Bir test, başlangıç verisindeki ikon ve renklerin seçilebildiğini denetler.
+- **Uygulamanın tanımadığı kayıtlı ikon veya renk** formda seçili kalır, düzenleme onu değiştirmez.
+- **Bilinen sınır:** Yeni kategori veya rozet kaydedilip yanıtı kaybolursa, yeniden deneme "Bu kısa ad kullanılıyor" der. Kayıt listede görünür.
+- **`test:e2e`** bilgisayar çok yüklüyken bir kez, düello adımlarına gelmeden durdu: Auth emulator'ı boşta kalan bağlantıyı kapatmıştı. Tek başına yeniden çalıştırınca hepsi geçti; betik değiştirilmedi.
+
+### Değişen testler
+§2.5'teki beş dosya planlandığı gibi değişti. Başka hiçbir testin beklentisi değişmedi; var olan bazı dosyalara yeni değerler (`remove` kararı, `moderation` iptal nedeni, iki bildirim türü) ve durumlar eklendi. `notification_samples.dart`'ta rota artık boş olabilir, çünkü uyarı ve "inceledik" bildirimleri bir ekrana götürmez.
+
+### Prompt 10b'ye kalanlar
+Ayrıntısı modül §15'te:
+- Dondurma, açma ve iptal; `adminStatusChange` kuralının kapatılması
+- Adminin düello ekranı ve hakemsiz kalan cezaların kapatılması
+- Dondurulan günlerin telafisi ve sürelerin ertelenmesi
+- Dondurma ve iptal bildirimleri
 
 ## 8. Revizyon Geçmişi
 
@@ -259,3 +300,4 @@ _Çalıştırılınca doldurulacak._
 |---|---|
 | 2026-12-29 | İlk taslak: modül dokümanıyla birlikte yazıldı. D1–D16 onay bekliyor |
 | 2026-12-29 | D1–D16 önerildiği gibi onaylandı ve §2.4'teki dokümanlara işlendi |
+| 2026-12-29 | Çalıştırıldı: kod ve otomatik testler tamam, manuel akış bekliyor |
