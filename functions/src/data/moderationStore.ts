@@ -42,9 +42,12 @@ export const ADMIN_REVIEWER = "admin";
 const createdMs = (doc: DocumentSnapshot): number | null =>
   (doc.get("createdAt") as Timestamp | undefined)?.toMillis() ?? null;
 
-/** `null` if the ID, which whoever reported it wrote, cannot be one. */
+/** Whoever reports writes the ID, so it may be anything; Firestore keeps `__x__` for itself. */
+const canBeId = (id: string): boolean => isId(id) && !/^__.*__$/.test(id);
+
+/** `null` if the ID cannot be one. */
 const refOf = (db: Firestore, path: (id: string) => string, id: string): DocumentReference | null =>
-  isId(id) ? db.doc(path(id)) : null;
+  canBeId(id) ? db.doc(path(id)) : null;
 
 const TARGET_PATH: Record<TargetType, (id: string) => string> = {
   user: userPath,
@@ -56,7 +59,8 @@ const TARGET_PATH: Record<TargetType, (id: string) => string> = {
 function subjectOf(type: TargetType, id: string, target: DocumentSnapshot | null): string | null {
   if (type === "user") return target?.exists ? id : null;
   if (target?.exists) return target.get(type === "comment" ? "authorId" : "userId") as string;
-  return type === "checkin" ? uidOfCheckIn(id) : null;
+  const uid = type === "checkin" ? uidOfCheckIn(id) : null;
+  return uid !== null && canBeId(uid) ? uid : null;
 }
 
 type Write = () => void;

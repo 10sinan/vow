@@ -284,7 +284,18 @@ describe("reports (BR-06–BR-08)", () => {
   });
 
   // Whoever reports writes the ID (docs/06 §3.3), so it may be anything.
-  it.each(["a/b", "..", "a".repeat(200), "c1_ali"])("the ID %s does no harm and can be closed", async (targetId) => {
+  it.each([
+    "a/b",
+    "..",
+    "a".repeat(200),
+    "c1_ali",
+    "__x__",
+    // The part a check-in ID names the player with is no better.
+    "c1_a/b_20270113",
+    "c1_ali/private/data_20270113",
+    "c1_.._20270113",
+    "c1___x___20270113",
+  ])("the ID %s does no harm and can be closed", async (targetId) => {
     for (const targetType of ["user", "checkin", "comment"]) {
       await report("r1", { targetType, targetId });
       expect(await errorOf(moderate({ targetType, targetId, account: "ban", reason: REASON }))).toBe("target-not-found");
