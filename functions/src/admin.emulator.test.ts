@@ -20,6 +20,8 @@ const NOW = Date.parse("2027-01-12T09:00:00Z");
 const claimed = new Map<string, boolean>();
 const unverified = new Set<string>();
 let failNextWrite = false;
+/** Runs once, right before the next claim is written. */
+let beforeWrite: (() => Promise<unknown>) | null = null;
 const claims: AdminClaims = {
   isVerified: async (uid) => claimed.has(uid) && !unverified.has(uid),
   write: async (uid, isAdmin) => {
@@ -27,6 +29,9 @@ const claims: AdminClaims = {
       failNextWrite = false;
       throw new Error("Auth is down");
     }
+    const meanwhile = beforeWrite;
+    beforeWrite = null;
+    await meanwhile?.();
     claimed.set(uid, isAdmin);
   },
 };
@@ -75,6 +80,7 @@ beforeEach(async () => {
   claimed.clear();
   unverified.clear();
   failNextWrite = false;
+  beforeWrite = null;
   await fetch(
     `http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`,
     { method: "DELETE" },
@@ -199,6 +205,12 @@ describe("setUserRole (modules/admin BR-01–BR-03)", () => {
       await setRole("root", "ada", "user", "act1");
       expect(await isAdmin("ada")).toBe(true);
       expect(await actions()).toHaveLength(2);
+    });
+
+    it("another admin gives it back while the claim is being cleared: role and claim agree", async () => {
+      beforeWrite = () => setRole("root", "ada", "admin", "act2");
+      await setRole("root", "ada", "user", "act1");
+      expect(await isAdmin("ada")).toBe(true);
     });
   });
 

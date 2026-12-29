@@ -1,6 +1,19 @@
 /** Who counts as an admin, and the moderation log (modules/admin BR-01, BR-21, §7). */
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, updateDoc, where } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getCountFromServer,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from "firebase/firestore";
 import { getBytes, ref, uploadBytes } from "firebase/storage";
 import { as, category, checkInDoc, checkInId, ctx, env, hoursFromNow, patch, seed, stamps, touch, useWorld } from "./helpers/world";
 
@@ -104,6 +117,38 @@ describe("moderationActions (BR-21)", () => {
       await assertFails(updateDoc(doc(as(uid), "moderationActions/a1"), { reason: null, ...touch() }));
       await assertFails(deleteDoc(doc(as(uid), "moderationActions/a1")));
     }
+  });
+});
+
+describe("what the panel asks for (§5)", () => {
+  const all = (uid: string, path: string, ...conditions: [string, string][]) =>
+    query(collection(as(uid), path), ...conditions.map(([field, value]) => where(field, "==", value)));
+
+  it.each([
+    ["reports", "open"],
+    ["users", "suspended"],
+    ["users", "banned"],
+    ["challenges", "active"],
+  ])("counts %s that are %s", async (path, status) => {
+    await assertSucceeds(getCountFromServer(all("root", path, ["status", status])));
+  });
+
+  it("lists the queue, the reports of one target and hidden comments; nobody else does", async () => {
+    const queries = (uid: string) => [
+      query(all(uid, "reports", ["status", "open"]), orderBy("createdAt"), limit(21)),
+      all(uid, "reports", ["targetType", "user"], ["targetId", "alice"], ["status", "open"]),
+      all(uid, "comments", ["authorId", "bob"], ["status", "hidden"]),
+      all(uid, "proofMedia", ["challengeId", "c1"], ["checkInId", CHECK_IN]),
+      all(uid, "challengeCategories"),
+      all(uid, "badges"),
+    ];
+    for (const q of queries("root")) await assertSucceeds(getDocs(q));
+    for (const q of queries("zed").slice(0, 4)) await assertFails(getDocs(q));
+  });
+
+  it("a slug that is free can be looked up", async () => {
+    await assertSucceeds(getDoc(doc(as("root"), "challengeCategories/free")));
+    await assertSucceeds(getDoc(doc(as("root"), "badges/free")));
   });
 });
 

@@ -44,9 +44,20 @@ export const authClaims: AdminClaims = {
 
 const isAdminRole = (user: DocumentSnapshot): boolean => user.get("globalRole") === "admin";
 
-/** The claim follows the role, whatever an older or a late call wanted. */
+/**
+ * The claim follows the role, whatever an older or a late call wanted. Looks
+ * again after writing: the role may have changed meanwhile, and this write may
+ * be the one that ends up last.
+ */
 async function syncClaim(db: Firestore, claims: AdminClaims, uid: string): Promise<void> {
-  await claims.write(uid, isAdminRole(await db.doc(userPath(uid)).get()));
+  const read = async () => isAdminRole(await db.doc(userPath(uid)).get());
+  let role = await read();
+  for (;;) {
+    await claims.write(uid, role);
+    const now = await read();
+    if (now === role) return;
+    role = now;
+  }
 }
 
 async function loadTarget(tx: Transaction, db: Firestore, uid: string): Promise<DocumentSnapshot> {
