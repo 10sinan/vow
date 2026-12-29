@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Uygulandı (Prompt 09); telefondaki manuel akış bekliyor |
+| Durum | ✅ Uygulandı (Prompt 09) |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-29 |
 | İlgili gereksinimler | FR-NT-01 … FR-NT-03, FR-NT-05 … FR-NT-11 (uygulama içi). FR-NT-04, FR-CI-08 ve push: Prompt 09b |
@@ -250,7 +250,7 @@ Parametrelerde kimlik, ad veya başlık gönderilmez.
 - [x] **Functions (emulator):** BR-11'in her satırı; BR-12–18; her üreticinin iki kez ve ters sırada çalışması; yedi kanıtın aynı anda gelmesi; bildirim hatasında rozet, davet kapatma ve yorum sayımının sürmesi; BR-09.
 - [x] **Security Rules:** mevcut testler, yeni alanlarla.
 - [x] **Uçtan uca:** `test:e2e`, trigger'ların gerçekten bağlı olduğunu gösterir.
-- [ ] **Manuel akış:** Prompt 09 §5, gerçek telefonda.
+- [x] **Manuel akış:** Prompt 09 §5, gerçek telefonda.
 
 ## 13. Açık Sorular
 

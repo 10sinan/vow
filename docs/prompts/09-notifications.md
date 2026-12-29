@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı (2026-12-29); telefondaki manuel akış bekliyor |
+| Durum | ✅ Tamamlandı (2026-12-29) |
 | Tarih | 2026-12-28 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 04, 05, 06, 07, 08 |
@@ -189,7 +189,7 @@ KURALLAR
 - [x] Bildirim yazılamasa da karar, puan, düello başlangıcı ve bitişi etkilenmiyor
 - [x] Kayıtlarda ad, yorum metni, gerekçe veya ceza görevi yok
 - [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. A sahip-oyuncu, B oyuncu, H hakem; A ile H baştan arkadaştır:
+- [x] Gerçek Android telefonda (USB) manuel akış çalışıyor. A sahip-oyuncu, B oyuncu, H hakem; A ile H baştan arkadaştır:
   1. B, A'ya istek gönderir: A'nın zilinde 1 görünür. B geri çeker: kaybolur. Yeniden gönderir, A kabul eder: A'nınki silinir, B'ye kabul bildirimi gelir
   2. A düello açıp B'yi ve H'yi davet eder: ikisi de bildirimden daveti açıp kabul eder, davet bildirimi kaybolur
   3. A kural metnini değiştirir: B'ye ve H'ye "şartlar değişti" gelir, A'ya gelmez
@@ -200,7 +200,7 @@ KURALLAR
   8. B, A'nın kanıtına yorum yazar: A'ya gelir. H yorumu gizler: A'nın listesinden kaybolur
   9. Düello biter: üyelere bitiş, kazanana rozet bildirimi gelir; rozet bildirimi Profil sekmesini açar
   10. "Tümünü okundu yap" sayıyı sıfırlar. Uygulama dili değişince eski bildirimler de yeni dilde görünür
-- [ ] CI'daki tüm job'lar geçiyor
+- [x] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
 
@@ -232,7 +232,7 @@ Emulator'da doğrulanamayan: liste indeksi ve TTL. İlk gerçek projede denenmel
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod ve testler tamam. Telefondaki manuel akış yapılmadı: çalıştırma sırasında bağlı telefon yoktu.
+**Durum:** Kod, testler ve gerçek telefondaki manuel akış tamam. CI geçti.
 
 ### Doğrulananlar
 2026-12-29:
@@ -243,13 +243,19 @@ Emulator'da doğrulanamayan: liste indeksi ve TTL. İlk gerçek projede denenmel
 - **Testlerin sınanması:** Okundu yazımındaki `createdAt` karşılaştırması ve silinen kayıttan sonraki yeniden deneme bilerek bozuldu; testler ikisini de yakaladı.
 - **Bağımsız inceleme:** Üç ayrı gözle okundu, bulgular ayrıca doğrulandı. Beş bulgunun beşi de düzeltildi (aşağıda).
 - Gizli dosya yok; domain katmanında Flutter/Firebase import'u yok.
+- **CI:** PR #23'te 7 job'ın hepsi geçti (Flutter, Android, iOS dev/staging/prod, Functions, Security Rules).
+
+**Manuel akış (§5, 10 adım), 2026-12-29:** Android 13 telefon (Infinix X6833B), USB ile bilgisayardaki emulator'lara bağlı; telefon bilgisayardan kumandayla, üç hesapla sırayla kullanıldı. On adımın hepsi beklendiği gibi sonuçlandı; sonuçlar sunucudaki kayıtlardan da denetlendi.
+- **Telefonda yapılanlar:** isteği ve iki daveti bildirimden açıp kabul etme, hakemin onayı ve ek kanıt isteği, bildirimlerden kanıt, cezalar, liderlik ve profil ekranlarına geçiş, tümünü okundu yapma, dil değiştirme.
+- **Betikle yapılanlar:** hesaplar, düellolar ve kural değişikliği, kanıtlar, ret, itiraz ve reddi, affetme, yorum ve gizlenmesi, `start-now` ve `tick`. Bu sırada zil ve liste telefonda açıkken canlı değişti.
+- **İkinci düello:** Ek kanıt dalı ilk düelloda denenemedi (kumanda yanlış yere dokundu), ikinci düelloda baştan yapıldı.
+- **Bağlantı kesikken** (ek deneme): Dokununca ekran açıldı, bildirim okunmamış kaldı. "Tümünü okundu yap" 2 saniyede bağlantı hatası gösterdi; bağlantı dönünce kendiliğinden yazılmadı, yeniden basınca çalıştı.
 
 Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'daki komutlarla aynı testlerdir.
 
 ### Doğrulanmayanlar
-- [ ] §5'teki manuel akış (10 adım), gerçek Android telefonda.
 - [ ] Liste indeksi ve TTL: emulator ikisini de göstermez, ilk gerçek projede denenmeli.
-- [ ] TalkBack ile kullanım.
+- [ ] TalkBack ile kullanım. Etiketler telefonda erişilebilirlik ağacından okundu ("Okunmadı. …", "Bildirimler, 2 okunmamış"), ekran okuyucuyla denenmedi.
 - [ ] 100'den fazla okunmamış bildirimin gerçek ve yavaş bağlantıda topluca okunması.
 
 ### İncelemede bulunan ve düzeltilen hatalar
@@ -284,4 +290,5 @@ Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-28 | İlk sürüm: modül dokümanıyla birlikte yazıldı. D1–D14 onaylandı, kararlar docs/02–05'e ve ilgili modüllere işlendi |
-| 2026-12-29 | Kod ve testler yazıldı; §7 dolduruldu. Telefondaki manuel akış bekliyor |
+| 2026-12-29 | Kod ve testler yazıldı; §7 dolduruldu |
+| 2026-12-29 | Telefondaki manuel akış tamamlandı |

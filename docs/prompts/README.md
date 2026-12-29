@@ -22,7 +22,7 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | 06 | [Check-in ve hakem incelemesi](06-checkins-review.md) | Kanıt yükleme (fotoğraf + not), inceleme kuyruğu, onay/ret/ek kanıt, itiraz, süresi dolanların sonuçlanması; hesabı silinen hakemin yerine yenisi | modules/checkins-review, docs/02 §4–5 | 05 | ✅ |
 | 07 | [Puan, seri, ceza, liderlik](07-scoring-penalties-leaderboard.md) | Functions'ta puan/seri/ceza hesabı (idempotent), `dailyChallengeTick`'e kaçırılan günler ve düello bitişi, liderlik ve ceza ekranları, profilde genel seri | modules/leaderboard-penalties, docs/02 §6 | 06 | ✅ |
 | 08 | [Rozetler, yorumlar, tepkiler](08-badges-comments.md) | Rozetlerin otomatik dağıtımı ve vitrini, check-in yorumları (silme, gizleme, bildirme), emoji tepkileri | modules/badges-comments, docs/02 §7–8 | 07 | ✅ |
-| 09 | [Uygulama içi bildirimler](09-notifications.md) | Zil ve okunmamış sayısı, bildirim listesi, ilgili ekrana geçiş; bildirimleri üreten trigger'lar; 90 gün saklama | modules/notifications, docs/02 §9 | 04–08 | 🔵 |
+| 09 | [Uygulama içi bildirimler](09-notifications.md) | Zil ve okunmamış sayısı, bildirim listesi, ilgili ekrana geçiş; bildirimleri üreten trigger'lar; 90 gün saklama | modules/notifications, docs/02 §9 | 04–08 | ✅ |
 | 09b | Push ve hatırlatmalar | FCM token yönetimi, bildirim izni, push gönderimi, kanıt hatırlatması, hakeme gruplanmış push, tercih anahtarları. Gerçek Firebase projesi gerektirir | modules/notifications, docs/02 §9, FR-CI-08 | 09 | ⏳ (Firebase projesi bekleniyor) |
 | 10 | Admin paneli | `setUserRole`, kategori/rozet CRUD, rapor kuyruğu, kullanıcı moderasyonu | docs/02 §10, docs/06 | 03, 08 | 📄 `modules/admin.md` |
 
