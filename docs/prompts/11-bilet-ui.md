@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🟡 Yazıldı, çalıştırılmadı. D1–D10 onay bekliyor |
+| Durum | 🔵 A aşaması çalıştırılıyor. D1–D10 onaylandı (2026-12-30) |
 | Tarih | 2026-12-30 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06, 07, 09 |
@@ -86,7 +86,7 @@ Kesin renk, ölçü ve süreler `bilet.css` ile `bilet.js`'tedir. Maketin çizim
 
 ### 2.4 Kararlar
 
-"Öneri" sütunu henüz **onaylanmadı**. Uygulamadan önce kullanıcıya sorulur.
+Kullanıcı 2026-12-30'da "Öneri" sütununun **tamamını onayladı**. Yazı tipi dosyalarının indirilmesi de bu onayın içindedir (D8). Ek istek: hareketler akıcı olmalı.
 
 | # | Konu | Neden soruluyor | Öneri | Diğer seçenek |
 |---|---|---|---|---|
@@ -243,3 +243,4 @@ Henüz çalıştırılmadı.
 | Tarih | Değişiklik |
 |---|---|
 | 2026-12-30 | İlk taslak: beş maketten Bilet seçildi. D1–D10 onay bekliyor |
+| 2026-12-30 | D1–D10 önerildiği gibi onaylandı, A aşaması başladı |

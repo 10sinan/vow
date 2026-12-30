@@ -272,6 +272,13 @@ Onay isteyen eylemler: kanıtı silme, ret, itirazı reddetme, gönderilmemiş d
 
 Kart yalnızca aktif oyuncuya, düello `active` iken ve düellonun günlerinde gösterilir. Son günden sonra, dondurulmuş düelloda, ayrılmış oyuncuda ve oynamayan hakemde kart yoktur; açık kalan ek kanıt ve itirazlar "Yanıtını bekleyenler"dedir. Bugünün kanıtı varsa kart onun durumunu gösterir; yoksa önce haftalık hedefe, sonra pencereye bakılır.
 
+**Ana sayfada büyük bilet ve yığın (Prompt 11, D4).** Birden çok düellonun kartı varsa yalnızca biri büyük bilettir:
+
+1. Kanıt bekleyenler (pencere açık ve kanıt yok, ya da ek kanıt istendi): süresi en az kalan; eşitse erken başlayan.
+2. Kanıt bekleyen yoksa erken başlayan. İnceleme, onay ve ret bu sırayı değiştirmez, böylece karar geldiğinde büyük bilet yerinde kalır.
+
+Diğerleri altındaki yığındadır: durumları orada da yazar, dokununca düello açılır. Kart gösterilecek düello yoksa büyük bilet ve gün şeridi de yoktur.
+
 | Durum | Kart |
 |---|---|
 | Pencere açılmadı | "07:00'de açılıyor" |
