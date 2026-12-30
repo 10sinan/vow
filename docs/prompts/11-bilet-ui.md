@@ -273,6 +273,12 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 - Ekran kaydı sürerken ve uygulama yeni kurulmuşken ilk açılışta bir kez 206 ms'lik takılma görüldü (108 kare). Kayıtsız üç açılışta tekrarlanmadı.
 - Sanal telefon bilgisayarın ekran kartını kullanır. Bu sayılar gerçek telefon yerine geçmez.
 
+**Doğrulama**
+
+- `flutter analyze`: sorun yok. `dart format`: temiz. `flutter test`: 1146 test geçti.
+- `functions/`, `rules-tests/`, kurallar ve `data` katmanları `main` ile aynı; `domain` temiz.
+- Debug APK derlendi; ondan sonra yalnızca puan alanı ve dar ekran başlığı değişti. Son hâlin derlemesi CI'da doğrulanacak.
+
 **Doğrulanmadı**
 
 - Gerçek telefonda akış ve akıcılık (§5'in son maddesi): bağlı telefon yoktu.
