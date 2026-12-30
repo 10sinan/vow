@@ -4669,6 +4669,84 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{color, select, brick{Kiremit} orange{Turuncu} lightGreen{Açık yeşil} green{Yeşil} lightBlue{Açık mavi} blue{Mavi} indigo{Çivit mavisi} purple{Mor} cherry{Vişne} grey{Gri} other{Başka renk}}'**
   String adminColorName(String color);
+
+  /// Top of the home screen.
+  ///
+  /// In tr, this message translates to:
+  /// **'{part, select, morning{Günaydın, {name}} day{İyi günler, {name}} other{İyi akşamlar, {name}}}'**
+  String greeting(String part, String name);
+
+  /// Stamp on a ticket, in capitals.
+  ///
+  /// In tr, this message translates to:
+  /// **'ONAYLANDI'**
+  String get stampApproved;
+
+  /// Stamp on a ticket, in capitals.
+  ///
+  /// In tr, this message translates to:
+  /// **'REDDEDİLDİ'**
+  String get stampRejected;
+
+  /// Which day of the challenge it is.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}. gün / {total}'**
+  String ticketDay(int day, int total);
+
+  /// Short form of ticketDay on the big ticket.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}/{total} gün'**
+  String ticketProgress(int day, int total);
+
+  /// Field on the big ticket.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıra'**
+  String get ticketRankTitle;
+
+  /// Value of the rank field.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rank}.'**
+  String ticketRank(String rank);
+
+  /// Field on the big ticket.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan'**
+  String get ticketPointsTitle;
+
+  /// Field on the big ticket.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seri'**
+  String get ticketStreakTitle;
+
+  /// Streak in a weekly challenge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hafta'**
+  String ticketWeeks(int count);
+
+  /// Who decides about the proof.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem {name} bakıyor'**
+  String ticketModerator(String name);
+
+  /// What the approved proof was worth, with its sign.
+  ///
+  /// In tr, this message translates to:
+  /// **'{points} puan'**
+  String ticketGain(String points);
+
+  /// Marks an invite in the pile of tickets.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet'**
+  String get ticketInvite;
 }
 
 class _AppLocalizationsDelegate

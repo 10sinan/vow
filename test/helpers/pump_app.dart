@@ -110,6 +110,7 @@ Future<void> pumpVowApp(
   FakeUserRepository? users,
   Fakes? fakes,
   Map<String, Object> prefs = const {},
+  bool settles = true,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
@@ -133,7 +134,7 @@ Future<void> pumpVowApp(
       child: const VowApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settles) await tester.pumpAndSettle();
 }
 
 /// Navigates like a deep link or a notification would.

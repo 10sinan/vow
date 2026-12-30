@@ -57,6 +57,8 @@ void main() {
   testWidgets('asks for an answer on earlier days, the most urgent first', (
     tester,
   ) async {
+    // Below the big ticket.
+    tester.useTallScreen();
     final rejected = checkIn(
       day: activeDay.addDays(-1),
       status: CheckInStatus.rejected,
@@ -94,6 +96,7 @@ void main() {
   });
 
   testWidgets('one card fails without the others', (tester) async {
+    tester.useTallScreen();
     final other = activeChallenge(
       id: 'c2',
       settings: sampleSettings.copyWith(title: 'Kitap'),
