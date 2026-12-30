@@ -18,7 +18,9 @@ export type NotificationType =
   | "penalty_created"
   | "penalty_waived"
   | "comment"
-  | "badge_awarded";
+  | "badge_awarded"
+  | "warning"
+  | "report_reviewed";
 
 const DAY_MS = 86_400_000;
 /** BR-09. */
@@ -34,6 +36,9 @@ export const decisionNotificationId = (checkInId: string) => `decision_${checkIn
 export const penaltyNotificationId = (penaltyId: string) => `penalty_${penaltyId}`;
 export const commentNotificationId = (commentId: string) => `comment_${commentId}`;
 export const badgeNotificationId = (userBadgeId: string) => `badge_${userBadgeId}`;
+/** Of admins (modules/admin §10). */
+export const warningNotificationId = (actionId: string) => `warning_${actionId}`;
+export const reportNotificationId = (reportId: string) => `report_${reportId}`;
 
 // ---- Decisions (BR-15) ------------------------------------------------------
 
@@ -44,6 +49,7 @@ const DECISION_TYPE: Record<Decision, DecisionNotification | null> = {
   reject: "checkin_rejected",
   appeal_reject: "checkin_rejected",
   auto_reject: "checkin_rejected",
+  remove: "checkin_rejected",
   request_more_proof: "more_proof_requested",
   appeal: null,
 };

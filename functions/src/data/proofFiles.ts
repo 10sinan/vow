@@ -35,3 +35,14 @@ export async function findPhotos(
 export async function deletePhotos(bucket: BucketSource, paths: readonly string[]): Promise<void> {
   await Promise.all(paths.map((path) => bucket().file(path).delete({ ignoreNotFound: true })));
 }
+
+/** Deletes what was in a folder at `until`; what was uploaded there later stays. */
+export async function deleteFilesUntil(bucket: BucketSource, prefix: string, until: number): Promise<void> {
+  const [files] = await bucket().getFiles({ prefix });
+  await Promise.all(
+    files
+      .filter((file) => Date.parse(String(file.metadata.timeCreated)) <= until)
+      // The generation: a new file under the same name is another one.
+      .map((file) => file.delete({ ignoreNotFound: true, ifGenerationMatch: file.metadata.generation })),
+  );
+}

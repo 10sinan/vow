@@ -22,7 +22,9 @@ String? notificationActor(NotificationEvent event) => switch (event) {
   CheckInDecidedEvent() ||
   PenaltyCreatedEvent() ||
   PenaltyWaivedEvent() ||
-  BadgeAwardedEvent() => null,
+  BadgeAwardedEvent() ||
+  WarningEvent() ||
+  ReportReviewedEvent() => null,
 };
 
 /// The text in the language of the app (modules/notifications BR-08, BR-11).
@@ -49,6 +51,7 @@ String notificationText(
     CancelReason.moderatorMissing => l10n.notificationCancelledModerator(title),
     CancelReason.notEnoughPlayers => l10n.notificationCancelledPlayers(title),
     CancelReason.ownerDeleted => l10n.notificationCancelledOwner(title),
+    CancelReason.moderation => l10n.notificationCancelledModeration(title),
     null => l10n.notificationCancelled(title),
   },
   TermsChangedEvent(:final title) => l10n.notificationTermsChanged(title),
@@ -80,6 +83,8 @@ String notificationText(
   BadgeAwardedEvent(:final name) => l10n.notificationBadge(
     name.of(l10n.localeName),
   ),
+  WarningEvent(:final reason) => l10n.notificationWarning(reason),
+  ReportReviewedEvent() => l10n.notificationReportReviewed,
 };
 
 String _decision(AppLocalizations l10n, ReviewDecision decision, String day) =>
@@ -91,6 +96,7 @@ String _decision(AppLocalizations l10n, ReviewDecision decision, String day) =>
       ReviewDecision.autoReject => l10n.notificationAutoRejected(day),
       ReviewDecision.appealReject => l10n.notificationAppealRejected(day),
       ReviewDecision.requestMoreProof => l10n.notificationMoreProof(day),
+      ReviewDecision.remove => l10n.notificationRemoved(day),
       // Not a decision on the check-in; the server reports none for it.
       ReviewDecision.appeal => l10n.decisionAppeal,
     };
@@ -117,7 +123,8 @@ IconData notificationIcon(NotificationEvent event) => switch (event) {
     ReviewDecision.appealApprove => Icons.check_circle_rounded,
     ReviewDecision.reject ||
     ReviewDecision.autoReject ||
-    ReviewDecision.appealReject => Icons.cancel_rounded,
+    ReviewDecision.appealReject ||
+    ReviewDecision.remove => Icons.cancel_rounded,
     ReviewDecision.requestMoreProof => Icons.add_a_photo_rounded,
     ReviewDecision.appeal => Icons.balance_rounded,
   },
@@ -125,6 +132,8 @@ IconData notificationIcon(NotificationEvent event) => switch (event) {
   PenaltyWaivedEvent() => Icons.volunteer_activism_rounded,
   CommentEvent() => Icons.chat_bubble_rounded,
   BadgeAwardedEvent(:final icon) => badgeIcon(icon),
+  WarningEvent() => Icons.report_rounded,
+  ReportReviewedEvent() => Icons.fact_check_rounded,
 };
 
 /// How long ago something was; a date after a week. The clocks of the phone

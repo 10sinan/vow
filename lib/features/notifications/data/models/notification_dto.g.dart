@@ -48,6 +48,7 @@ _NotificationParamsDto _$NotificationParamsDtoFromJson(
       ? null
       : LocalizedTextDto.fromJson(json['badgeName'] as Map<String, dynamic>),
   icon: json['icon'] as String?,
+  reason: json['reason'] as String?,
 );
 
 Map<String, dynamic> _$NotificationParamsDtoToJson(
@@ -62,4 +63,5 @@ Map<String, dynamic> _$NotificationParamsDtoToJson(
   'hasTask': instance.hasTask,
   'badgeName': instance.badgeName?.toJson(),
   'icon': instance.icon,
+  'reason': instance.reason,
 };

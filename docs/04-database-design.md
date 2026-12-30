@@ -29,9 +29,10 @@
 | 13 | Comments | `comments` | auto | Düello üyeleri; temizlik Function |
 | 14 | Friendships | `friendships` | `{uidA}_{uidB}` (alfabetik) | İlgili kullanıcılar |
 | 15 | Notifications | `notifications` | tür ve konudan (§3.15) | Yalnızca Function |
-| 16 | Reports *(ek)* | `reports` | auto | Kullanıcı (create), Admin |
+| 16 | Reports *(ek)* | `reports` | auto | Kullanıcı (create), Function |
 | 17 | ChallengeInvites *(ek)* | `challengeInvites` | `{challengeId}_{inviteeUid}` | Yalnızca Function |
 | 18 | InviteCodes *(ek)* | `inviteCodes` | davet kodu | Yalnızca Function; istemciye kapalı |
+| 19 | ModerationActions *(ek)* | `moderationActions` | istemcinin ürettiği rastgele ID | Yalnızca Function (append-only); yalnızca admin okur |
 
 ## 3. Koleksiyon Detayları
 
@@ -46,7 +47,8 @@
 | `photoUrl` | string? | | Avatar URL |
 | `bio` | string? | | Max 160 karakter |
 | `globalRole` | string | ✓ | `user` \| `admin` (claim'in aynası, Function yazar) |
-| `status` | string | ✓ | `active` \| `suspended` \| `banned` |
+| `status` | string | ✓ | `active` \| `suspended` \| `banned`. Function yazar |
+| `suspendedUntil` | timestamp? | | Function. Yalnızca `suspended` iken dolu |
 | `timezone` | string | ✓ | IANA, ör. `Europe/Istanbul` |
 | `locale` | string | ✓ | `tr` \| `en` |
 | `fcmTokens` | array<string> | | Cihaz token'ları |
@@ -55,6 +57,10 @@
 | `lastActiveAt` | timestamp | | |
 
 > Not: Firestore alan bazlı okuma kısıtı desteklemediği için `email` ve `fcmTokens` gibi özel alanlar `users/{uid}/private/profile` alt dokümanına taşınabilir. **Karar:** MVP'de `users/{uid}/private/data` alt dokümanı kullanılır.
+>
+> **Engelin nedeni** de `private/data` içindedir: `moderation: { status, reason, until, at }`. `users` dokümanını giriş yapmış herkes okuyabildiği için oraya yazılmaz. Yalnızca Function yazar; engel kalkınca silinir (modules/admin BR-18).
+>
+> İndeks: `status ASC, suspendedUntil ASC` (biten askılar).
 
 Benzersiz kullanıcı adı için yardımcı koleksiyon: `usernames/{username} → { uid }` (transaction ile oluşturulur).
 
@@ -98,7 +104,7 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 | `inviteCode` | string | ✓ | 6 karakter (harf ve rakam; `I`, `O`, `0`, `1` yok), benzersiz. Yayınlanınca Function üretir; istemci göndermez |
 | `termsVersion` | int | | Function. Yayınlanınca 1, şartlar değişince artar (modules/challenges BR-15) |
 | `startedAt` | timestamp? | | Function. Gerçek başlama anı |
-| `cancelReason` | string? | | Function. `moderator_missing` \| `not_enough_players` \| `owner_deleted`; sahip veya admin iptal ettiyse yoktur |
+| `cancelReason` | string? | | Function. `moderator_missing` \| `not_enough_players` \| `owner_deleted` \| `moderation` (sahibi yasaklandı); sahip iptal ettiyse yoktur |
 | `visibility` | string | ✓ | `private` (MVP) |
 | `winnerIds` | array<string> | | Düello bitince Function. Beraberlikte birden çok; kazanan yoksa boş |
 | `closedThrough` | string? | | Function. Bütün oyuncular için kapanan son gün; yalnızca zamanlayıcı kullanır |
@@ -116,7 +122,7 @@ Sistemdeki rollerin ve izinlerinin **referans tanımı**dır. Yetki kontrolünü
 |---|---|---|
 | `slug` | string | ör. `fitness`, `reading`, `early-rise` |
 | `name` | map | `{ tr, en }` |
-| `icon` | string | Material ikon adı veya Storage URL |
+| `icon` | string | Material ikon adı; uygulamanın bildiği adlardan biri |
 | `color` | string | Hex |
 | `suggestedRules` | array<string> | Şablon kurallar |
 | `order` | int | Sıralama |
@@ -197,9 +203,9 @@ Bir check-in'in ilk kararı check-in ile aynı ID'yi alır (otomatik onay dahil)
 | `checkInId` | string | |
 | `challengeId` | string | |
 | `playerId` | string | Check-in sahibi |
-| `reviewerId` | string | Hakem UID, `system` veya itirazda oyuncu UID |
-| `decision` | string | `approve` \| `reject` \| `request_more_proof` \| `auto_approve` \| `auto_reject` \| `appeal` \| `appeal_approve` \| `appeal_reject` |
-| `reason` | string? | Ret ve itirazda zorunlu (10–500 karakter), ek kanıt isteğinde isteğe bağlı. Otomatik kararda `null` |
+| `reviewerId` | string | Hakem UID, `system`, itirazda oyuncu UID; `remove` kararında sabit `admin` |
+| `decision` | string | `approve` \| `reject` \| `request_more_proof` \| `auto_approve` \| `auto_reject` \| `appeal` \| `appeal_approve` \| `appeal_reject` \| `remove` (yönetim kaldırdı) |
+| `reason` | string? | Ret ve itirazda zorunlu (10–500 karakter), ek kanıt isteğinde isteğe bağlı. Otomatik kararda ve `remove` kararında `null` |
 | `previousStatus` | string | |
 | `newStatus` | string | |
 
@@ -246,8 +252,8 @@ ID, cezaya yol açan check-in'in ID'sidir; bir kaçırma veya ret için ikinci c
 | `slug` | string | ör. `streak-7` |
 | `name` | map | `{ tr, en }` |
 | `description` | map | |
-| `icon` | string | Material ikon adı. Görsel yükleme Prompt 10'da değerlendirilir |
-| `criteria` | map | `{ type: "streak"\|"challenges_completed"\|"perfect_challenge"\|"wins"\|"moderated", threshold: int }` |
+| `icon` | string | Material ikon adı; uygulamanın bildiği adlardan biri. Görsel yüklenmez (Prompt 10 D9) |
+| `criteria` | map | `{ type: "streak"\|"challenges_completed"\|"perfect_challenge"\|"wins"\|"moderated", threshold: int }`. Oluşturulunca değişmez (modules/admin BR-23) |
 | `tier` | string | `bronze` \| `silver` \| `gold` |
 | `isActive` | bool | |
 
@@ -272,7 +278,7 @@ ID'ye `challengeId`, yalnızca türü `wins` veya `perfect_challenge` ve eşiği
 | `authorId` | string | |
 | `text` | string | 1–300 karakter |
 | `status` | string | `visible` \| `hidden` \| `deleted`. Üyeler yalnızca `visible` olanı okur |
-| `hiddenBy` | string? | |
+| `hiddenBy` | string? | Gizleyen hakem veya admin; yorum geri açılınca `null` |
 | `authorSnapshot` | map | `{ username, displayName, photoUrl }`. Güncellenmez; ekran adı katılımcı kaydından okur, kaydı olmayan yazarda bunu kullanır |
 
 İndeks: `challengeId ASC, checkInId ASC, status ASC, createdAt DESC` (`challengeId` ve `status` filtrelerini Rules ister, docs/06 §3.1).
@@ -295,7 +301,7 @@ ID, iki UID'nin alfabetik sıralı birleşimidir → aynı çift için tek dokü
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `userId` | string | Alıcı |
-| `type` | string | `friend_request`, `friend_accepted`, `challenge_invite`, `moderator_invite`, `challenge_started`, `challenge_ended`, `challenge_cancelled`, `terms_changed`, `review_pending`, `checkin_approved`, `checkin_rejected`, `more_proof_requested`, `penalty_created`, `penalty_waived`, `comment`, `badge_awarded` |
+| `type` | string | `friend_request`, `friend_accepted`, `challenge_invite`, `moderator_invite`, `challenge_started`, `challenge_ended`, `challenge_cancelled`, `terms_changed`, `review_pending`, `checkin_approved`, `checkin_rejected`, `more_proof_requested`, `penalty_created`, `penalty_waived`, `comment`, `badge_awarded`, `warning`, `report_reviewed` |
 | `actorId` | string? | Eylemi yapan kişi. Adı kopyalanmaz, profilden okunur |
 | `challengeId`, `checkInId` | string? | Açılacak ekran için |
 | `params` | map | Metnin değişkenleri; metni uygulama seçili dilde kurar |
@@ -309,7 +315,8 @@ ID türden ve konudan kurulur, konu başına tek kayıt olur; konu değişince k
 
 ### 3.16 Ek Koleksiyonlar
 
-- **Reports** — `reports/{id}`: `{ reporterId, targetType: "user"|"checkin"|"comment", targetId, challengeId?, reason, status: "open"|"resolved"|"dismissed", resolvedBy, action }`
+- **Reports** — `reports/{id}`: `{ reporterId?, targetType: "user"|"checkin"|"comment", targetId, challengeId?, reason, status: "open"|"resolved"|"dismissed", resolvedBy, actionId }`. Bildirenin hesabı silinince `reporterId` `null` olur. `actionId` → `moderationActions`. İndeks: `status ASC, createdAt ASC`
+- **ModerationActions** — `moderationActions/{actionId}`: `{ adminId, subjectId?, targetType, targetId, content: "none"|"remove"|"restore", account: "none"|"warn"|"suspend"|"ban"|"reinstate"|"grant_admin"|"revoke_admin", days?, reason?, reportCount }`. Alanların anlamı: modules/admin §5. İndeks: `subjectId ASC, createdAt DESC`
 - **ChallengeInvites** — `challengeInvites/{challengeId}_{inviteeUid}`: `{ challengeId, inviterId, inviteeId, role: "player"|"moderator", status: "pending"|"accepted"|"declined"|"expired", sendCount, declinedRoles, challengeSnapshot: { title, categorySnapshot, startDate, endDate, timezone } }`. Alanların anlamı: modules/challenges §5
 - **InviteCodes** — `inviteCodes/{kod}`: `{ challengeId }`. Düello `pending`'den çıkınca silinir
 - **Usernames** — `usernames/{username}`: `{ uid }`
@@ -376,4 +383,6 @@ ID türden ve konudan kurulur, konu başına tek kayıt olur; konu değişince k
 - Silinen hesabın kanıtları: fotoğraflar ve `proofMedia` silinir; sonuçlanmamış check-in'ler kayıtlarıyla silinir; sonuçlanmışların durumu kalır, notu ve itiraz gerekçesi silinir (modules/checkins-review BR-18).
 - Silinen hesabın cezaları: fotoğraflar silinir, ceza kaydı `proofMediaIds: []` ile kalır. `streaks/global_{uid}` silinir (modules/leaderboard-penalties BR-25).
 - Silinen hesabın yorumları ve tepkileri silinir. Silinen kanıtın yorumları `deleted` olur; aynı gün yüklenen kanıt aynı ID'yi aldığı için bu, silmeyle aynı transaction'dadır (modules/badges-comments BR-07, BR-19).
+- Silinen hesabın gönderdiği raporlarda `reporterId` `null` olur, metin kalır; hakkındaki açık raporlar `dismissed` olur; `moderationActions` satırları `reason: null` ile kalır (modules/admin BR-25).
+- Yönetimin kaldırdığı kanıtın fotoğrafları, notu ve itiraz gerekçesi kalıcı silinir; `proofMedia` kayıtları `removedAt` ile kalır (modules/admin BR-13).
 - `notifications`, `expiresAt` alanındaki TTL politikası ile, oluşmasından veya yenilenmesinden 90 gün sonra silinir.

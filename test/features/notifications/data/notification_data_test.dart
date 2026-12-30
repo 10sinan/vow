@@ -254,6 +254,16 @@ void main() {
           icon: 'emoji_events',
         ),
       ),
+      (
+        'warning',
+        const {'reason': 'Kaba bir dil kullandın.'},
+        const NotificationEvent.warning(reason: 'Kaba bir dil kullandın.'),
+      ),
+      (
+        'report_reviewed',
+        const <String, Object?>{},
+        const NotificationEvent.reportReviewed(),
+      ),
     ];
 
     test('every type', () async {
@@ -280,6 +290,8 @@ void main() {
 
     test('not one that lacks what its text or target needs', () async {
       for (final (type, params, _) in cases) {
+        // Says the same to everybody, so there is nothing it could lack.
+        if (type == 'report_reviewed') continue;
         // Fields that are not known are stored as null.
         await store(
           'n',

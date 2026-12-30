@@ -29,6 +29,24 @@ void main() {
     repo = UserRepositoryImpl(UserFirestoreDataSource(firestore), functions);
   });
 
+  test('why the account is blocked, and until when (modules/admin)', () async {
+    final until = DateTime.utc(2027, 1, 20, 9);
+    await firestore.doc('users/u1').set({
+      'uid': 'u1',
+      'status': 'suspended',
+      'suspendedUntil': Timestamp.fromDate(until),
+    });
+    await firestore.doc('users/u1/private/data').set({
+      'email': 'a@b.co',
+      'moderation': {'status': 'suspended', 'reason': 'Hakaret', 'until': null},
+    });
+    final user = await repo.watchUser('u1').first;
+    expect(user!.suspendedUntil!.isAtSameMomentAs(until), isTrue);
+    expect(await repo.watchBlockReason('u1').first, 'Hakaret');
+    await firestore.doc('users/u2/private/data').set({'email': 'b@b.co'});
+    expect(await repo.watchBlockReason('u2').first, isNull);
+  });
+
   group('watchUser', () {
     test('emits null until onUserCreate writes the document', () async {
       final stream = repo.watchUser('u1');

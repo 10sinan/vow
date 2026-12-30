@@ -33,7 +33,7 @@ Kullanıcı kaydını, e-posta/şifre ve Google ile girişi, e-posta doğrulamay
 - **Apple ile giriş.** Ücretli Apple Developer hesabı gerektirir; iOS'ta yayın gündeme gelirse eklenir (docs/06 §1).
 - **Avatar yükleme.** Kurulumda isteğe bağlıdır. Storage kuralları gerektirdiği için Prompt 04'te eklenir.
 - **Profil düzenleme, bio, bildirim tercihleri ekranı.** Prompt 04'te yapılır.
-- **Admin işlemleri.** Askıya alma, yasaklama ve rol atama Prompt 10'dadır.
+- **Admin işlemleri.** Askıya alma, yasaklama ve rol atama: [`admin.md`](admin.md) (Prompt 10).
 - **Telefon numarasıyla giriş, iki adımlı doğrulama.**
 
 ## 3. Kullanıcı Hikâyeleri
@@ -66,7 +66,7 @@ Kullanıcı kaydını, e-posta/şifre ve Google ile girişi, e-posta doğrulamay
   - `notificationPrefs`: hepsi `true`; `stats`: hepsi `0`
   - `users/{uid}/private/data`: `{ email, fcmTokens: [] }`
 - **BR-06 Profil eksik:** `users/{uid}.username == null` ise kullanıcı `/setup-profile`'a yönlendirilir.
-- **BR-07 Engelleme:** `status` `banned` veya `suspended` ise kullanıcı `/blocked`'a yönlendirilir (FR-AUTH-06). Çıkış dışında hiçbir işlem yapılamaz.
+- **BR-07 Engelleme:** `status` `banned` veya `suspended` ise kullanıcı `/blocked`'a yönlendirilir (FR-AUTH-06). Çıkış dışında hiçbir işlem yapılamaz. Ekranda engelin nedeni, askıda ayrıca bitiş tarihi yazar; ikisi de `private/data.moderation`'dan okunur. Süresi dolan askıyı zamanlayıcı kaldırır, kişi kendiliğinden uygulamaya döner (admin BR-17, BR-18).
 - **BR-08 Çıkış:** Firebase `signOut`, Riverpod state'inin sıfırlanması, Firestore önbelleğinin temizlenmesi (`clearPersistence`). FCM token silme Prompt 09b'de eklenir.
 - **BR-09 Hesap silme:**
   1. Şifreyle yeniden kimlik doğrulama yapılır.
@@ -86,7 +86,7 @@ Kullanıcı kaydını, e-posta/şifre ve Google ile girişi, e-posta doğrulamay
 | Koleksiyon | Okuma | Yazma | Not |
 |---|---|---|---|
 | `users/{uid}` | Giriş yapmış herkes | Oluşturma: `onUserCreate`. Güncelleme: sahibi yalnızca `displayName, photoUrl, bio, timezone, locale, notificationPrefs`; `username` yalnızca `completeProfile` | Silme: `onUserDelete` |
-| `users/{uid}/private/data` | Sahibi, admin | Oluşturma: `onUserCreate`. Güncelleme: sahibi yalnızca `fcmTokens` | `email` burada tutulur |
+| `users/{uid}/private/data` | Sahibi, aktif admin | Oluşturma: `onUserCreate`. Güncelleme: sahibi yalnızca `fcmTokens` | `email` burada tutulur |
 | `usernames/{username}` | Giriş yapmış herkes | Yalnızca Function (`completeProfile`, `onUserDelete`) | `{ uid, createdAt }` |
 
 ## 6. Akış / Durum Diyagramı
@@ -122,7 +122,7 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
 | Kayıt / giriş / şifre sıfırlama | ✅ | — | — | Firebase Auth |
 | `users/{uid}` okuma | ❌ | ✅ | ✅ | `signedIn()` |
 | Kendi profil alanlarını güncelleme | ❌ | ✅ | ✅ | `onlyChanges([...])` |
-| `private/data` okuma | ❌ | sahibi | ✅ | |
+| `private/data` okuma | ❌ | sahibi | ✅ | Admin `active` olmalıdır |
 | `completeProfile` çağırma | ❌ | ✅ (bir kez) | ✅ | `request.auth` + `email_verified` + `username == null` kontrolü |
 | Hesap silme | ❌ | kendi | — | re-auth |
 
@@ -197,7 +197,7 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
 ## 13. Açık Sorular
 
 - [ ] Kullanıcı adı ileride değiştirilebilir olacak mı? (MVP: hayır)
-- [ ] `suspended` için bitiş tarihi tutulacak mı? (Prompt 10'da karar verilecek)
+- [x] `suspended` için bitiş tarihi tutulur: `users.suspendedUntil`, 1, 7 veya 30 gün (admin BR-15, BR-17, 2026-12-29).
 
 ## 14. İlgili Prompt'lar
 

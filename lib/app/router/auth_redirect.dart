@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/features/auth/domain/entities/app_user.dart';
 import 'package:vow/features/auth/domain/entities/auth_user.dart';
+import 'package:vow/features/auth/domain/entities/user_status.dart';
 
 /// Everything the route guard needs, captured at redirect time.
 @immutable
@@ -24,8 +25,9 @@ class AuthSnapshot {
 }
 
 /// Route guard (modules/auth §6, docs/05 §4.2). Checks, in order: no session →
-/// unverified e-mail → blocked → missing profile. Returns the location to go
-/// to, or `null` to stay. Pure, so every combination is unit-tested.
+/// unverified e-mail → blocked → missing profile → admin pages. Returns the
+/// location to go to, or `null` to stay. Pure, so every combination is
+/// unit-tested.
 String? authRedirect({required AuthSnapshot state, required Uri location}) {
   final path = location.path;
   final target = _target(location);
@@ -74,6 +76,9 @@ String? authRedirect({required AuthSnapshot state, required Uri location}) {
     return path == AppRoutes.setupProfile ? null : AppRoutes.setupProfile;
   }
   if (AppRoutes.authFlow.contains(path)) return target ?? AppRoutes.home;
+  if (AppRoutes.isAdminPath(path) && appUser.globalRole != GlobalRole.admin) {
+    return AppRoutes.home;
+  }
   return null;
 }
 

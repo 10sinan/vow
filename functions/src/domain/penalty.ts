@@ -21,7 +21,7 @@ export interface PenaltyChallenge {
   moderatorAccepted: boolean;
 }
 
-/** `isAdmin` is the token claim `role == "admin"`. */
+/** `isAdmin`: see `requireCallerRole`. */
 export type PenaltyActor = Actor & { isAdmin: boolean };
 
 /** The person, whatever state the penalty is in. */

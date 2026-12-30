@@ -1626,7 +1626,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get moderatorGoneBody =>
-      'Hakemin hesabı silinmiş. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.';
+      'Hakem artık düelloda değil. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.';
 
   @override
   String get moderatorAskedBody =>
@@ -2193,6 +2193,507 @@ class AppLocalizationsTr extends AppLocalizations {
       locale: localeName,
       other: '$count gün önce',
     );
+    return '$_temp0';
+  }
+
+  @override
+  String get cancelReasonModeration =>
+      'Bu düello yönetim tarafından iptal edildi.';
+
+  @override
+  String get decisionRemove => 'Yönetim kaldırdı';
+
+  @override
+  String notificationCancelledModeration(String title) {
+    return '$title yönetim tarafından iptal edildi';
+  }
+
+  @override
+  String notificationRemoved(String day) {
+    return '$day kanıtın kurallara aykırı olduğu için kaldırıldı';
+  }
+
+  @override
+  String notificationWarning(String reason) {
+    return 'Yönetimden uyarı: $reason';
+  }
+
+  @override
+  String get notificationReportReviewed => 'Bildirimini inceledik. Teşekkürler';
+
+  @override
+  String get errorTargetNotFound => 'Bu içerik artık yok';
+
+  @override
+  String get errorContentChanged => 'İçerik değişti, yeniden incele';
+
+  @override
+  String get errorTargetIsAdmin => 'Önce admin yetkisini al';
+
+  @override
+  String get errorStateChanged => 'Durum değişti';
+
+  @override
+  String get errorInvalidDecision => 'Seçimini ve gerekçeyi kontrol et';
+
+  @override
+  String blockedReason(String reason) {
+    return 'Neden: $reason';
+  }
+
+  @override
+  String blockedUntil(String time) {
+    return '$time tarihinden sonra yeniden kullanabilirsin.';
+  }
+
+  @override
+  String get adminTitle => 'Yönetim';
+
+  @override
+  String get adminOnly => 'Bu sayfayı yalnızca adminler açabilir';
+
+  @override
+  String get adminReports => 'Raporlar';
+
+  @override
+  String get adminUsers => 'Kullanıcılar';
+
+  @override
+  String get adminCategories => 'Kategoriler';
+
+  @override
+  String get adminBadges => 'Rozetler';
+
+  @override
+  String get adminCountReports => 'Açık rapor';
+
+  @override
+  String get adminCountSuspended => 'Askıdaki hesap';
+
+  @override
+  String get adminCountBanned => 'Yasaklı hesap';
+
+  @override
+  String get adminCountChallenges => 'Aktif düello';
+
+  @override
+  String get adminReportsEmpty => 'Bekleyen rapor yok';
+
+  @override
+  String get adminReportsMore => 'Daha fazla rapor';
+
+  @override
+  String get adminTargetUser => 'Kullanıcı bildirimi';
+
+  @override
+  String get adminTargetCheckIn => 'Kanıt bildirimi';
+
+  @override
+  String get adminTargetComment => 'Yorum bildirimi';
+
+  @override
+  String get adminReportReason => 'Bildirim nedeni';
+
+  @override
+  String adminReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu içerik hakkında $count açık rapor var',
+      one: 'Tek açık rapor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReportClosed => 'Bu rapor kapatıldı';
+
+  @override
+  String get adminReportGone => 'Rapor bulunamadı';
+
+  @override
+  String get adminContent => 'Bildirilen içerik';
+
+  @override
+  String get adminContentGone => 'Bu içerik artık yok';
+
+  @override
+  String get adminContentEmpty => 'Fotoğraf ve not yok';
+
+  @override
+  String get adminPhotoChanged => 'Bildirimden sonra fotoğraf değişti';
+
+  @override
+  String get adminReveal => 'Görmek için dokun';
+
+  @override
+  String get adminCommentHidden => 'Bu yorum gizli';
+
+  @override
+  String get adminCommentDeleted => 'Bu yorumu yazan kişi sildi';
+
+  @override
+  String get adminSubject => 'İlgili kişi';
+
+  @override
+  String get adminSubjectGone => 'Bu hesap artık yok';
+
+  @override
+  String get adminDecision => 'Karar';
+
+  @override
+  String get adminOwnSubject =>
+      'Kendin hakkında karar veremezsin. Başka bir admin bakmalı.';
+
+  @override
+  String get adminSubjectIsAdmin =>
+      'Bu kişi admin. Hesap işlemi için önce admin yetkisini al.';
+
+  @override
+  String get adminContentAction => 'İçerik';
+
+  @override
+  String get adminAccountAction => 'Hesap';
+
+  @override
+  String get adminKeepContent => 'İçeriğe dokunma';
+
+  @override
+  String get adminRemoveCheckIn => 'Fotoğrafları ve notu kaldır';
+
+  @override
+  String get adminRemoveComment => 'Yorumu gizle';
+
+  @override
+  String get adminRestoreComment => 'Yorumu geri aç';
+
+  @override
+  String get adminCleanProfile => 'Profili temizle';
+
+  @override
+  String get adminLeaveAccount => 'Hesaba dokunma';
+
+  @override
+  String get adminWarn => 'Uyar';
+
+  @override
+  String get adminSuspend => 'Askıya al';
+
+  @override
+  String get adminBan => 'Yasakla';
+
+  @override
+  String get adminReinstate => 'Engeli kaldır';
+
+  @override
+  String adminDays(int days) {
+    return '$days gün';
+  }
+
+  @override
+  String get adminReason => 'Gerekçe';
+
+  @override
+  String get adminReasonShown => 'Kişi bu gerekçeyi görür';
+
+  @override
+  String get adminReasonHidden => 'Yalnızca adminler görür';
+
+  @override
+  String get adminDismiss => 'Raporu geçersiz say';
+
+  @override
+  String get adminApply => 'Kararı uygula';
+
+  @override
+  String get adminApplyTitle => 'Karar uygulansın mı?';
+
+  @override
+  String get adminConfirmRemoveCheckIn =>
+      'Fotoğraflar kalıcı silinir. Düello sürüyorsa kanıt reddedilmiş sayılır.';
+
+  @override
+  String get adminConfirmRemoveComment =>
+      'Yorum gizlenir. Kişinin sayfasından geri açabilirsin.';
+
+  @override
+  String get adminConfirmCleanProfile =>
+      'Fotoğraf ve biyografi kalıcı silinir, görünen ad kullanıcı adına döner.';
+
+  @override
+  String adminConfirmSuspend(int days) {
+    return 'Hesap $days gün kapalı kalır. Kişi düellolarında kalır, yükleyemediği günler kaçırılmış sayılır.';
+  }
+
+  @override
+  String get adminConfirmBan =>
+      'Hesap süresiz kapanır ve kişi düellolarından çıkar. Engel kalksa da düellolarına dönmez.';
+
+  @override
+  String get adminConfirmReinstate => 'Hesap hemen yeniden açılır.';
+
+  @override
+  String get adminDone => 'Karar uygulandı';
+
+  @override
+  String get adminDismissed => 'Rapor kapatıldı';
+
+  @override
+  String get adminStatusActive => 'Hesap açık';
+
+  @override
+  String get adminStatusSuspended => 'Askıda';
+
+  @override
+  String adminStatusSuspendedUntil(String time) {
+    return 'Askıda, bitiş: $time';
+  }
+
+  @override
+  String get adminStatusBanned => 'Yasaklı';
+
+  @override
+  String get adminRole => 'Admin';
+
+  @override
+  String get adminGrant => 'Admin yap';
+
+  @override
+  String adminGrantBody(String name) {
+    return '$name raporlara bakabilecek, hesapları kapatabilecek ve başkalarını admin yapabilecek.';
+  }
+
+  @override
+  String get adminRevoke => 'Admin yetkisini al';
+
+  @override
+  String adminRevokeBody(String name) {
+    return '$name artık yönetim ekranlarını açamayacak.';
+  }
+
+  @override
+  String get adminRoleChanged => 'Yetki değişti';
+
+  @override
+  String get adminHiddenComments => 'Gizlenmiş yorumlar';
+
+  @override
+  String get adminNoHiddenComments => 'Gizlenmiş yorum yok';
+
+  @override
+  String get adminCannotRestore =>
+      'Ait olduğu kanıt silindiği için geri açılamaz';
+
+  @override
+  String get adminHistory => 'Geçmiş';
+
+  @override
+  String get adminNoHistory => 'Kayıt yok';
+
+  @override
+  String get adminHistoryMore => 'Daha eski kayıtlar';
+
+  @override
+  String get adminDidWarn => 'Uyarıldı';
+
+  @override
+  String adminDidSuspend(int days) {
+    return '$days gün askıya alındı';
+  }
+
+  @override
+  String get adminDidBan => 'Yasaklandı';
+
+  @override
+  String get adminDidReinstate => 'Engeli kaldırıldı';
+
+  @override
+  String get adminDidGrant => 'Admin yapıldı';
+
+  @override
+  String get adminDidRevoke => 'Admin yetkisi alındı';
+
+  @override
+  String get adminDidRemoveCheckIn => 'Kanıtı kaldırıldı';
+
+  @override
+  String get adminDidRemoveComment => 'Yorumu gizlendi';
+
+  @override
+  String get adminDidRestoreComment => 'Yorumu geri açıldı';
+
+  @override
+  String get adminDidCleanProfile => 'Profili temizlendi';
+
+  @override
+  String get adminDidDismiss => 'Hakkındaki rapor geçersiz bulundu';
+
+  @override
+  String get adminCatalogEmpty => 'Henüz kayıt yok';
+
+  @override
+  String get adminAddCategory => 'Kategori ekle';
+
+  @override
+  String get adminAddBadge => 'Rozet ekle';
+
+  @override
+  String get adminEditCategory => 'Kategoriyi düzenle';
+
+  @override
+  String get adminEditBadge => 'Rozeti düzenle';
+
+  @override
+  String get adminOff => 'Kapalı';
+
+  @override
+  String get adminRecordGone => 'Böyle bir kayıt yok';
+
+  @override
+  String get adminSlug => 'Kısa ad (slug)';
+
+  @override
+  String get adminSlugHint => 'Küçük harf, rakam ve tire. Sonradan değişmez.';
+
+  @override
+  String get adminSlugInvalid =>
+      '2–40 küçük harf, rakam veya tire kullan. \"new\" olamaz.';
+
+  @override
+  String get adminSlugTaken => 'Bu kısa ad kullanılıyor.';
+
+  @override
+  String get adminNameTr => 'Ad (Türkçe)';
+
+  @override
+  String get adminNameEn => 'Ad (İngilizce)';
+
+  @override
+  String get adminDescriptionTr => 'Açıklama (Türkçe)';
+
+  @override
+  String get adminDescriptionEn => 'Açıklama (İngilizce)';
+
+  @override
+  String get adminIcon => 'İkon';
+
+  @override
+  String get adminColor => 'Renk';
+
+  @override
+  String get adminChooseOne => 'Birini seç.';
+
+  @override
+  String get adminOrder => 'Sıra';
+
+  @override
+  String get adminOrderHint => 'Küçük sayı önce görünür.';
+
+  @override
+  String get adminOrderInvalid => '0 veya daha büyük bir sayı yaz.';
+
+  @override
+  String get adminActive => 'Açık';
+
+  @override
+  String get adminCategoryOffHint =>
+      'Kapalı kategori yeni düellolarda seçilemez. Yayınlanmış düellolar etkilenmez.';
+
+  @override
+  String get adminBadgeOffHint =>
+      'Kapalı rozet dağıtılmaz. Kazananlarda kalır.';
+
+  @override
+  String get adminTier => 'Seviye';
+
+  @override
+  String get adminCriteria => 'Koşul';
+
+  @override
+  String get adminCriteriaHint =>
+      'Koşul ve eşik sonradan değişmez. Farklı koşul için yeni rozet aç.';
+
+  @override
+  String get adminCriteriaStreak => 'En uzun genel seri (gün)';
+
+  @override
+  String get adminCriteriaCompleted => 'Tamamlanan düello';
+
+  @override
+  String get adminCriteriaPerfect => 'Kusursuz düello';
+
+  @override
+  String get adminCriteriaWins => 'Kazanılan düello';
+
+  @override
+  String get adminCriteriaModerated => 'Hakemlik yapılan düello';
+
+  @override
+  String get adminCriteriaUnknown => 'Bu sürümün tanımadığı bir koşul';
+
+  @override
+  String get adminThreshold => 'Eşik';
+
+  @override
+  String adminThresholdInvalid(int max) {
+    return '1 ile $max arasında bir sayı yaz.';
+  }
+
+  @override
+  String adminCriteriaValue(String criteria, int threshold) {
+    return '$criteria: $threshold';
+  }
+
+  @override
+  String get adminSaved => 'Kaydedildi.';
+
+  @override
+  String adminIconName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(icon, {
+      'fitness_center': 'Halter',
+      'directions_walk': 'Yürüyen kişi',
+      'directions_run': 'Koşan kişi',
+      'directions_bike': 'Bisikletli',
+      'menu_book': 'Kitap',
+      'alarm': 'Çalar saat',
+      'bedtime': 'Ay',
+      'restaurant': 'Çatal bıçak',
+      'water_drop': 'Su damlası',
+      'school': 'Mezuniyet kepi',
+      'self_improvement': 'Meditasyon',
+      'music_note': 'Nota',
+      'savings': 'Kumbara',
+      'category': 'Şekiller',
+      'flag': 'Bayrak',
+      'local_fire_department': 'Alev',
+      'whatshot': 'Büyük alev',
+      'verified': 'Onay işareti',
+      'emoji_events': 'Kupa',
+      'gavel': 'Tokmak',
+      'star': 'Yıldız',
+      'bolt': 'Şimşek',
+      'favorite': 'Kalp',
+      'military_tech': 'Madalya',
+      'other': 'Başka ikon',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String adminColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'brick': 'Kiremit',
+      'orange': 'Turuncu',
+      'lightGreen': 'Açık yeşil',
+      'green': 'Yeşil',
+      'lightBlue': 'Açık mavi',
+      'blue': 'Mavi',
+      'indigo': 'Çivit mavisi',
+      'purple': 'Mor',
+      'cherry': 'Vişne',
+      'grey': 'Gri',
+      'other': 'Başka renk',
+    });
     return '$_temp0';
   }
 }

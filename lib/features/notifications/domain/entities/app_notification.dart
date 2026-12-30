@@ -23,7 +23,9 @@ enum NotificationType {
   penaltyCreated('penalty_created'),
   penaltyWaived('penalty_waived'),
   comment('comment'),
-  badgeAwarded('badge_awarded');
+  badgeAwarded('badge_awarded'),
+  warning('warning'),
+  reportReviewed('report_reviewed');
 
   new(this.wire);
 
@@ -50,7 +52,7 @@ abstract class AppNotification with _$AppNotification {
 }
 
 /// What happened. There is no text in it: the app writes that in the language
-/// it is set to (BR-08).
+/// it is set to (BR-08). Only the reason of a warning comes from an admin.
 @freezed
 sealed class NotificationEvent with _$NotificationEvent {
   const factory friendRequest({required String actorId}) = FriendRequestEvent;
@@ -125,4 +127,10 @@ sealed class NotificationEvent with _$NotificationEvent {
     required LocalizedText name,
     required String icon,
   }) = BadgeAwardedEvent;
+
+  /// By an admin, who is not named (BR-22).
+  const factory warning({required String reason}) = WarningEvent;
+
+  /// Something the user reported was looked at; not what came of it (BR-22).
+  const factory reportReviewed() = ReportReviewedEvent;
 }

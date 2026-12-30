@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CheckInReview {
 
- String get id;/// The player for an appeal, `system` for an automatic result.
+ String get id;/// The player for an appeal, `system` for an automatic result, `admin` for
+/// a removal: nobody learns which one it was.
  String get reviewerId; ReviewDecision get decision; String? get reason; DateTime? get createdAt;
 /// Create a copy of CheckInReview
 /// with the given fields replaced by the non-null parameter values.
@@ -221,7 +222,8 @@ class _CheckInReview implements CheckInReview {
   
 
 @override final  String id;
-/// The player for an appeal, `system` for an automatic result.
+/// The player for an appeal, `system` for an automatic result, `admin` for
+/// a removal: nobody learns which one it was.
 @override final  String reviewerId;
 @override final  ReviewDecision decision;
 @override final  String? reason;

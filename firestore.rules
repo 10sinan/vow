@@ -12,10 +12,14 @@ service cloud.firestore {
     // ---- Helpers (docs/06 §3.2) -------------------------------------------
     function signedIn()     { return request.auth != null; }
     function uid()          { return request.auth.uid; }
-    function isAdmin()      { return signedIn() && request.auth.token.role == 'admin'; }
     function isOwner(id)    { return signedIn() && uid() == id; }
     function userDoc()      { return get(/databases/$(database)/documents/users/$(uid())); }
     function isActiveUser() { return signedIn() && userDoc().data.status == 'active'; }
+    // Both, because a token keeps the claim for up to an hour after the role is
+    // taken away (modules/admin BR-01). Reads the same document as isActiveUser.
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == 'admin' && userDoc().data.globalRole == 'admin';
+    }
 
     function onlyChanges(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
@@ -60,6 +64,10 @@ service cloud.firestore {
         && m.keys().hasOnly(['tr', 'en']) && m.keys().hasAll(['tr', 'en'])
         && isText(m.tr, 1, max) && isText(m.en, 1, max);
     }
+
+    // The ID of a category or badge, for good. "new" is the route of the form for
+    // a new one (modules/admin BR-23).
+    function isSlug(id) { return id.matches('^[a-z0-9-]{2,40}$') && id != 'new'; }
 
     // Server timestamps only (docs/06 §3.1 rule 6, K15).
     function stampedCreate() {
@@ -129,9 +137,10 @@ service cloud.firestore {
           && d.notificationPrefs.values().hasOnly([true, false]);
       }
 
-      // users/{uid}/private/data: e-mail and FCM tokens (docs/04 §3.1).
+      // users/{uid}/private/data: e-mail, FCM tokens and why the account is
+      // blocked (docs/04 §3.1). A blocked user reads their own.
       match /private/{docId} {
-        allow read: if docId == 'data' && (isOwner(userId) || isAdmin());
+        allow read: if docId == 'data' && (isOwner(userId) || (isAdmin() && isActiveUser()));
         allow create, delete: if false;
         allow update: if docId == 'data'
           && isOwner(userId)
@@ -171,9 +180,11 @@ service cloud.firestore {
 
     match /challengeCategories/{slug} {
       allow read: if isActiveUser();
-      allow create: if isAdmin() && isActiveUser() && validCategory() && stampedCreate();
+      allow create: if isAdmin() && isActiveUser() && validCategory() && isSlug(slug)
+        && stampedCreate();
       allow update: if isAdmin() && isActiveUser() && validCategory() && stampedUpdate();
-      allow delete: if isAdmin() && isActiveUser();
+      // Switched off with isActive instead (modules/admin BR-22).
+      allow delete: if false;
 
       function validCategory() {
         return hasFields(['slug', 'name', 'icon', 'color', 'suggestedRules', 'order', 'isActive',
@@ -190,9 +201,13 @@ service cloud.firestore {
 
     match /badges/{slug} {
       allow read: if isActiveUser();
-      allow create: if isAdmin() && isActiveUser() && validBadge() && stampedCreate();
-      allow update: if isAdmin() && isActiveUser() && validBadge() && stampedUpdate();
-      allow delete: if isAdmin() && isActiveUser();
+      allow create: if isAdmin() && isActiveUser() && validBadge() && isSlug(slug)
+        && stampedCreate();
+      allow update: if isAdmin() && isActiveUser() && validBadge() && stampedUpdate()
+        // Another condition could award it to the same person twice (BR-23).
+        && incoming().criteria == resource.data.criteria;
+      // Switched off with isActive instead (modules/admin BR-22).
+      allow delete: if false;
 
       function validBadge() {
         return hasFields(['slug', 'name', 'description', 'icon', 'criteria', 'tier', 'isActive',
@@ -456,11 +471,12 @@ service cloud.firestore {
           && incoming().status == 'deleted'
           && onlyChanges(['status', 'updatedAt']);
       }
+      // Admins hide with `moderate`, which records who did it and why.
       function isHiding() {
         return incoming().status == 'hidden'
           && incoming().hiddenBy == uid()
           && onlyChanges(['status', 'hiddenBy', 'updatedAt'])
-          && (isAdmin() || isAcceptedModerator(resource.data.challengeId));
+          && isAcceptedModerator(resource.data.challengeId);
       }
     }
 
@@ -534,7 +550,7 @@ service cloud.firestore {
         && incoming().isRead is bool;
     }
 
-    // ---- reports/{id}: anyone files, admins resolve -----------------------
+    // ---- reports/{id}: anyone files, admins read, `moderate` resolves -----
     match /reports/{reportId} {
       allow read: if isAdmin() && isActiveUser();
 
@@ -549,14 +565,13 @@ service cloud.firestore {
         && isText(incoming().reason, 1, 500)
         && incoming().status == 'open';
 
-      allow update: if isAdmin() && isActiveUser() && stampedUpdate()
-        && onlyChanges(['status', 'resolvedBy', 'action', 'updatedAt'])
-        && resource.data.status == 'open'
-        && incoming().status in ['resolved', 'dismissed']
-        && incoming().resolvedBy == uid()
-        && isNullOrString(incoming().get('action', null), 500);
+      allow update, delete: if false;
+    }
 
-      allow delete: if false;
+    // ---- moderationActions/{id}: what admins did, written by Functions ----
+    match /moderationActions/{actionId} {
+      allow read: if isAdmin() && isActiveUser();
+      allow write: if false;
     }
 
     // ---- Everything else is denied ----------------------------------------

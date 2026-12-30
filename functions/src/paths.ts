@@ -16,12 +16,18 @@ export const friendshipPath = (a: string, b: string) => `friendships/${a < b ? `
 export const checkInIdOf = (challengeId: string, uid: string, dayKey: string) => `${challengeId}_${uid}_${dayKey}`;
 /** What `checkInIdOf` ends with. */
 export const dayKeyOfCheckIn = (checkInId: string) => checkInId.slice(-"yyyyMMdd".length);
+/** Challenge IDs are letters and digits only. */
+const CHECK_IN_ID = /^([A-Za-z0-9]+)_(.+)_[0-9]{8}$/;
+/** `null` if it is no such ID. */
+export const uidOfCheckIn = (checkInId: string): string | null => CHECK_IN_ID.exec(checkInId)?.[2] ?? null;
 export const checkInPath = (checkInId: string) => `dailyCheckIns/${checkInId}`;
 /** One penalty per missed day or rejection, under the ID of the check-in. */
 export const penaltyPath = (checkInId: string) => `penalties/${checkInId}`;
 export const globalStreakPath = (uid: string) => `streaks/global_${uid}`;
 export const userBadgePath = (userBadgeId: string) => `userBadges/${userBadgeId}`;
 export const commentPath = (commentId: string) => `comments/${commentId}`;
+export const reportPath = (reportId: string) => `reports/${reportId}`;
+export const moderationActionPath = (actionId: string) => `moderationActions/${actionId}`;
 export const notificationPath = (notificationId: string) => `notifications/${notificationId}`;
 export const reviewPath = (reviewId: string) => `checkInReviews/${reviewId}`;
 export const proofMediaPath = (mediaId: string) => `proofMedia/${mediaId}`;
@@ -32,3 +38,8 @@ export const penaltyFilePath = (challengeId: string, uid: string, penaltyId: str
   `${penaltyPrefix(challengeId, uid)}${penaltyId}/${mediaId}.jpg`;
 export const proofFilePath = (challengeId: string, uid: string, checkInId: string, mediaId: string) =>
   `${proofPrefix(challengeId, uid)}${checkInId}/${mediaId}.jpg`;
+/** The folder of one check-in; `null` if it is no such ID. */
+export const checkInFilesPrefix = (checkInId: string): string | null => {
+  const [, challengeId, uid] = CHECK_IN_ID.exec(checkInId) ?? [];
+  return uid === undefined ? null : `${proofPrefix(challengeId, uid)}${checkInId}/`;
+};

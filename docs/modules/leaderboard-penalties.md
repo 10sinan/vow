@@ -31,7 +31,7 @@ Sonuçlanan kanıtın ve kaçırılan günün puana, seriye ve cezaya nasıl dö
 ### 2.2 Hariç
 - **Rozetler (FR-BD-01 … 03) ve yorumlar.** [badges-comments](badges-comments.md) modülü (Prompt 08). Rozetler bitiş transaction'ının dışında, trigger'dan verilir.
 - **Bildirimler (FR-NT-03, FR-NT-07).** Prompt 09.
-- **Dondurulan günlerin telafisi, admin ekranı.** Prompt 10.
+- **Dondurulan günlerin telafisi, adminin ceza ekranı.** Prompt 10b.
 - **Ceza katlanması (FR-SC-04, P2).** `escalation` her zaman `false`'tur.
 
 ## 3. Kullanıcı Hikâyeleri
@@ -97,7 +97,7 @@ Sonuçlanan kanıtın ve kaçırılan günün puana, seriye ve cezaya nasıl dö
 - **BR-19 Puan hemen düşer:** Ceza puanı ceza oluşunca düşer, sosyal görevin yapılmasını beklemez. Görevi yapmak puanı geri getirmez.
 - **BR-20 Durum (D9):** `points` cezası `applied` başlar; yapılacak bir şey yoktur. `social` ve `both` `pending` başlar (§6.2).
 - **BR-21 Affetme (D4):** Hakem 10–500 karakter gerekçeyle affeder. Ceza puanı geri gelir, kaçırmanın veya reddin −5'i kalır. Biten düelloda yalnızca sosyal görev affedilir; `penaltyCount` dahil katılımcı kaydı, sıra ve kazanan değişmez.
-- **BR-22 Kendi cezası:** Kimse kendi cezasını kapatamaz veya affedemez, hakem olsa da. Admin affedebilir; ekranı Prompt 10'dadır.
+- **BR-22 Kendi cezası:** Kimse kendi cezasını kapatamaz veya affedemez, hakem olsa da. Admin affedebilir; ekranı Prompt 10b'dedir.
 - **BR-23 Ceza kanıtı:** 1–3 fotoğraf, bir kez gönderilir. "Yalnızca kamera" ayarı burada aranmaz. Fotoğraf kuralları checkins-review BR-06 ile aynıdır.
 
 **Genel seri ve hesap**
@@ -208,7 +208,7 @@ Bu tablo arayüzün ve Function'ların tek kaynağıdır.
 |---|---|---|
 | Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda üç sekme: Özet, Akış, **Liderlik**. Bitince Özet'in üstünde sonuç kartı; altında takvim kalır, bugün kartı ve inceleme düğmesi yoktur. Son günü geçmiş `active` düelloda Özet ve Liderlik'in üstünde "Sonuçlar kesinleşiyor" yazar (D14) |
 | Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri (haftalık düelloda hafta), ceza sayısı; kendi satırı çerçeveyle vurguludur. "Cezalar" düğmesi buradadır |
-| Cezalar (S17) | `/challenges/:id/penalties` | Son gün üstte, aynı günde ada göre: kişi, gün, neden, puan, görev, durum, kanıt fotoğrafları, §6.3'teki eylemler. Affedilen cezada puan yazmaz; bitişten sonra affedilen `both` cezasında da, puan düşülmüş kaldığı hâlde (Prompt 07 §7'de onay bekliyor). Admin düğmeleri Prompt 10'dadır |
+| Cezalar (S17) | `/challenges/:id/penalties` | Son gün üstte, aynı günde ada göre: kişi, gün, neden, puan, görev, durum, kanıt fotoğrafları, §6.3'teki eylemler. Affedilen cezada puan yazmaz; bitişten sonra affedilen `both` cezasında da, puan düşülmüş kaldığı hâlde (Prompt 07 §7'de onay bekliyor). Admin düğmeleri Prompt 10b'dedir |
 | Ceza kanıtı (S17) | `/penalties/:id/proof` | Kamera / galeri, önizleme, ilerleme, iptal |
 | Kanıt detayı (S13) | `/check-ins/:id` | Kesinleşen kanıtın puanı; kaçırılan günde fotoğraf bölümü ve "Bildir" yoktur |
 | Profil (S19, S20) | — | Genel seri |
@@ -269,10 +269,10 @@ Parametrelerde kimlik, gerekçe, görev metni veya dosya yolu gönderilmez. Bild
 - **Geç gelen ret.** Üç gün önceki kanıt şimdi kesin reddedilirse sonraki günlerin serisi ve puanı düşer; toplam puan birden azalabilir.
 - **İtiraz ile kesinleşme aynı anda.** İkisi de durumu ve süreyi transaction içinde yeniden okur, biri kazanır.
 - **Zamanlayıcı saatlerce çalışmadı.** Aradaki günler sonraki turda birden kapanır.
-- **Dondurulmuş düello.** Hiçbir adım çalışmaz. Yeniden açılınca dondurulduğu günler kaçırılmış sayılır; telafisi Prompt 10'dadır.
+- **Dondurulmuş düello.** Hiçbir adım çalışmaz. Yeniden açılınca dondurulduğu günler kaçırılmış sayılır; telafisi Prompt 10b'dedir.
 - **Prompt 07'den önce sonuçlanmış kanıt.** `pointsAwarded` alanı yoktur; oyuncunun ilk `settle`'ında puanlanır. Genel seriye geriye dönük eklenmez: gerçek kullanıcı verisi henüz yoktur.
 - **Hesabı silinmiş oyuncunun kararı.** Genel seri ve istatistik yazılmaz, düello puanı yazılır.
-- **Biten düelloda hakemin hesabı silinmiş.** Yeni hakem atanamaz (checkins-review BR-17). Açık sosyal cezalar Prompt 10'daki admin ekranına kadar `pending` veya `proof_submitted` kalır; puanı etkilemez.
+- **Biten düelloda hakemin hesabı silinmiş.** Yeni hakem atanamaz (checkins-review BR-17). Hakemi yasaklanan biten düello da böyledir. Açık sosyal cezalar Prompt 10b'deki admin ekranına kadar `pending` veya `proof_submitted` kalır; puanı etkilemez.
 - **Bitmek üzere olan düellodan ayrılma.** Son günden sonra ayrılma `challenge-not-open` döner (BR-11). Son anda gelen ayrılma ile bitiş aynı düello dokümanını yazar; biri diğerinden sonra yeniden denenir.
 
 ## 12. Test Planı
@@ -287,7 +287,7 @@ Parametrelerde kimlik, gerekçe, görev metni veya dosya yolu gönderilmez. Bild
 
 ## 13. Açık Sorular
 
-- [ ] Dondurulan günler nasıl telafi edilmeli? (Prompt 10)
+- [ ] Dondurulan günler nasıl telafi edilmeli? (Prompt 10b)
 - [ ] Hakem yetersiz bulduğu ceza kanıtını geri çevirebilmeli mi? Şimdilik tamamlar veya affeder.
 - [ ] Cezası `pending` kalan oyuncu için bir yaptırım olmalı mı? Şimdilik ceza listede açık durur.
 

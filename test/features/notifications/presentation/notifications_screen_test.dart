@@ -297,7 +297,8 @@ void main() {
         final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
         expect(
           router.routerDelegate.currentConfiguration.last.matchedLocation,
-          c.location,
+          // Without a screen of its own it is only marked as read (BR-22).
+          c.location ?? '/notifications',
           reason: c.tr,
         );
         // Profile is a tab: the bar is there, and it is not on top of itself.

@@ -53,6 +53,8 @@ beforeEach(async () => {
     await setDoc(doc(db, "users/alice"), profile("alice", { username: "alice" }));
     await setDoc(doc(db, "users/alice/private/data"), { email: "a@x.co", fcmTokens: [] });
     await setDoc(doc(db, "users/bob"), profile("bob"));
+    // The claim alone does not make an admin (modules/admin BR-01).
+    await setDoc(doc(db, "users/root"), profile("root", { username: "root", globalRole: "admin" }));
     await setDoc(doc(db, "usernames/alice"), { uid: "alice" });
     await setDoc(doc(db, "challenges/c1"), { title: "t" });
   });

@@ -27,6 +27,7 @@ class NotificationTile extends ConsumerWidget {
     // The screen does not wait for it (BR-20).
     unawaited(ref.read(notificationReaderProvider.notifier).open(notification));
     final location = notificationLocation(notification.event);
+    if (location == null) return;
     // A tab cannot be put on top of the tabs.
     if (location == AppRoutes.profile) {
       context.go(location);

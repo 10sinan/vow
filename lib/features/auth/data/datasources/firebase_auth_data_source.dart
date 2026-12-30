@@ -40,6 +40,13 @@ class FirebaseAuthDataSource {
     return user;
   }
 
+  /// Whether the ID token names the account an admin; [refresh] asks the server
+  /// for a new one (modules/admin §8.2).
+  Future<bool> hasAdminClaim({required bool refresh}) async {
+    final token = await _requireUser().getIdTokenResult(refresh);
+    return token.claims?['role'] == 'admin';
+  }
+
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);
 

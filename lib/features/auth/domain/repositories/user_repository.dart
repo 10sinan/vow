@@ -7,6 +7,10 @@ abstract interface class UserRepository {
   /// Emits `null` while the document does not exist yet (BR-05 delay).
   Stream<AppUser?> watchUser(String uid);
 
+  /// Why the account is blocked, for its owner and for admins (modules/admin
+  /// BR-18); `null` if it is not, or if nothing was recorded.
+  Stream<String?> watchBlockReason(String uid);
+
   /// BR-04: calls the `completeProfile` Function. A taken username fails
   /// with `Failure.auth(AuthErrorCode.usernameTaken)`.
   Future<Result<void>> completeProfile({

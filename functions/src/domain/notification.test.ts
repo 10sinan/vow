@@ -33,6 +33,7 @@ describe("decisionType (BR-15)", () => {
     ["reject", "rejected", "checkin_rejected"],
     ["appeal_reject", "rejected", "checkin_rejected"],
     ["auto_reject", "rejected", "checkin_rejected"],
+    ["remove", "rejected", "checkin_rejected"],
     ["request_more_proof", "needs_more_proof", "more_proof_requested"],
     // Is recorded in the log, but is not a decision.
     ["appeal", "appealed", null],

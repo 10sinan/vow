@@ -48,7 +48,7 @@ NotificationEvent _penalty(int points, {required bool hasTask}) =>
 
 /// Every text there is, with the screen it leads to (modules/notifications
 /// BR-11).
-final List<({NotificationEvent event, String location, String tr, String en})>
+final List<({NotificationEvent event, String? location, String tr, String en})>
 notificationCases = [
   (
     event: const NotificationEvent.friendRequest(actorId: 'u2'),
@@ -228,5 +228,23 @@ notificationCases = [
     location: '/profile',
     tr: 'Şampiyon rozetini kazandın',
     en: 'You earned the Champion badge',
+  ),
+  (
+    event: _decided(ReviewDecision.remove),
+    location: '/check-ins/k1',
+    tr: '13 Oca kanıtın kurallara aykırı olduğu için kaldırıldı',
+    en: 'Your proof for Jan 13 was removed because it breaks the rules',
+  ),
+  (
+    event: const NotificationEvent.warning(reason: 'Kaba bir dil kullandın.'),
+    location: null,
+    tr: 'Yönetimden uyarı: Kaba bir dil kullandın.',
+    en: 'Warning from the Vow team: Kaba bir dil kullandın.',
+  ),
+  (
+    event: const NotificationEvent.reportReviewed(),
+    location: null,
+    tr: 'Bildirimini inceledik. Teşekkürler',
+    en: 'We looked into your report. Thank you',
   ),
 ];

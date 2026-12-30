@@ -116,6 +116,7 @@ void main() {
           CancelReason.moderatorMissing => l10n.cancelReasonModerator,
           CancelReason.notEnoughPlayers => l10n.cancelReasonPlayers,
           CancelReason.ownerDeleted => l10n.cancelReasonOwner,
+          CancelReason.moderation => l10n.cancelReasonModeration,
         }),
         findsOne,
       );

@@ -40,18 +40,21 @@ AppUser appUser({
   String locale = 'tr',
   NotificationPrefs prefs = const NotificationPrefs(),
   UserStats stats = const UserStats(),
+  GlobalRole role = GlobalRole.user,
+  DateTime? suspendedUntil,
 }) => AppUser(
   uid: uid,
   username: username,
   displayName: displayName,
   status: status,
-  globalRole: GlobalRole.user,
+  globalRole: role,
   timezone: 'Europe/Istanbul',
   locale: locale,
   bio: bio,
   photoUrl: photoUrl,
   notificationPrefs: prefs,
   stats: stats,
+  suspendedUntil: suspendedUntil,
 );
 
 /// In-memory [AuthRepository]. Set the `*Result` fields to script outcomes;
@@ -171,6 +174,11 @@ class FakeUserRepository implements UserRepository {
   /// Streams for users other than the signed-in `u1`.
   final others = <String, Stream<AppUser?> Function()>{};
   Result<void> completeResult = const Success(null);
+
+  /// Why the account of a blocked user is closed; an error if it cannot be
+  /// loaded, and nothing at all while it loads.
+  Stream<String?> Function(String uid) blockReason = (_) =>
+      const Stream.empty();
   Completer<void>? pending;
   final calls = <String>[];
 
@@ -188,6 +196,9 @@ class FakeUserRepository implements UserRepository {
     if (current != null) yield current;
     yield* _controller.stream;
   }
+
+  @override
+  Stream<String?> watchBlockReason(String uid) => blockReason(uid);
 
   @override
   Future<Result<void>> completeProfile({

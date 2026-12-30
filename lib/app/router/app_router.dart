@@ -1,10 +1,22 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/router/app_shell.dart';
 import 'package:vow/app/router/auth_redirect.dart';
+import 'package:vow/app/router/root_messenger.dart';
+import 'package:vow/features/admin/presentation/providers/admin_providers.dart';
+import 'package:vow/features/admin/presentation/screens/admin_panel_screen.dart';
+import 'package:vow/features/admin/presentation/screens/admin_user_screen.dart';
+import 'package:vow/features/admin/presentation/screens/admin_users_screen.dart';
+import 'package:vow/features/admin/presentation/screens/badge_form_screen.dart';
+import 'package:vow/features/admin/presentation/screens/catalog_screens.dart';
+import 'package:vow/features/admin/presentation/screens/category_form_screen.dart';
+import 'package:vow/features/admin/presentation/screens/report_screen.dart';
+import 'package:vow/features/admin/presentation/screens/reports_screen.dart';
+import 'package:vow/features/admin/presentation/widgets/admin_gate.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/screens/blocked_screen.dart';
 import 'package:vow/features/auth/presentation/screens/forgot_password_screen.dart';
@@ -60,6 +72,7 @@ GoRouter appRouter(Ref ref) {
           u?.uid,
           u?.status,
           u?.isProfileComplete,
+          u?.globalRole,
         );
       }),
       notify,
@@ -69,8 +82,16 @@ GoRouter appRouter(Ref ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
-    redirect: (_, state) =>
-        authRedirect(state: readAuthSnapshot(ref), location: state.uri),
+    redirect: (_, state) {
+      final target = authRedirect(
+        state: readAuthSnapshot(ref),
+        location: state.uri,
+      );
+      if (target == AppRoutes.home && AppRoutes.isAdminPath(state.uri.path)) {
+        _sayAdminOnly(ref);
+      }
+      return target;
+    },
     routes: [
       // No transitions between splash and shell: the shell has a global key, so
       // it must not come back while its old page is still animating out.
@@ -227,14 +248,73 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.notifications,
         builder: (_, _) => const NotificationsScreen(),
       ),
+      for (final (path, screen) in <(String, Widget Function(GoRouterState))>[
+        (AppRoutes.admin, (_) => const AdminPanelScreen()),
+        (AppRoutes.adminReports, (_) => const ReportsScreen()),
+        (
+          AppRoutes.adminReportPattern,
+          (state) => ReportScreen(id: state.pathParameters['id']!),
+        ),
+        (AppRoutes.adminUsers, (_) => const AdminUsersScreen()),
+        (
+          AppRoutes.adminUserPattern,
+          (state) => AdminUserScreen(uid: state.pathParameters['uid']!),
+        ),
+        (AppRoutes.adminCategories, (_) => const CategoriesScreen()),
+        // Before the pattern, which would take "new" for a slug.
+        (AppRoutes.newCategory, (_) => const CategoryFormScreen()),
+        (
+          AppRoutes.categoryPattern,
+          (state) => CategoryFormScreen(slug: state.pathParameters['slug']),
+        ),
+        (AppRoutes.adminBadges, (_) => const BadgesScreen()),
+        (AppRoutes.newBadge, (_) => const BadgeFormScreen()),
+        (
+          AppRoutes.badgePattern,
+          (state) => BadgeFormScreen(slug: state.pathParameters['slug']),
+        ),
+      ])
+        GoRoute(
+          path: path,
+          builder: (_, state) => AdminGate(child: screen(state)),
+        ),
     ],
   );
+  // The guard only sees the location at the bottom, not the screens opened on
+  // top of it, and the panel is opened on top of the settings.
+  ref.listen(isAdminProvider, (was, isAdmin) {
+    final hasLostIt = (was ?? false) && !isAdmin;
+    // Whoever was blocked or has signed out is sent away by the guard.
+    if (!hasLostIt || ref.read(activeUserProvider) == null) return;
+    if (!_showsAdmin(router.routerDelegate.currentConfiguration)) return;
+    router.go(AppRoutes.home);
+    _sayAdminOnly(ref);
+  });
   ref.onDispose(() {
     router.dispose();
     refresh.dispose();
   });
   return router;
 }
+
+/// Whether an admin screen is open, at the bottom or on top of others.
+bool _showsAdmin(RouteMatchList open) =>
+    AppRoutes.isAdminPath(open.uri.path) ||
+    open.matches.any(
+      (match) => match is ImperativeRouteMatch && _showsAdmin(match.matches),
+    );
+
+/// Once the frame is drawn: the guard may run while the app is being built.
+void _sayAdminOnly(Ref ref) =>
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!ref.mounted) return;
+      final messenger = ref.read(rootMessengerKeyProvider).currentState;
+      if (messenger == null) return;
+      final l10n = AppLocalizations.of(messenger.context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.adminOnly)));
+    });
 
 /// Reads the providers the guard depends on into an [AuthSnapshot].
 @visibleForTesting

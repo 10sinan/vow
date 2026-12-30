@@ -3,6 +3,7 @@ import 'package:vow/core/errors/auth_error_code.dart';
 import 'package:vow/core/errors/challenge_error_code.dart';
 import 'package:vow/core/errors/check_in_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
+import 'package:vow/core/errors/moderation_error_code.dart';
 
 /// Localized, user-facing text for a [Failure]. Raw Firebase codes and
 /// messages are never shown (docs/05 E6, modules/auth BR-10).
@@ -25,6 +26,7 @@ String failureMessage(AppLocalizations l10n, Object error) => switch (error) {
   PhotoAccessFailure() => l10n.errorPhotoAccess,
   ChallengeFailure(:final code) => challengeErrorMessage(l10n, code),
   CheckInFailure(:final code) => checkInErrorMessage(l10n, code),
+  ModerationFailure(:final code) => moderationErrorMessage(l10n, code),
   _ => l10n.genericError,
 };
 
@@ -69,3 +71,16 @@ String checkInErrorMessage(AppLocalizations l10n, CheckInErrorCode code) =>
       CheckInErrorCode.penaltyNotFound => l10n.errorPenaltyNotFound,
       CheckInErrorCode.penaltyClosed => l10n.errorPenaltyClosed,
     };
+
+/// modules/admin §11.
+String moderationErrorMessage(
+  AppLocalizations l10n,
+  ModerationErrorCode code,
+) => switch (code) {
+  ModerationErrorCode.notAllowed => l10n.errorPermission,
+  ModerationErrorCode.targetNotFound => l10n.errorTargetNotFound,
+  ModerationErrorCode.contentChanged => l10n.errorContentChanged,
+  ModerationErrorCode.targetIsAdmin => l10n.errorTargetIsAdmin,
+  ModerationErrorCode.stateChanged => l10n.errorStateChanged,
+  ModerationErrorCode.invalidContent => l10n.errorInvalidDecision,
+};

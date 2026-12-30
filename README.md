@@ -183,6 +183,14 @@ Bir kullanıcıyı engelli durumuna almak için Emulator UI → **Firestore** �
 
 İkincisi başlangıç rozetlerini ekler; onlar olmadan rozet verilmez ve profilde rozet bölümü görünmez. İki betik de var olan kayıtlara dokunmaz. Gerçek projeye yazmak için: `npm run seed:categories -- --project vow-dev` (rozetler için `seed:badges`).
 
+**İlk admin:** Kişinin e-postası doğrulanmış, profili tamamlanmış olmalı. `uid`'i Emulator UI → **Authentication** sekmesinden al:
+
+```bash
+(cd functions && FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 npm run grant-admin -- --uid <uid>)
+```
+
+Ayarlar'da "Yönetim" satırı kendiliğinden belirir. Sonraki adminler panelden atanır. Gerçek projede: `npm run grant-admin -- --uid <uid> --project vow-dev`.
+
 ### 4. Uygulamayı çalıştırma
 
 `dev` flavor'ı varsayılan olarak emülatörlere bağlanır. Android emülatöründe host olarak `10.0.2.2` kullanılır.
@@ -253,3 +261,4 @@ Emulator kullanan komutlar Java 25+ ister.
 | Puan, seri, ceza ve liderlik | ✅ Tamamlandı (Prompt 07) |
 | Yorumlar, tepkiler ve rozetler | ✅ Tamamlandı (Prompt 08) |
 | Uygulama içi bildirimler | ✅ Tamamlandı (Prompt 09) |
+| Admin paneli ve moderasyon | 🔵 Manuel test bekliyor (Prompt 10) |

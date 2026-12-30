@@ -35,7 +35,8 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 - **`missed`, puan, seri, ceza, düellonun bitişi.** Prompt 07.
 - **Yorum ve tepki (FR-CM-01 … 03).** [badges-comments](badges-comments.md) modülü (Prompt 08). Silinen kanıtın yorumları da orada (BR-07).
 - **Kuyruk ve karar bildirimleri (FR-NT-05, FR-NT-06).** [notifications](notifications.md) modülü (Prompt 09). **Hatırlatma (FR-CI-08, FR-NT-04).** Prompt 09b.
-- **Admin'e eskalasyon (FR-RV-06'nın opsiyonel kısmı)** (D5), dondurulmuş düello, yasaklanan hakem. Prompt 10.
+- **Uygunsuz kanıtın kaldırılması, yasaklanan hakem.** [`admin.md`](admin.md) (Prompt 10). İkinci retten sonra admin'e başvuru yoktur.
+- **Dondurulmuş düello.** Prompt 10b.
 - **Konum ve EXIF bilgisi (FR-CI-09, P2).** Yeniden kodlanan fotoğrafta üst veri kalmaz.
 - **Küçük resim üretimi** (D14).
 - **Onay animasyonu** (docs/05 §6). Seri alevi ile birlikte Prompt 07.
@@ -83,12 +84,12 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 | `rejected`, itiraz edilebilir | Retten sonra 24 saat (FR-RV-05) | Ret kesinleşir: `statusDeadline` `null` olur, durum değişmez (leaderboard-penalties BR-07) | — |
 
 - **BR-14 İtiraz:** Yalnızca `rejected` kanıta, bir kez, 10–500 karakter gerekçeyle. İkinci ret kesindir (D5).
-- **BR-15 Kayıt:** Her karar, itiraz ve otomatik sonuç `checkInReviews`'a eklenir, değiştirilmez (FR-RV-08). Kanıtın durumu ve kaydı aynı transaction'da yazılır. Kanıtın silinmesi yalnızca karar yokken mümkün olduğu için kayıt sahipsiz kalmaz. Hesap silme tek istisnadır (BR-18).
+- **BR-15 Kayıt:** Her karar, itiraz ve otomatik sonuç `checkInReviews`'a eklenir, değiştirilmez (FR-RV-08). Kanıtın durumu ve kaydı aynı transaction'da yazılır. Kanıtın silinmesi yalnızca karar yokken mümkün olduğu için kayıt sahipsiz kalmaz. Hesap silme (BR-18) ve yönetimin kaldırması (BR-20) istisnadır.
 - **BR-16 Düellodan ayrılan oyuncu:** Açık kanıtları incelenmeye devam eder veya süreyle sonuçlanır. Ayrılan kişi düzenleyemez, ek kanıt yükleyemez, itiraz edemez.
 
 **Hakem ve hesap**
 
-- **BR-17 Hakemin hesabı silinirse (D4):**
+- **BR-17 Hakemin hesabı silinirse veya yasaklanırsa (D4, admin BR-19):**
   - Düello `active` veya `frozen` ise `moderatorAccepted` `false` olur; kanıtlar 48 saat kuralıyla sonuçlanmaya devam eder.
   - Sahip `replaceModerator` ile bir arkadaşını çağırır. Yalnızca `moderatorAccepted == false` iken; yoksa yeni kabul etmiş bir hakem fark edilmeden değişebilir. Sahibin kaydı `active` olmalıdır: düellodan ayrılan sahip düelloyu listelerinde görmez, atama da yapamaz. Aday, düelloda katılımcı kaydı **hiç olmayan** biri olmalıdır: oyuncu hakemliğe geçerse kendi kanıtları ortada kalır, ayrılan da geri dönemez (modules/challenges BR-16).
   - Yeni hakem oynamaz: `allowModeratorAsPlayer` `false` olur, kabul edince kaydı `role: moderator` olur. Şart sürümü ve var olan katılımcı kayıtları değişmez.
@@ -106,6 +107,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 
   Ad ve avatar kanıtta tutulmadığı için ayrıca silinecek bir şey yoktur (BR-19).
 - **BR-19 Adlar (D13):** Kanıtta ad ve avatar kopyası yoktur. Ekranlar bunları katılımcı kaydından okur; o kayıt zaten güncel tutulur ve hesap silinince anonimleşir (modules/challenges BR-19, BR-20). Kayıtlar ayrılan oyuncular için de durur.
+- **BR-20 Yönetimin kaldırdığı kanıt:** Fotoğraflar, not ve itiraz gerekçesi kalıcı silinir. Düello `active` veya `frozen` ise kanıt kesin ret olur: `remove` kararı yazılır, süre `null` olur, itiraz edilemez. Kayıtta `reviewerId` sabit `admin`, `reason` `null`'dır. Biten veya iptal olan düelloda yalnızca içerik silinir (admin BR-13).
 
 ## 5. Veri Modeli
 
@@ -129,7 +131,7 @@ Aktif düelloda günlük kanıtın yüklenmesini, hakemin kararını, ek kanıt�
 | `lastReviewId` | Son hakem veya sistem kararı. İtiraz kaydı bunu değiştirmez |
 | `userSnapshot` | Kaldırılır (BR-19) |
 
-**`checkInReviews` değişiklikleri:** `decision` listesine `auto_reject` eklenir. `appeal` kaydında `reviewerId` oyuncunun kendisidir, otomatik kararlarda `system`. `processed` kaldırılır: durum aynı transaction'da değişir. İlk kararın ID'si kanıtın ID'si, sonrakiler otomatiktir. Otomatik kararlarda `reason` `null`'dır, metni uygulama yazar.
+**`checkInReviews` değişiklikleri:** `decision` listesine `auto_reject` ve `remove` (BR-20) eklenir. `appeal` kaydında `reviewerId` oyuncunun kendisidir, otomatik kararlarda `system`. `processed` kaldırılır: durum aynı transaction'da değişir. İlk kararın ID'si kanıtın ID'si, sonrakiler otomatiktir. Otomatik kararlarda `reason` `null`'dır, metni uygulama yazar.
 
 **`proofMedia`:** `mediaId`'yi istemci üretir (rastgele, `^[A-Za-z0-9_-]{16,64}$`), kaydı Function yalnızca `create` ile yazar. Var olan ID kabul edilmez; başkasının kaydı böylece ezilemez. Silinen veya çıkarılan fotoğrafın dosyası silinir, kaydı `removedAt` ile kalır: ID ve yolu yeniden kullanılamaz. Ekranlar yalnızca `mediaIds` içindeki kayıtları gösterir. `thumbnailPath` yazılmaz (D14). `width`, `height`, `source`, `capturedAt` istemciden gelir; `sizeBytes` dosyadan okunur.
 
@@ -331,7 +333,7 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 - **Hakem bakarken oyuncu kanıtı sildi.** `check-in-not-found`; kuyruktan sıradakine geçilir.
 - **Hakem ile zamanlayıcı aynı anda.** İkisi de transaction içinde durumu ve süreyi yeniden okur, biri kazanır. Oyuncunun ek kanıtı ile zamanlayıcı da böyledir.
 - **Zamanlayıcı gecikti.** Süresi geçmiş kanıta hakem karar veremez; sonuç bir sonraki turda gelir. Ekran "Sonuçlanıyor" yazar.
-- **Düello donduruldu.** Bütün eylemler kapanır, zamanlayıcı dokunmaz. Sürelerin uzatılması Prompt 10'dadır.
+- **Düello donduruldu.** Bütün eylemler kapanır, zamanlayıcı dokunmaz. Sürelerin uzatılması Prompt 10b'dedir.
 - **Son günün kanıtı.** İnceleme düello bittikten sonra da sürer. Bu modülde düello `active` kaldığı için sorun yoktur; Prompt 07 düelloyu, açık kanıt varken bitirmemelidir.
 - **Yaz saati geçişi.** Pencere duvar saatiyle ölçülür; o gün daha kısa veya uzun sürebilir.
 - **Cihaz saati yanlış.** Arayüz yanlış kalan süre gösterebilir; karar her zaman sunucunundur.
@@ -352,7 +354,7 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 
 ## 13. Açık Sorular
 
-- [ ] Yasaklanan hakemin yerine yenisi atanabilmeli mi? Şimdilik 48 saat kuralı işler (Prompt 10).
+- [x] Yasaklanan hakemin yerine sahip yenisini çağırır (BR-17, admin BR-19, 2026-12-29).
 - [ ] Gönderilmeden bırakılan fotoğraf dosyaları düzenli temizlenmeli mi? Şimdilik hesap silinene kadar kalır.
 - [ ] Akış büyüyünce küçük resim gerekir mi? Gerçek kullanımda indirilen veri ölçülmeli (D14).
 

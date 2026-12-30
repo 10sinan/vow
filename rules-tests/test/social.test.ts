@@ -126,15 +126,17 @@ describe("comments", () => {
     await assertFails(update("bob", { status: "visible" }));
   });
 
-  it.each(["mert", "root"])("%s hides it", async (uid) => {
+  it("the moderator hides it", async () => {
+    const uid = "mert";
     await assertFails(update(uid, { status: "hidden" }));
     await assertFails(update(uid, { status: "hidden", hiddenBy: "alice" }));
     await assertFails(update(uid, { status: "hidden", hiddenBy: uid, text: "censored" }));
     await assertSucceeds(update(uid, { status: "hidden", hiddenBy: uid }));
   });
 
-  it("players and other moderators cannot hide it", async () => {
-    for (const uid of ["alice", "olivia", "zed", "bora"]) {
+  // An admin goes through `moderate`, which keeps the record (modules/admin §7).
+  it("players, other moderators and admins cannot hide it", async () => {
+    for (const uid of ["alice", "olivia", "zed", "bora", "root"]) {
       await assertFails(update(uid, { status: "hidden", hiddenBy: uid }));
     }
   });

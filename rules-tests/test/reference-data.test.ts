@@ -3,7 +3,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { as, category, Data, hoursFromNow, omit, seed as seedRaw, stamps, touch, useWorld } from "./helpers/world";
+import { as, category, Data, env, hoursFromNow, omit, seed as seedRaw, stamps, touch, useWorld } from "./helpers/world";
 
 useWorld();
 
@@ -80,10 +80,11 @@ describe.each(cases)("%s", (name, id, data, invalid) => {
     await assertSucceeds(updateDoc(doc(as("root"), path), { name: { tr: "Yeni", en: "New" }, ...touch() }));
   });
 
-  it("admins create, update and delete", async () => {
+  it("admins create and update; only a role can be deleted (modules/admin BR-22)", async () => {
     await assertSucceeds(setDoc(doc(as("root"), path), { ...data, ...stamps() }));
     await assertSucceeds(updateDoc(doc(as("root"), path), { name: { tr: "Yeni", en: "New" }, ...touch() }));
-    await assertSucceeds(deleteDoc(doc(as("root"), path)));
+    const removal = deleteDoc(doc(as("root"), path));
+    await (name === "roles" ? assertSucceeds(removal) : assertFails(removal));
   });
 
   it.each([[null], ["zed"], ["mert"], ["bannedroot"]])("%s cannot write", async (uid) => {
@@ -118,6 +119,49 @@ describe("system roles", () => {
   });
 });
 
+describe.each(cases.slice(1))("%s: fixed fields (modules/admin BR-23)", (name, _id, data) => {
+  const create = (slug: string) =>
+    setDoc(doc(as("root"), `${name}/${slug}`), { ...data, slug, ...stamps() });
+
+  it.each(["ab", "streak-7", "7-days", "a".repeat(40)])("accepts the slug %s", async (slug) => {
+    await assertSucceeds(create(slug));
+  });
+
+  // "new" is the route of the form for a new entry.
+  it.each(["a", "a".repeat(41), "Fitness", "early_rise", "early rise", "a.b", "spor-ığ", "new"])(
+    "rejects the slug %s",
+    async (slug) => {
+      await assertFails(create(slug));
+    },
+  );
+});
+
+describe("badges: the condition is fixed (modules/admin BR-23)", () => {
+  const [, id, data] = cases[2];
+  const path = `badges/${id}`;
+
+  it.each([
+    ["threshold", { criteria: { type: "streak", threshold: 8 } }],
+    ["type", { criteria: { type: "wins", threshold: 7 } }],
+  ] as [string, Data][])("its %s cannot change", async (_label, change) => {
+    await seed(path, data);
+    await assertFails(updateDoc(doc(as("root"), path), { ...change, ...touch() }));
+  });
+
+  it("everything else can, with the condition sent along", async () => {
+    await seed(path, data);
+    await assertSucceeds(
+      updateDoc(doc(as("root"), path), {
+        ...data,
+        name: { tr: "Yeni", en: "New" },
+        tier: "gold",
+        isActive: false,
+        ...touch(),
+      }),
+    );
+  });
+});
+
 it("the starter categories (functions/scripts/categories.json) are valid documents", async () => {
   const file = resolve(__dirname, "../../functions/scripts/categories.json");
   const categories = JSON.parse(readFileSync(file, "utf8")) as Data[];
@@ -126,7 +170,7 @@ it("the starter categories (functions/scripts/categories.json) are valid documen
     const data = { ...starter, suggestedRules: [], order: order + 1, isActive: true, ...stamps() };
     const ref = doc(as("root"), `challengeCategories/${starter.slug as string}`);
     // The test world already has one of them, which would make this an update.
-    await deleteDoc(ref);
+    await env.withSecurityRulesDisabled((c) => deleteDoc(doc(c.firestore(), ref.path)));
     await assertSucceeds(setDoc(ref, data));
   }
 });

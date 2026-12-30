@@ -46,9 +46,9 @@
 | S20 | Profilim & Rozetler | `/profile`, `/profile/edit` | Kullanıcı | Kendi istatistikleri, rozet vitrini (alınmamışlar soluk), global streak; profil düzenleme |
 | S21 | Bildirimler | `/notifications` | Kullanıcı | Liste, okundu işaretleme, ilgili ekrana geçiş |
 | S22 | Ayarlar | `/settings`, `/settings/blocked` | Kullanıcı | Bildirim tercihleri, tema, dil, engellenenler, çıkış, hesap sil |
-| S23 | Admin Paneli | `/admin` | Admin | Özet metrikler, rapor kuyruğu |
-| S24 | Admin – Kategoriler & Rozetler | `/admin/categories`, `/admin/badges` | Admin | CRUD |
-| S25 | Admin – Kullanıcı Moderasyonu | `/admin/users/:uid` | Admin | Askıya al / yasakla / rol ata |
+| S23 | Admin Paneli | `/admin`, `/admin/reports`, `/admin/reports/:id` | Admin | Özet metrikler, rapor kuyruğu, rapor ayrıntısı ve karar |
+| S24 | Admin – Kategoriler & Rozetler | `/admin/categories`, `/admin/categories/:slug`, `/admin/badges`, `/admin/badges/:slug`; yeni kayıt için `new` | Admin | Ekleme, düzenleme, kapatma |
+| S25 | Admin – Kullanıcı Moderasyonu | `/admin/users`, `/admin/users/:uid` | Admin | Arama; geçmiş, uyar / askıya al / yasakla, profili temizle, rol ata |
 
 ## 4. Navigasyon Akışı
 
@@ -77,7 +77,7 @@ Splash
 - **Ayarlar**: Profil'in üst çubuğundaki dişli ikonundan açılır.
 - **Bildirimler**: Dört sekmenin üst çubuğundaki zil ikonu (okunmamış rozeti ile) → S21.
 - **(+) butonu**: Alt sayfa (bottom sheet) açar: "Düello Oluştur" / "Kodla Katıl".
-- **Admin**: Yalnızca `role == admin` claim'i olanlar için Ayarlar'da görünür; rota guard ile korunur.
+- **Admin**: Yalnızca adminler için (`users.globalRole == admin`) Ayarlar'da "Yönetim" satırı olarak görünür; rota guard ile korunur. Yetki ekran açıkken alınırsa guard kişiyi panelden çıkarır (modules/admin §8.3).
 
 ### 4.2 Rota Koruma Kuralları (go_router redirect)
 
@@ -87,7 +87,7 @@ Kurallar yukarıdan aşağıya sırayla değerlendirilir; ilk eşleşen uygulan�
 |---|---|
 | Oturum yok ve korumalı rota | `/login?from=<rota>` |
 | E-posta doğrulanmamış | `/verify-email` |
-| `status == banned/suspended` | `/blocked` bilgi ekranı |
+| `status == banned/suspended` | `/blocked` bilgi ekranı: neden ve askının bitiş tarihi |
 | Profil kurulumu eksik | `/setup-profile` |
 | `/admin/**` ve admin değil | `/home` + snackbar |
 | `/check-ins/:id/review` ve hakem değil | Check-in detay ekranına |

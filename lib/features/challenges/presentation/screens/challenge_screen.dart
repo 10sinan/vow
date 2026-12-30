@@ -455,6 +455,7 @@ class _Summary extends ConsumerWidget {
             CancelReason.moderatorMissing => l10n.cancelReasonModerator,
             CancelReason.notEnoughPlayers => l10n.cancelReasonPlayers,
             CancelReason.ownerDeleted => l10n.cancelReasonOwner,
+            CancelReason.moderation => l10n.cancelReasonModeration,
             null => l10n.cancelReasonOther,
           },
         ),

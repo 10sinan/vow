@@ -1,6 +1,6 @@
 /** Penalty proof and the verdict on it (modules/leaderboard-penalties §8.4). */
 import { DocumentSnapshot, Firestore, Timestamp, Transaction } from "firebase-admin/firestore";
-import { requireAuth, requireCaller } from "../data/accounts";
+import { requireAuth, requireCaller, requireCallerRole } from "../data/accounts";
 import { inTransaction } from "../data/challengeStore";
 import { createPhotos, loadCheckInChallenge, requireUnusedPhotos } from "../data/checkInStore";
 import { findPhotos } from "../data/proofFiles";
@@ -77,14 +77,13 @@ function decisionFrom(data: unknown): "complete" | "waive" {
 /** BR-21, BR-22. */
 export const resolvePenaltyHandler = checkInHandler(async ({ db }, auth, data, now) => {
   const uid = requireAuth(auth);
-  const isAdmin = auth?.token.role === "admin";
   const penaltyId = idFrom(data, "penaltyId");
   const decision = decisionFrom(data);
   const reason = decision === "waive" ? reasonFrom(data, true) : null;
   const status = decision === "waive" ? "waived" : "completed";
 
   return inTransaction(db, async (tx) => {
-    await requireCaller(tx, db, uid);
+    const { isAdmin } = await requireCallerRole(tx, db, auth);
     const penalty = await getPenalty(tx, db, penaltyId);
     // The answer to a successful call may have been lost.
     if (penalty.status === status && penalty.resolvedBy === uid) return {};

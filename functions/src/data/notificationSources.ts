@@ -15,6 +15,8 @@ import {
   inviteNotificationId,
   MemberNotification,
   penaltyNotificationId,
+  reportNotificationId,
+  warningNotificationId,
 } from "../domain/notification";
 import {
   challengePath,
@@ -23,8 +25,10 @@ import {
   dayKeyOfCheckIn,
   friendshipPath,
   invitePath,
+  moderationActionPath,
   participantPath,
   penaltyPath,
+  reportPath,
   reviewPath,
   userBadgePath,
 } from "../paths";
@@ -233,4 +237,22 @@ export const syncBadge = (db: Firestore, userBadgeId: string): Promise<void> =>
     if (!badge.exists) return null;
     const { name, icon } = badge.get("badgeSnapshot") as { name: unknown; icon: unknown };
     return { userId: badge.get("userId"), type: "badge_awarded", source: null, params: { badgeName: name, icon } };
+  });
+
+// ---- Admins (BR-22). Never says which one it was. ---------------------------
+
+export const syncWarning = (db: Firestore, actionId: string): Promise<void> =>
+  syncNotification(db, warningNotificationId(actionId), async (tx) => {
+    const action = await tx.get(db.doc(moderationActionPath(actionId)));
+    if (action.get("account") !== "warn") return null;
+    return { userId: action.get("subjectId"), type: "warning", source: null, params: { reason: action.get("reason") } };
+  });
+
+export const syncReport = (db: Firestore, reportId: string): Promise<void> =>
+  syncNotification(db, reportNotificationId(reportId), async (tx) => {
+    const report = await tx.get(db.doc(reportPath(reportId)));
+    // Without `resolvedBy` it was closed because the account is gone.
+    const reporterId = report.get("reporterId") as string | null | undefined;
+    if (!reporterId || !report.get("resolvedBy")) return null;
+    return { userId: reporterId, type: "report_reviewed", source: null, params: {} };
   });

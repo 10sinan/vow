@@ -262,7 +262,7 @@ export function forgetAccount(m: Membership, uid: string): Membership {
   return uid === m.moderatorId ? { ...next, moderatorAccepted: false } : next;
 }
 
-export type CancelReason = "moderator_missing" | "not_enough_players" | "owner_deleted";
+export type CancelReason = "moderator_missing" | "not_enough_players" | "owner_deleted" | "moderation";
 
 /** BR-17: `null` means it can start. */
 export function startBlocker(m: Membership, hasActiveAccount: (uid: string) => boolean): CancelReason | null {

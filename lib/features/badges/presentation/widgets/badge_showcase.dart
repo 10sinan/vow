@@ -19,18 +19,21 @@ import 'package:vow/features/checkins/presentation/widgets/check_in_format.dart'
 
 /// Icons by the name an admin chooses; others look like any badge
 /// (modules/badges-comments D14).
-IconData badgeIcon(String name) => switch (name) {
-  'flag' => Icons.flag_rounded,
-  'local_fire_department' => Icons.local_fire_department_rounded,
-  'whatshot' => Icons.whatshot_rounded,
-  'verified' => Icons.verified_rounded,
-  'emoji_events' => Icons.emoji_events_rounded,
-  'gavel' => Icons.gavel_rounded,
-  'star' => Icons.star_rounded,
-  'bolt' => Icons.bolt_rounded,
-  'favorite' => Icons.favorite_rounded,
-  _ => Icons.military_tech_rounded,
+const badgeIcons = <String, IconData>{
+  'flag': Icons.flag_rounded,
+  'local_fire_department': Icons.local_fire_department_rounded,
+  'whatshot': Icons.whatshot_rounded,
+  'verified': Icons.verified_rounded,
+  'emoji_events': Icons.emoji_events_rounded,
+  'gavel': Icons.gavel_rounded,
+  'star': Icons.star_rounded,
+  'bolt': Icons.bolt_rounded,
+  'favorite': Icons.favorite_rounded,
+  'military_tech': Icons.military_tech_rounded,
 };
+
+IconData badgeIcon(String name) =>
+    badgeIcons[name] ?? Icons.military_tech_rounded;
 
 String tierLabel(AppLocalizations l10n, BadgeTier tier) => switch (tier) {
   BadgeTier.bronze => l10n.badgeTierBronze,

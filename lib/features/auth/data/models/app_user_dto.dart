@@ -25,6 +25,7 @@ abstract class AppUserDto with _$AppUserDto {
     @Default(<String, dynamic>{}) Map<String, dynamic> notificationPrefs,
     @Default(<String, dynamic>{}) Map<String, dynamic> stats,
     @TimestampConverter() DateTime? createdAt,
+    @TimestampConverter() DateTime? suspendedUntil,
   }) = _AppUserDto;
 
   const new _();
@@ -53,6 +54,7 @@ abstract class AppUserDto with _$AppUserDto {
       totalApproved: _stat('totalApproved'),
       totalScore: _stat('totalScore'),
     ),
+    suspendedUntil: suspendedUntil,
   );
 
   bool _pref(String key) => notificationPrefs[key] != false;
