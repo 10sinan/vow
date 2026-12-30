@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
+import 'package:vow/app/theme/ticket_colors.dart';
 import 'package:vow/features/challenges/presentation/providers/challenges_providers.dart';
 import 'package:vow/features/challenges/presentation/widgets/create_actions.dart';
 import 'package:vow/features/friends/presentation/providers/friends_providers.dart';
@@ -32,16 +33,28 @@ class AppShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final requests = ref.watch(incomingRequestCountProvider);
     final invites = ref.watch(pendingInviteCountProvider);
-    Widget badge(IconData icon, int count, String Function(int) label) =>
-        Badge.count(
-          count: count,
-          isLabelVisible: count > 0,
-          child: Icon(icon, semanticLabel: count > 0 ? label(count) : null),
-        );
-    Widget friendsIcon(IconData icon) =>
-        badge(icon, requests, l10n.pendingRequestsLabel);
-    Widget challengesIcon(IconData icon) =>
-        badge(icon, invites, l10n.pendingInvitesLabel);
+    final scheme = Theme.of(context).colorScheme;
+    // White on the bar, but the selected icon sits on paper.
+    Widget badge(
+      IconData icon,
+      int count,
+      String Function(int) label, {
+      required bool isSelected,
+    }) => Badge.count(
+      count: count,
+      isLabelVisible: count > 0,
+      backgroundColor: isSelected ? scheme.primary : null,
+      textColor: isSelected ? scheme.onPrimary : null,
+      child: Icon(icon, semanticLabel: count > 0 ? label(count) : null),
+    );
+    Widget friendsIcon(IconData icon, {bool isSelected = false}) => badge(
+      icon,
+      requests,
+      l10n.pendingRequestsLabel,
+      isSelected: isSelected,
+    );
+    Widget challengesIcon(IconData icon, {bool isSelected = false}) =>
+        badge(icon, invites, l10n.pendingInvitesLabel, isSelected: isSelected);
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
@@ -68,21 +81,24 @@ class AppShell extends ConsumerWidget {
           NavigationDestination(
             key: const Key('nav-challenges'),
             icon: challengesIcon(Icons.emoji_events_outlined),
-            selectedIcon: challengesIcon(Icons.emoji_events_rounded),
+            selectedIcon: challengesIcon(
+              Icons.emoji_events_rounded,
+              isSelected: true,
+            ),
             label: l10n.navChallenges,
           ),
           NavigationDestination(
             key: const Key('nav-create'),
             icon: Icon(
               Icons.add_circle_rounded,
-              color: Theme.of(context).colorScheme.primary,
+              color: TicketColors.of(context).navAccent,
             ),
             label: l10n.navCreate,
           ),
           NavigationDestination(
             key: const Key('nav-friends'),
             icon: friendsIcon(Icons.group_outlined),
-            selectedIcon: friendsIcon(Icons.group_rounded),
+            selectedIcon: friendsIcon(Icons.group_rounded, isSelected: true),
             label: l10n.navFriends,
           ),
           NavigationDestination(

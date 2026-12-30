@@ -52,3 +52,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    # The licence has to come with the fonts.
+    - assets/fonts/sofia_sans/OFL.txt
+    - assets/fonts/sofia_sans_extra_condensed/OFL.txt
+  fonts:
+    # Variable fonts: one file holds every weight.
+    - family: Sofia Sans
+      fonts:
+        - asset: assets/fonts/sofia_sans/SofiaSans.ttf
+    - family: Sofia Sans Extra Condensed
+      fonts:
+        - asset: assets/fonts/sofia_sans_extra_condensed/SofiaSansExtraCondensed.ttf

@@ -13,19 +13,19 @@ class StatusColors extends ThemeExtension<StatusColors> {
   });
 
   static const light = StatusColors(
-    approved: Color(0xFF2E7D32),
-    pending: Color(0xFFF9A825),
-    rejected: Color(0xFFC62828),
-    missed: Color(0xFF757575),
-    penalty: Color(0xFFEF6C00),
+    approved: Color(0xFF0C6B47),
+    pending: Color(0xFF85520A),
+    rejected: Color(0xFFA50F3C),
+    missed: Color(0xFF6A6478),
+    penalty: Color(0xFF9F3A0C),
   );
 
   static const dark = StatusColors(
-    approved: Color(0xFF81C784),
-    pending: Color(0xFFFFD54F),
-    rejected: Color(0xFFE57373),
-    missed: Color(0xFFBDBDBD),
-    penalty: Color(0xFFFFB74D),
+    approved: Color(0xFF6EE0AA),
+    pending: Color(0xFFFFCB66),
+    rejected: Color(0xFFFFA3B8),
+    missed: Color(0xFFC9B3BC),
+    penalty: Color(0xFFFFB07A),
   );
 
   final Color approved;
