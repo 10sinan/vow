@@ -222,7 +222,7 @@ abstract final class AppTheme {
       headlineLarge: display(base.headlineLarge, 40),
       headlineMedium: display(base.headlineMedium, 34),
       headlineSmall: display(base.headlineSmall, 30),
-      titleLarge: display(base.titleLarge, 27),
+      titleLarge: display(base.titleLarge, 24),
       titleMedium: base.titleMedium?.copyWith(
         fontSize: 17,
         letterSpacing: 0,

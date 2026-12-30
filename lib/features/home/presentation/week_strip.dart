@@ -99,7 +99,11 @@ class _Day extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   '${day.day}',
-                  style: text.titleLarge?.copyWith(color: color, height: 1.05),
+                  style: text.titleLarge?.copyWith(
+                    fontSize: 26,
+                    color: color,
+                    height: 1.05,
+                  ),
                 ),
               ),
               SizedBox(

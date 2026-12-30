@@ -40,10 +40,7 @@ void main() {
     id: 'c2',
     settings: sampleSettings.copyWith(
       title: 'Kitap',
-      checkInWindow: const CheckInWindow(
-        startMinute: 5 * 60,
-        endMinute: 15 * 60,
-      ),
+      checkInWindow: const CheckInWindow(endMinute: 15 * 60),
     ),
   );
 
@@ -203,6 +200,36 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         expect(above(tester), 0);
+      }
+    });
+
+    testWidgets('the stub fades from one state to the next, and what is below '
+        'does not move', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 1600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      fakes.challenges.current.emit([activeChallenge(), challenge(id: 'c9')]);
+      final l10n = await tester.openApp('/home', fakes);
+      await tester.settle();
+      final below = top(tester, 'challenge-c9');
+      fakes.checkIns.put([checkIn()]);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      // Still going, while the next one is about to come.
+      expect(find.text(l10n.checkInAdd), findsOne);
+      expect(find.text(l10n.checkInStatusInReview), findsOne);
+      await tester.settle();
+      expect(find.text(l10n.checkInAdd), findsNothing);
+      expect(top(tester, 'challenge-c9'), below);
+      for (final status in [CheckInStatus.rejected, CheckInStatus.approved]) {
+        decide(status, points: 17);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(top(tester, 'challenge-c9'), below, reason: status.name);
+        await tester.settle();
+        await tester.settle();
+        expect(top(tester, 'challenge-c9'), below, reason: status.name);
       }
     });
 

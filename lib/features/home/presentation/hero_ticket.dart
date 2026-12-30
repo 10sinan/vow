@@ -115,7 +115,9 @@ class _Body extends ConsumerWidget {
       maxLines: 3,
       overflow: TextOverflow.ellipsis,
       style:
-          (challenge.title.length > 18 ? text.titleLarge : text.headlineMedium)
+          (challenge.title.length > 18
+                  ? text.titleLarge?.copyWith(fontSize: 27)
+                  : text.headlineMedium)
               ?.copyWith(color: colors.ink, height: 1.05),
     );
     final stampRoom = SizedBox(
@@ -133,7 +135,11 @@ class _Body extends ConsumerWidget {
     final dayText = Text(
       l10n.ticketProgress(day, schedule.days),
       textAlign: TextAlign.center,
-      style: text.titleLarge?.copyWith(color: colors.ink, height: 1),
+      style: text.titleLarge?.copyWith(
+        fontSize: 27,
+        color: colors.ink,
+        height: 1,
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,13 +170,21 @@ class _Body extends ConsumerWidget {
                         spacing: AppSpacing.xs,
                         children: [
                           Expanded(child: title),
-                          if (isStamped)
-                            stampRoom
-                          else
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: players,
-                            ),
+                          // Kept free from the start: a stamp that comes down
+                          // moves nothing on the ticket.
+                          SizedBox(
+                            width: stampRoom.width,
+                            height: stampRoom.height,
+                            child: isStamped
+                                ? null
+                                : Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Align(
+                                      alignment: Alignment.topRight,
+                                      child: players,
+                                    ),
+                                  ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xxs),
@@ -475,15 +489,15 @@ class _Stub extends ConsumerWidget {
         ),
       ),
     );
-    return checkIn == null
-        ? padded
-        : InkWell(
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(22),
-            ),
-            onTap: () => unawaited(context.push(AppRoutes.checkIn(checkIn.id))),
-            child: padded,
-          );
+    // Always the same widgets, so the switcher sees the next state. Without a
+    // check-in there is only the button.
+    return InkWell(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
+      onTap: checkIn == null
+          ? null
+          : () => unawaited(context.push(AppRoutes.checkIn(checkIn.id))),
+      child: padded,
+    );
   }
 }
 

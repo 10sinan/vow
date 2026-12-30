@@ -24,6 +24,6 @@ Future<void> loadRealFonts() async {
     final bytes = file.readAsBytesSync();
     await (FontLoader(
       family,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    )..addFont(Future.syncValue(ByteData.sublistView(bytes)))).load();
   }
 }

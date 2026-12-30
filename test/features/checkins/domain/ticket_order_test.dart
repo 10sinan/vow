@@ -89,11 +89,8 @@ void main() {
   });
 
   test('waitsForProof', () {
-    TodayCard card(TodayState state, {bool hasTime = true}) => (
-      state: state,
-      checkIn: checkIn(status: CheckInStatus.pendingReview),
-      until: hasTime ? activeNow : null,
-    );
+    TodayCard card(TodayState state, {bool hasTime = true}) =>
+        (state: state, checkIn: checkIn(), until: hasTime ? activeNow : null);
     expect(waitsForProof(card(TodayState.open)), isTrue);
     expect(waitsForProof(card(TodayState.needsMoreProof)), isTrue);
     expect(
