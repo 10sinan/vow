@@ -115,7 +115,7 @@ class _Body extends ConsumerWidget {
       maxLines: 3,
       overflow: TextOverflow.ellipsis,
       style:
-          (challenge.title.length > 18
+          (challenge.title.length > 18 || MediaQuery.sizeOf(context).width < 360
                   ? text.titleLarge?.copyWith(fontSize: 27)
                   : text.headlineMedium)
               ?.copyWith(color: colors.ink, height: 1.05),
@@ -387,7 +387,14 @@ class _Standing extends StatelessWidget {
                     (v) => l10n.ticketRank('$v'),
                     counts: false,
                   ),
-                  field(l10n.ticketPointsTitle, player?.score, signed),
+                  // Room for three digits: counting from 94 to 111 does not
+                  // push the streak aside.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: MediaQuery.textScalerOf(context).scale(52),
+                    ),
+                    child: field(l10n.ticketPointsTitle, player?.score, signed),
+                  ),
                   field(
                     l10n.ticketStreakTitle,
                     player?.currentStreak,

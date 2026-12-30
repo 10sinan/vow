@@ -284,6 +284,19 @@ void main() {
       expect(find.text('57'), findsOne);
     });
 
+    testWidgets('a third digit does not push the streak aside', (tester) async {
+      standing(score: 94);
+      final l10n = await tester.openApp('/home', fakes);
+      await tester.settle();
+      double streak() => tester.getTopLeft(find.text(l10n.challengeDays(2))).dx;
+      final before = streak();
+      standing(score: 111);
+      await tester.settle();
+      await tester.settle();
+      expect(find.text('111'), findsOne);
+      expect(streak(), before);
+    });
+
     testWidgets('a rejection is stamped once, an appeal won afterwards too', (
       tester,
     ) async {

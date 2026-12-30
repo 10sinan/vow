@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vow/features/checkins/domain/entities/check_in.dart';
 import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
 import 'package:vow/features/checkins/domain/services/ticket_order.dart';
 
