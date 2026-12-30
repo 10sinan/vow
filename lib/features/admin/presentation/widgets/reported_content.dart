@@ -82,7 +82,15 @@ class _Profile extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         if (user.photoUrl case final url?)
-          Concealed(key: ValueKey(url), child: avatar),
+          // As wide as the screen: the hint does not fit on the photo alone
+          // with large text.
+          Concealed(
+            key: ValueKey(url),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: avatar,
+            ),
+          ),
         Text(user.displayName, style: Theme.of(context).textTheme.titleMedium),
         if (bio != null) Text(bio),
       ],

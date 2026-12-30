@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show RichText;
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/moderation_error_code.dart';
 import 'package:vow/core/widgets/skeleton.dart';
@@ -312,6 +314,21 @@ void main() {
       expect(find.text(l10n.adminDismissed), findsOne);
     });
 
+    testWidgets('what was opened meanwhile stays open', (tester) async {
+      tester.useTallScreen();
+      fakes.moderation
+        ..put([report()])
+        ..pending = Completer();
+      final l10n = await tester.openAdmin('/admin/reports/r1', fakes);
+      await tester.tapKey('decision-send');
+      await tester.tapKey('report-subject');
+      expect(tester.byKey('admin-user'), findsOne);
+      fakes.moderation.pending!.complete();
+      await tester.settle();
+      expect(find.text(l10n.adminDismissed), findsOne);
+      expect(tester.byKey('admin-user'), findsOne);
+    });
+
     testWidgets('another admin was faster', (tester) async {
       tester.useTallScreen();
       fakes.moderation.put([report()]);
@@ -359,6 +376,42 @@ void main() {
       await tester.tapKey('decision-send');
       expect(tester.byKey('confirm-action'), findsOne);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the hint over a reported photo is whole with large text', (
+      tester,
+    ) async {
+      tester.useLargeText();
+      fakes.moderation.put([
+        report(type: ReportTargetType.user, targetId: 'u2'),
+      ]);
+      final users = adminUsers()
+        ..others['u2'] = () => Stream.value(
+          appUser(
+            uid: 'u2',
+            displayName: 'Bora',
+            photoUrl: 'https://x.co/p.jpg',
+          ),
+        );
+      final l10n = await tester.openAdmin(
+        '/admin/reports/r1',
+        fakes,
+        users: users,
+      );
+      final hint = tester.getRect(find.text(l10n.adminReveal));
+      final box = tester.getRect(tester.byKey('reveal'));
+      expect(box.top, lessThanOrEqualTo(hint.top));
+      expect(box.bottom, greaterThanOrEqualTo(hint.bottom));
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(l10n.adminReveal),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(
+        text.getMaxIntrinsicHeight(text.size.width),
+        lessThanOrEqualTo(text.size.height),
+      );
     });
   });
 }

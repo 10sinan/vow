@@ -91,6 +91,8 @@ class _ReportState extends ConsumerState<_Report> {
       context,
       decision.doesNothing ? l10n.adminDismissed : l10n.adminDone,
     );
+    // The admin may have opened the account or a photo meanwhile.
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     if (context.canPop()) {
       context.pop();
     } else {

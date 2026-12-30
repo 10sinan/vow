@@ -2646,4 +2646,54 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminSaved => 'Kaydedildi.';
+
+  @override
+  String adminIconName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(icon, {
+      'fitness_center': 'Halter',
+      'directions_walk': 'Yürüyen kişi',
+      'directions_run': 'Koşan kişi',
+      'directions_bike': 'Bisikletli',
+      'menu_book': 'Kitap',
+      'alarm': 'Çalar saat',
+      'bedtime': 'Ay',
+      'restaurant': 'Çatal bıçak',
+      'water_drop': 'Su damlası',
+      'school': 'Mezuniyet kepi',
+      'self_improvement': 'Meditasyon',
+      'music_note': 'Nota',
+      'savings': 'Kumbara',
+      'category': 'Şekiller',
+      'flag': 'Bayrak',
+      'local_fire_department': 'Alev',
+      'whatshot': 'Büyük alev',
+      'verified': 'Onay işareti',
+      'emoji_events': 'Kupa',
+      'gavel': 'Tokmak',
+      'star': 'Yıldız',
+      'bolt': 'Şimşek',
+      'favorite': 'Kalp',
+      'military_tech': 'Madalya',
+      'other': 'Başka ikon',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String adminColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'brick': 'Kiremit',
+      'orange': 'Turuncu',
+      'lightGreen': 'Açık yeşil',
+      'green': 'Yeşil',
+      'lightBlue': 'Açık mavi',
+      'blue': 'Mavi',
+      'indigo': 'Çivit mavisi',
+      'purple': 'Mor',
+      'cherry': 'Vişne',
+      'grey': 'Gri',
+      'other': 'Başka renk',
+    });
+    return '$_temp0';
+  }
 }

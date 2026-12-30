@@ -2736,4 +2736,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminSaved => 'Saved.';
+
+  @override
+  String adminIconName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(icon, {
+      'fitness_center': 'Dumbbell',
+      'directions_walk': 'Person walking',
+      'directions_run': 'Person running',
+      'directions_bike': 'Cyclist',
+      'menu_book': 'Book',
+      'alarm': 'Alarm clock',
+      'bedtime': 'Moon',
+      'restaurant': 'Fork and knife',
+      'water_drop': 'Water drop',
+      'school': 'Graduation cap',
+      'self_improvement': 'Meditation',
+      'music_note': 'Music note',
+      'savings': 'Piggy bank',
+      'category': 'Shapes',
+      'flag': 'Flag',
+      'local_fire_department': 'Flame',
+      'whatshot': 'Big flame',
+      'verified': 'Check mark',
+      'emoji_events': 'Trophy',
+      'gavel': 'Gavel',
+      'star': 'Star',
+      'bolt': 'Lightning bolt',
+      'favorite': 'Heart',
+      'military_tech': 'Medal',
+      'other': 'Another icon',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String adminColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'brick': 'Brick red',
+      'orange': 'Orange',
+      'lightGreen': 'Light green',
+      'green': 'Green',
+      'lightBlue': 'Light blue',
+      'blue': 'Blue',
+      'indigo': 'Indigo',
+      'purple': 'Purple',
+      'cherry': 'Cherry',
+      'grey': 'Grey',
+      'other': 'Another color',
+    });
+    return '$_temp0';
+  }
 }

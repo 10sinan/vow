@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/widgets/skeleton.dart';
 import 'package:vow/features/admin/domain/entities/catalog.dart';
@@ -94,6 +95,8 @@ void main() {
       await type(tester, 'slug', 'yoga');
       await type(tester, 'name-tr', ' Yoga ');
       await type(tester, 'name-en', 'Yoga');
+      expect(find.byTooltip(l10n.adminIconName('self_improvement')), findsOne);
+      expect(find.byTooltip(l10n.adminColorName('indigo')), findsOne);
       await tester.tapKey('icon-self_improvement');
       await tester.tapKey('color-#5C6BC0');
       await tester.tapKey('save');
@@ -260,6 +263,21 @@ void main() {
       await tester.openAdmin('/admin/$path', fakes);
       if (path.endsWith('new')) await tester.tapKey('save');
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    test('every icon and color has a name of its own in $locale', () {
+      final l10n = lookupAppLocalizations(locale);
+      for (final names in [
+        categoryIcons.keys.map(l10n.adminIconName),
+        badgeIcons.keys.map(l10n.adminIconName),
+        categoryColors.values.map(l10n.adminColorName),
+      ]) {
+        expect(names.toSet(), hasLength(names.length));
+        expect(names, isNot(contains(l10n.adminIconName(''))));
+        expect(names, isNot(contains(l10n.adminColorName(''))));
+      }
     });
   }
 

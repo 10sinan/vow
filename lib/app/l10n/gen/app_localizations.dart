@@ -4657,6 +4657,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kaydedildi.'**
   String get adminSaved;
+
+  /// S24, label of an icon to choose, by its stored name.
+  ///
+  /// In tr, this message translates to:
+  /// **'{icon, select, fitness_center{Halter} directions_walk{Yürüyen kişi} directions_run{Koşan kişi} directions_bike{Bisikletli} menu_book{Kitap} alarm{Çalar saat} bedtime{Ay} restaurant{Çatal bıçak} water_drop{Su damlası} school{Mezuniyet kepi} self_improvement{Meditasyon} music_note{Nota} savings{Kumbara} category{Şekiller} flag{Bayrak} local_fire_department{Alev} whatshot{Büyük alev} verified{Onay işareti} emoji_events{Kupa} gavel{Tokmak} star{Yıldız} bolt{Şimşek} favorite{Kalp} military_tech{Madalya} other{Başka ikon}}'**
+  String adminIconName(String icon);
+
+  /// S24, label of a color to choose.
+  ///
+  /// In tr, this message translates to:
+  /// **'{color, select, brick{Kiremit} orange{Turuncu} lightGreen{Açık yeşil} green{Yeşil} lightBlue{Açık mavi} blue{Mavi} indigo{Çivit mavisi} purple{Mor} cherry{Vişne} grey{Gri} other{Başka renk}}'**
+  String adminColorName(String color);
 }
 
 class _AppLocalizationsDelegate

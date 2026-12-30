@@ -4,19 +4,20 @@ import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/features/admin/domain/entities/catalog.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
 
-/// Colours a category can have (BR-24), as they are stored.
-const categoryColors = [
-  '#E4572E',
-  '#F2A541',
-  '#7CB342',
-  '#4C9F70',
-  '#29A0D8',
-  '#3F6FB5',
-  '#5C6BC0',
-  '#8E5BB5',
-  '#C2185B',
-  '#78909C',
-];
+/// Colours a category can have (BR-24), as they are stored, with their names in
+/// `adminColorName`.
+const categoryColors = {
+  '#E4572E': 'brick',
+  '#F2A541': 'orange',
+  '#7CB342': 'lightGreen',
+  '#4C9F70': 'green',
+  '#29A0D8': 'lightBlue',
+  '#3F6FB5': 'blue',
+  '#5C6BC0': 'indigo',
+  '#8E5BB5': 'purple',
+  '#C2185B': 'cherry',
+  '#78909C': 'grey',
+};
 
 /// The colour of a stored `#RRGGBB`; `null` if it is none.
 Color? catalogColor(String hex) {
@@ -65,7 +66,7 @@ class IconField extends StatelessWidget {
             ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 2)
             : null,
       ),
-      tooltip: name.replaceAll('_', ' '),
+      tooltip: AppLocalizations.of(context).adminIconName(name),
       onPressed: isEnabled ? onTap : null,
       icon: Icon(icons[name] ?? fallback),
     ),
@@ -88,13 +89,14 @@ class ColorField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _ChoiceField(
     label: AppLocalizations.of(context).adminColor,
-    options: _with(initial, categoryColors),
+    options: _with(initial, categoryColors.keys),
     initial: initial,
     onChanged: onChanged,
     builder: (hex, isSelected, onTap) => IconButton(
       key: Key('color-$hex'),
       isSelected: isSelected,
-      tooltip: hex,
+      tooltip: AppLocalizations.of(context)
+          .adminColorName(categoryColors[hex] ?? ''),
       onPressed: isEnabled ? onTap : null,
       icon: CircleAvatar(
         radius: 16,
