@@ -219,8 +219,8 @@ Bu tablo hem arayüzün hem Function'ların tek kaynağıdır. Bildirme dışın
 | Ekran | Rota | İçerik |
 |---|---|---|
 | Ana Sayfa (S07) | `/home` | Bugün kartları (§9.1), "Yanıtını bekleyenler" (ek kanıt, itiraz edilebilir ret), hakem olunan düellolarda bekleyen inceleme sayısı |
-| Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda **Özet** (bugün kartı, takvim, mevcut özet) ve **Akış**; üçüncü sekme Liderlik'tir (leaderboard-penalties §8.3) |
-| Kanıt yükle (S12) | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Kamera / galeri, önizleme, not, kalan süre, ilerleme ve iptal. İlk rota yalnızca bugünün yeni kanıtı içindir. Düzenleme ve ek kanıt ikinci rotadadır; ek kanıt çoğu zaman önceki bir güne istenir, bu yüzden rota kanıtın ID'sini taşır |
+| Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda **Özet** (takvim, bugün kartı, kanıt saatleri + hakem + ceza bileti, mevcut özet) ve **Akış**; üçüncü sekme Liderlik'tir (leaderboard-penalties §8.3) |
+| Kanıt yükle (S12) | `/challenges/:id/check-in`, `/check-ins/:id/edit` | Bilet biçimli form: gövdede kalan süre, kamera / galeri, önizleme ve not; koçanda ilerleme, iptal ve gönder. Sunucu kabul edince koçan yırtılır, ekran kapanır. İlk rota yalnızca bugünün yeni kanıtı içindir. Düzenleme ve ek kanıt ikinci rotadadır; ek kanıt çoğu zaman önceki bir güne istenir, bu yüzden rota kanıtın ID'sini taşır |
 | Kanıt detayı (S13) | `/check-ins/:id` | Fotoğraflar (büyütülebilir), not, durum ve süre, karar geçmişi, §6.2'ye göre eylemler; "Bildir" mevcut bildirme penceresini açar |
 | İnceleme kuyruğu (S14) | `/challenges/:id/review` | Süresi en yakın üstte. Dokununca S15 açılır; kaydırarak karar yoktur (D10) |
 | Karar (S15) | `/check-ins/:id/review` | Tam ekran kanıt; Onayla / Reddet / Ek kanıt iste ya da itiraz gerekçesi ve İtirazı kabul et / reddet. Not ve itiraz gerekçesi fotoğrafın üstündedir; altta kalırsa hakem görmeden karar verebilir. Karardan sonra sıradaki kanıt açılır |
@@ -294,6 +294,8 @@ Diğerleri altındaki yığındadır: durumları orada da yazar, dokununca düel
 ### 9.2 Takvim
 
 Her gün: gelecek, bugün, incelemede (ek kanıt ve itiraz dahil), onaylı, reddedildi veya **kanıt yok**. "Kaçırıldı" yalnızca `missed` kaydı olan gündür (leaderboard-penalties BR-09); kaydı olmayan geçmiş boş gün nötr gösterilir.
+
+Günler yedişerli sıralarda kupon gibi durur, düellonun ilk günüyle başlar. Beş haftadan uzun düelloda önce bugünün çevresindeki dört hafta görünür; "Bütün günler" hepsini açar (Prompt 11).
 
 ## 10. Bildirim ve Analitik Olayları
 

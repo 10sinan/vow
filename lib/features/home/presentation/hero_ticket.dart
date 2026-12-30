@@ -28,6 +28,7 @@ import 'package:vow/features/checkins/presentation/providers/check_ins_providers
 import 'package:vow/features/checkins/presentation/widgets/approval_celebration.dart';
 import 'package:vow/features/checkins/presentation/widgets/check_in_format.dart';
 import 'package:vow/features/checkins/presentation/widgets/today_look.dart';
+import 'package:vow/features/home/presentation/landing_ticket.dart';
 import 'package:vow/features/home/presentation/route_line.dart';
 import 'package:vow/features/leaderboard/domain/services/leaderboard.dart';
 
@@ -63,7 +64,9 @@ class HeroTicket extends ConsumerWidget {
     return ApprovalCelebration(
       checkIn: checkIn,
       keepsStamp: true,
-      child: Ticket(
+      child: LandingTicket(
+        id: challenge.id,
+        state: today.value?.card.state,
         body: _Body(
           challenge: challenge,
           now: now,

@@ -313,6 +313,7 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 - Form tek bir bilet: gövdede düello, kalan süre, fotoğraflar ve not; koçanda kanıt saatleri, hata, yükleme yüzdesi, iptal ve "Gönder". Ek kanıt ve düzenleme aynı ekranı kullanır.
 - İlk fotoğrafın yeri bütün genişliği kaplar (`PhotoGrid.isRoomy`). Ceza kanıtı formu eski düzeninde kaldı.
 - Yırtılma (`core/widgets/tear_off_ticket.dart`): sunucu kabul edince koçan gevşer, kopar ve dönerek ekranın üstünden çıkar. Tek katman taşınır, yerleşim yeniden hesaplanmaz. Hatada ve iptalde oynamaz; geri tuşu beklemez; azaltılmış harekette form hemen kapanır.
+- İniş (`home/presentation/landing_ticket.dart`): form kapanırken büyük biletin koçan yeri boş kalır, sonra "Hakem incelemesi bekleniyor" koçanı yukarıdan inip yerine oturur (0,5 sn, bir kez). Kanıt bekleyen başka düello varsa büyük bilet o olur (D4); gönderilen bilet yığına geçer ve iniş oynamaz.
 
 **Maketten ve prompt'tan sapmalar**
 
@@ -321,7 +322,7 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 - Koçan ve "Gönder" klavye açıkken de görünür kalır. Yazı büyükse yer kalmadığı için bilet bütün olarak kayar.
 - Başlık çubuğu `Scaffold.appBar` yerine gövdededir; koçan çubuğun önünden geçer. Büyük yazıda çubuğun altında kesilir.
 
-**Testler:** Var olan hiçbir testin beklentisi değişmedi. Ortak yardımcı `settle()` (`challenge_app.dart`) 1 sn yerine 2,2 sn bekliyor, çünkü form artık yırtılmadan sonra kapanıyor. Yeni: `check_in_form_look_test.dart`. `flutter analyze` temiz, `flutter test`: 1187 test geçti. Android ve iOS derlemesi, `functions` ve `rules-tests` CI'da doğrulanır.
+**Testler:** Var olan hiçbir testin beklentisi değişmedi. Ortak yardımcı `settle()` (`challenge_app.dart`) 1 sn yerine 2,2 sn bekliyor, çünkü form artık yırtılmadan sonra kapanıyor. Yeni: `check_in_form_look_test.dart`. `flutter analyze` temiz, `flutter test`: 1189 test geçti. Android ve iOS derlemesi, `functions` ve `rules-tests` CI'da doğrulanır.
 
 **Doğrulanmadı:** §5'teki manuel akış ve gerçek telefonda akıcılık. B ve C'nin hareketleri sanal telefonda da ölçülmedi.
 

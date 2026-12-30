@@ -9,22 +9,43 @@ bool hasLargeText(BuildContext context) =>
 /// A ticket in two pieces that meet at a perforated line. Both are widgets of
 /// their own, so the stub can be moved without the body.
 class Ticket extends StatelessWidget {
-  const new({required this.body, required this.stub, super.key});
+  const new({
+    required this.body,
+    required this.stub,
+    this.isTorn = false,
+    this.moveStub = _stay,
+    super.key,
+  });
 
   final Widget body;
   final Widget stub;
 
+  /// Whether the stub is not in its place, see [moveStub].
+  final bool isTorn;
+
+  /// Wraps the stub, to move it.
+  final Widget Function(Widget stub) moveStub;
+
+  static Widget _stay(Widget stub) => stub;
+
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: TicketShadow(TicketColors.of(context).shadow),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TicketPiece.body(child: body),
-        TicketPiece.stub(child: stub),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final shadow = TicketShadow(TicketColors.of(context).shadow);
+    // Each piece has its own shadow while they are apart.
+    Widget piece(Widget child) => RepaintBoundary(
+      child: CustomPaint(painter: isTorn ? shadow : null, child: child),
+    );
+    return CustomPaint(
+      painter: isTorn ? null : shadow,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          piece(TicketPiece.body(isTorn: isTorn, child: body)),
+          moveStub(piece(TicketPiece.stub(isTorn: isTorn, child: stub))),
+        ],
+      ),
+    );
+  }
 }
 
 /// The paper of one piece: rounded outside, notched where it is torn off.
