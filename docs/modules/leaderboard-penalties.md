@@ -207,7 +207,7 @@ Bu tablo arayüzün ve Function'ların tek kaynağıdır.
 | Ekran | Rota | İçerik |
 |---|---|---|
 | Düello (S10) | `/challenges/:id` | `active`, `frozen` ve `completed` düelloda üç sekme: Özet, Akış, **Liderlik**. Bitince Özet'in üstünde sonuç kartı; altında takvim kalır, bugün kartı ve inceleme düğmesi yoktur. Son günü geçmiş `active` düelloda Özet ve Liderlik'in üstünde "Sonuçlar kesinleşiyor" yazar (D14) |
-| Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri (haftalık düelloda hafta), ceza sayısı; kendi satırı çerçeveyle vurguludur. "Cezalar" düğmesi buradadır |
+| Liderlik (S16) | `/challenges/:id/leaderboard` | S10'u Liderlik sekmesiyle açar. Satır: sıra, ad, puan, seri (haftalık düelloda hafta), ceza sayısı; kendi satırı lacivert zeminle vurguludur (koyu temada açık zemin). Sıra değişince satır kayar (Prompt 11). "Cezalar" düğmesi buradadır |
 | Cezalar (S17) | `/challenges/:id/penalties` | Son gün üstte, aynı günde ada göre: kişi, gün, neden, puan, görev, durum, kanıt fotoğrafları, §6.3'teki eylemler. Affedilen cezada puan yazmaz; bitişten sonra affedilen `both` cezasında da, puan düşülmüş kaldığı hâlde (Prompt 07 §7'de onay bekliyor). Admin düğmeleri Prompt 10b'dedir |
 | Ceza kanıtı (S17) | `/penalties/:id/proof` | Kamera / galeri, önizleme, ilerleme, iptal |
 | Kanıt detayı (S13) | `/check-ins/:id` | Kesinleşen kanıtın puanı; kaçırılan günde fotoğraf bölümü ve "Bildir" yoktur |

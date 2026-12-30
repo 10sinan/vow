@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/theme/app_spacing.dart';
+import 'package:vow/app/theme/ticket_colors.dart';
 import 'package:vow/core/errors/check_in_error_code.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/failure_message.dart';
@@ -13,6 +14,8 @@ import 'package:vow/core/result/result.dart';
 import 'package:vow/core/time/minute_clock.dart';
 import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/core/widgets/confirm_dialog.dart';
+import 'package:vow/core/widgets/tear_off_ticket.dart';
+import 'package:vow/core/widgets/ticket.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
 import 'package:vow/features/auth/presentation/widgets/submit_button.dart';
@@ -115,10 +118,16 @@ class _CheckInFormScreenState extends ConsumerState<CheckInFormScreen> {
           ) ??
           const SizedBox.shrink();
     }
+    final colors = TicketColors.of(context);
     return Scaffold(
       key: const Key('check-in-form'),
-      appBar: AppBar(title: Text(title)),
-      body: body,
+      backgroundColor: colors.ground,
+      appBar: AppBar(
+        backgroundColor: colors.ground,
+        foregroundColor: colors.onGround,
+        title: Text(title),
+      ),
+      body: PaperSheet(child: body),
     );
   }
 }
@@ -146,7 +155,15 @@ class _Form extends ConsumerStatefulWidget {
   ConsumerState<_Form> createState() => _FormState();
 }
 
-class _FormState extends ConsumerState<_Form> {
+class _FormState extends ConsumerState<_Form>
+    with SingleTickerProviderStateMixin {
+  late final _tear = AnimationController(
+    vsync: this,
+    duration: TearOffTicket.duration,
+  )..addListener(_watchTear);
+
+  /// The stub is out of sight, or nobody waits for it any more.
+  final _isGone = Completer<void>();
   late final _note = TextEditingController(text: widget.original?.note);
   late final CheckInFormProvider _provider = checkInFormProvider(
     widget.challenge.id,
@@ -156,6 +173,9 @@ class _FormState extends ConsumerState<_Form> {
   /// Today when the form was opened.
   late final CalendarDay _openedOn = _today(ref.read(minuteClockProvider));
   bool _wasTried = false;
+
+  /// The server has it: the stub is on its way.
+  bool _isTorn = false;
 
   Challenge get _challenge => widget.challenge;
   bool get _isExtraProof =>
@@ -187,6 +207,8 @@ class _FormState extends ConsumerState<_Form> {
 
   @override
   void dispose() {
+    if (!_isGone.isCompleted) _isGone.complete();
+    _tear.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -197,33 +219,48 @@ class _FormState extends ConsumerState<_Form> {
     final form = ref.read(_provider.notifier);
     final note = _isExtraProof ? null : _noteText;
     for (final saved in [?widget.current, ...widget.checkIns]) {
-      if (form.settle(saved, note)) return _close(saved.userId, saved.day);
+      if (form.settle(saved, note)) {
+        unawaited(_close(saved.userId, saved.day));
+        return;
+      }
+    }
+  }
+
+  void _watchTear() {
+    if (_tear.value >= TearOffTicket.seen && !_isGone.isCompleted) {
+      _isGone.complete();
     }
   }
 
   /// After the check-in was sent.
-  void _close(String? me, CalendarDay day) {
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.original == null
-                ? l10n.checkInSent
-                : _isExtraProof
-                ? l10n.checkInProofSent
-                : l10n.checkInEdited,
-          ),
-        ),
-      );
-    if (!_closeQuestions()) return;
+  Future<void> _close(String? me, CalendarDay day) async {
+    final text = _sentText(AppLocalizations.of(context));
+    final messenger = ScaffoldMessenger.of(context);
+    var isOnScreen = _closeQuestions();
+    if (isOnScreen && !MediaQuery.disableAnimationsOf(context)) {
+      setState(() => _isTorn = true);
+      _tear.forward();
+      await _isGone.future;
+      isOnScreen = mounted && _closeQuestions();
+    }
+    if (messenger.mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(text)));
+    }
+    if (!isOnScreen || !mounted) return;
     if (context.canPop()) {
       context.pop();
     } else if (me != null) {
       _open(me, day);
     }
   }
+
+  String _sentText(AppLocalizations l10n) => widget.original == null
+      ? l10n.checkInSent
+      : _isExtraProof
+      ? l10n.checkInProofSent
+      : l10n.checkInEdited;
 
   /// Dialogs and sheets over the form ("leave without sending?") have nothing
   /// left to ask. Whether the form is what is on the screen then.
@@ -309,7 +346,7 @@ class _FormState extends ConsumerState<_Form> {
     final me = ref.read(activeUidProvider);
     switch (result) {
       case Success():
-        _close(me, day);
+        await _close(me, day);
       case Err(failure: CheckInFailure(code: CheckInErrorCode.alreadySubmitted))
           when me != null:
         if (_closeQuestions()) _open(me, day);
@@ -397,28 +434,38 @@ class _FormState extends ConsumerState<_Form> {
     final photoError = _photoError(l10n);
     final noteError = _noteError(l10n);
     final failure = form.failure;
+    final colors = TicketColors.of(context);
     final Widget body;
     if (blocked != null && !isDirty && !form.isBusy) {
       final me = ref.watch(activeUidProvider);
       final exists =
           widget.original != null || widget.checkIns.any((c) => c.day == day);
-      body = AppEmptyView(
-        icon: Icons.schedule_rounded,
-        title: blocked,
-        actionLabel: exists ? l10n.checkInTitle : l10n.goBack,
-        onAction: exists && me != null
-            ? () => _open(me, day)
-            : () => closeOrShowChallenges(context),
+      body = PaperSheet(
+        child: AppEmptyView(
+          icon: Icons.schedule_rounded,
+          title: blocked,
+          actionLabel: exists ? l10n.checkInTitle : l10n.goBack,
+          onAction: exists && me != null
+              ? () => _open(me, day)
+              : () => closeOrShowChallenges(context),
+        ),
       );
     } else {
-      body = Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+      body = Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+        child: TearOffTicket(
+          tear: _tear,
+          isTorn: _isTorn,
+          body: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(_challenge.title, style: theme.textTheme.titleLarge),
-                Text(ChallengeFormat.of(context).shortDay(day)),
+                Text(_challenge.title, style: theme.textTheme.headlineSmall),
+                Text(
+                  ChallengeFormat.of(context).shortDay(day),
+                  style: TextStyle(color: colors.faded),
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 if (blocked != null)
                   NoticeCard(
@@ -456,6 +503,7 @@ class _FormState extends ConsumerState<_Form> {
                   pathOf: (mediaId) => widget.original!.photoPath(mediaId),
                   onRemove: ref.read(_provider.notifier).remove,
                   onAdd: () => _add(day),
+                  isRoomy: true,
                 ),
                 if (photoError != null)
                   PhotoErrorText(photoError, key: const Key('photo-error')),
@@ -464,7 +512,7 @@ class _FormState extends ConsumerState<_Form> {
                   TextField(
                     key: const Key('check-in-note'),
                     controller: _note,
-                    enabled: !form.isBusy,
+                    enabled: !form.isBusy && !form.isSent,
                     minLines: 2,
                     maxLines: 6,
                     maxLength: CheckInLimits.maxText,
@@ -481,43 +529,40 @@ class _FormState extends ConsumerState<_Form> {
               ],
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.xs,
-                children: [
-                  if (failure != null &&
-                      photoError == null &&
-                      noteError == null)
-                    PhotoErrorText(_message(l10n, failure)),
-                  if (form.phase == PhotoFormPhase.uploading)
-                    UploadProgress(
-                      progress: form.progress,
-                      onCancel: ref.read(_provider.notifier).cancel,
-                    )
-                  else ...[
-                    if (form.phase == PhotoFormPhase.sending)
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(l10n.checkInSending),
-                      ),
-                    SubmitButton(
+          stub: _Stub(
+            status: form.phase == PhotoFormPhase.sending
+                ? l10n.checkInSending
+                : form.isSent
+                ? _sentText(l10n)
+                : null,
+            window: _isExtraProof
+                ? null
+                : ChallengeFormat.of(context)
+                      .window(_challenge.settings.checkInWindow),
+            error: failure != null && photoError == null && noteError == null
+                ? _message(l10n, failure)
+                : null,
+            action: form.phase == PhotoFormPhase.uploading
+                ? UploadProgress(
+                    progress: form.progress,
+                    onCancel: ref.read(_provider.notifier).cancel,
+                  )
+                // As it was pressed, also while it flies away.
+                : IgnorePointer(
+                    ignoring: form.isSent,
+                    child: SubmitButton(
                       key: const Key('check-in-send'),
                       label: l10n.checkInSend,
                       loading: form.phase == PhotoFormPhase.sending,
-                      onPressed: form.isBusy || form.isSent || blocked != null
+                      onPressed: form.isSent
+                          ? () {}
+                          : form.isBusy || blocked != null
                           ? null
                           : () => _send(day),
                     ),
-                  ],
-                ],
-              ),
-            ),
+                  ),
           ),
-        ],
+        ),
       );
     }
     return PopScope(
@@ -527,8 +572,26 @@ class _FormState extends ConsumerState<_Form> {
       },
       child: Scaffold(
         key: const Key('check-in-form'),
-        appBar: AppBar(title: Text(widget.title)),
-        body: body,
+        backgroundColor: colors.ground,
+        // In the body, so that the stub flies over the bar and not behind it.
+        body: Column(
+          children: [
+            SizedBox(
+              height: kToolbarHeight + MediaQuery.paddingOf(context).top,
+              child: AppBar(
+                backgroundColor: colors.ground,
+                foregroundColor: colors.onGround,
+                title: Text(widget.title),
+              ),
+            ),
+            Expanded(
+              child: SafeArea(
+                top: false,
+                child: Align(alignment: Alignment.topCenter, child: body),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -556,5 +619,59 @@ class _TimeLeft extends StatelessWidget {
         : InfoRow(Icons.timer_outlined, [
             l10n.timeLeft(durationText(l10n, until.difference(now))),
           ]);
+  }
+}
+
+/// What is torn off: how it stands, and the button that sends it.
+class _Stub extends StatelessWidget {
+  const new({
+    required this.status,
+    required this.window,
+    required this.error,
+    required this.action,
+  });
+
+  /// While it is sent and after that.
+  final String? status;
+
+  /// When proof can be handed in.
+  final String? window;
+  final String? error;
+  final Widget action;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(color: TicketColors.of(context).faded);
+    final line = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        if (error case final error?) PhotoErrorText(error),
+        if (status case final status?)
+          Semantics(liveRegion: true, child: Text(status, style: style))
+        else if (window case final window?)
+          Text(
+            '${AppLocalizations.of(context).termsWindow} · $window',
+            style: style,
+          ),
+        action,
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        20,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      child: MediaQuery.disableAnimationsOf(context)
+          ? line
+          : AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: line,
+            ),
+    );
   }
 }

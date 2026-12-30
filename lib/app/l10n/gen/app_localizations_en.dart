@@ -1433,6 +1433,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarTitle => 'Your days';
 
   @override
+  String get calendarShowAll => 'All days';
+
+  @override
+  String get calendarShowLess => 'Show fewer';
+
+  @override
   String get dayUpcoming => 'Upcoming';
 
   @override
@@ -1799,6 +1805,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardEmpty => 'No proof has been settled yet';
+
+  @override
+  String get leaderboardPlayer => 'Player';
 
   @override
   String rankLabel(int rank) {
@@ -2786,4 +2795,68 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String greeting(String part, String name) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'Good morning, $name',
+      'day': 'Hello, $name',
+      'other': 'Good evening, $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get stampApproved => 'APPROVED';
+
+  @override
+  String get stampRejected => 'REJECTED';
+
+  @override
+  String ticketDay(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String ticketProgress(int day, int total) {
+    return '$day/$total days';
+  }
+
+  @override
+  String get ticketRankTitle => 'Rank';
+
+  @override
+  String ticketRank(String rank) {
+    return '#$rank';
+  }
+
+  @override
+  String get ticketPointsTitle => 'Points';
+
+  @override
+  String get ticketStreakTitle => 'Streak';
+
+  @override
+  String ticketWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ticketModerator(String name) {
+    return '$name is reviewing';
+  }
+
+  @override
+  String ticketGain(String points) {
+    return '$points points';
+  }
+
+  @override
+  String get ticketInvite => 'Invite';
 }

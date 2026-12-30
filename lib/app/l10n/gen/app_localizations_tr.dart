@@ -1388,6 +1388,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get calendarTitle => 'Günlerin';
 
   @override
+  String get calendarShowAll => 'Bütün günler';
+
+  @override
+  String get calendarShowLess => 'Daha az göster';
+
+  @override
   String get dayUpcoming => 'Gelecek';
 
   @override
@@ -1743,6 +1749,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get leaderboardEmpty => 'Henüz sonuçlanan kanıt yok';
+
+  @override
+  String get leaderboardPlayer => 'Oyuncu';
 
   @override
   String rankLabel(int rank) {
@@ -2696,4 +2705,62 @@ class AppLocalizationsTr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String greeting(String part, String name) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'Günaydın, $name',
+      'day': 'İyi günler, $name',
+      'other': 'İyi akşamlar, $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get stampApproved => 'ONAYLANDI';
+
+  @override
+  String get stampRejected => 'REDDEDİLDİ';
+
+  @override
+  String ticketDay(int day, int total) {
+    return '$day. gün / $total';
+  }
+
+  @override
+  String ticketProgress(int day, int total) {
+    return '$day/$total gün';
+  }
+
+  @override
+  String get ticketRankTitle => 'Sıra';
+
+  @override
+  String ticketRank(String rank) {
+    return '$rank.';
+  }
+
+  @override
+  String get ticketPointsTitle => 'Puan';
+
+  @override
+  String get ticketStreakTitle => 'Seri';
+
+  @override
+  String ticketWeeks(int count) {
+    return '$count hafta';
+  }
+
+  @override
+  String ticketModerator(String name) {
+    return 'Hakem $name bakıyor';
+  }
+
+  @override
+  String ticketGain(String points) {
+    return '$points puan';
+  }
+
+  @override
+  String get ticketInvite => 'Davet';
 }

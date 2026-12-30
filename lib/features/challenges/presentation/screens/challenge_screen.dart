@@ -5,12 +5,15 @@ import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/app/theme/status_colors.dart';
+import 'package:vow/app/theme/ticket_colors.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/core/time/minute_clock.dart';
 import 'package:vow/core/widgets/app_empty_view.dart';
 import 'package:vow/core/widgets/app_error_view.dart';
 import 'package:vow/core/widgets/app_loading_view.dart';
+import 'package:vow/core/widgets/ticket.dart';
+import 'package:vow/core/widgets/unfolding.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/providers/timezone_providers.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
@@ -38,7 +41,7 @@ void closeOrShowChallenges(BuildContext context) =>
 
 /// S10: one challenge; from its start on also with everybody's check-ins and
 /// the leaderboard.
-class ChallengeScreen extends ConsumerWidget {
+class ChallengeScreen extends ConsumerStatefulWidget {
   const new({required this.id, this.opensLeaderboard = false, super.key});
 
   static const _leaderboardTab = 2;
@@ -49,7 +52,19 @@ class ChallengeScreen extends ConsumerWidget {
   final bool opensLeaderboard;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ChallengeScreen> createState() => _ChallengeScreenState();
+}
+
+class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
+  // The tabs do not live as long as the screen.
+  final _calendarEntrance = Entrance();
+  final _tableEntrance = Entrance();
+
+  String get id => widget.id;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TicketColors.of(context);
     final l10n = AppLocalizations.of(context);
     final challenge = ref.watch(challengeProvider(id));
     // Drafts have no members yet.
@@ -64,11 +79,13 @@ class ChallengeScreen extends ConsumerWidget {
     if (failure is PermissionFailure || failure is NotFoundFailure) {
       // Also when the membership ends while the screen is open (§11). A
       // challenge that does not exist looks the same.
-      body = AppEmptyView(
-        icon: Icons.lock_outline_rounded,
-        title: l10n.challengeNoAccess,
-        actionLabel: l10n.goBack,
-        onAction: () => closeOrShowChallenges(context),
+      body = PaperSheet(
+        child: AppEmptyView(
+          icon: Icons.lock_outline_rounded,
+          title: l10n.challengeNoAccess,
+          actionLabel: l10n.goBack,
+          onAction: () => closeOrShowChallenges(context),
+        ),
       );
     } else if (challenge.hasValue && participants.hasValue) {
       final view = _View(
@@ -98,9 +115,12 @@ class ChallengeScreen extends ConsumerWidget {
           status == ChallengeStatus.completed) {
         return DefaultTabController(
           length: 3,
-          initialIndex: opensLeaderboard ? _leaderboardTab : 0,
+          initialIndex: widget.opensLeaderboard
+              ? ChallengeScreen._leaderboardTab
+              : 0,
           child: Scaffold(
             key: const Key('challenge'),
+            backgroundColor: colors.ground,
             appBar: AppBar(
               title: Text(view.challenge.title),
               actions: actions,
@@ -108,6 +128,13 @@ class ChallengeScreen extends ConsumerWidget {
                 // Labels do not wrap: at a large text size three do not fit.
                 isScrollable: true,
                 tabAlignment: TabAlignment.center,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(
+                  color: colors.paper,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                labelColor: colors.ink,
+                splashBorderRadius: BorderRadius.circular(14),
                 tabs: [
                   Tab(text: l10n.challengeTabSummary),
                   Tab(
@@ -121,47 +148,53 @@ class ChallengeScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            body: TabBarView(
-              children: [
-                _Summary(view: view),
-                FeedTab(challenge: view.challenge),
-                LeaderboardTab(
-                  challenge: view.challenge,
-                  participants: view.participants,
-                  me: view.me,
-                  now: view.now,
-                  index: _leaderboardTab,
-                ),
-              ],
+            body: PaperCards(
+              child: TabBarView(
+                children: [
+                  _Summary(view: view, entrance: _calendarEntrance),
+                  FeedTab(challenge: view.challenge),
+                  LeaderboardTab(
+                    challenge: view.challenge,
+                    participants: view.participants,
+                    me: view.me,
+                    now: view.now,
+                    index: ChallengeScreen._leaderboardTab,
+                    entrance: _tableEntrance,
+                  ),
+                ],
+              ),
             ),
           ),
         );
       }
-      body = _Summary(view: view);
+      body = _Summary(view: view, entrance: _calendarEntrance);
     } else if ((!challenge.hasValue && challenge.hasError && failure != null) ||
         (!participants.hasValue &&
             participants.hasError &&
             !participants.isLoading)) {
-      body = AppErrorView(
-        message: failureMessage(l10n, failure ?? participants.error!),
-        onRetry: () {
-          final me = ref.read(activeUidProvider);
-          if (me == null) return;
-          ref
-            ..invalidate(challengeOfProvider(me, id))
-            ..invalidate(participantsOfProvider(me, id));
-        },
+      body = PaperSheet(
+        child: AppErrorView(
+          message: failureMessage(l10n, failure ?? participants.error!),
+          onRetry: () {
+            final me = ref.read(activeUidProvider);
+            if (me == null) return;
+            ref
+              ..invalidate(challengeOfProvider(me, id))
+              ..invalidate(participantsOfProvider(me, id));
+          },
+        ),
       );
     } else {
-      body = const AppLoadingView();
+      body = const PaperSheet(child: AppLoadingView());
     }
     return Scaffold(
       key: const Key('challenge'),
+      backgroundColor: colors.ground,
       appBar: AppBar(
         title: Text(challenge.value?.title ?? ''),
         actions: actions,
       ),
-      body: body,
+      body: PaperCards(child: body),
     );
   }
 
@@ -301,9 +334,12 @@ class _Menu extends ConsumerWidget {
 }
 
 class _Summary extends ConsumerWidget {
-  const new({required this.view});
+  const new({required this.view, required this.entrance});
 
   final _View view;
+
+  /// Of the calendar.
+  final Entrance entrance;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -315,7 +351,7 @@ class _Summary extends ConsumerWidget {
     final pending = c.status == ChallengeStatus.pending;
     final players = c.participantCount;
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(14, AppSpacing.sm, 14, AppSpacing.lg),
       children: [
         ..._notices(context, l10n),
         if (c.status == ChallengeStatus.completed)
@@ -323,78 +359,103 @@ class _Summary extends ConsumerWidget {
         if (c.status == ChallengeStatus.active ||
             c.status == ChallengeStatus.frozen ||
             c.status == ChallengeStatus.completed)
-          ChallengeProgress(challenge: c),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.md,
-          children: [
-            Icon(
-              categoryIcon(c.category.icon),
-              size: 40,
-              color: theme.colorScheme.primary,
-            ),
-            Expanded(
-              child: Column(
+          ChallengeProgress(challenge: c, entrance: entrance),
+        PaperCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.xxs,
+                spacing: AppSpacing.md,
                 children: [
-                  Text(c.title, style: theme.textTheme.titleLarge),
-                  if (category.isNotEmpty) Text(category),
-                  ChallengeStatusLabel(c.status),
+                  Icon(
+                    categoryIcon(c.category.icon),
+                    size: 40,
+                    color: theme.colorScheme.primary,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.xxs,
+                      children: [
+                        Text(c.title, style: theme.textTheme.titleLarge),
+                        if (category.isNotEmpty) Text(category),
+                        ChallengeStatusLabel(c.status),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ],
+              if (c.settings.description.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(c.settings.description),
+              ],
+              if (view.can(ChallengeAction.publish)) ...[
+                const SizedBox(height: AppSpacing.md),
+                FilledButton(
+                  key: const Key('draft-continue'),
+                  onPressed: () => context.push(AppRoutes.editChallenge(c.id)),
+                  child: Text(l10n.draftContinue),
+                ),
+              ],
+              if (pending) _StartConditions(view: view),
+              if (view.can(ChallengeAction.joinByCode) && code != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                FilledButton(
+                  key: const Key('challenge-join'),
+                  onPressed: () =>
+                      context.push(AppRoutes.joinCode(code, fromSummary: true)),
+                  child: Text(l10n.previewJoin),
+                ),
+              ],
+            ],
+          ),
         ),
-        if (c.settings.description.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(c.settings.description),
-        ],
-        if (view.can(ChallengeAction.publish)) ...[
-          const SizedBox(height: AppSpacing.md),
-          FilledButton(
-            key: const Key('draft-continue'),
-            onPressed: () => context.push(AppRoutes.editChallenge(c.id)),
-            child: Text(l10n.draftContinue),
+        if (view.can(ChallengeAction.shareCode) && code != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InviteCodeCard(code: code, title: c.title),
           ),
-        ],
-        if (pending) _StartConditions(view: view),
-        if (view.can(ChallengeAction.shareCode) && code != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          InviteCodeCard(code: code, title: c.title),
-        ],
-        if (view.can(ChallengeAction.joinByCode) && code != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          FilledButton(
-            key: const Key('challenge-join'),
-            onPressed: () =>
-                context.push(AppRoutes.joinCode(code, fromSummary: true)),
-            child: Text(l10n.previewJoin),
+        RulesTicket(settings: c.settings, moderator: _moderator(l10n)),
+        PaperCard(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
           ),
-        ],
-        ChallengeTerms(c.settings),
-        SectionHeader(l10n.roleModerator),
-        _moderator(l10n),
+          child: ChallengeTerms(c.settings, isWhole: false),
+        ),
         if (c.status != ChallengeStatus.draft) ...[
-          SectionHeader(
+          GroundHeading(
             '${l10n.rolePlayers} · '
             '${l10n.challengePlayersOf(players, c.settings.maxParticipants)}',
           ),
-          for (final p in _players()) _Player(view: view, participant: p),
-          if (view.can(ChallengeAction.invite)) ...[
-            if (players < minPlayers)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Text(l10n.onlyPlayerBody),
-              ),
-            const SizedBox(height: AppSpacing.xs),
-            OutlinedButton.icon(
-              key: const Key('challenge-invite'),
-              icon: const Icon(Icons.person_add_rounded),
-              label: Text(l10n.inviteFriends),
-              onPressed: () => context.push(AppRoutes.inviteFriends(c.id)),
+          PaperCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final p in _players()) _Player(view: view, participant: p),
+                if (view.can(ChallengeAction.invite)) ...[
+                  if (players < minPlayers)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Text(l10n.onlyPlayerBody),
+                    ),
+                  const SizedBox(height: AppSpacing.xs),
+                  OutlinedButton.icon(
+                    key: const Key('challenge-invite'),
+                    icon: const Icon(Icons.person_add_rounded),
+                    label: Text(l10n.inviteFriends),
+                    onPressed: () =>
+                        context.push(AppRoutes.inviteFriends(c.id)),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
       ],
     );
