@@ -9,9 +9,11 @@ import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/core/time/minute_clock.dart';
 import 'package:vow/core/widgets/skeleton.dart';
+import 'package:vow/core/widgets/ticket.dart';
+import 'package:vow/core/widgets/unfolding.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
-import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
+import 'package:vow/features/challenges/domain/value_objects/calendar_day.dart';
 import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
 import 'package:vow/features/checkins/presentation/providers/check_ins_providers.dart';
 import 'package:vow/features/checkins/presentation/widgets/check_in_calendar.dart';
@@ -20,11 +22,14 @@ import 'package:vow/features/checkins/presentation/widgets/today_card.dart';
 import 'package:vow/features/reviews/presentation/providers/reviews_providers.dart';
 
 /// The own part in a challenge that has started: what waits for the moderator,
-/// today's card and the calendar.
+/// the calendar and today's card.
 class ChallengeProgress extends ConsumerWidget {
-  const new({required this.challenge, super.key});
+  const new({required this.challenge, required this.entrance, super.key});
 
   final Challenge challenge;
+
+  /// Of the calendar.
+  final Entrance entrance;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +41,8 @@ class ChallengeProgress extends ConsumerWidget {
         if (challenge.status == ChallengeStatus.active &&
             isModerating(challenge, me))
           _QueueButton(challenge.id),
-        if (isPlaying(challenge, me)) _Mine(challenge: challenge, me: me),
+        if (isPlaying(challenge, me))
+          _Mine(challenge: challenge, me: me, entrance: entrance),
       ],
     );
   }
@@ -55,6 +61,7 @@ class _QueueButton extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: OutlinedButton.icon(
         key: const Key('open-queue'),
+        style: paperButton(context),
         icon: const Icon(Icons.gavel_rounded),
         label: Text(count == 0 ? l10n.queueTitle : l10n.reviewsWaiting(count)),
         onPressed: () =>
@@ -65,10 +72,15 @@ class _QueueButton extends ConsumerWidget {
 }
 
 class _Mine extends ConsumerWidget {
-  const new({required this.challenge, required this.me});
+  const new({
+    required this.challenge,
+    required this.me,
+    required this.entrance,
+  });
 
   final Challenge challenge;
   final String me;
+  final Entrance entrance;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,31 +89,57 @@ class _Mine extends ConsumerWidget {
     final now = ref.watch(minuteClockProvider);
     final checkIns = mine.value;
     if (checkIns == null) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: mine.isLoading
-            ? const Skeleton(height: 120, radius: AppRadius.card)
-            : InlineError(
-                message: failureMessage(l10n, mine.error!),
-                onRetry: () =>
-                    ref.invalidate(ownCheckInsOfProvider(me, challenge.id)),
+      if (mine.isLoading) {
+        final isActive = challenge.status == ChallengeStatus.active;
+        // As high as what comes, so that nothing below jumps.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GroundHeading(l10n.calendarTitle),
+            PaperCard(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Skeleton(
+                height: CheckInCalendar.heightOf(
+                  context,
+                  challenge.settings.schedule.days,
+                ),
+                radius: AppRadius.card,
               ),
+            ),
+            if (isActive)
+              const PaperCard(
+                child: Skeleton(height: 108, radius: AppRadius.card),
+              ),
+          ],
+        );
+      }
+      return PaperCard(
+        child: InlineError(
+          message: failureMessage(l10n, mine.error!),
+          onRetry: () =>
+              ref.invalidate(ownCheckInsOfProvider(me, challenge.id)),
+        ),
       );
     }
     final card = todayCard(challenge, checkIns, me: me, now: now);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (card != null)
+        GroundHeading(l10n.calendarTitle),
+        CheckInCalendar(
+          calendarDays(challenge, checkIns, now),
+          today: CalendarDay.at(now, challenge.settings.timezone),
+          entrance: entrance,
+        ),
+        if (card != null) ...[
           TodayCardView(
             challenge: challenge,
             card: card,
             week: currentWeek(challenge, checkIns, now),
             title: l10n.sectionToday,
           ),
-        SectionHeader(l10n.calendarTitle),
-        CheckInCalendar(calendarDays(challenge, checkIns, now)),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs),
+        ],
       ],
     );
   }

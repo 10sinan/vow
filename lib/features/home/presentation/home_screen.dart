@@ -125,7 +125,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
         actions: const [NotificationBell()],
       ),
-      body: body,
+      body: PaperCards(child: body),
     );
   }
 
@@ -198,7 +198,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           now: now,
           entrance: _entrance,
         ),
-      if (questions.isNotEmpty) rising(_Heading(l10n.sectionNeedsAnswer)),
+      if (questions.isNotEmpty) rising(GroundHeading(l10n.sectionNeedsAnswer)),
       for (final (:challenge, :checkIn) in questions)
         rising(
           CheckInTile(
@@ -210,7 +210,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
           inset: 14,
         ),
-      if (waiting.isNotEmpty) rising(_Heading(l10n.sectionReviews)),
+      if (waiting.isNotEmpty) rising(GroundHeading(l10n.sectionReviews)),
       for (final (i, (:challenge, :count)) in waiting.indexed)
         rising(
           _ReviewRow(
@@ -224,7 +224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       for (final (i, build) in pile.indexed)
         rising(build(paper(i), isLast: i == pile.length - 1)),
       if (invites.isNotEmpty)
-        rising(_Heading(l10n.sectionInvitesCount(invites.length))),
+        rising(GroundHeading(l10n.sectionInvitesCount(invites.length))),
       for (final (i, invite) in invites.indexed)
         rising(_InviteRow(invite, isLast: i == invites.length - 1), inset: 14),
     ];
@@ -267,25 +267,6 @@ class _Greeting extends ConsumerWidget {
 }
 
 /// A heading right on the ground.
-class _Heading extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 18, bottom: AppSpacing.xs),
-    child: Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(color: TicketColors.of(context).onGround, height: 1),
-      ),
-    ),
-  );
-}
-
 /// The week, the slot and the big ticket that comes out of it.
 class _Top extends ConsumerWidget {
   const new({

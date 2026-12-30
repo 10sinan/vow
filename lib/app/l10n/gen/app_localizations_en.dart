@@ -1433,6 +1433,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarTitle => 'Your days';
 
   @override
+  String get calendarShowAll => 'All days';
+
+  @override
+  String get calendarShowLess => 'Show fewer';
+
+  @override
   String get dayUpcoming => 'Upcoming';
 
   @override
@@ -1799,6 +1805,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardEmpty => 'No proof has been settled yet';
+
+  @override
+  String get leaderboardPlayer => 'Player';
 
   @override
   String rankLabel(int rank) {

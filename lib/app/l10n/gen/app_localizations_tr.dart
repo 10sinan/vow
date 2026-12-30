@@ -1388,6 +1388,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get calendarTitle => 'Günlerin';
 
   @override
+  String get calendarShowAll => 'Bütün günler';
+
+  @override
+  String get calendarShowLess => 'Daha az göster';
+
+  @override
   String get dayUpcoming => 'Gelecek';
 
   @override
@@ -1743,6 +1749,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get leaderboardEmpty => 'Henüz sonuçlanan kanıt yok';
+
+  @override
+  String get leaderboardPlayer => 'Oyuncu';
 
   @override
   String rankLabel(int rank) {

@@ -10,6 +10,7 @@ class RollingNumber extends StatefulWidget {
     required this.format,
     required this.style,
     this.counts = true,
+    this.unitStyle,
     super.key,
   });
 
@@ -17,6 +18,9 @@ class RollingNumber extends StatefulWidget {
   final String Function(int value) format;
   final TextStyle? style;
   final bool counts;
+
+  /// For what [format] writes around the number.
+  final TextStyle? unitStyle;
 
   @override
   State<RollingNumber> createState() => _RollingNumberState();
@@ -88,14 +92,27 @@ class _RollingNumberState extends State<RollingNumber>
     child: AnimatedBuilder(
       animation: _change,
       builder: (context, _) {
-        final text = Text(
-          widget.format(_shown),
-          maxLines: 1,
-          // Digits of one width, so that nothing next to it moves.
-          style: widget.style?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+        // Digits of one width, so that nothing next to it moves.
+        final style = widget.style?.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
         );
+        final shown = widget.format(_shown);
+        final number = widget.unitStyle == null
+            ? null
+            : RegExp(r'[-−]?\d+').firstMatch(shown);
+        final text = number == null
+            ? Text(shown, maxLines: 1, style: style)
+            : Text.rich(
+                TextSpan(
+                  style: widget.unitStyle,
+                  children: [
+                    TextSpan(text: shown.substring(0, number.start)),
+                    TextSpan(text: number[0], style: style),
+                    TextSpan(text: shown.substring(number.end)),
+                  ],
+                ),
+                maxLines: 1,
+              );
         return widget.counts
             ? text
             : ScaleTransition(scale: _scale, child: text);

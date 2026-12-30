@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vow/app/theme/app_spacing.dart';
 import 'package:vow/app/theme/ticket_colors.dart';
 
 /// Whether the text is so large that things no longer fit side by side.
@@ -146,5 +147,117 @@ class PaperSheet extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: child,
     ),
+  );
+}
+
+/// A heading directly on the coloured ground.
+class GroundHeading extends StatelessWidget {
+  const new(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 18, bottom: AppSpacing.xs),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.headlineSmall
+            ?.copyWith(color: TicketColors.of(context).onGround, height: 1),
+      ),
+    ),
+  );
+}
+
+/// A rounded piece of paper in a list on the coloured ground.
+class PaperCard extends StatelessWidget {
+  const new({
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+    super.key,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+      color: TicketColors.of(context).paper,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: padding, child: child),
+    ),
+  );
+}
+
+/// A dashed line along the bottom of what it paints on, where paper can be
+/// torn.
+class DashedEdge extends CustomPainter {
+  const new(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintDashes(
+    canvas,
+    Offset(0, size.height - 1),
+    Offset(size.width, size.height - 1),
+    color,
+  );
+
+  @override
+  bool shouldRepaint(DashedEdge old) => old.color != color;
+}
+
+/// A dashed line from [from] to [to], in one call.
+void paintDashes(Canvas canvas, Offset from, Offset to, Color color) {
+  const step = 9.0;
+  final way = to - from;
+  final count = (way.distance / step).floor();
+  if (count <= 0) return;
+  final path = Path();
+  for (var i = 0; i < count; i++) {
+    final start = from + way * ((i + 0.2) / count);
+    final end = from + way * ((i + 0.8) / count);
+    path
+      ..moveTo(start.dx, start.dy)
+      ..lineTo(end.dx, end.dy);
+  }
+  canvas.drawPath(
+    path,
+    Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2,
+  );
+}
+
+/// An outlined button directly on the coloured ground: made of paper.
+ButtonStyle paperButton(BuildContext context) {
+  final colors = TicketColors.of(context);
+  return OutlinedButton.styleFrom(
+    backgroundColor: colors.paper,
+    foregroundColor: colors.ink,
+    side: BorderSide.none,
+  );
+}
+
+/// Cards of the app made of the same paper as the tickets, for screens with
+/// the coloured ground.
+class PaperCards extends StatelessWidget {
+  const new({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CardTheme(
+    data: CardTheme.of(context).copyWith(
+      color: TicketColors.of(context).paper,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    child: child,
   );
 }

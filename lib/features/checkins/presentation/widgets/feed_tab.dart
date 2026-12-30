@@ -6,15 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/router/app_routes.dart';
 import 'package:vow/app/theme/app_spacing.dart';
+import 'package:vow/app/theme/ticket_colors.dart';
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/failure_message.dart';
 import 'package:vow/core/time/minute_clock.dart';
 import 'package:vow/core/widgets/app_empty_view.dart';
+import 'package:vow/core/widgets/ticket.dart';
 import 'package:vow/features/auth/presentation/providers/auth_providers.dart';
 import 'package:vow/features/auth/presentation/widgets/validators.dart';
 import 'package:vow/features/challenges/domain/entities/challenge.dart';
 import 'package:vow/features/challenges/presentation/screens/challenges_screen.dart';
-import 'package:vow/features/challenges/presentation/widgets/challenge_card.dart';
 import 'package:vow/features/challenges/presentation/widgets/challenge_format.dart';
 import 'package:vow/features/checkins/domain/services/check_in_rules.dart';
 import 'package:vow/features/checkins/presentation/providers/check_ins_providers.dart';
@@ -36,7 +37,7 @@ class FeedTab extends ConsumerWidget {
     final waiting = loadingOrError(context, [
       feed,
     ], onRetry: () => ref.invalidate(provider));
-    if (waiting != null) return waiting;
+    if (waiting != null) return PaperSheet(child: waiting);
     final (:items, :hasMore, :loadingMore, :moreFailure) = feed.requireValue;
     Future<void> refresh() async {
       try {
@@ -63,16 +64,18 @@ class FeedTab extends ConsumerWidget {
           slivers: [
             SliverFillRemaining(
               hasScrollBody: false,
-              child: AppEmptyView(
-                icon: Icons.photo_library_outlined,
-                title: l10n.feedEmptyTitle,
-                description: l10n.feedEmptyBody,
-                actionLabel: isOpen ? l10n.checkInAdd : null,
-                onAction: isOpen
-                    ? () => unawaited(
-                        context.push(AppRoutes.addCheckIn(challenge.id)),
-                      )
-                    : null,
+              child: PaperSheet(
+                child: AppEmptyView(
+                  icon: Icons.photo_library_outlined,
+                  title: l10n.feedEmptyTitle,
+                  description: l10n.feedEmptyBody,
+                  actionLabel: isOpen ? l10n.checkInAdd : null,
+                  onAction: isOpen
+                      ? () => unawaited(
+                          context.push(AppRoutes.addCheckIn(challenge.id)),
+                        )
+                      : null,
+                ),
               ),
             ),
           ],
@@ -85,7 +88,7 @@ class FeedTab extends ConsumerWidget {
       onRefresh: refresh,
       child: ListView.builder(
         key: const PageStorageKey('challenge-feed'),
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, AppSpacing.md),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: items.length + (hasMore ? 1 : 0),
         itemBuilder: (context, i) {
@@ -104,7 +107,7 @@ class FeedTab extends ConsumerWidget {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SectionHeader(
+                      GroundHeading(
                         ChallengeFormat.of(context).shortDay(c.day),
                       ),
                       tile,
@@ -112,18 +115,24 @@ class FeedTab extends ConsumerWidget {
                   );
           }
           if (moreFailure != null && !loadingMore) {
-            return InlineError(
-              message: failureMessage(l10n, moreFailure),
-              onRetry: more,
+            return PaperCard(
+              child: InlineError(
+                message: failureMessage(l10n, moreFailure),
+                onRetry: more,
+              ),
             );
           }
           // Reaching the end asks for the next page, once.
           if (!loadingMore) {
             WidgetsBinding.instance.addPostFrameCallback((_) => more());
           }
-          return const Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Center(child: CircularProgressIndicator()),
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Center(
+              child: CircularProgressIndicator(
+                color: TicketColors.of(context).onGround,
+              ),
+            ),
           );
         },
       ),

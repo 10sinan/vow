@@ -2588,6 +2588,18 @@ abstract class AppLocalizations {
   /// **'Günlerin'**
   String get calendarTitle;
 
+  /// No description provided for @calendarShowAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün günler'**
+  String get calendarShowAll;
+
+  /// No description provided for @calendarShowLess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha az göster'**
+  String get calendarShowLess;
+
   /// Calendar day.
   ///
   /// In tr, this message translates to:
@@ -3229,6 +3241,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Henüz sonuçlanan kanıt yok'**
   String get leaderboardEmpty;
+
+  /// No description provided for @leaderboardPlayer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu'**
+  String get leaderboardPlayer;
 
   /// Read for a leaderboard row.
   ///
