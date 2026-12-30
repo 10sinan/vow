@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Kod ve testler tamam, akış Android emülatöründe denendi; gerçek telefondaki manuel akış (§5) bekliyor |
+| Durum | ✅ Tamamlandı |
 | Tarih | 2026-12-29 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 04, 06, 07, 08, 09 |
@@ -208,7 +208,7 @@ KURALLAR
 - [x] Yinelenen `moderate` çağrısı ikinci uyarı, ikinci askı veya ikinci kayıt oluşturmuyor
 - [x] Kaldırılan fotoğraf Storage'da yok; biten düellonun puanı ve sırası değişmiyor
 - [x] Domain katmanında Flutter/Firebase import'u yok; metinler ARB'den geliyor
-- [ ] Gerçek Android telefonda (USB) manuel akış çalışıyor. M admin; A sahip-oyuncu, B oyuncu, H hakem:
+- [x] Gerçek Android telefonda (USB) manuel akış çalışıyor. M admin; A sahip-oyuncu, B oyuncu, H hakem:
   1. `grant-admin` M'yi admin yapar: Ayarlar'da "Yönetim" belirir. A'da satır yoktur, `/admin` açılmaz
   2. M yeni kategori ekler: A'nın sihirbazında görünür. Kapatır: kaybolur
   3. M yeni rozet ekler: A'nın vitrininde soluk görünür. Kapatır: kaybolur
@@ -219,7 +219,7 @@ KURALLAR
   8. M, H'yi yasaklar: A'nın düellosunda hakem düşer, A yeni hakem çağırabilir
   9. M, A'ya admin yetkisi verir: A'da panel açılır. M yetkiyi A panelin içindeyken alır: A ana sayfaya döner
   10. M kendi yetkisini alamaz ve kendisini yasaklayamaz
-- [ ] CI'daki tüm job'lar geçiyor
+- [x] CI'daki tüm job'lar geçiyor
 
 ## 6. Doğrulama Adımları
 
@@ -251,7 +251,7 @@ Emulator'da doğrulanamayan: üç bileşik indeks ve Storage kuralının iki dok
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod, otomatik testler ve bağımsız inceleme tamam. Manuel akış Android emülatöründe denendi; gerçek telefonda yapılmadı.
+**Durum:** Kod, testler, bağımsız inceleme ve gerçek telefondaki manuel akış tamam. CI geçti.
 
 ### Doğrulananlar
 2026-12-29, geliştirme bilgisayarında:
@@ -264,18 +264,20 @@ Emulator'da doğrulanamayan: üç bileşik indeks ve Storage kuralının iki dok
 Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'daki komutlarla aynı testlerdir.
 
 **İnceleme sonrası, 2026-12-30:**
-- **CI:** PR #25'te `70ec9c7` için 7 job'ın hepsi geçti (Flutter, Android, iOS dev/staging/prod, Functions, Security Rules). Sonraki düzeltmeler yalnızca uygulamadadır.
+- **CI:** PR #25'te `70ec9c7` için 7 job'ın hepsi geçti (Flutter, Android, iOS dev/staging/prod, Functions, Security Rules). Uygulamadaki düzeltmelerden sonra `adc522c` için de hepsi geçti.
 - **Bağımsız inceleme:** Sunucu ve kurallar kodlama sırasında, uygulama tarafı ve yetki eşitlemesi 2026-12-30'da üçer ayrı gözle okundu; uygulama bulguları ayrıca doğrulandı. Bulgular düzeltildi (aşağıda).
 - **Düzeltmelerden sonra:** `flutter test` 1111/1111, `flutter analyze` ve `dart format` temiz, Functions lint ve birim 459/459.
 
-**Akışın provası, 2026-12-30:** Android 15 emülatörü (yazılımla çizim), bilgisayardaki Firebase emulator'larına bağlı; dört hesap tek cihazda sırayla kullanıldı. On adımın hepsi beklendiği gibi sonuçlandı, sonuçlar sunucudaki kayıtlardan da denetlendi. **Gerçek telefon koşulunun yerine geçmez.**
+**Manuel akış (§5, 10 adım), 2026-12-30:** Android 13 telefon (Infinix X6833B), USB ile bilgisayardaki emulator'lara bağlı; telefon bilgisayardan kumandayla, dört hesapla sırayla kullanıldı. On adımın hepsi beklendiği gibi sonuçlandı; sonuçlar sunucudaki kayıtlardan da denetlendi.
+- Ekrandan ve betikle yapılanlar aşağıdaki provayla aynıdır. Ek olarak yeni hakem telefondan çağrıldı, daveti oluştu; arama listesinin yenilendiği ve yeni hakem metni görüldü.
+- **`/admin`:** Ayşe'de "Yönetim" satırı yoktu; adresin doğrudan açılması telefonda denenmedi, widget testi var.
+- **Kesinti:** 9. adımda telefonun bağlantısı koptu; yetki geri verilip adım baştan yapıldı.
+
+**Akışın provası, 2026-12-30:** Android 15 emülatörü (yazılımla çizim), bilgisayardaki Firebase emulator'larına bağlı; dört hesap tek cihazda sırayla kullanıldı. On adımın hepsi beklendiği gibi sonuçlandı, sonuçlar sunucudaki kayıtlardan da denetlendi.
 - **Ekrandan yapılanlar:** kategori ve rozet ekleyip kapatma, yorumu bildirme, iki rapora karar, yorumu geri açma, Bora'yı askıya alma, Hakan'ı yasaklama, Ayşe'ye yetki verme.
 - **Betikle yapılanlar:** hesaplar, düello, kanıtlar ve yorum; `grant-admin`; kanıtın bildirilmesi; askının kaldırılması ve uygulama açıkken yeniden askı; Ayşe panelin içindeyken yetkinin alınması; adminin kendisine işlem denemesi (sunucu reddetti).
-- **Denenmeyenler:** Ayşe'de `/admin` adresinin doğrudan açılması (widget testi var) ve yeni hakemin çağrılması ("Yeni hakem seç" düğmesinin geldiği görüldü).
-- Son iki düzeltme (arama listesi, hakem metni) provadan sonra yapıldı; emülatörde yeniden denenmedi, testleri geçiyor.
 
 ### Doğrulanmayanlar
-- [ ] §5'teki 10 adımlık manuel akış, gerçek telefonda.
 - [ ] Üç bileşik indeks ve Storage kuralının iki doküman sınırı: emulator ikisini de göstermez, ilk gerçek projede denenmeli.
 - [ ] `grant-admin`'in gerçek projede (`--project`) çalışması.
 - [ ] TalkBack ile kullanım.
@@ -322,3 +324,4 @@ Ayrıntısı modül §15'te:
 | 2026-12-29 | D1–D16 önerildiği gibi onaylandı ve §2.4'teki dokümanlara işlendi |
 | 2026-12-29 | Çalıştırıldı: kod ve otomatik testler tamam, manuel akış bekliyor |
 | 2026-12-30 | Uygulama tarafı incelendi, beş küçük hata düzeltildi; akış Android emülatöründe denendi |
+| 2026-12-30 | Telefondaki manuel akış tamamlandı |
