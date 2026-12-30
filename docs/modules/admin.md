@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Uygulandı (Prompt 10); telefondaki manuel akış bekliyor. §15 Prompt 10b'de |
+| Durum | ✅ Uygulandı (Prompt 10). §15 Prompt 10b'de |
 | Sahip | _TBD_ |
 | Son güncelleme | 2026-12-29 |
 | İlgili gereksinimler | FR-AD-01 … FR-AD-05, FR-BD-01, FR-SOC-04 (rapor kuyruğu) |
