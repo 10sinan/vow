@@ -26,7 +26,7 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | 09b | Push ve hatırlatmalar | FCM token yönetimi, bildirim izni, push gönderimi, kanıt hatırlatması, hakeme gruplanmış push, tercih anahtarları. Gerçek Firebase projesi gerektirir | modules/notifications, docs/02 §9, FR-CI-08 | 09 | ⏳ (Firebase projesi bekleniyor) |
 | 10 | [Admin paneli](10-admin.md) | `setUserRole`, kategori/rozet yönetimi, rapor kuyruğu, kullanıcı moderasyonu | modules/admin, docs/02 §10, docs/06 | 03, 04, 06–09 | ✅ |
 | 10b | Düello moderasyonu | Dondurma, açma ve iptal; adminin düello ekranı, hakemsiz kalan cezaların kapatılması; dondurulan günlerin telafisi, dondurma bildirimleri | modules/admin §15, FR-AD-04 | 10 | ⏳ |
-| 11 | [Bilet arayüzü](11-bilet-ui.md) | Uygulamanın yeni görünümü: her düello bir biniş kartı. Tema, ana sayfa, düello, liderlik, kanıt formu; mühür ve yırtılma hareketleri | docs/05, [maket](../design/bilet/index.html) | 05, 06, 07, 09 | 🔵 (A ve B bitti, C sırada) |
+| 11 | [Bilet arayüzü](11-bilet-ui.md) | Uygulamanın yeni görünümü: her düello bir biniş kartı. Tema, ana sayfa, düello, liderlik, kanıt formu; mühür ve yırtılma hareketleri | docs/05, [maket](../design/bilet/index.html) | 05, 06, 07, 09 | 🔵 (kodlandı, gerçek telefonda doğrulanmadı) |
 
 ## Notlar
 

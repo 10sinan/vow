@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 A ve B bitti, gerçek telefonda doğrulanmadı. C çalıştırılıyor. D1–D10 onaylandı (2026-12-30) |
+| Durum | 🔵 A, B ve C kodlandı; gerçek telefondaki manuel akış doğrulanmadı. D1–D10 onaylandı (2026-12-30) |
 | Tarih | 2026-12-30 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06, 07, 09 |
@@ -189,19 +189,19 @@ KURALLAR
 - [x] Ortak bilet, delikli çizgi ve mühür widget'ları
 - [x] Yeni ana sayfa ve alt çubuk (A)
 - [x] Kupon takvim, akış kartları, liderlik tablosu (B)
-- [ ] Bilet biçimli kanıt formu ve yırtılma (C)
-- [ ] TR + EN ARB anahtarları
-- [ ] Güncellenmiş dokümanlar (§2.5)
+- [x] Bilet biçimli kanıt formu ve yırtılma (C)
+- [x] TR + EN ARB anahtarları
+- [x] Güncellenmiş dokümanlar (§2.5)
 
 ## 5. Kabul Kriterleri
 
-- [ ] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
-- [ ] §2.6 dışında var olan hiçbir testin beklentisi değişmedi
-- [ ] `functions/`, `rules-tests/`, `firestore.rules`, `storage.rules` ve `data` katmanları değişmedi
-- [ ] Kontrast testi iki temada geçiyor
-- [ ] 320 dp, %200 yazı, TR/EN, açık/koyu testlerinde taşma yok
-- [ ] Azaltılmış harekette hiçbir hareket oynamıyor, her içerik görünür
-- [ ] Onay kutlaması ≤ 1,5 sn ve kanıt başına bir kez
+- [x] `flutter analyze` sıfır sorun, `dart format` temiz, `flutter test` geçiyor
+- [x] §2.6 dışında var olan hiçbir testin beklentisi değişmedi
+- [x] `functions/`, `rules-tests/`, `firestore.rules`, `storage.rules` ve `data` katmanları değişmedi
+- [x] Kontrast testi iki temada geçiyor
+- [x] 320 dp, %200 yazı, TR/EN, açık/koyu testlerinde taşma yok
+- [x] Azaltılmış harekette hiçbir hareket oynamıyor, her içerik görünür
+- [x] Onay kutlaması ≤ 1,5 sn ve kanıt başına bir kez
 - [ ] Gerçek Android telefonda manuel akış, açık ve koyu temada:
   1. Ana sayfa açılır: bilet iner, koşucu bugünün gününde durur
   2. İki aktif düelloda süresi en az kalan, kanıt bekleyen büyük bilettir (D4)
@@ -306,6 +306,25 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 
 **Doğrulanmadı:** Gerçek telefonda akıcılık. B aşamasının hareketleri sanal telefonda da ölçülmedi.
 
+### 7.3 C aşaması (2026-12-30)
+
+**Yapılanlar**
+
+- Form tek bir bilet: gövdede düello, kalan süre, fotoğraflar ve not; koçanda kanıt saatleri, hata, yükleme yüzdesi, iptal ve "Gönder". Ek kanıt ve düzenleme aynı ekranı kullanır.
+- İlk fotoğrafın yeri bütün genişliği kaplar (`PhotoGrid.isRoomy`). Ceza kanıtı formu eski düzeninde kaldı.
+- Yırtılma (`core/widgets/tear_off_ticket.dart`): sunucu kabul edince koçan gevşer, kopar ve dönerek ekranın üstünden çıkar. Tek katman taşınır, yerleşim yeniden hesaplanmaz. Hatada ve iptalde oynamaz; geri tuşu beklemez; azaltılmış harekette form hemen kapanır.
+
+**Maketten ve prompt'tan sapmalar**
+
+- Ekran, koçan gözden kaybolunca (~0,9 sn) kapanmaya başlar; 1,1 sn'nin sonu beklenmez.
+- "Kanıtın gönderildi" bildirimi yırtılmadan sonra çıkar; o sırada koçanda aynı yazı durur.
+- Koçan ve "Gönder" klavye açıkken de görünür kalır. Yazı büyükse yer kalmadığı için bilet bütün olarak kayar.
+- Başlık çubuğu `Scaffold.appBar` yerine gövdededir; koçan çubuğun önünden geçer. Büyük yazıda çubuğun altında kesilir.
+
+**Testler:** Var olan hiçbir testin beklentisi değişmedi. Ortak yardımcı `settle()` (`challenge_app.dart`) 1 sn yerine 2,2 sn bekliyor, çünkü form artık yırtılmadan sonra kapanıyor. Yeni: `check_in_form_look_test.dart`. `flutter analyze` temiz, `flutter test`: 1187 test geçti. Android ve iOS derlemesi, `functions` ve `rules-tests` CI'da doğrulanır.
+
+**Doğrulanmadı:** §5'teki manuel akış ve gerçek telefonda akıcılık. B ve C'nin hareketleri sanal telefonda da ölçülmedi.
+
 ## 8. Revizyon Geçmişi
 
 | Tarih | Değişiklik |
@@ -314,3 +333,4 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 | 2026-12-30 | D1–D10 önerildiği gibi onaylandı, A aşaması başladı |
 | 2026-12-30 | A aşaması bitti; sonuçlar §7.1'de |
 | 2026-12-30 | B aşaması bitti; sonuçlar §7.2'de |
+| 2026-12-30 | C aşaması kodlandı; sonuçlar §7.3'te |

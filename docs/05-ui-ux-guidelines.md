@@ -178,7 +178,7 @@ Her veri gösteren ekran **dört durumu** açıkça ele almak zorundadır: **Loa
 - **Ana sayfa açılışı:** Büyük bilet yazıcı ağzından iner, koşucu bugünün gününe ilerler, diğer biletler yukarı kayar. Oturumda bir kez oynar; sekme değişimi ve yenileme tekrarlatmaz.
 - **Takvim ve liderlik açılışı:** Kuponlar ve satırlar sırayla açılır (~1 sn), düello ekranı açıldığında bir kez.
 - **Sıra değişimi:** Satır yeni yerine kayar, puan ardından sayarak artar (Prompt 11 B).
-- **Kanıt gönderimi** kabul edilince formun koçanı yırtılır (Prompt 11 C).
+- **Kanıt gönderimi** kabul edilince formun koçanı yırtılıp uçar (~1 sn), sonra ekran kapanır. Hatada oynamaz (Prompt 11 C).
 - **Akıcılık:** Hareketler yalnızca konum, dönüş, ölçek ve saydamlık değiştirir; yerleşimi veya bulanıklığı her karede yeniden hesaplamaz. Hareket sürerken dokunma engellenmez.
 - Zaman pencereleri her zaman kullanıcının yerel saatinde **ve** düello saat diliminde (farklıysa) gösterilir.
 - Kalan süre göstergesi: "Bugünkü check-in için 3 sa 12 dk kaldı".
