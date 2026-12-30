@@ -3035,7 +3035,7 @@ abstract class AppLocalizations {
   /// Notice for the owner.
   ///
   /// In tr, this message translates to:
-  /// **'Hakemin hesabı silinmiş. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.'**
+  /// **'Hakem artık düelloda değil. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.'**
   String get moderatorGoneBody;
 
   /// Notice for the owner.

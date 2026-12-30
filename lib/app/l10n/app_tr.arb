@@ -978,7 +978,7 @@
   "@reviewDone": {"description": "Snack bar."},
   "moderatorGoneTitle": "Düellonun hakemi yok",
   "@moderatorGoneTitle": {"description": "Notice for the owner."},
-  "moderatorGoneBody": "Hakemin hesabı silinmiş. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.",
+  "moderatorGoneBody": "Hakem artık düelloda değil. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.",
   "@moderatorGoneBody": {"description": "Notice for the owner."},
   "moderatorAskedBody": "Hakemlik davetine yanıt bekleniyor. Kabul edilene kadar kanıtlar 48 saat sonra otomatik onaylanır.",
   "@moderatorAskedBody": {"description": "Notice for the owner."},

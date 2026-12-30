@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show BackButton;
 import 'package:vow/core/errors/failure.dart';
 import 'package:vow/core/errors/moderation_error_code.dart';
 import 'package:vow/core/result/result.dart';
@@ -57,6 +58,33 @@ void main() {
     expect(find.text('Bora Bora'), findsOne);
     await tester.tapKey('user-u2');
     expect(tester.byKey('admin-user'), findsOne);
+  });
+
+  testWidgets('the list shows what was done to an account meanwhile', (
+    tester,
+  ) async {
+    AppUser found(UserStatus status) => appUser(
+      uid: 'u2',
+      username: 'bora',
+      displayName: 'Bora',
+      status: status,
+    );
+    fakes.search.result = Success([found(UserStatus.active)]);
+    final l10n = await tester.openAdmin('/admin/users', fakes, users: users);
+    await tester.enterText(tester.byKey('user-search-field'), 'bor');
+    await tester.settle();
+    expect(find.textContaining(l10n.adminStatusActive), findsOne);
+    await tester.tapKey('user-u2');
+    fakes.search.result = Success([found(UserStatus.banned)]);
+    await tester.tap(find.byType(BackButton));
+    await tester.settle();
+    expect(find.textContaining(l10n.adminStatusBanned), findsOne);
+    // Without a connection the last answer stays.
+    await tester.tapKey('user-u2');
+    fakes.search.result = const Err(Failure.network());
+    await tester.tap(find.byType(BackButton));
+    await tester.settle();
+    expect(find.textContaining(l10n.adminStatusBanned), findsOne);
   });
 
   testWidgets('search: nobody, and an error with retry', (tester) async {

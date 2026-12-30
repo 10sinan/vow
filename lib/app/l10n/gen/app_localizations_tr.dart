@@ -1626,7 +1626,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get moderatorGoneBody =>
-      'Hakemin hesabı silinmiş. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.';
+      'Hakem artık düelloda değil. Yeni bir hakem gelene kadar kanıtlar 48 saat sonra otomatik onaylanır.';
 
   @override
   String get moderatorAskedBody =>

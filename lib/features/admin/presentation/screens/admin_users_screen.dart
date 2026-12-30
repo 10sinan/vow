@@ -47,8 +47,14 @@ class _Results extends ConsumerWidget {
       itemBuilder: (context, i) => AdminUserTile(
         found[i],
         key: Key('user-${found[i].uid}'),
-        onTap: () => unawaited(context.push(AppRoutes.adminUser(found[i].uid))),
+        onTap: () => unawaited(_open(context, ref, found[i].uid)),
       ),
     );
+  }
+
+  /// The account may have changed on its page, and the list is read only once.
+  Future<void> _open(BuildContext context, WidgetRef ref, String uid) async {
+    await context.push(AppRoutes.adminUser(uid));
+    if (context.mounted) ref.invalidate(usersWithPrefixProvider(prefix));
   }
 }

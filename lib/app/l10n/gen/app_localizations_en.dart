@@ -1673,7 +1673,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moderatorGoneBody =>
-      'The moderator\'s account is gone. Until there is a new one, check-ins are approved automatically after 48 hours.';
+      'The moderator is no longer in this challenge. Until there is a new one, check-ins are approved automatically after 48 hours.';
 
   @override
   String get moderatorAskedBody =>
