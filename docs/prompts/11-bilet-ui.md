@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 A aşaması bitti, gerçek telefonda doğrulanmadı. B ve C bekliyor. D1–D10 onaylandı (2026-12-30) |
+| Durum | 🔵 A ve B bitti, gerçek telefonda doğrulanmadı. C çalıştırılıyor. D1–D10 onaylandı (2026-12-30) |
 | Tarih | 2026-12-30 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06, 07, 09 |
@@ -188,7 +188,7 @@ KURALLAR
 - [x] Yeni açık ve koyu tema, `StatusColors`, `assets/fonts/` ve lisans metni
 - [x] Ortak bilet, delikli çizgi ve mühür widget'ları
 - [x] Yeni ana sayfa ve alt çubuk (A)
-- [ ] Kupon takvim, akış kartları, liderlik tablosu (B)
+- [x] Kupon takvim, akış kartları, liderlik tablosu (B)
 - [ ] Bilet biçimli kanıt formu ve yırtılma (C)
 - [ ] TR + EN ARB anahtarları
 - [ ] Güncellenmiş dokümanlar (§2.5)
@@ -285,6 +285,27 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 - iOS: CI'da doğrulanacak.
 - `functions/` ve `rules-tests/` değişmedi, testleri yerelde çalıştırılmadı; CI'da doğrulanacak.
 
+### 7.2 B aşaması (2026-12-30)
+
+**Yapılanlar**
+
+- Özet: yedili kupon takvim, bugün kartı, kanıt saatleri + hakem + ceza bileti (`RulesTicket`), koşullar ve oyuncular. Hepsi mercan zeminde kâğıt kartlar.
+- Akış: fotoğraf solda koçan gibi durur; kaçırılan günde fotoğraf yerine durum ikonu vardır. Aynı kart ana sayfada ve hakem kuyruğunda da kullanılır.
+- Liderlik: tek kâğıtta tablo, kendi satırın lacivert. Cezalar'a giriş üstte kaldı.
+- Hareketler (`core/widgets`): `Unfolding` kuponları ve satırları sırayla açar (~1 sn, ekran açıldığında bir kez). `SlidingColumn` sıra değişince satırı yeni yerine kaydırır (0,8 sn), puan ardından sayarak artar. İkisi de yalnızca çizimi değiştirir, yerleşim bir kez hesaplanır.
+
+**Maketten ve prompt'tan sapmalar**
+
+- Beş haftadan uzun düelloda takvim önce dört haftayı gösterir, "Bütün günler" ile açılır. Yoksa 90 günlük düelloda "Kanıt yükle" ekranın çok altında kalırdı.
+- 320 dp genişlikte takvim günleri yaklaşık 41 dp enindedir (yükseklik 90 dp); yedi sütun 48 dp'ye sığmaz. 390 dp'de 48 dp'yi geçer.
+- Takvim yazıları en çok %120 büyür. Gün ve durum ekran okuyucuya tam okunur.
+- Takvimin altındaki açıklama satırı (Onaylandı, Kaçırıldı) çizilmedi; basılı tutunca günün durumu yazar.
+- Dar ekranda dört haneli puan adın altına iner.
+
+**Testler:** Var olan hiçbir test değişmedi (`leaderboard_screens_test.dart` dahil). Yeni: `duel_look_test.dart` (takvim, açılış, sıra kayması, azaltılmış hareket, 320 dp × üç yazı boyutu × TR/EN × açık/koyu). `flutter analyze` temiz, `flutter test`: 1168 test geçti.
+
+**Doğrulanmadı:** Gerçek telefonda akıcılık. B aşamasının hareketleri sanal telefonda da ölçülmedi.
+
 ## 8. Revizyon Geçmişi
 
 | Tarih | Değişiklik |
@@ -292,3 +313,4 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 | 2026-12-30 | İlk taslak: beş maketten Bilet seçildi. D1–D10 onay bekliyor |
 | 2026-12-30 | D1–D10 önerildiği gibi onaylandı, A aşaması başladı |
 | 2026-12-30 | A aşaması bitti; sonuçlar §7.1'de |
+| 2026-12-30 | B aşaması bitti; sonuçlar §7.2'de |
