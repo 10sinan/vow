@@ -66,4 +66,7 @@ Kodlama işi bitti denmeden önce bunların hepsi geçmelidir.
 
 - Her prompt ayrı bir branch'te çalıştırılır ve sonunda **draft PR** açılır.
 - `main`'e doğrudan push yapılmaz, force-push yapılmaz, merge kararını kullanıcı verir.
-- Commit mesajları conventional formatta ve Türkçedir. Örnek: `feat(auth): e-posta ile giriş`.
+- **GitHub'a yazılan her şey Türkçedir:** commit mesajları, PR başlıkları ve açıklamaları, issue'lar, yorumlar, inceleme notları, etiketler ve sürüm notları.
+  - Commit mesajları ve PR başlıkları conventional formattadır. Örnek: `feat(auth): e-posta ile giriş`.
+  - Branch adlarının açıklama kısmı da Türkçedir, Türkçe karakter kullanılmaz. Örnek: `feat/bilet-arayuzu`.
+  - Olduğu gibi kalanlar: `feat`, `fix`, `docs` gibi ön ekler, kod ve dosya adları, araçların eklediği imza satırları (`Co-Authored-By` vb.).
