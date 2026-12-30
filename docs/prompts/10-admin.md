@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Kod ve testler tamam; telefondaki manuel akış (§5) bekliyor |
+| Durum | 🔵 Kod ve testler tamam, akış Android emülatöründe denendi; gerçek telefondaki manuel akış (§5) bekliyor |
 | Tarih | 2026-12-29 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 03, 04, 06, 07, 08, 09 |
@@ -251,7 +251,7 @@ Emulator'da doğrulanamayan: üç bileşik indeks ve Storage kuralının iki dok
 
 ## 7. Sonuç ve Notlar
 
-**Durum:** Kod ve otomatik testler tamam. Telefondaki manuel akış yapılmadı, CI'ın sonucu bekleniyor.
+**Durum:** Kod, otomatik testler ve bağımsız inceleme tamam. Manuel akış Android emülatöründe denendi; gerçek telefonda yapılmadı.
 
 ### Doğrulananlar
 2026-12-29, geliştirme bilgisayarında:
@@ -263,9 +263,19 @@ Emulator'da doğrulanamayan: üç bileşik indeks ve Storage kuralının iki dok
 
 Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'daki komutlarla aynı testlerdir.
 
+**İnceleme sonrası, 2026-12-30:**
+- **CI:** PR #25'te `70ec9c7` için 7 job'ın hepsi geçti (Flutter, Android, iOS dev/staging/prod, Functions, Security Rules). Sonraki düzeltmeler yalnızca uygulamadadır.
+- **Bağımsız inceleme:** Sunucu ve kurallar kodlama sırasında, uygulama tarafı ve yetki eşitlemesi 2026-12-30'da üçer ayrı gözle okundu; uygulama bulguları ayrıca doğrulandı. Bulgular düzeltildi (aşağıda).
+- **Düzeltmelerden sonra:** `flutter test` 1111/1111, `flutter analyze` ve `dart format` temiz, Functions lint ve birim 459/459.
+
+**Akışın provası, 2026-12-30:** Android 15 emülatörü (yazılımla çizim), bilgisayardaki Firebase emulator'larına bağlı; dört hesap tek cihazda sırayla kullanıldı. On adımın hepsi beklendiği gibi sonuçlandı, sonuçlar sunucudaki kayıtlardan da denetlendi. **Gerçek telefon koşulunun yerine geçmez.**
+- **Ekrandan yapılanlar:** kategori ve rozet ekleyip kapatma, yorumu bildirme, iki rapora karar, yorumu geri açma, Bora'yı askıya alma, Hakan'ı yasaklama, Ayşe'ye yetki verme.
+- **Betikle yapılanlar:** hesaplar, düello, kanıtlar ve yorum; `grant-admin`; kanıtın bildirilmesi; askının kaldırılması ve uygulama açıkken yeniden askı; Ayşe panelin içindeyken yetkinin alınması; adminin kendisine işlem denemesi (sunucu reddetti).
+- **Denenmeyenler:** Ayşe'de `/admin` adresinin doğrudan açılması (widget testi var) ve yeni hakemin çağrılması ("Yeni hakem seç" düğmesinin geldiği görüldü).
+- Son iki düzeltme (arama listesi, hakem metni) provadan sonra yapıldı; emülatörde yeniden denenmedi, testleri geçiyor.
+
 ### Doğrulanmayanlar
-- [ ] §5'teki 10 adımlık manuel akış: telefon gerektirir.
-- [ ] iOS derlemesi: yalnızca CI'da denenir.
+- [ ] §5'teki 10 adımlık manuel akış, gerçek telefonda.
 - [ ] Üç bileşik indeks ve Storage kuralının iki doküman sınırı: emulator ikisini de göstermez, ilk gerçek projede denenmeli.
 - [ ] `grant-admin`'in gerçek projede (`--project`) çalışması.
 - [ ] TalkBack ile kullanım.
@@ -274,6 +284,13 @@ Emulator testleri aynı anda, her parça kendi portunda çalıştırıldı; §6'
 - **Aynı anda verilen ve alınan yetki:** Token'daki claim ile `globalRole` ayrı düşebiliyordu. İki koşul birden arandığı için kimse fazladan yetki almazdı, ama yetkili kişi paneli kullanamazdı. Claim yazıldıktan sonra rol yeniden okunur, eşitlenene kadar yinelenir.
 - **Yetki, panel açıkken alınınca** Ayarlar'ın üstüne açılmış admin ekranları açık kalıyordu; guard yalnızca en alttaki rotayı görüyor. Yönlendirici artık rol değişimini ayrıca dinler ve ana sayfaya döndürür. Veri zaten kurallarla korunuyordu.
 - **Bozuk hedef kimlikli rapor** (bildiren yazar, `a/b` gibi) kapatılamıyordu; artık yalnızca kapatılabilir.
+
+- **2026-12-30'daki inceleme ve provada bulunanlar:**
+  - Karar gönderilirken açılan kullanıcı sayfası veya fotoğraf, karar bitince kapanıyordu.
+  - İkon ve renk düğmelerinin adları çevrilmemişti ("fitness center", "#E4572E"); ekran okuyucu bunları okuyordu.
+  - %200 yazıda, bildirilen profil fotoğrafının üstündeki "Görmek için dokun" kesiliyordu.
+  - Kullanıcı arama listesi, hesabın sayfasından dönünce eski durumu gösteriyordu.
+  - Hakemi yasaklanan düelloda "Hakemin hesabı silinmiş" yazıyordu; BR-20 gereği metin artık "Hakem artık düelloda değil".
 
 ### Kararlar ve sapmalar
 - **`actionId` her kesin yanıttan sonra yenilenir** (modül §8.2). Kimlik yalnızca ekran açılınca üretilseydi, aynı ekrandan verilen ikinci uyarı yineleme sayılır ve kaybolurdu. Yanıtı kaybolan işlem yine aynı kimlikle gider.
@@ -304,3 +321,4 @@ Ayrıntısı modül §15'te:
 | 2026-12-29 | İlk taslak: modül dokümanıyla birlikte yazıldı. D1–D16 onay bekliyor |
 | 2026-12-29 | D1–D16 önerildiği gibi onaylandı ve §2.4'teki dokümanlara işlendi |
 | 2026-12-29 | Çalıştırıldı: kod ve otomatik testler tamam, manuel akış bekliyor |
+| 2026-12-30 | Uygulama tarafı incelendi, beş küçük hata düzeltildi; akış Android emülatöründe denendi |
