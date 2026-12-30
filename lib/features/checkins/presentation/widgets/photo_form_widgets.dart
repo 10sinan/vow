@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vow/app/l10n/gen/app_localizations.dart';
 import 'package:vow/app/theme/app_spacing.dart';
+import 'package:vow/app/theme/ticket_colors.dart';
 import 'package:vow/core/widgets/skeleton.dart';
 import 'package:vow/features/checkins/domain/entities/proof_photo.dart';
 import 'package:vow/features/checkins/domain/services/check_in_limits.dart';
@@ -31,10 +32,12 @@ class PhotoGrid extends StatelessWidget {
     required this.pathOf,
     required this.onRemove,
     required this.onAdd,
+    this.isRoomy = false,
     super.key,
   });
 
   static const _size = 104.0;
+  static const _roomyHeight = 168.0;
 
   final List<ProofPhoto> photos;
   final bool isPreparing;
@@ -47,11 +50,26 @@ class PhotoGrid extends StatelessWidget {
   final ValueChanged<String> onRemove;
   final VoidCallback onAdd;
 
+  /// Whether the place for the first photo takes the whole width.
+  final bool isRoomy;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final count = photos.length;
+    if (isRoomy && photos.isEmpty) {
+      return isPreparing
+          ? Semantics(
+              label: l10n.photoPreparing,
+              child: const Skeleton(
+                key: Key('photo-preparing'),
+                height: _roomyHeight,
+                radius: AppRadius.card,
+              ),
+            )
+          : _FirstPhoto(onAdd: isLocked ? null : onAdd);
+    }
     return Wrap(
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
@@ -125,6 +143,48 @@ class PhotoGrid extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The place for the first photo.
+class _FirstPhoto extends StatelessWidget {
+  const new({required this.onAdd});
+
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TicketColors.of(context);
+    final theme = Theme.of(context);
+    return OutlinedButton(
+      key: const Key('photo-add'),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(PhotoGrid._roomyHeight),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        backgroundColor: colors.secondPaper,
+        side: BorderSide(color: colors.perforation, width: 2),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+      ),
+      onPressed: onAdd,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.xs,
+        children: [
+          Icon(
+            Icons.add_a_photo_rounded,
+            size: 48,
+            color: theme.colorScheme.primary,
+          ),
+          Text(
+            AppLocalizations.of(context).photoAdd,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(color: colors.ink),
+          ),
+        ],
+      ),
     );
   }
 }

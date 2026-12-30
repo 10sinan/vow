@@ -16,7 +16,7 @@ class Ticket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _Shadow(TicketColors.of(context).shadow),
+    painter: TicketShadow(TicketColors.of(context).shadow),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -29,10 +29,15 @@ class Ticket extends StatelessWidget {
 
 /// The paper of one piece: rounded outside, notched where it is torn off.
 class TicketPiece extends StatelessWidget {
-  const new body({required this.child, super.key}) : isStub = false;
-  const new stub({required this.child, super.key}) : isStub = true;
+  const new body({required this.child, this.isTorn = false, super.key})
+    : isStub = false;
+  const new stub({required this.child, this.isTorn = false, super.key})
+    : isStub = true;
 
   final bool isStub;
+
+  /// Whether the pieces move apart: each has its own half of the holes then.
+  final bool isTorn;
   final Widget child;
 
   @override
@@ -41,6 +46,7 @@ class TicketPiece extends StatelessWidget {
     return CustomPaint(
       painter: _Paper(
         isStub: isStub,
+        isTorn: isTorn,
         paper: colors.paper,
         // The holes show what is behind the ticket.
         holes: colors.ground,
@@ -52,7 +58,12 @@ class TicketPiece extends StatelessWidget {
 }
 
 class _Paper extends CustomPainter {
-  const new({required this.isStub, required this.paper, required this.holes});
+  const new({
+    required this.isStub,
+    required this.isTorn,
+    required this.paper,
+    required this.holes,
+  });
 
   static const _notch = Radius.circular(13);
   static const _topCorner = Radius.circular(6);
@@ -61,6 +72,7 @@ class _Paper extends CustomPainter {
   static const double _holeStep = 13;
 
   final bool isStub;
+  final bool isTorn;
   final Color paper;
   final Color holes;
 
@@ -91,27 +103,43 @@ class _Paper extends CustomPainter {
         ..lineTo(0, _topCorner.y)
         ..arcToPoint(Offset(_topCorner.x, 0), radius: _topCorner);
     }
-    canvas.drawPath(path..close(), Paint()..color = paper);
-    if (!isStub) return;
+    path.close();
+    final paint = Paint()..color = paper;
+    final holes = Path();
     final start = _notch.x + _holeStep / 2;
     final room = w - 2 * start;
     final count = (room / _holeStep).floor();
-    if (count <= 0) return;
-    final hole = Paint()..color = holes;
-    for (var i = 0; i <= count; i++) {
-      final x = start + room * i / count;
-      canvas.drawCircle(Offset(x, 0), _holeSize / 2, hole);
+    for (var i = 0; count > 0 && i <= count; i++) {
+      holes.addOval(
+        Rect.fromCircle(
+          center: Offset(start + room * i / count, isStub ? 0 : h),
+          radius: _holeSize / 2,
+        ),
+      );
     }
+    if (isTorn) {
+      // Real holes, as there is more than the ground behind them now.
+      canvas.drawPath(
+        Path.combine(PathOperation.difference, path, holes),
+        paint,
+      );
+      return;
+    }
+    canvas.drawPath(path, paint);
+    if (isStub) canvas.drawPath(holes, Paint()..color = this.holes);
   }
 
   @override
   bool shouldRepaint(_Paper old) =>
-      old.isStub != isStub || old.paper != paper || old.holes != holes;
+      old.isStub != isStub ||
+      old.isTorn != isTorn ||
+      old.paper != paper ||
+      old.holes != holes;
 }
 
 /// A blurred rounded rectangle, which the GPU draws without an extra pass; the
 /// outline of the ticket would need one in every frame of an animation.
-class _Shadow extends CustomPainter {
+class TicketShadow extends CustomPainter {
   const new(this.color);
 
   final Color color;
@@ -128,7 +156,7 @@ class _Shadow extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(_Shadow old) => old.color != color;
+  bool shouldRepaint(TicketShadow old) => old.color != color;
 }
 
 /// A sheet of paper on the coloured ground, for what is not a ticket: loading,

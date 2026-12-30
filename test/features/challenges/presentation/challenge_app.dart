@@ -45,9 +45,10 @@ extension ChallengeApp on WidgetTester {
     return await trL10n();
   }
 
-  /// Long enough for a transition and for a delayed skeleton.
+  /// Long enough for a transition, for a delayed skeleton and for the stub that
+  /// is torn off before the form closes.
   Future<void> settle() async {
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 22; i++) {
       await pump(const Duration(milliseconds: 100));
     }
   }
