@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 A aşaması çalıştırılıyor. D1–D10 onaylandı (2026-12-30) |
+| Durum | 🔵 A aşaması bitti, gerçek telefonda doğrulanmadı. B ve C bekliyor. D1–D10 onaylandı (2026-12-30) |
 | Tarih | 2026-12-30 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06, 07, 09 |
@@ -185,9 +185,9 @@ KURALLAR
 
 ## 4. Beklenen Çıktılar
 
-- [ ] Yeni açık ve koyu tema, `StatusColors`, `assets/fonts/` ve lisans metni
-- [ ] Ortak bilet, delikli çizgi ve mühür widget'ları
-- [ ] Yeni ana sayfa ve alt çubuk (A)
+- [x] Yeni açık ve koyu tema, `StatusColors`, `assets/fonts/` ve lisans metni
+- [x] Ortak bilet, delikli çizgi ve mühür widget'ları
+- [x] Yeni ana sayfa ve alt çubuk (A)
 - [ ] Kupon takvim, akış kartları, liderlik tablosu (B)
 - [ ] Bilet biçimli kanıt formu ve yırtılma (C)
 - [ ] TR + EN ARB anahtarları
@@ -236,7 +236,48 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 
 ## 7. Sonuç ve Notlar
 
-Henüz çalıştırılmadı.
+### 7.1 A aşaması (2026-12-30)
+
+**Yapılanlar**
+
+- Tema: elle yazılmış açık ve koyu renkler, `StatusColors`, `TicketColors` eklentisi, iki yazı tipi ve lisansları.
+- Ortak parçalar: `ticket.dart`, `stamp.dart`, `rolling_number.dart` (`core/widgets`).
+- Ana sayfa: gün şeridi, büyük bilet, bilet yığını, davet. Seçim kuralı (D4) saf Dart: `checkins/domain/services/ticket_order.dart`.
+- Hareketler: açılış 1,9 sn, onay mührü 1,4 sn, ret mührü 0,95 sn. Açılışı tek bir saat yürütür. Bilet ve mühür kendi katmanında bir kez çizilir, her karede yalnızca yerleri değişir.
+
+**Maketten ve prompt'tan sapmalar**
+
+- Maketteki barkodun yerinde (D10) "Bugün" yazar.
+- Yığındaki kanıt bekleyen bilette küçük bir kamera düğmesi var. Yoksa ikinci düellonun kanıtı ana sayfadan gönderilemezdi, bu bugün mümkündü.
+- Büyük bilet yoksa gün şeridi de yoktur; gösterecek bir haftası olmaz.
+- Mührün köşesi baştan boş durur ve bütün durumlar aynı yüksekliktedir. Yoksa karar gelince altındaki biletler 14 dp zıplıyordu.
+- %200 yazıda mühür başlığın üstüne yeni bir satır açar; o boyutta karar gelince içerik aşağı kayar.
+- `today_sections.dart` silindi, içeriği yeni ana sayfa dosyalarına geçti.
+
+**Testler**
+
+- `home_today_test.dart`: beklentiler aynı kaldı; büyük bilet yer kapladığı için iki test uzun ekranda çalışıyor (§2.6'da izinli).
+- §2.6 dışında hiçbir testin beklentisi değişmedi.
+- Yeni: kontrast, bilet sırası, ana sayfa (seçim, hareket, azaltılmış hareket, 320 dp × üç yazı boyutu × TR/EN × açık/koyu).
+
+**Akıcılık ölçümü** (sanal telefon, profile derlemesi, örnek veri, 60 Hz)
+
+| Hareket | Kare | Hazırlama (p90) | Çizim (en uzun) |
+|---|---|---|---|
+| Açılış, uygulama açıkken | 118 | 0,5 ms | 11 ms |
+| Açılış, uygulama yeni açılırken (3 ölçüm) | 117–118 | 0,9 ms | 20–42 ms |
+| Ret mührü | 57–59 | 0,4 ms | 31 ms |
+| Onay mührü | 86 | 1,1 ms | 24 ms |
+
+- Kare sayısı neredeyse hiç düşmedi. En çok yavaşlayan an, uygulamanın ilk açılışı.
+- Ekran kaydı sürerken ve uygulama yeni kurulmuşken ilk açılışta bir kez 206 ms'lik takılma görüldü (108 kare). Kayıtsız üç açılışta tekrarlanmadı.
+- Sanal telefon bilgisayarın ekran kartını kullanır. Bu sayılar gerçek telefon yerine geçmez.
+
+**Doğrulanmadı**
+
+- Gerçek telefonda akış ve akıcılık (§5'in son maddesi): bağlı telefon yoktu.
+- iOS: CI'da doğrulanacak.
+- `functions/` ve `rules-tests/` değişmedi, testleri yerelde çalıştırılmadı; CI'da doğrulanacak.
 
 ## 8. Revizyon Geçmişi
 
@@ -244,3 +285,4 @@ Henüz çalıştırılmadı.
 |---|---|
 | 2026-12-30 | İlk taslak: beş maketten Bilet seçildi. D1–D10 onay bekliyor |
 | 2026-12-30 | D1–D10 önerildiği gibi onaylandı, A aşaması başladı |
+| 2026-12-30 | A aşaması bitti; sonuçlar §7.1'de |
