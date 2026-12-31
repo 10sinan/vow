@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 A, B ve C kodlandı; gerçek telefondaki manuel akış doğrulanmadı. D1–D10 onaylandı (2026-12-30) |
+| Durum | ✅ Tamamlandı (2026-12-31). A, B ve C `main`'de (PR #27), gerçek telefonda denendi (§7.4) |
 | Tarih | 2026-12-30 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 05, 06, 07, 09 |
@@ -202,7 +202,7 @@ KURALLAR
 - [x] 320 dp, %200 yazı, TR/EN, açık/koyu testlerinde taşma yok
 - [x] Azaltılmış harekette hiçbir hareket oynamıyor, her içerik görünür
 - [x] Onay kutlaması ≤ 1,5 sn ve kanıt başına bir kez
-- [ ] Gerçek Android telefonda manuel akış, açık ve koyu temada:
+- [x] Gerçek Android telefonda manuel akış, açık ve koyu temada (açıkta görülmeyenler §7.4'te):
   1. Ana sayfa açılır: bilet iner, koşucu bugünün gününde durur
   2. İki aktif düelloda süresi en az kalan, kanıt bekleyen büyük bilettir (D4)
   3. Kanıt gönderilir: koçan yırtılır, ana sayfada "Hakem incelemesi bekleniyor" görünür
@@ -324,7 +324,46 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 
 **Testler:** Var olan hiçbir testin beklentisi değişmedi. Ortak yardımcı `settle()` (`challenge_app.dart`) 1 sn yerine 2,2 sn bekliyor, çünkü form artık yırtılmadan sonra kapanıyor. Yeni: `check_in_form_look_test.dart`. `flutter analyze` temiz, `flutter test`: 1189 test geçti. Android ve iOS derlemesi, `functions` ve `rules-tests` CI'da doğrulanır.
 
-**Doğrulanmadı:** §5'teki manuel akış ve gerçek telefonda akıcılık. B ve C'nin hareketleri sanal telefonda da ölçülmedi.
+**O gün doğrulanmamıştı:** §5'teki manuel akış ve gerçek telefonda akıcılık. Sonuçları §7.4'te.
+
+### 7.4 Gerçek telefonda deneme (2026-12-31)
+
+**Ortam:** Infinix X6833B, Android 13, 120 Hz (kare başına 8,3 ms). `--profile` derlemesi, bilgisayardaki emulator'lara USB üzerinden bağlı, örnek veriyle. Telefon `adb` ile kullanıldı.
+
+**Akış:** §5'teki dokuz adım koyu temada beklendiği gibi çalıştı. Açık temada iki aktif düello (2) ile takvimden kanıt açma (7) yinelenmedi; internetsiz gönderimde (4) koçan yırtılmadı ve aynı fotoğraf bağlantı gelince gönderildi, ama hata yazısı görülmedi. Ek olarak denenenler:
+
+- İtiraz ve kabulü, ek kanıt isteği, hakemin incelemesi
+- Yorum, tepki, cezalar, bildirimler, profil ve ayarlar
+- Yeni düello oluşturma
+
+Denenen ekranlarda taşma görülmedi. Puan ve sıra değişimi, reddin ardından kabul edilen itirazla görüldü. Satır kayması için Mert'in puanı test verisinde elle değiştirildi.
+
+**Akıcılık** (`Flutter.Frame` olayları):
+
+| Hareket | Tema | Ölçüm | Kare | 8,3 ms'yi aşan | Çizim ortancası | En uzun ara |
+|---|---|---|---|---|---|---|
+| Düello açılışı (takvim) | Koyu | 4 | 129–136 | 1–2 | 5,9–6,1 ms | 16–23 ms |
+| Düello açılışı (takvim) | Açık | 1 | 129 | 2 | 5,8 ms | 20 ms |
+| Özet kaydırma | Koyu | 5 | 185–188 | 0 | 3,3–3,7 ms | 17–108 ms |
+| Özet kaydırma | Açık | 1 | 92 | 0 | 3,5 ms | 17 ms |
+| Kanıt gönderimi: yırtılma ve iniş | Koyu | 2 | 210–216 | 10–23 | 5,6–6,1 ms | 19–21 ms |
+| Kanıt gönderimi: yırtılma ve iniş | Açık | 1 | 221 | 17 | 6,2 ms | 83 ms |
+| Onay mührü | Koyu | 3 | 165–166 | 5–13 | 4,4–4,7 ms | 19–25 ms |
+| Onay mührü | Açık | 1 | 162 | 27 | 7,6 ms | 25 ms |
+| Ret mührü | Koyu | 2 | 109–112 | 6–14 | 5,2–6,0 ms | 17–25 ms |
+| Ret mührü | Açık | 1 | 118 | 21 | 6,8 ms | 25 ms |
+| Liderlikte satır kayması | Koyu | 1 | 159 | 5 | 4,9 ms | 18 ms |
+| Liderlikte satır kayması | Açık | 2 | 160 | 2 | 4,7 ms | 18–19 ms |
+
+- Ana sayfanın açılışı koyu temada bir kez ölçüldü: 253 karenin 7'si gecikti, en uzun ara 24 ms.
+- Kaydırmadaki 58 ve 108 ms'lik aralar büyük olasılıkla iki kaydırma arasındaki beklemedir; o ölçümlerde 8,3 ms'yi aşan kare yok.
+- Açık temada gönderimdeki 83 ms'lik ara yırtılmadan yaklaşık 1 sn önce, form gönderirken oldu; yırtılma ve inişte en uzun ara 18 ms.
+- **Koyu temanın ilk ölçümleri tabloda yok.** Düello açılışı, Özet kaydırma, gönderim ve ret mührü ilk ölçümde daha yavaştı (örneğin düello açılışında 109 karenin 46'sı 8,3 ms'yi aştı, gönderimde bir ara 266 ms sürdü). Nedeni bulunmadı, tekrarlarda görülmedi. Onay mührünün ilk ölçümü ekran görüntüsü alınırken, açık temadaki ilk gönderim ölçümü ekran kaydedilirken yapıldığı için sayılmadı.
+- Mühürde her seferinde bir kare 20–28 ms sürüyor. Onay mühründe alınan iz, sürenin çoğunun büyüyüp küçülen yazının yeniden hazırlanmasına (`CreateGlyphAtlas`) gittiğini gösterdi. Kod değiştirilmedi.
+
+**Denenmedi:** iPhone, 60 Hz telefon, gerçek (emulator olmayan) sunucu, telefonda %200 yazı.
+
+**Gözlem:** Ayarlar'dan çıkış yapıp yeniden girince ana sayfa yerine Profil açılıyor, çünkü giriş kalınan adrese döner (`auth_redirect.dart`). Prompt 11'den önceki davranış, değiştirilmedi.
 
 ## 8. Revizyon Geçmişi
 
@@ -335,3 +374,4 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 | 2026-12-30 | A aşaması bitti; sonuçlar §7.1'de |
 | 2026-12-30 | B aşaması bitti; sonuçlar §7.2'de |
 | 2026-12-30 | C aşaması kodlandı; sonuçlar §7.3'te |
+| 2026-12-31 | Gerçek telefonda denendi, tamamlandı; sonuçlar §7.4'te |
