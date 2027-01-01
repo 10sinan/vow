@@ -9,11 +9,11 @@ Vow, arkadaşların süreli alışkanlık düelloları kurup her gün fotoğrafl
 ## PDD (Prompt Driven Development) kuralları
 
 1. **`docs/` tek doğruluk kaynağıdır.** Kod ile doküman çelişirse doküman geçerlidir.
-2. **Kod yalnızca bir prompt'a dayanarak yazılır.** Her uygulama adımı `docs/prompts/NN-*.md` dosyasında tanımlıdır. Prompt'un kapsamı dışına çıkılmaz.
+2. **Kod yalnızca bir prompt'a dayanarak yazılır.** Her uygulama adımı `docs/prompts/NN-*/` klasöründe tanımlıdır. Prompt'un kapsamı dışına çıkılmaz.
 3. **Dokümanla çelişen bir karar gerekirse uygulamadan önce kullanıcıya sorulur.**
 4. **Prompt bittiğinde:**
-   - Dosyanın üstündeki "Durum" alanı güncellenir.
-   - §7 "Sonuç ve Notlar" bölümüne kararlar, prompt'tan sapmalar (gerekçeleriyle) ve doğrulama sonuçları yazılır.
+   - Klasördeki `README.md` dosyasının "Durum" alanı güncellenir.
+   - `sonuc.md` dosyasına (§7 "Sonuç ve Notlar") kararlar, prompt'tan sapmalar (gerekçeleriyle) ve doğrulama sonuçları yazılır.
    - Kalıcı kararlar ilgili dokümana (`docs/0x-*.md`, `docs/modules/*.md`) geri işlenir.
    - [`docs/prompts/README.md`](docs/prompts/README.md) yol haritasındaki durum güncellenir.
 5. **Doğrulanamayan bir şey "tamamlandı" diye raporlanmaz.** Durumu açıkça yazılır: "doğrulanmadı" ya da "CI'da doğrulanacak".
@@ -21,7 +21,7 @@ Vow, arkadaşların süreli alışkanlık düelloları kurup her gün fotoğrafl
 ### Prompt yazma
 
 - Prompt'lar sırası gelince, tek tek yazılır. Böylece önceki prompt'ların sonuçlarını hesaba katarlar. Genel sıra yol haritasında durur.
-- Şablon: §1 Hedef · §2 Bağlam · §3 Prompt · §4 Beklenen Çıktılar · §5 Kabul Kriterleri · §6 Doğrulama Adımları · §7 Sonuç ve Notlar · §8 Revizyon Geçmişi. Örnek olarak [`01-project-setup.md`](docs/prompts/01-project-setup.md) kullanılabilir.
+- Her prompt bir klasördür: `README.md` (Durum, §1 Hedef, bölüm listesi, §8 Revizyon Geçmişi) · `baglam.md` (§2) · `prompt/` (§3; her adım ayrı dosya, `00-gorev.md` ile başlar, kurallarla biter) · `kabul-kriterleri.md` (§4 Beklenen Çıktılar, §5 Kabul Kriterleri, §6 Doğrulama Adımları) · `sonuc.md` (§7). Örnek olarak [`05-challenges/`](docs/prompts/05-challenges/README.md) kullanılabilir.
 - Bir prompt'un dayandığı modül dokümanı yoksa önce o doküman yazılır.
 
 ## Kod kuralları

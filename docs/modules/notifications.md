@@ -8,9 +8,9 @@
 | İlgili gereksinimler | FR-NT-01 … FR-NT-03, FR-NT-05 … FR-NT-11 (uygulama içi). FR-NT-04, FR-CI-08 ve push: Prompt 09b |
 | İlgili koleksiyonlar | `notifications` |
 | İlgili ekranlar | S21; S07, S08, S18 ve S20'nin üst çubuğu |
-| İlgili prompt'lar | [09](../prompts/09-notifications.md), 09b (yazılmadı) |
+| İlgili prompt'lar | [09](../prompts/09-notifications/README.md), 09b (yazılmadı) |
 
-> D1–D14 kararlarının gerekçeleri: [Prompt 09 §2.3](../prompts/09-notifications.md).
+> D1–D14 kararlarının gerekçeleri: [Prompt 09 §2.3](../prompts/09-notifications/baglam.md).
 
 ---
 
@@ -266,5 +266,5 @@ Parametrelerde kimlik, ad veya başlık gönderilmez.
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/09-notifications.md`](../prompts/09-notifications.md): bu modülün uygulama içi bölümü
+- [`docs/prompts/09-notifications/`](../prompts/09-notifications/README.md): bu modülün uygulama içi bölümü
 - Prompt 09b: push ve hatırlatmalar (yazılmadı)

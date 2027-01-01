@@ -8,9 +8,9 @@
 | İlgili gereksinimler | FR-AD-01 … FR-AD-05, FR-BD-01, FR-SOC-04 (rapor kuyruğu) |
 | İlgili koleksiyonlar | `reports`, `users`, `users/{uid}/private/data`, `challengeCategories`, `badges`, `comments`, `dailyCheckIns`, `moderationActions` *(yeni)* |
 | İlgili ekranlar | S23, S24, S25; ayrıca `/blocked`, S21, S22 |
-| İlgili prompt'lar | [10](../prompts/10-admin.md), 10b (yazılmadı; §15) |
+| İlgili prompt'lar | [10](../prompts/10-admin/README.md), 10b (yazılmadı; §15) |
 
-> "D1" gibi işaretler [Prompt 10 §2.3](../prompts/10-admin.md)'teki kararlardır; hepsi 2026-12-29'da onaylandı.
+> "D1" gibi işaretler [Prompt 10 §2.3](../prompts/10-admin/baglam.md)'teki kararlardır; hepsi 2026-12-29'da onaylandı.
 
 ---
 
@@ -329,9 +329,9 @@ Onay isteyen eylemler: içerik kaldırma, askı, yasak, engeli kaldırma, yetki 
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/10-admin.md`](../prompts/10-admin.md): bu modülün uygulanması
-- [`docs/prompts/03-database-rules.md`](../prompts/03-database-rules.md): mevcut admin ve rapor kuralları
-- [`docs/prompts/08-badges-comments.md`](../prompts/08-badges-comments.md) §7: bu modüle bırakılanlar
+- [`docs/prompts/10-admin/`](../prompts/10-admin/README.md): bu modülün uygulanması
+- [`docs/prompts/03-database-rules/`](../prompts/03-database-rules/README.md): mevcut admin ve rapor kuralları
+- [`docs/prompts/08-badges-comments/sonuc.md`](../prompts/08-badges-comments/sonuc.md) §7: bu modüle bırakılanlar
 - 10b (yazılmadı): düello dondurma ve iptal
 
 ## 15. Prompt 10b İçin Notlar

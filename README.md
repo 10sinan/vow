@@ -2,7 +2,9 @@
 
 > Arkadaşlarınla süreli alışkanlık düellolarına gir, her gün kanıtını yükle, hakem onayıyla puan topla, streak'ini koru — sözünü tutmayana ceza!
 
-Vow; kullanıcıların arkadaş gruplarıyla **süreli alışkanlık düelloları (challenge)** kurduğu, her gün **fotoğraf/not kanıtı (check-in)** yüklediği ve **hakem (moderator) onaylı** puan, ceza ve streak takibi yaptığı sosyal bir mobil uygulamadır.
+Vow; kullanıcıların arkadaş gruplarıyla **süreli alışkanlık düelloları (challenge)** kurduğu, her gün **fotoğraf/not kanıtı (check-in)** yüklediği ve **hakem (moderator) onaylı** puan, ceza ve streak takibi yaptığı sosyal bir mobil uygulamadır. **Mobil Geliştirme** dersi projesidir.
+
+![Ana sayfa, düello özeti, kanıt akışı ve liderlik tablosu](docs/images/ekranlar.png)
 
 ---
 
@@ -41,7 +43,7 @@ Alışkanlık edinmek yalnızken zordur. Vow, motivasyonu **sosyal taahhüt** ve
 | Cezalar | Kaçırılan/reddedilen gün cezası, özel (sosyal) cezalar, ceza tamamlama takibi |
 | Sosyal | Arkadaşlık, yorumlar, tepkiler, liderlik tablosu |
 | Oyunlaştırma | Rozetler (ilk düello, 7/30 gün streak, kusursuz düello vb.) |
-| Bildirimler | Hatırlatma, onay/ret, ceza, davet bildirimleri (push + uygulama içi) |
+| Bildirimler | Hatırlatma, onay/ret, ceza, davet bildirimleri (uygulama içi; push sonraki adım) |
 | Yönetim | Admin paneli: kategori/rozet yönetimi, içerik moderasyonu, kullanıcı yasaklama |
 
 ## Roller
@@ -61,11 +63,11 @@ Alışkanlık edinmek yalnızken zordur. Vow, motivasyonu **sosyal taahhüt** ve
 | Mobil İstemci | **Flutter** (Dart 3), Material 3 |
 | State Management | Riverpod |
 | Navigasyon | go_router |
-| Kimlik Doğrulama | **Firebase Authentication** (E-posta/Şifre, Google) |
+| Kimlik Doğrulama | **Firebase Authentication** (e-posta/şifre; Google ile giriş sonraki adım) |
 | Veritabanı | **Cloud Firestore** |
 | Medya Depolama | **Firebase Storage** |
 | Sunucu Mantığı | Cloud Functions for Firebase (TypeScript) — skor, ceza, streak hesapları |
-| Bildirim | Firebase Cloud Messaging (FCM) |
+| Bildirim | Uygulama içi: Firestore + Cloud Functions. Push (FCM) sonraki adım |
 | Gözlem | Firebase Crashlytics, Analytics |
 | Test | flutter_test, mocktail, Firebase Emulator Suite |
 
@@ -76,7 +78,7 @@ Mimari ayrıntılar: [`docs/03-technical-architecture.md`](docs/03-technical-arc
 Bu proje **PDD — Prompt Driven Development** yaklaşımıyla geliştirilir:
 
 1. **Önce doküman:** Her özellik önce `docs/` altında gereksinim, veri modeli ve yetki kurallarıyla tanımlanır.
-2. **Sonra prompt:** Uygulama adımları `docs/prompts/` altında numaralı, tekrar üretilebilir prompt dosyaları olarak yazılır. Tüm adımların sırası [`docs/prompts/README.md`](docs/prompts/README.md) yol haritasındadır; her prompt'un ayrıntısı sırası gelince yazılır.
+2. **Sonra prompt:** Uygulama adımları `docs/prompts/` altında numaralı, tekrar üretilebilir prompt klasörleri olarak yazılır. Tüm adımların sırası [`docs/prompts/README.md`](docs/prompts/README.md) yol haritasındadır; her prompt'un ayrıntısı sırası gelince yazılır.
 3. **Sonra kod:** Kod, bu prompt'lar ve dokümanlar referans alınarak üretilir; doküman **tek doğruluk kaynağıdır (single source of truth)**.
 4. **Geri besleme:** Uygulama sırasında ortaya çıkan kararlar ilgili dokümana geri işlenir.
 
@@ -98,7 +100,9 @@ docs/
 ├── 04-database-design.md             # Firestore koleksiyonları ve ilişkiler
 ├── 05-ui-ux-guidelines.md            # Ekranlar, navigasyon, state kuralları
 ├── 06-authentication-authorization.md# RBAC matrisi ve Security Rules mantığı
+├── design/bilet/                     # "Bilet" arayüzünün maketi
 ├── modules/                          # Modül bazlı spesifikasyonlar
+│   ├── admin.md
 │   ├── auth.md
 │   ├── badges-comments.md
 │   ├── challenges.md
@@ -106,17 +110,24 @@ docs/
 │   ├── leaderboard-penalties.md
 │   ├── notifications.md
 │   └── profile-friends.md
-└── prompts/                          # PDD prompt kayıtları
+└── prompts/                          # PDD prompt kayıtları, her prompt bir klasör
     ├── README.md                     # yol haritası: tüm adımlar ve durumları
-    ├── 01-project-setup.md
-    ├── 02-auth-implementation.md
-    ├── 03-database-rules.md
-    ├── 04-profile-friends.md
-    ├── 05-challenges.md
-    ├── 06-checkins-review.md
-    ├── 07-scoring-penalties-leaderboard.md
-    ├── 08-badges-comments.md
-    └── 09-notifications.md
+    ├── 01-project-setup/
+    │   ├── README.md                 # durum, hedef, bölümler
+    │   ├── baglam.md                 # başlangıçtaki durum
+    │   ├── prompt/                   # prompt metni, adım adım
+    │   ├── kabul-kriterleri.md       # beklenen çıktılar ve doğrulama
+    │   └── sonuc.md                  # yapılanlar ve sapmalar
+    ├── 02-auth-implementation/
+    ├── 03-database-rules/
+    ├── 04-profile-friends/
+    ├── 05-challenges/
+    ├── 06-checkins-review/
+    ├── 07-scoring-penalties-leaderboard/
+    ├── 08-badges-comments/
+    ├── 09-notifications/
+    ├── 10-admin/
+    └── 11-bilet-ui/
 ```
 
 ## Başlarken
@@ -261,4 +272,7 @@ Emulator kullanan komutlar Java 25+ ister.
 | Puan, seri, ceza ve liderlik | ✅ Tamamlandı (Prompt 07) |
 | Yorumlar, tepkiler ve rozetler | ✅ Tamamlandı (Prompt 08) |
 | Uygulama içi bildirimler | ✅ Tamamlandı (Prompt 09) |
-| Admin paneli ve moderasyon | 🔵 Manuel test bekliyor (Prompt 10) |
+| Admin paneli ve moderasyon | ✅ Tamamlandı (Prompt 10) |
+| Bilet arayüzü ve animasyonlar | ✅ Tamamlandı (Prompt 11) |
+| Push bildirimleri ve hatırlatmalar | ⏳ Firebase projesi bekleniyor (Prompt 09b) |
+| Düello moderasyonu (dondurma, iptal) | ⏳ Planlandı (Prompt 10b) |

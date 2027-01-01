@@ -8,7 +8,7 @@
 | İlgili gereksinimler | FR-AUTH-04 (avatar), FR-AUTH-05 (düzenleme), FR-SOC-01 … FR-SOC-04 |
 | İlgili koleksiyonlar | `users`, `friendships`, `reports`; Storage `avatars/` |
 | İlgili ekranlar | S06 (yalnızca avatar), S18, S19, S20, S22, alt gezinme çubuğu |
-| İlgili prompt'lar | [04](../prompts/04-profile-friends.md) |
+| İlgili prompt'lar | [04](../prompts/04-profile-friends/README.md) |
 
 ---
 
@@ -238,6 +238,6 @@ Parametrelerde uid, kullanıcı adı veya serbest metin gönderilmez.
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/04-profile-friends.md`](../prompts/04-profile-friends.md): bu modülün uygulanması
-- [`docs/prompts/03-database-rules.md`](../prompts/03-database-rules.md): `friendships`, `reports` ve avatar kuralları
+- [`docs/prompts/04-profile-friends/`](../prompts/04-profile-friends/README.md): bu modülün uygulanması
+- [`docs/prompts/03-database-rules/`](../prompts/03-database-rules/README.md): `friendships`, `reports` ve avatar kuralları
 - 09 (yazılmadı): arkadaşlık bildirimleri

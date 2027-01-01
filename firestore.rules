@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Security Rules (docs/06 §3). Deny by default: a path without a match block
 // below is closed to everyone, admins included. "K<n>" refers to the decisions
-// in docs/prompts/03-database-rules.md §2.3.
+// in docs/prompts/03-database-rules/baglam.md §2.3.
 //
 // Limits to keep in mind (docs/06 §3.1): 10 document lookups per single
 // request, 1000 evaluated expressions, 7 arguments per function.
