@@ -8,9 +8,9 @@
 | İlgili gereksinimler | FR-CM-01 … FR-CM-03, FR-BD-02, FR-BD-03, FR-SOC-04 (yorum bildirme) |
 | İlgili koleksiyonlar | `comments`, `dailyCheckIns` (`commentCount`, `reactions`), `badges`, `userBadges`, `reports` |
 | İlgili ekranlar | S10 (Akış), S13, S19, S20 |
-| İlgili prompt'lar | [08](../prompts/08-badges-comments.md) |
+| İlgili prompt'lar | [08](../prompts/08-badges-comments/README.md) |
 
-> D1–D14 kararlarının gerekçeleri: [Prompt 08 §2.3](../prompts/08-badges-comments.md).
+> D1–D14 kararlarının gerekçeleri: [Prompt 08 §2.3](../prompts/08-badges-comments/baglam.md).
 
 ---
 
@@ -280,6 +280,6 @@ Yeni hata kodu yoktur.
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/08-badges-comments.md`](../prompts/08-badges-comments.md): bu modülün uygulanması
-- [`docs/prompts/03-database-rules.md`](../prompts/03-database-rules.md): mevcut yorum ve rozet kuralları
-- [`docs/prompts/07-scoring-penalties-leaderboard.md`](../prompts/07-scoring-penalties-leaderboard.md): düellonun bitişi ve genel seri
+- [`docs/prompts/08-badges-comments/`](../prompts/08-badges-comments/README.md): bu modülün uygulanması
+- [`docs/prompts/03-database-rules/`](../prompts/03-database-rules/README.md): mevcut yorum ve rozet kuralları
+- [`docs/prompts/07-scoring-penalties-leaderboard/`](../prompts/07-scoring-penalties-leaderboard/README.md): düellonun bitişi ve genel seri

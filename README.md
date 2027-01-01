@@ -78,7 +78,7 @@ Mimari ayrıntılar: [`docs/03-technical-architecture.md`](docs/03-technical-arc
 Bu proje **PDD — Prompt Driven Development** yaklaşımıyla geliştirilir:
 
 1. **Önce doküman:** Her özellik önce `docs/` altında gereksinim, veri modeli ve yetki kurallarıyla tanımlanır.
-2. **Sonra prompt:** Uygulama adımları `docs/prompts/` altında numaralı, tekrar üretilebilir prompt dosyaları olarak yazılır. Tüm adımların sırası [`docs/prompts/README.md`](docs/prompts/README.md) yol haritasındadır; her prompt'un ayrıntısı sırası gelince yazılır.
+2. **Sonra prompt:** Uygulama adımları `docs/prompts/` altında numaralı, tekrar üretilebilir prompt klasörleri olarak yazılır. Tüm adımların sırası [`docs/prompts/README.md`](docs/prompts/README.md) yol haritasındadır; her prompt'un ayrıntısı sırası gelince yazılır.
 3. **Sonra kod:** Kod, bu prompt'lar ve dokümanlar referans alınarak üretilir; doküman **tek doğruluk kaynağıdır (single source of truth)**.
 4. **Geri besleme:** Uygulama sırasında ortaya çıkan kararlar ilgili dokümana geri işlenir.
 
@@ -110,19 +110,24 @@ docs/
 │   ├── leaderboard-penalties.md
 │   ├── notifications.md
 │   └── profile-friends.md
-└── prompts/                          # PDD prompt kayıtları
+└── prompts/                          # PDD prompt kayıtları, her prompt bir klasör
     ├── README.md                     # yol haritası: tüm adımlar ve durumları
-    ├── 01-project-setup.md
-    ├── 02-auth-implementation.md
-    ├── 03-database-rules.md
-    ├── 04-profile-friends.md
-    ├── 05-challenges.md
-    ├── 06-checkins-review.md
-    ├── 07-scoring-penalties-leaderboard.md
-    ├── 08-badges-comments.md
-    ├── 09-notifications.md
-    ├── 10-admin.md
-    └── 11-bilet-ui.md
+    ├── 01-project-setup/
+    │   ├── README.md                 # durum, hedef, bölümler
+    │   ├── baglam.md                 # başlangıçtaki durum
+    │   ├── prompt/                   # prompt metni, adım adım
+    │   ├── kabul-kriterleri.md       # beklenen çıktılar ve doğrulama
+    │   └── sonuc.md                  # yapılanlar ve sapmalar
+    ├── 02-auth-implementation/
+    ├── 03-database-rules/
+    ├── 04-profile-friends/
+    ├── 05-challenges/
+    ├── 06-checkins-review/
+    ├── 07-scoring-penalties-leaderboard/
+    ├── 08-badges-comments/
+    ├── 09-notifications/
+    ├── 10-admin/
+    └── 11-bilet-ui/
 ```
 
 ## Başlarken

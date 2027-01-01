@@ -8,9 +8,9 @@
 | İlgili gereksinimler | FR-CI-01 … FR-CI-07, FR-RV-01 … FR-RV-08 |
 | İlgili koleksiyonlar | `dailyCheckIns`, `proofMedia`, `checkInReviews`; hakem değişikliği için `challenges`, `challengeParticipants`, `challengeInvites` |
 | İlgili ekranlar | S07, S10 (Özet ve Akış), S12–S15 |
-| İlgili prompt'lar | [06](../prompts/06-checkins-review.md) |
+| İlgili prompt'lar | [06](../prompts/06-checkins-review/README.md) |
 
-> D1–D15 kararlarının gerekçeleri: [Prompt 06 §2.3](../prompts/06-checkins-review.md).
+> D1–D15 kararlarının gerekçeleri: [Prompt 06 §2.3](../prompts/06-checkins-review/baglam.md).
 
 ---
 
@@ -369,6 +369,6 @@ Parametrelerde kimlik, not, gerekçe veya dosya yolu gönderilmez. Bildirim gön
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/06-checkins-review.md`](../prompts/06-checkins-review.md): bu modülün uygulanması
-- [`docs/prompts/03-database-rules.md`](../prompts/03-database-rules.md): mevcut kanıt kuralları ve bu prompt'a bırakılanlar (§7)
-- [`docs/prompts/05-challenges.md`](../prompts/05-challenges.md): düello, davet ve zamanlayıcı
+- [`docs/prompts/06-checkins-review/`](../prompts/06-checkins-review/README.md): bu modülün uygulanması
+- [`docs/prompts/03-database-rules/sonuc.md`](../prompts/03-database-rules/sonuc.md): mevcut kanıt kuralları ve bu prompt'a bırakılanlar (§7)
+- [`docs/prompts/05-challenges/`](../prompts/05-challenges/README.md): düello, davet ve zamanlayıcı

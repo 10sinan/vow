@@ -8,7 +8,7 @@
 | İlgili gereksinimler | FR-CH-01 … FR-CH-11 (FR-CH-12 hariç) |
 | İlgili koleksiyonlar | `challenges`, `challengeCategories`, `challengeParticipants`, `challengeInvites`, `inviteCodes` *(yeni)* |
 | İlgili ekranlar | S07 (yalnızca düello bölümü), S08, S09, S10 (yalnızca özet), S11, S19 (ortak düellolar) |
-| İlgili prompt'lar | [05](../prompts/05-challenges.md) |
+| İlgili prompt'lar | [05](../prompts/05-challenges/README.md) |
 
 ---
 
@@ -370,5 +370,5 @@ Parametrelerde kimlik, kod, başlık veya serbest metin gönderilmez. Bildirim g
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/05-challenges.md`](../prompts/05-challenges.md): bu modülün uygulanması
-- [`docs/prompts/03-database-rules.md`](../prompts/03-database-rules.md): mevcut düello kuralları ve bu prompt'a bırakılanlar (§7)
+- [`docs/prompts/05-challenges/`](../prompts/05-challenges/README.md): bu modülün uygulanması
+- [`docs/prompts/03-database-rules/sonuc.md`](../prompts/03-database-rules/sonuc.md): mevcut düello kuralları ve bu prompt'a bırakılanlar (§7)

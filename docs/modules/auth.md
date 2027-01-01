@@ -8,7 +8,7 @@
 | İlgili gereksinimler | FR-AUTH-01 … FR-AUTH-06 |
 | İlgili koleksiyonlar | `users`, `users/{uid}/private/data`, `usernames` |
 | İlgili ekranlar | S01–S06, S22 (yalnızca hesap bölümü), `/verify-email`, `/blocked` |
-| İlgili prompt'lar | [02](../prompts/02-auth-implementation.md) (e-posta/şifre), 02b (Google) |
+| İlgili prompt'lar | [02](../prompts/02-auth-implementation/README.md) (e-posta/şifre), 02b (Google) |
 
 ---
 
@@ -201,6 +201,6 @@ Redirect öncelik sırası: oturum yok → `/login?from=` · doğrulanmamış �
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/02-auth-implementation.md`](../prompts/02-auth-implementation.md): e-posta/şifre, doğrulama, profil kurulumu, çıkış ve silme
+- [`docs/prompts/02-auth-implementation/`](../prompts/02-auth-implementation/README.md): e-posta/şifre, doğrulama, profil kurulumu, çıkış ve silme
 - 02b (yazılmadı): Google ile giriş
-- [`docs/prompts/03-database-rules.md`](../prompts/03-database-rules.md): kalan koleksiyonların kuralları
+- [`docs/prompts/03-database-rules/`](../prompts/03-database-rules/README.md): kalan koleksiyonların kuralları

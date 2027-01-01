@@ -8,9 +8,9 @@
 | İlgili gereksinimler | FR-SC-01 … FR-SC-03, FR-SC-05, FR-SC-06; docs/02 §6.1, §6.2, §6.4 |
 | İlgili koleksiyonlar | `challengeParticipants`, `dailyCheckIns`, `penalties`, `proofMedia`, `streaks`, `challenges`, `users.stats` |
 | İlgili ekranlar | S10 (Özet, Akış, Liderlik), S13, S16, S17, S19, S20 |
-| İlgili prompt'lar | [07](../prompts/07-scoring-penalties-leaderboard.md) |
+| İlgili prompt'lar | [07](../prompts/07-scoring-penalties-leaderboard/README.md) |
 
-> D1–D15 kararlarının gerekçeleri: [Prompt 07 §2.3](../prompts/07-scoring-penalties-leaderboard.md).
+> D1–D15 kararlarının gerekçeleri: [Prompt 07 §2.3](../prompts/07-scoring-penalties-leaderboard/baglam.md).
 
 ---
 
@@ -293,6 +293,6 @@ Parametrelerde kimlik, gerekçe, görev metni veya dosya yolu gönderilmez. Bild
 
 ## 14. İlgili Prompt'lar
 
-- [`docs/prompts/07-scoring-penalties-leaderboard.md`](../prompts/07-scoring-penalties-leaderboard.md): bu modülün uygulanması
-- [`docs/prompts/06-checkins-review.md`](../prompts/06-checkins-review.md): kanıt kararları ve bu prompt'a bırakılanlar (§7)
-- [`docs/prompts/03-database-rules.md`](../prompts/03-database-rules.md): mevcut ceza ve seri kuralları
+- [`docs/prompts/07-scoring-penalties-leaderboard/`](../prompts/07-scoring-penalties-leaderboard/README.md): bu modülün uygulanması
+- [`docs/prompts/06-checkins-review/sonuc.md`](../prompts/06-checkins-review/sonuc.md): kanıt kararları ve bu prompt'a bırakılanlar (§7)
+- [`docs/prompts/03-database-rules/`](../prompts/03-database-rules/README.md): mevcut ceza ve seri kuralları
