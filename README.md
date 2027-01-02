@@ -127,7 +127,8 @@ docs/
     ├── 08-badges-comments/
     ├── 09-notifications/
     ├── 10-admin/
-    └── 11-bilet-ui/
+    ├── 11-bilet-ui/
+    └── 12-online-backend/
 ```
 
 ## Başlarken
@@ -227,6 +228,23 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define=EMULATOR_HOST=127.0.
 
 `adb` bulunamazsa `~/Android/Sdk/platform-tools/adb` yolunu kullan. Birden fazla cihaz bağlıysa `adb`'ye `-s <cihaz>`, `flutter run`'a `-d <cihaz>` ekle. Kablo çıkarılıp takılınca ya da telefon yeniden başlayınca `adb reverse` satırını tekrar çalıştır. Telefonu Wi-Fi üzerinden bağlamak (`192.168.x.x`) desteklenmez: `dev` flavor'ı şifresiz HTTP'ye yalnızca `10.0.2.2`, `localhost` ve `127.0.0.1` için izin verir.
 
+**Android telefonda, internet üzerinden (kablosuz):** Backend bilgisayarında çalışır, ngrok onu internete açar. Telefon Wi-Fi ya da mobil veriyle bağlanabilir; bilgisayar açık kalmalıdır.
+
+1. Bir kez: [ngrok](https://ngrok.com) kur, ücretsiz hesap aç, `ngrok config add-authtoken <anahtar>` çalıştır.
+2. Backend'i aç. Java 25+ gerekir; diğer emülatörleri önce kapat. Kategoriler, rozetler ve zamanlayıcı kendiliğinden çalışır:
+
+   ```bash
+   (cd functions && npm ci && npm run online)
+   ```
+
+3. `Backend internette: <alan adı>` satırındaki adresle uygulamayı derleyip yükle:
+
+   ```bash
+   flutter build apk --release --flavor dev -t lib/main_dev.dart --target-platform android-arm64 --dart-define=ONLINE_HOST=<alan adı>
+   ```
+
+Ctrl+C veriyi `vow.firebase-emulator-data/` klasörüne kaydedip her şeyi kapatır. Yalnızca uydurma hesap ve fotoğraf kullan: bu, test sunucusudur ve adresi bilen biri sahte oturum üretebilir. Ayrıntı: [docs/03 §6.1](docs/03-technical-architecture.md).
+
 **Arkadaşlığı iki kullanıcıyla denemek:** İki emülatör aç (ya da bir emülatör ve bir fiziksel cihaz), her birinde ayrı bir hesapla kayıt ol. Birinde Arkadaşlar → Arkadaş Bul ile diğerinin kullanıcı adını ara ve istek gönder; istek diğer cihazda rozetle görünür. Tek cihazda da olur: çıkış yapıp diğer hesapla gir. Emülatör uygulama açılınca kapanıyorsa `-gpu swangle` ile başlat ve `flutter run`'a `--enable-software-rendering --no-enable-impeller` ekle; Impeller yazılımla çizimi desteklemez, yalnız ilk bayrak uygulamayı açılışta kapatır.
 
 **Düelloyu başlatmak:** Düello en erken yarın başlar ve başlatan zamanlayıcı emülatörde kendiliğinden çalışmaz. Aynı işi istediğin an için elle çalıştırırsın; saat UTC'dir (İstanbul'da gece yarısı = önceki gün 21:00Z):
@@ -274,5 +292,6 @@ Emulator kullanan komutlar Java 25+ ister.
 | Uygulama içi bildirimler | ✅ Tamamlandı (Prompt 09) |
 | Admin paneli ve moderasyon | ✅ Tamamlandı (Prompt 10) |
 | Bilet arayüzü ve animasyonlar | ✅ Tamamlandı (Prompt 11) |
+| İnternetten erişilen backend (ngrok) | 🔵 Telefonda denendi, CI bekleniyor (Prompt 12) |
 | Push bildirimleri ve hatırlatmalar | ⏳ Firebase projesi bekleniyor (Prompt 09b) |
 | Düello moderasyonu (dondurma, iptal) | ⏳ Planlandı (Prompt 10b) |

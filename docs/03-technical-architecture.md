@@ -27,11 +27,11 @@
 | State management | `flutter_riverpod` (+ `riverpod_generator`) | Test edilebilir, compile-time güvenli DI |
 | Navigasyon | `go_router` | Deklaratif rotalar, auth redirect, deep link |
 | Model | `freezed` + `json_serializable` | Immutable modeller, `copyWith`, union tipler |
-| Auth | `firebase_auth`, `google_sign_in` | Yönetilen kimlik doğrulama (Apple MVP dışı, bkz. docs/06 §1) |
+| Auth | `firebase_auth` | Yönetilen kimlik doğrulama (`google_sign_in` Prompt 02b'de eklenecek; Apple MVP dışı, bkz. docs/06 §1) |
 | DB | `cloud_firestore` | Gerçek zamanlı akış, offline cache |
 | Medya | `firebase_storage`, `image_picker`, `flutter_image_compress` | Kanıt ve profil fotoğrafları |
 | Sunucu | Cloud Functions for Firebase (TypeScript, Node LTS) | Güvenilir hesaplama, zamanlanmış görevler |
-| Bildirim | `firebase_messaging`, `flutter_local_notifications` | Push + yerel hatırlatma |
+| Bildirim | Firestore akışı, `firebase_messaging` | Uygulama içi bildirimler; push ve hatırlatma Prompt 09b'de |
 | Gözlem | `firebase_crashlytics`, `firebase_analytics` | Hata ve kullanım takibi |
 | Lokalizasyon | `flutter_localizations`, ARB / `intl` | TR + EN |
 | Saat dilimi | `timezone` (bütün bölgeler), `flutter_timezone` | Düello günlerinin düellonun saat diliminde hesabı (saf Dart, domain'de kullanılabilir) |
@@ -199,7 +199,21 @@ Tüm Function'lar **`europe-west1`** bölgesinde çalışır. Uygulama bu bölge
 
 - Flavor'lar: `--flavor dev|staging|prod`, ayrı `firebase_options_*.dart`.
 - `dev` varsayılan olarak Emulator Suite'e bağlanır (`--dart-define=USE_EMULATOR=false` ile kapatılır); Firebase projesi olmadan `demo-vow` proje kimliğiyle çalışır.
+- `--dart-define=ONLINE_HOST=<alan adı>` ile `dev`, emulator'lara internet üzerinden bağlanır (§6.1).
 - Gizli yapılandırma dosyaları VCS'e eklenmez (bkz. `.gitignore`).
+
+### 6.1 İnternetten erişilen backend (Prompt 12)
+
+Gerçek Firebase projesi açılana kadar backend geliştiricinin bilgisayarında çalışır ve ngrok ile internete açılır (`cd functions && npm run online`). Veriler de bu bilgisayarda durur; bilgisayar kapalıyken uygulama backend'e ulaşamaz.
+
+```
+Telefon ─ Firestore SDK ──────────── TLS ──┐
+        └ Auth/Storage/Functions ─► BackendRelay ─ HTTPS ─┴► ngrok ─► gateway.mjs ─► emulator'lar
+```
+
+- `core/firebase/backend_relay.dart`: bu üç SDK emulator'a yalnızca şifresiz HTTP ile bağlanır. Aktarıcı istekleri telefonun kendi içinde (`127.0.0.1`) alır, internete HTTPS ile gönderir.
+- `functions/scripts/gateway.mjs`: istekleri doğru servise dağıtır. Yönetici anahtarını ve yönetim adreslerini reddeder, reddettiği adresi günlüğe yazar.
+- Emulator imzasız token kabul ettiğinden bu yol yalnızca uydurma verilerle ve denemeler için kullanılır, yayın ortamı değildir.
 
 ## 7. Test Stratejisi
 
