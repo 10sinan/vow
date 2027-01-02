@@ -292,6 +292,6 @@ Emulator kullanan komutlar Java 25+ ister.
 | Uygulama içi bildirimler | ✅ Tamamlandı (Prompt 09) |
 | Admin paneli ve moderasyon | ✅ Tamamlandı (Prompt 10) |
 | Bilet arayüzü ve animasyonlar | ✅ Tamamlandı (Prompt 11) |
-| İnternetten erişilen backend (ngrok) | 🔵 Telefonda denendi, CI bekleniyor (Prompt 12) |
+| İnternetten erişilen backend (ngrok) | ✅ Tamamlandı (Prompt 12) |
 | Push bildirimleri ve hatırlatmalar | ⏳ Firebase projesi bekleniyor (Prompt 09b) |
 | Düello moderasyonu (dondurma, iptal) | ⏳ Planlandı (Prompt 10b) |

@@ -31,4 +31,4 @@
 **Doğrulanmadı**
 
 - `ONLINE_HOST` verilmeden gerçek telefonda USB ile çalışma bu değişiklikten sonra yeniden denenmedi; o yolun kodu değişmedi.
-- iOS: CI'da derlenecek, internet üzerinden denenmedi.
+- iOS: CI'da derlendi (PR #29), internet üzerinden denenmedi.
