@@ -6,10 +6,14 @@ import http from "node:http";
 import http2 from "node:http2";
 
 const HOST = "127.0.0.1";
+// recaptchaConfig and passwordPolicy are asked for before a sign-up; the SDK
+// needs the emulator's own answer, even though that is "not implemented".
+const AUTH = /^\/(identitytoolkit|securetoken)\.googleapis\.com\/(v1\/(accounts:|token$|recaptchaParams$)|v2\/(recaptchaConfig|passwordPolicy|accounts:revokeToken)$)/;
+// The Android SDK still uses the older addresses. The ones left out
+// (downloadAccount, uploadAccount, setProjectConfig) are for administrators.
+const AUTH_ANDROID = /^\/www\.googleapis\.com\/identitytoolkit\/v3\/relyingparty\/(createAuthUri|deleteAccount|emailLinkSignin|getAccountInfo|getOobConfirmationCode|getRecaptchaParam|resetPassword|sendVerificationCode|setAccountInfo|signupNewUser|verifyAssertion|verifyCustomToken|verifyPassword|verifyPhoneNumber)$/;
 const SERVICES = {
-  // Android asks for the two v2 settings before a sign-up and needs the
-  // emulator's own answer, even though that is "not implemented".
-  auth: { port: 9099, allowed: (path) => /^\/(identitytoolkit|securetoken)\.googleapis\.com\/(v1\/(accounts:|token$|recaptchaParams$)|v2\/(recaptchaConfig|passwordPolicy)$)/.test(path) },
+  auth: { port: 9099, allowed: (path) => AUTH.test(path) || AUTH_ANDROID.test(path) },
   storage: { port: 9199, allowed: (path) => path.startsWith("/v0/b/") },
   functions: { port: 5001, allowed: (path) => /^\/demo-vow\/europe-west1\/[A-Za-z]+$/.test(path) },
 };
