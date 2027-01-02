@@ -5,7 +5,7 @@
 | Konu | Karar |
 |---|---|
 | Sağlayıcı | Firebase Authentication |
-| Yöntemler | E-posta/Şifre (doğrulama zorunlu), Google. Apple MVP dışı: ücretli Apple Developer hesabı gerekir. App Store, Google girişi sunan iOS uygulamalarında Apple girişini zorunlu tutar; iOS yayınında eklenmelidir. |
+| Yöntemler | E-posta/Şifre (doğrulama zorunlu). Google, Prompt 02b'de eklenecek. Apple MVP dışı: ücretli Apple Developer hesabı gerekir. App Store, Google girişi sunan iOS uygulamalarında Apple girişini zorunlu tutar; iOS yayınında eklenmelidir. |
 | Şifre politikası | Min 8 karakter, en az 1 harf + 1 rakam (Firebase password policy) |
 | Oturum | Firebase ID token (1 saat), otomatik yenileme |
 | Hesap oluşturma sonrası | `onUserCreate` → `users/{uid}`, `users/{uid}/private/data` |
@@ -15,7 +15,7 @@
 
 ### 1.1 App Check
 
-Firestore, Storage ve Functions için **Firebase App Check** zorunludur (Android: Play Integrity, iOS: App Attest / DeviceCheck). Debug provider yalnızca `dev` ortamında.
+Firestore, Storage ve Functions için **Firebase App Check** zorunludur (Android: Play Integrity, iOS: App Attest / DeviceCheck). Debug provider yalnızca `dev` ortamında. Emulator'a bağlanırken, internet üzerinden de olsa (docs/03 §6.1), App Check kapalıdır.
 
 ## 2. Yetkilendirme Modeli (RBAC)
 

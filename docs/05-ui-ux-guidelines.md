@@ -50,7 +50,7 @@ Her düello bir biniş kartıdır. Görsel kaynak: [`design/bilet/`](design/bile
 |---|---|---|---|---|
 | S01 | Splash | `/splash` | Hepsi | Auth durumu kontrolü, yönlendirme |
 | S02 | Onboarding | `/onboarding` | Misafir | 3 adımlı tanıtım (Düello kur → Kanıt yükle → Kazan) |
-| S03 | Giriş | `/login` | Misafir | E-posta/şifre, Google |
+| S03 | Giriş | `/login` | Misafir | E-posta/şifre (Google: Prompt 02b) |
 | S04 | Kayıt | `/register` | Misafir | E-posta, şifre, şifre tekrar, KVKK onayı |
 | S05 | Şifremi Unuttum | `/forgot-password` | Misafir | Sıfırlama e-postası |
 | S06 | Profil Kurulumu | `/setup-profile` | Yeni kullanıcı | Kullanıcı adı, görünen ad, avatar, zaman dilimi |

@@ -39,6 +39,7 @@ Bu dosya Vow'un PDD adımlarını sırasıyla listeler. Her prompt'un ayrıntıl
 | 10 | [Admin paneli](10-admin/README.md) | `setUserRole`, kategori/rozet yönetimi, rapor kuyruğu, kullanıcı moderasyonu | modules/admin, docs/02 §10, docs/06 | 03, 04, 06–09 | ✅ |
 | 10b | Düello moderasyonu | Dondurma, açma ve iptal; adminin düello ekranı, hakemsiz kalan cezaların kapatılması; dondurulan günlerin telafisi, dondurma bildirimleri | modules/admin §15, FR-AD-04 | 10 | ⏳ |
 | 11 | [Bilet arayüzü](11-bilet-ui/README.md) | Uygulamanın yeni görünümü: her düello bir biniş kartı. Tema, ana sayfa, düello, liderlik, kanıt formu; mühür ve yırtılma hareketleri | docs/05, [maket](../design/bilet/index.html) | 05, 06, 07, 09 | ✅ |
+| 12 | [İnternetten erişilen backend](12-online-backend/README.md) | Bilgisayardaki backend'e ngrok ile internetten bağlanma: geçit, uygulama içi aktarıcı, `npm run online` | docs/03 §6.1, docs/06 | 01–11 | 🔵 |
 
 ## Notlar
 

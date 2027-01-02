@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | 🔵 Çalıştırıldı; telefonda manuel test bekleniyor |
+| Durum | 🔵 Çalıştırıldı, telefonda denendi; CI doğrulaması bekleniyor |
 | Tarih | 2027-01-02 |
 | Model / Araç | Claude Code |
 | Bağımlı olduğu prompt'lar | 01–11 |
@@ -26,3 +26,4 @@ Uygulama, USB kablosu ve aynı ağ olmadan, internet üzerinden bilgisayarda ça
 | Tarih | Değişiklik |
 |---|---|
 | 2027-01-02 | İlk sürüm; ngrok yolu seçildi |
+| 2027-01-02 | Telefon denemesi: Android'in kullandığı eski Auth adresleri geçitte açıldı |
