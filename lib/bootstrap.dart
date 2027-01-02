@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vow/app/app.dart';
 import 'package:vow/app/config/flavor.dart';
+import 'package:vow/core/firebase/backend_relay.dart';
 import 'package:vow/core/firebase/firebase_providers.dart';
 import 'package:vow/core/storage/preferences_provider.dart';
 
@@ -28,9 +29,14 @@ Future<void> bootstrap(Flavor flavor, FirebaseOptions firebaseOptions) async {
     await _connectToEmulators(config);
   }
 
-  FirebaseFirestore.instance.settings = const Settings(
-    persistenceEnabled: true,
-  );
+  final onlineHost = config.useEmulator ? config.onlineHost : null;
+  FirebaseFirestore.instance.settings = onlineHost == null
+      ? const Settings(persistenceEnabled: true)
+      : Settings(
+          persistenceEnabled: true,
+          host: '$onlineHost:443',
+          sslEnabled: true,
+        );
 
   await _setUpCrashlytics(config);
   await _activateAppCheck(config);
@@ -48,8 +54,13 @@ Future<void> bootstrap(Flavor flavor, FirebaseOptions firebaseOptions) async {
 }
 
 Future<void> _connectToEmulators(AppConfig config) async {
-  final host =
-      config.emulatorHost ?? (Platform.isAndroid ? '10.0.2.2' : 'localhost');
+  final onlineHost = config.onlineHost;
+  if (onlineHost != null) {
+    await BackendRelay(Uri.https(onlineHost)).start();
+  }
+  final host = onlineHost != null
+      ? '127.0.0.1'
+      : config.emulatorHost ?? (Platform.isAndroid ? '10.0.2.2' : 'localhost');
   // The plugins would turn 127.0.0.1 into 10.0.2.2 on Android, which only
   // exists on virtual devices. A phone on USB reaches the emulators through
   // `adb reverse`, where 127.0.0.1 is the right address.
@@ -58,11 +69,14 @@ Future<void> _connectToEmulators(AppConfig config) async {
     9099,
     automaticHostMapping: false,
   );
-  FirebaseFirestore.instance.useFirestoreEmulator(
-    host,
-    8080,
-    automaticHostMapping: false,
-  );
+  // Over the internet Firestore needs TLS, see the settings in [bootstrap].
+  if (onlineHost == null) {
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      host,
+      8080,
+      automaticHostMapping: false,
+    );
+  }
   await FirebaseStorage.instance.useStorageEmulator(
     host,
     9199,
