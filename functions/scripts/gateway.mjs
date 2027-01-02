@@ -7,7 +7,9 @@ import http2 from "node:http2";
 
 const HOST = "127.0.0.1";
 const SERVICES = {
-  auth: { port: 9099, allowed: (path) => /^\/(identitytoolkit|securetoken)\.googleapis\.com\/v1\/(accounts:|token$|recaptchaParams$)/.test(path) },
+  // Android asks for the two v2 settings before a sign-up and needs the
+  // emulator's own answer, even though that is "not implemented".
+  auth: { port: 9099, allowed: (path) => /^\/(identitytoolkit|securetoken)\.googleapis\.com\/(v1\/(accounts:|token$|recaptchaParams$)|v2\/(recaptchaConfig|passwordPolicy)$)/.test(path) },
   storage: { port: 9199, allowed: (path) => path.startsWith("/v0/b/") },
   functions: { port: 5001, allowed: (path) => /^\/demo-vow\/europe-west1\/[A-Za-z]+$/.test(path) },
 };
@@ -92,7 +94,10 @@ export function startGateway(port) {
     if (FIRESTORE.test(path)) return toFirestore(stream, headers, firestore());
     const name = headers["x-vow-service"];
     const service = Object.hasOwn(SERVICES, name ?? "") ? SERVICES[name] : undefined;
-    if (!service?.allowed(path)) return refuse(stream, 404);
+    if (!service?.allowed(path)) {
+      console.log(`Kapalı adres: ${headers[":method"]} ${name ?? "-"} ${path.slice(0, 120)}`);
+      return refuse(stream, 404);
+    }
     toHttp(stream, headers, service);
   });
   return new Promise((resolve, reject) => {
